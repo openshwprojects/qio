@@ -9,6 +9,7 @@ Measurements use `scripts/profile-startup.ps1`, `developer 0`, `logfile 1`, wind
 | Original profile, 3 runs | 15.372 s median | 2 | 4 | All runs exited successfully |
 | Build Windows arguments once | 20.977 s, 1 run | 1 | 3 | One map command and one readiness marker; successful exit |
 | Batch native console updates | 56.860 s, 1 run | 1 | 3 | Successful exit; native console work fell to 0.436 s despite unrelated startup stalls |
+| GPU mipmap generation | 64.978 s, 1 run | 1 | 3 | 2.416 s in mipmap calls versus 6.790 s with forced GLU; context initialization dominated elapsed time |
 
 ## 1. Windows argument construction
 
@@ -25,3 +26,11 @@ Coalesce edit-control updates into bounded 32 KiB batches at 50 ms intervals. A 
 Validation: Release runtime build passed. `scripts/tests/test-console-batching.ps1` passed against production functions and a real hidden Win32 edit control, covering sparse/burst output, order, capacity, Clear, visibility transitions, clock wrap and timer failure. Live startup reached the active frame and exited normally. Native console time was 0.436 s (Console.Win32 self time plus Console.Flush), compared with 3.868 s in the preceding run. These figures account for nested flushes without double counting. Overall startup time was dominated by unrelated graphics/asset stalls, so it is not used as a controlled comparison.
 
 Trace: `build/profiles/20261219-224641-020-fix02-console-82f08cd4`.
+
+## 3. GPU mipmap generation
+
+Use the supported core/ARB or EXT mipmap generator for power-of-two textures within the device size limit. Preserve GLU's resizing behavior for other dimensions. A failed GPU upload recreates the texture and disables acceleration for the rest of that context; `gl_generateMipmaps 0` explicitly selects the legacy path. Texture filtering, wrapping and base image dimensions are unchanged. Driver-generated lower mip levels can differ slightly from GLU's filtering.
+
+Validation: Release build passed; accelerated and forced-GLU startups both reached the first active frame and exited successfully, without OpenGL upload errors. Before that frame, the accelerated run used 70 GPU calls (2.156 s) and three GLU fallbacks (0.260 s); the control used 73 GLU calls (6.790 s). Total startup was 64.978 s accelerated versus 28.172 s in the control, dominated by variable SDL/OpenGL context and GLEW initialization (44.869 s in the accelerated run). These observations support the local mipmap change, not an overall speedup estimate. Capability-failure recovery was inspected but not induced on this GPU.
+
+Traces: `build/profiles/20261219-225744-424-fix03-gpu-control-92a6aba7` and `build/profiles/20261219-225415-829-fix03-glu-control-0ba0e2b9`.

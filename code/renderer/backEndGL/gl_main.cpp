@@ -66,6 +66,8 @@ static aCvar_c rb_showNormals("rb_showNormals","0");
 static aCvar_c rb_showNormalColors("rb_showNormalColors","0");
 static aCvar_c gl_callGLFinish("gl_callGLFinish","0");
 static aCvar_c gl_checkForGLErrors("gl_checkForGLErrors","1");
+// Set to 0 to use the legacy GLU mipmap builder for comparison or compatibility.
+static aCvar_c gl_generateMipmaps("gl_generateMipmaps","1");
 static aCvar_c rb_printMemcpyVertexArrayBottleneck("rb_printMemcpyVertexArrayBottleneck","0");
 static aCvar_c rb_gpuTexGens("rb_gpuTexGens","0");
 static aCvar_c rb_ignoreRGBGens("rb_ignoreRGBGens","1");
@@ -355,6 +357,8 @@ class rbSDLOpenGL_c : public rbAPI_i {
 	// gl limits
 	int maxActiveTextureSlots;
 	int maxActiveTextureCoords;
+	int maxTextureSize;
+	bool hardwareMipmapFailed;
 	// gl state
 	texState_s texStates[MAX_TEXTURE_SLOTS];
 	texCoordSlotState_s texCoordStates[MAX_TEXTURE_SLOTS];
@@ -462,6 +466,8 @@ class rbSDLOpenGL_c : public rbAPI_i {
 
 public:
 	rbSDLOpenGL_c() {
+		maxTextureSize = 0;
+		hardwareMipmapFailed = false;
 		lastMat = 0;
 		lastLightmap = 0;
 		lastDeluxemap = 0;
@@ -3282,6 +3288,8 @@ drawOnlyLightmap:
 		}
 		glGetIntegerv(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS,&maxActiveTextureSlots);
 		glGetIntegerv(GL_MAX_TEXTURE_COORDS,&maxActiveTextureCoords);
+		glGetIntegerv(GL_MAX_TEXTURE_SIZE,&maxTextureSize);
+		hardwareMipmapFailed = false;
 		g_core->Print("GL_RENDERER: %s\n",glGetString(GL_RENDERER));
 		g_core->Print("GL_VENDOR: %s\n",glGetString(GL_VENDOR));
 		g_core->Print("GL_VERSION: %s\n",glGetString(GL_VERSION));
@@ -3425,12 +3433,56 @@ drawOnlyLightmap:
 		u32 texID;
 		glGenTextures(1, &texID);
 		glBindTexture(GL_TEXTURE_2D, texID);
-#if 0
-		// wtf it doesnt work?
-		glTexImage2D(GL_TEXTURE_2D, 0, 4, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-#else
-		gluBuild2DMipmaps(GL_TEXTURE_2D,GL_RGBA,w,h,GL_RGBA,GL_UNSIGNED_BYTE, data);
-#endif
+		bool uploaded = false;
+		// GLU rescales non-power-of-two and oversized images. Retain that behavior
+		// by only accelerating images whose base level GLU would leave unchanged.
+		bool powerOfTwo = w && h && !(w & (w - 1)) && !(h & (h - 1));
+		if(gl_generateMipmaps.getInt() && !hardwareMipmapFailed && powerOfTwo &&
+			maxTextureSize > 0 && w <= (u32)maxTextureSize && h <= (u32)maxTextureSize) {
+			bool coreMipmap = (GLEW_VERSION_3_0 || GLEW_ARB_framebuffer_object) && glGenerateMipmap;
+			bool extMipmap = GLEW_EXT_framebuffer_object && glGenerateMipmapEXT;
+			if(coreMipmap || extMipmap) {
+				QIO_PROFILE_SCOPE("Texture.MipmapsHardware", g_core->Milliseconds);
+				// Report old errors separately so they do not disable hardware mipmaps.
+				GLenum previousError;
+				while((previousError = glGetError()) != GL_NO_ERROR) {
+					if(gl_checkForGLErrors.getInt())
+						g_core->Print("GL error before texture upload: 0x%x\n",previousError);
+				}
+				glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+				GLenum error = glGetError();
+				if(error == GL_NO_ERROR) {
+					if(coreMipmap)
+						glGenerateMipmap(GL_TEXTURE_2D);
+					else
+						glGenerateMipmapEXT(GL_TEXTURE_2D);
+					error = glGetError();
+				}
+				if(error == GL_NO_ERROR) {
+					uploaded = true;
+				} else {
+					// A failed attempt can leave a partial mip chain. Start with a fresh
+					// texture and use GLU for this upload and the rest of this context.
+					hardwareMipmapFailed = true;
+					do {
+						g_core->Print("Texture upload GL error 0x%x; using GLU mipmaps\n",error);
+						error = glGetError();
+					} while(error != GL_NO_ERROR);
+					glDeleteTextures(1,&texID);
+					glGenTextures(1,&texID);
+					glBindTexture(GL_TEXTURE_2D,texID);
+				}
+			}
+		}
+		if(!uploaded) {
+			QIO_PROFILE_SCOPE("Texture.MipmapsGLU", g_core->Milliseconds);
+			GLint result = gluBuild2DMipmaps(GL_TEXTURE_2D,GL_RGBA,w,h,GL_RGBA,GL_UNSIGNED_BYTE,data);
+			if(result != 0) {
+				glDeleteTextures(1,&texID);
+				g_core->Error(ERR_DROP,"Texture mipmap upload failed: %s",gluErrorString(result));
+				return;
+			}
+		}
 		CHECK_GL_ERRORS;
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_NEAREST);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);

@@ -36,6 +36,10 @@ param(
     [int]$Developer = 0,
     [ValidateSet(1, 2)]
     [int]$Logfile = 1,
+    [ValidatePattern('^[^"\r\n]*$')]
+    [string]$ActiveAction = 'echo QIO_PROFILE_READY; wait 30; quit',
+    [ValidatePattern('^[^\r\n]*$')]
+    [string]$ExtraStartupCommands = '',
     [switch]$NoTrace,
     [switch]$PrepareOnly
 )
@@ -67,6 +71,8 @@ $metadata = [ordered]@{
     timeoutSeconds = $TimeoutSeconds
     developer = $Developer
     logfile = $Logfile
+    activeAction = $ActiveAction
+    extraStartupCommands = $ExtraStartupCommands
     configurationSource = $configSource
     configurationSha256 = (Get-FileHash -LiteralPath $configSnapshot -Algorithm SHA256).Hash
     executable = $executable
@@ -94,7 +100,7 @@ for ($runIndex = 1; $runIndex -le $RunCount; $runIndex++) {
     $startInfo.CreateNoWindow = $false
     $startInfo.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Normal
     # Cbuf_Execute accepts the final command without a trailing newline.
-    $startInfo.Arguments = '+set fs_homepath "{0}" +set r_fullscreen 0 +set r_mode 6 +set r_backEnd GL +set com_hunkMegs 256 +set logfile {1} +set developer {2} +set net_ip 127.0.0.1 +set activeAction "echo QIO_PROFILE_READY; wait 30; quit" +devmap 20kdm2' -f $homeDirectory.Replace('\', '/'), $Logfile, $Developer
+    $startInfo.Arguments = '+set fs_homepath "{0}" +set r_fullscreen 0 +set r_mode 6 +set r_backEnd GL +set com_hunkMegs 256 +set logfile {1} +set developer {2} +set net_ip 127.0.0.1 +set activeAction "{3}" {4} +devmap 20kdm2' -f $homeDirectory.Replace('\', '/'), $Logfile, $Developer, $ActiveAction, $ExtraStartupCommands
     if ($NoTrace) {
         $startInfo.EnvironmentVariables.Remove('QIO_STARTUP_PROFILE')
     } else {
