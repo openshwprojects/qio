@@ -27,6 +27,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <api/gameAPI.h>
 #include <shared/colorTable.h>
 #include <protocol/voipFlags.h>
+#include <shared/startupProfile.h>
 
 static void SV_CloseDownload( client_t *cl );
 
@@ -747,6 +748,7 @@ SV_ClientEnterWorld
 ==================
 */
 void SV_ClientEnterWorld( client_t *client, userCmd_s *cmd ) {
+	QIO_PROFILE_SCOPE("SV_ClientEnterWorld", Sys_Milliseconds);
 	int		clientNum;
 	edict_s *ent;
 

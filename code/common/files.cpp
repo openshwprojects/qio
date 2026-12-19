@@ -26,6 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <shared/colorTable.h>
 #include <shared/infoString.h>
 #include <shared/parser.h>
+#include <shared/startupProfile.h>
 
 /*
 =============================================================================
@@ -1865,6 +1866,7 @@ of a zip file.
 */
 static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 {
+	QIO_PROFILE_SCOPE(zipfile, Sys_Milliseconds);
 	fileInPack_t	*buildBuffer;
 	pack_t			*pack;
 	unzFile			uf;
@@ -3037,6 +3039,7 @@ FS_Startup
 */
 static void FS_Startup( const char *gameName )
 {
+	QIO_PROFILE_SCOPE("FS_Startup", Sys_Milliseconds);
 	const char *homePath;
 
 	Com_Printf( "----- FS_Startup -----\n" );
@@ -3505,6 +3508,7 @@ is resetting due to a game change
 ================
 */
 void FS_InitFilesystem() {
+	QIO_PROFILE_SCOPE("FS_InitFilesystem", Sys_Milliseconds);
 	// allow command line parms to override our defaults
 	// we have to specially handle this, because normal command
 	// line variable sets don't happen until after the filesystem
@@ -3538,7 +3542,8 @@ void FS_InitFilesystem() {
 FS_Restart
 ================
 */
-void FS_Restart( int checksumFeed ) { 
+void FS_Restart( int checksumFeed ) {
+	QIO_PROFILE_SCOPE("FS_Restart", Sys_Milliseconds);
 
 	// free anything we currently have loaded
 	FS_Shutdown(false);

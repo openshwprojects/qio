@@ -30,6 +30,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <api/loadingScreenMgrAPI.h>
 #include <protocol/snapFlags.h>
 #include <shared/keyCatchers.h>
+#include <shared/startupProfile.h>
 
 static moduleAPI_i *cl_cgameDLL = 0;
 cgameAPI_s *g_cgame = 0;
@@ -394,6 +395,7 @@ Should only be called by CL_StartHunkUsers
 ====================
 */
 void CL_InitCGame() {
+	QIO_PROFILE_SCOPE("CL_InitCGame", Sys_Milliseconds);
 	const char			*info;
 	const char			*mapname;
 	int					t1, t2;
@@ -409,7 +411,7 @@ void CL_InitCGame() {
 	Com_sprintf( cl.mapname, sizeof( cl.mapname ), "maps/%s.bsp", mapname );
 
 	// load cgame DLL
-	cl_cgameDLL = g_moduleMgr->load("cgame");
+	QIO_PROFILE_CALL("CL_LoadCGameDLL", Sys_Milliseconds, cl_cgameDLL = g_moduleMgr->load("cgame"));
 	if ( !cl_cgameDLL ) {
 		Com_Error( ERR_DROP, "g_moduleMgr->load on cgame failed" );
 	}
@@ -423,7 +425,7 @@ void CL_InitCGame() {
 	// init for this gamestate
 	// use the lastExecutedServerCommand instead of the serverCommandSequence
 	// otherwise server commands sent just before a gamestate are dropped
-	g_cgame->Init( clc.serverMessageSequence, clc.lastExecutedServerCommand, clc.clientNum );
+	QIO_PROFILE_CALL("CL_CGameInit", Sys_Milliseconds, g_cgame->Init(clc.serverMessageSequence, clc.lastExecutedServerCommand, clc.clientNum));
 
 	// reset any CVAR_CHEAT cvars registered by cgame
 	if ( !clc.demoplaying && !cl_connectedToCheatServer )
@@ -439,7 +441,7 @@ void CL_InitCGame() {
 
 	// have the renderer touch all its images, so they are present
 	// on the card even if the driver does deferred loading
-	rf->endRegistration();
+	QIO_PROFILE_CALL("CL_EndRegistration", Sys_Milliseconds, rf->endRegistration());
 
 	if(g_loadingScreen) {
 		g_loadingScreen->clear();
@@ -560,6 +562,7 @@ void CL_FirstSnapshot() {
 		return;
 	}
 	clc.state = CA_ACTIVE;
+	QioProfileMark("CL_FirstSnapshot_CA_ACTIVE", Sys_Milliseconds);
 
 	// set the timedelta so we are exactly on this first frame
 	cl.serverTimeDelta = cl.snap.serverTime - cls.realtime;
@@ -766,6 +769,5 @@ void CL_SetCGameTime() {
 	}
 
 }
-
 
 

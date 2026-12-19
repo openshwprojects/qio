@@ -31,6 +31,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/guiAPI.h>
 #include <shared/parser.h>
 #include <shared/autoCVar.h>
+#include <shared/startupProfile.h>
 
 static aCvar_c urc_printVirtualScreenSize("urc_printVirtualScreenSize","0");
 
@@ -40,6 +41,7 @@ urcMgr_c::urcMgr_c() {
 	curGUIRenderer = 0;
 }
 void urcMgr_c::precacheURCFile(const char *fname) {
+	QIO_PROFILE_SCOPE(fname, g_core->Milliseconds);
 	parser_c p;
 	if(p.openFile(fname))
 		return;
@@ -59,8 +61,10 @@ void urcMgr_c::precacheURCFile(const char *fname) {
 	}
 }
 void urcMgr_c::precacheURCFiles() {
+	QIO_PROFILE_SCOPE("GUI.PrecacheURCFiles", g_core->Milliseconds);
 	int numFiles;
-	char **fnames = g_vfs->FS_ListFiles("ui/","urc",&numFiles);
+	char **fnames;
+	QIO_PROFILE_CALL("GUI.ListURCFiles", g_core->Milliseconds, fnames = g_vfs->FS_ListFiles("ui/","urc",&numFiles));
 	for(u32 i = 0; i < numFiles; i++) {
 		const char *fname = fnames[i];
 		str fullPath = "ui/";

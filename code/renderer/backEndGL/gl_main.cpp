@@ -26,6 +26,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "gl_local.h"
 #include "gl_shader.h"
 #include <api/coreAPI.h>
+#include <shared/startupProfile.h>
 #include <api/rbAPI.h>
 #include <api/iFaceMgrAPI.h>
 #include <api/textureAPI.h>
@@ -3260,6 +3261,7 @@ drawOnlyLightmap:
 		return gpuInfoString;
 	}
 	virtual void init(bool bCreateWindow)  {
+		QIO_PROFILE_SCOPE("GL.Init", g_core->Milliseconds);
 		if(backendInitialized) {
 			g_core->Error(ERR_DROP,"rbSDLOpenGL_c::init: already initialized\n");
 			return;		
@@ -3269,10 +3271,11 @@ drawOnlyLightmap:
 
 		// init SDL window
 		if(bCreateWindow) {
-			g_sharedSDLAPI->init();
+			QIO_PROFILE_CALL("GL.CreateSDLWindow", g_core->Milliseconds, g_sharedSDLAPI->init());
 		}
 
-		u32 res = glewInit();
+		u32 res;
+		QIO_PROFILE_CALL("GL.GlewInit", g_core->Milliseconds, res = glewInit());
 		if (GLEW_OK != res) {
 			g_core->Error(ERR_DROP,"rbSDLOpenGL_c::init: glewInit() failed. Cannot init openGL renderer\n");
 			return;

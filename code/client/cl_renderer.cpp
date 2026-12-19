@@ -30,6 +30,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/coreAPI.h>
 
 #include <shared/str.h>
+#include <shared/startupProfile.h>
 
 static moduleAPI_i *cl_rendererDLL = 0;
 static moduleAPI_i *cl_rendererBackEndDLL = 0;
@@ -45,6 +46,7 @@ CL_InitRef
 ============
 */
 void CL_InitRef() {
+	QIO_PROFILE_SCOPE("CL_InitRef", Sys_Milliseconds);
 	// new renderer initialization
 	Com_Printf( "----- Initializing Renderer BackEnd DLL ----\n" );
 	if ( cl_rendererBackEndDLL ) {
@@ -52,7 +54,7 @@ void CL_InitRef() {
 	}
 	str backEndModuleName = "backend";
 	backEndModuleName.append(cl_r_backEnd == 0 ? "gl" : cl_r_backEnd->string);
-	cl_rendererBackEndDLL = g_moduleMgr->load(backEndModuleName);
+	QIO_PROFILE_CALL("CL_LoadRendererBackEndDLL", Sys_Milliseconds, cl_rendererBackEndDLL = g_moduleMgr->load(backEndModuleName));
 	if ( !cl_rendererBackEndDLL ) {
 		g_core->RedWarning("Failed to initialize renderer backend \"%s\"\n",cl_r_backEnd->string);
 		g_core->Print("Trying to load GL backend instead...\n");
@@ -66,7 +68,7 @@ void CL_InitRef() {
 	if ( cl_rendererDLL ) {
 		Com_Error (ERR_FATAL, "Renderer DLL already loaded!" );
 	}
-	cl_rendererDLL = g_moduleMgr->load("renderer");
+	QIO_PROFILE_CALL("CL_LoadRendererDLL", Sys_Milliseconds, cl_rendererDLL = g_moduleMgr->load("renderer"));
 	if ( !cl_rendererDLL ) {
 		Com_Error (ERR_FATAL, "Couldn't load renderer DLL" );
 	}
@@ -83,6 +85,7 @@ CL_ShutdownRef
 ============
 */
 void CL_ShutdownRef() {
+	QIO_PROFILE_SCOPE("CL_ShutdownRef", Sys_Milliseconds);
 	if ( !cl_rendererDLL ) {
 		return;
 	}
@@ -99,10 +102,11 @@ CL_InitRenderer
 ============
 */
 void CL_InitRenderer() {
-	rf->init();
+	QIO_PROFILE_SCOPE("CL_InitRenderer", Sys_Milliseconds);
+	QIO_PROFILE_CALL("CL_RendererInit", Sys_Milliseconds, rf->init());
 
 	// load character sets
-	cls.charSetShader = rf->registerMaterial( "gfx/2d/bigchars" );
-	cls.whiteShader = rf->registerMaterial( "white" );
-	cls.consoleShader = rf->registerMaterial( "qioconsole" );
+	QIO_PROFILE_CALL("CL_RegisterBigcharsMaterial", Sys_Milliseconds, cls.charSetShader = rf->registerMaterial("gfx/2d/bigchars"));
+	QIO_PROFILE_CALL("CL_RegisterWhiteMaterial", Sys_Milliseconds, cls.whiteShader = rf->registerMaterial("white"));
+	QIO_PROFILE_CALL("CL_RegisterConsoleMaterial", Sys_Milliseconds, cls.consoleShader = rf->registerMaterial("qioconsole"));
 }

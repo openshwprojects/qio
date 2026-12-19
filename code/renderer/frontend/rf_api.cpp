@@ -31,6 +31,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/vfsAPI.h>
 #include <api/cvarAPI.h>
 #include <api/coreAPI.h>
+#include <shared/startupProfile.h>
 #include <api/rAPI.h>
 #include <api/fontAPI.h>
 #include <api/rbAPI.h>
@@ -81,6 +82,7 @@ class rAPIImpl_c : public rAPI_i {
 		g_moduleMgr->unload(&materialSystemDLL);
 	}
 	void loadMaterialSystem() {
+		QIO_PROFILE_SCOPE("Renderer.LoadMaterialSystem", g_core->Milliseconds);
 		if(materialSystemDLL) {
 			// should never happen
 			g_core->Print("rAPIImpl_c::unloadMaterialSystem: materialSystemDLL is already loaded\n");
@@ -190,12 +192,13 @@ public:
 		RFE_ClearEntities();
 	}
 	virtual bool loadWorldMap(const char *mapName)  {
+		QIO_PROFILE_SCOPE("Renderer.LoadWorldMap", g_core->Milliseconds);
 		g_core->Print(S_COLOR_RED"rAPIImpl_c::loadWorldMap: %s\n",mapName);
 		if(RF_LoadWorldMap(mapName)) {
 			g_core->RedWarning("rAPIImpl_c::loadWorldMap: FAILED TO LOAD %s\n",mapName);
 			return true; // map loading error
 		}
-		RF_LoadWorldMapCubeMaps(mapName);
+		QIO_PROFILE_CALL("Renderer.LoadWorldCubeMaps", g_core->Milliseconds, RF_LoadWorldMapCubeMaps(mapName));
 		if(rd) {
 			rd->onRenderWorldMapLoaded();
 		}
@@ -303,6 +306,7 @@ public:
 		return RFDL_AddDebugLine(from,to,color,life);
 	}
 	virtual void init(bool bEditorMode) {
+		QIO_PROFILE_SCOPE("Renderer.Init", g_core->Milliseconds);
 		if(initialized) {
 			g_core->DropError("rAPIImpl_c::init: already initialized\n");
 		}
@@ -317,10 +321,10 @@ public:
 		RF_InitMain();
 		loadMaterialSystem();
 		rb->init(!bEditorMode);
-		RF_InitSky();
-		RF_InitDecals();
-		RFT_InitTerrain();
-		RF_InitFonts();
+		QIO_PROFILE_CALL("Renderer.InitSky", g_core->Milliseconds, RF_InitSky());
+		QIO_PROFILE_CALL("Renderer.InitDecals", g_core->Milliseconds, RF_InitDecals());
+		QIO_PROFILE_CALL("Renderer.InitTerrain", g_core->Milliseconds, RFT_InitTerrain());
+		QIO_PROFILE_CALL("Renderer.InitFonts", g_core->Milliseconds, RF_InitFonts());
 		defaultFont = g_core->GetDefaultFont();
 	}
 	virtual void endRegistration() {

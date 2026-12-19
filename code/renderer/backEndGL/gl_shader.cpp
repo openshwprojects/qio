@@ -25,6 +25,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "gl_shader.h"
 #include <shared/array.h>
 #include <api/coreAPI.h>
+#include <shared/startupProfile.h>
 #include <api/vfsAPI.h>
 #include <api/rbAPI.h>
 #include <api/rAPI.h>
@@ -351,6 +352,7 @@ glShader_c *GL_RegisterShader(const char *baseName, const glslPermutationFlags_s
 		return 0;
 	}
 	// if not, try to load it
+	QIO_PROFILE_SCOPE("GL.LoadUncachedShader", g_core->Milliseconds);
 	str vertFile = "glsl/";
 	vertFile.append(baseName);
 	vertFile.append(".vert");

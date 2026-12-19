@@ -33,6 +33,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/moduleManagerAPI.h>
 #include <client/keyCodes.h>
 #include <shared/autoCVar.h>
+#include <shared/startupProfile.h>
 #include "urc_mgr.h"
 
 void GUI_AddConsoleCommands();
@@ -53,11 +54,13 @@ public:
 		return mouseY;
 	}
 	void init() {
+		QIO_PROFILE_SCOPE("GUI.Init", g_core->Milliseconds);
 		um.precacheURCFiles();
 		GUI_AddConsoleCommands();
 		AUTOCVAR_RegisterAutoCvars();
 	}
 	virtual void shutdownGUI() {
+		QIO_PROFILE_SCOPE("GUI.Shutdown", g_core->Milliseconds);
 		GUI_RemoveConsoleCommands();
 		AUTOCVAR_UnregisterAutoCvars();
 	}

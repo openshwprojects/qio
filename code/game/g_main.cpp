@@ -32,6 +32,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "classes/World.h"
 #include <shared/autoCvar.h>
 #include <shared/autoCmd.h>
+#include <shared/startupProfile.h>
 #include "g_pathNodes.h"
 
 static aCvar_c g_printEntityPositions("g_printEntityPositions","0");
@@ -48,6 +49,7 @@ edict_s	g_entities[MAX_GENTITIES];
 u32 g_numEdicts = 0;
 
 void G_InitGame( int levelTime, int randomSeed, int restart ) {
+	QIO_PROFILE_SCOPE("G_InitGame", g_core->Milliseconds);
 	char mapName[128];
 
 	g_core->Print ("------- Game Initialization -------\n");
@@ -88,26 +90,26 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 	g_cvars->Cvar_VariableStringBuffer("mapname",mapName,sizeof(mapName));
 
-	G_InitScriptedClasses();
+	QIO_PROFILE_CALL("G_InitScriptedClasses", g_core->Milliseconds, G_InitScriptedClasses());
 
 	// init bullet physics library
-	G_InitPhysicsEngine();
+	QIO_PROFILE_CALL("G_InitPhysicsEngine", g_core->Milliseconds, G_InitPhysicsEngine());
 	// load ammoTypes list from .def files	
-	G_InitAmmoTypes();
+	QIO_PROFILE_CALL("G_InitAmmoTypes", g_core->Milliseconds, G_InitAmmoTypes());
 	// init .st files manager (must be done before spawning entities)
-	G_InitStateMachines();
+	QIO_PROFILE_CALL("G_InitStateMachines", g_core->Milliseconds, G_InitStateMachines());
 	// load map for Bullet
-	G_LoadMap(mapName);
+	QIO_PROFILE_CALL("G_LoadMap", g_core->Milliseconds, G_LoadMap(mapName));
 	// init RTCW / ET scripts (must be done before spawning entities,
 	// so spawn events can be called later)
-	G_InitWolfScripts(mapName);
+	QIO_PROFILE_CALL("G_InitWolfScripts", g_core->Milliseconds, G_InitWolfScripts(mapName));
 	// load map entities and spawn them
-	G_SpawnMapEntities(mapName);
+	QIO_PROFILE_CALL("G_SpawnMapEntities", g_core->Milliseconds, G_SpawnMapEntities(mapName));
 	// init pathnodes
-	G_InitPathnodesSystem();
+	QIO_PROFILE_CALL("G_InitPathnodesSystem", g_core->Milliseconds, G_InitPathnodesSystem());
 	
 #ifdef G_ENABLE_LUA_SCRIPTING
-	G_InitLua();
+	QIO_PROFILE_CALL("G_InitLua", g_core->Milliseconds, G_InitLua());
 #endif
 
 	//wsScript_c test;

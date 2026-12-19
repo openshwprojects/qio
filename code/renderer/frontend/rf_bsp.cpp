@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "rf_model.h"
 #include "rf_terrain.h"
 #include <api/coreAPI.h>
+#include <shared/startupProfile.h>
 #include <api/vfsAPI.h>
 #include <api/materialSystemAPI.h>
 #include <api/rbAPI.h>
@@ -206,6 +207,7 @@ void rBspTree_c::addSurfToBatches(u32 surfNum) {
 	batches.push_back(nb);
 }
 void rBspTree_c::createBatches() {
+	QIO_PROFILE_SCOPE("BSP.CreateBatches", g_core->Milliseconds);
 	deleteBatches();
 	numBatchSurfIndexes = 0;
 	numWorldSurfs = models[0].numSurfs;
@@ -228,6 +230,7 @@ void rBspTree_c::deleteBatches() {
 	batches.clear();
 }
 void rBspTree_c::calcTangentVectors() {
+	QIO_PROFILE_SCOPE("BSP.CalcTangentVectors", g_core->Milliseconds);
 	this->verts.nullTBN();
 	for(u32 i = 0; i < surfs.size(); i++) {
 		bspSurf_s &sf = surfs[i];
@@ -238,12 +241,14 @@ void rBspTree_c::calcTangentVectors() {
 	this->verts.normalizeTBN();
 }
 void rBspTree_c::createVBOandIBOs() {
+	QIO_PROFILE_SCOPE("BSP.UploadVertexIndexBuffers", g_core->Milliseconds);
 	verts.uploadToGPU();
 	for(u32 i = 0; i < batches.size(); i++) {
 		batches[i]->indices.uploadToGPU();
 	}
 }
 void rBspTree_c::createRenderModelsForBSPInlineModels() {
+	QIO_PROFILE_SCOPE("BSP.CreateInlineModels", g_core->Milliseconds);
 	for(u32 i = 1; i < models.size(); i++) {
 		str modName = va("*%i",i);
 		model_c *m = RF_AllocModel(modName);
@@ -254,6 +259,7 @@ void rBspTree_c::createRenderModelsForBSPInlineModels() {
 // Quake3, RTCW, ET, FAKK, MoH lightmap size = 128
 // Call Of Duty lightmap size = 512
 bool rBspTree_c::loadLightmaps(u32 lumpNum, u32 lightmapSize) {
+	QIO_PROFILE_SCOPE("BSP.LoadEmbeddedLightmaps", g_core->Milliseconds);
 	// NOTE: default lightmap size is 128
 	const lump_s &l = h->getLumps()[lumpNum];
 	if(l.fileLen % (lightmapSize*lightmapSize*3)) {
@@ -299,6 +305,7 @@ bool rBspTree_c::loadExternalLightmaps2(const char *path) {
 }
 // V: this is used for QioMap lightmaps
 bool rBspTree_c::loadExternalLightmaps(const char *path) {
+	QIO_PROFILE_SCOPE("BSP.LoadExternalLightmaps", g_core->Milliseconds);
 	str fixedPath = path;
 	fixedPath.stripExtension();
 	fixedPath.appendChar('/');
@@ -629,6 +636,7 @@ bool rBspTree_c::loadVerts(u32 lumpVerts) {
 	return false; // no error
 }
 bool rBspTree_c::loadSurfs(u32 lumpSurfs, u32 sizeofSurf, u32 lumpIndexes, u32 lumpVerts, u32 lumpMats, u32 sizeofMat) {
+	QIO_PROFILE_SCOPE("BSP.LoadSurfacesAndMaterials", g_core->Milliseconds);
 	const lump_s &sl = h->getLumps()[lumpSurfs];
 	if(sl.fileLen % sizeofSurf) {
 		g_core->RedWarning("rBspTree_c::loadSurfs: invalid surfs lump size\n");
@@ -1613,6 +1621,7 @@ bool rBspTree_c::loadVisibility(u32 visLump) {
 	return false; // no error
 }
 bool rBspTree_c::loadQ3LightGrid(u32 lightGridLump) {
+	QIO_PROFILE_SCOPE("BSP.LoadLightGrid", g_core->Milliseconds);
 	const lump_s &gridLump = h->getLumps()[lightGridLump];
 	if(gridLump.fileLen == 0) {
 		// map was compiled without grid lighting
@@ -1778,14 +1787,18 @@ bool rBspTree_c::loadSEGameLumps() {
 	return false;
 }
 bool rBspTree_c::load(const char *fname) {
+	QIO_PROFILE_SCOPE("BSP.Load", g_core->Milliseconds);
 	fileData = 0;
-	u32 fileLen = g_vfs->FS_ReadFile(fname,(void**)&fileData);
+	u32 fileLen;
+	QIO_PROFILE_CALL("BSP.ReadFile", g_core->Milliseconds, fileLen = g_vfs->FS_ReadFile(fname,(void**)&fileData));
 	if(fileData == 0) {
 		g_core->RedWarning("rBspTree_c::load: cannot open %s\n",fname);
 		return true;
 	}
 	entDefsList_c ents;
-	if(ents.load(fname)==false && ents.size()) {
+	bool entityLoadFailed;
+	QIO_PROFILE_CALL("BSP.LoadEntityDefinitions", g_core->Milliseconds, entityLoadFailed = ents.load(fname));
+	if(entityLoadFailed==false && ents.size()) {
 		const entDef_c *w = ents[0];
 		const char *gs = w->getKeyValue("gridsize");
 		if(gs) {

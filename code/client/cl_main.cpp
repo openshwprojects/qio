@@ -22,6 +22,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // cl_main.c  -- client main loop
 
 #include "client.h"
+#include <shared/startupProfile.h>
 #include <api/iFaceMgrAPI.h>
 #include <api/clientAPI.h>
 #include <api/rAPI.h>
@@ -2801,6 +2802,11 @@ void CL_Frame ( int msec ) {
 
 	// update the screen
 	SCR_UpdateScreen();
+	static bool profileFirstActiveFrame = false;
+	if (!profileFirstActiveFrame && clc.state == CA_ACTIVE && QioProfileEnabled()) {
+		QioProfileMark("first_active_frame", Sys_Milliseconds);
+		profileFirstActiveFrame = true;
+	}
 
 	// update audio
 	//S_Update();
@@ -2833,6 +2839,7 @@ This is the only place that any of these functions are called from
 ============================
 */
 void CL_StartHunkUsers( bool rendererOnly ) {
+	QIO_PROFILE_SCOPE("CL_StartHunkUsers", Sys_Milliseconds);
 	if (!com_cl_running) {
 		return;
 	}
@@ -4162,4 +4169,3 @@ CL_ShowIP_f
 void CL_ShowIP_f(void) {
 	Sys_ShowIP();
 }
-

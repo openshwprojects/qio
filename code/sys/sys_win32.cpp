@@ -23,6 +23,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #ifdef _WIN32
 
 #include "../common/common.h"
+#include <shared/startupProfile.h>
 #include "sys_local.h"
 #include "sys_win32.h"
 #include <shared/infoString.h>
@@ -836,6 +837,7 @@ WinMain
 WinVars_t g_WinV;
 
 int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow) {
+	QioProfileMark("main_enter", Sys_Milliseconds);
 	char	cwd[MAX_OSPATH];
 	s32		startTime, endTime, i, totalMsec = 0, countMsec = 0;
 	char	commandLine[MAX_STRING_CHARS] = { 0 };
@@ -885,7 +887,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 		Com_Shutdown();
 		return 0;
 	}
-	NET_Init();
+	QIO_PROFILE_CALL("boot.NET_Init", Sys_Milliseconds, NET_Init());
 
 #ifndef DEDICATED
 	if(com_dedicated->integer != 2)

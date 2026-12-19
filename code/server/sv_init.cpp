@@ -28,6 +28,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <api/loadingScreenMgrAPI.h>
 #include <protocol/snapFlags.h>
 #include <protocol/configStrings.h>
+#include <shared/startupProfile.h>
 
 static svAPI_s g_staticSVApi;
 svAPI_s *g_server = 0;
@@ -483,6 +484,7 @@ This is NOT called for map_restart
 ================
 */
 void SV_SpawnServer( char *server, bool killBots ) {
+	QIO_PROFILE_SCOPE("SV_SpawnServer", Sys_Milliseconds);
 	int			i;
 //	int			checksum;
 	bool	isBot;
@@ -497,22 +499,22 @@ void SV_SpawnServer( char *server, bool killBots ) {
 
 	// if not running a dedicated server CL_MapLoading will connect the client to the server
 	// also print some status stuff
-	CL_MapLoading();
+	QIO_PROFILE_CALL("SV_MapLoading", Sys_Milliseconds, CL_MapLoading());
 	// update new loading screen
 	if(g_loadingScreen) {
 		g_loadingScreen->addLoadingString("SV_SpawnServer: %s\n",server);
 	}
 
 	// make sure all the client stuff is unloaded
-	CL_ShutdownAll(false);
+	QIO_PROFILE_CALL("SV_CL_ShutdownAll", Sys_Milliseconds, CL_ShutdownAll(false));
 
 	// clear the whole hunk because we're (re)loading the server
-	Hunk_Clear();
+	QIO_PROFILE_CALL("SV_Hunk_Clear", Sys_Milliseconds, Hunk_Clear());
 
 #ifndef DEDICATED
 	if(com_dedicated->integer != 2) {
 		// Restart renderer
-		CL_StartHunkUsers( true );
+		QIO_PROFILE_CALL("SV_RestartRenderer", Sys_Milliseconds, CL_StartHunkUsers(true));
 	}
 #endif
 
@@ -567,7 +569,7 @@ void SV_SpawnServer( char *server, bool killBots ) {
 
 	// load map visibility data used to cull entities unreachable by player on the serverside
 	// This saves a lot of bandwith on large indoor maps compiled with PVS
-	SV_LoadMapVis( va("maps/%s.bsp", server) );
+	QIO_PROFILE_CALL("SV_LoadMapVis", Sys_Milliseconds, SV_LoadMapVis(va("maps/%s.bsp", server)));
 	//CM_LoadMap( va("maps/%s.bsp", server), false, &checksum );
 
 	// set serverinfo visible name
@@ -590,7 +592,7 @@ void SV_SpawnServer( char *server, bool killBots ) {
 	sv.state = SS_LOADING;
 
 	// load and spawn all other entities
-	SV_InitGameProgs();
+	QIO_PROFILE_CALL("SV_InitGameProgs", Sys_Milliseconds, SV_InitGameProgs());
 
 	// don't allow a map_restart if game is modified
 	sv_gametype->modified = false;

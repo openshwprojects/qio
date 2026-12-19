@@ -44,6 +44,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "../client/client.h"
 #include "../sys/sys_local.h"
 #include <api/coreAPI.h>
+#include <shared/startupProfile.h>
 #include <api/cvarAPI.h>
 #include <api/inputSystemAPI.h>
 #include "sdl_icon.h"
@@ -642,6 +643,7 @@ of OpenGL
 */
 void GLimp_Init()
 {
+	QIO_PROFILE_SCOPE("GLimp_Init", g_core->Milliseconds);
 	g_core->Print("GLimp_Init\n");
 
 	r_sdlDriver = g_cvars->Cvar_Get( "r_sdlDriver", "", CVAR_ROM );

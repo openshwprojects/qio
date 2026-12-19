@@ -24,6 +24,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 // img_devil.cpp - loading images trough DEVIL library
 #include "img_local.h"
 #include <shared/str.h>
+#include <shared/startupProfile.h>
 #include <api/coreAPI.h>
 #include <api/vfsAPI.h>
 
@@ -372,6 +373,14 @@ const char *IMG_LoadImageInternal( const char *fname, byte **imageData, u32 *wid
 
 	if(fname == 0 || fname[0] == 0)
 		return 0;
+	str profileLoadName, profileReadName;
+	if(QioProfileEnabled()) {
+		profileLoadName = "Image.Load ";
+		profileLoadName.append(fname);
+		profileReadName = "Image.FindRead ";
+		profileReadName.append(fname);
+	}
+	QIO_PROFILE_SCOPE(profileLoadName.c_str(), g_core->Milliseconds);
 
 	// for MoHAA .urc
 	if(!stricmp(fname,"$whiteimage")) {
@@ -397,20 +406,31 @@ const char *IMG_LoadImageInternal( const char *fname, byte **imageData, u32 *wid
 
 	byte *buf = 0;
 	u32 len;
-	len = g_vfs->FS_ReadFile(s,(void**)&buf);
-	if(buf == 0) {
-		for(u32 i = 0; i < img_numSupportedImageTypes; i++) {
-			imgType_s *t = &img_types[i];
-			s.setExtension(t->ext);
-			len = g_vfs->FS_ReadFile(s,(void**)&buf);
-			if(buf)
-				break;
+	{
+		// One span includes extension probing and the successful read/decompression.
+		QIO_PROFILE_SCOPE(profileReadName.c_str(), g_core->Milliseconds);
+		len = g_vfs->FS_ReadFile(s,(void**)&buf);
+		if(buf == 0) {
+			for(u32 i = 0; i < img_numSupportedImageTypes; i++) {
+				imgType_s *t = &img_types[i];
+				s.setExtension(t->ext);
+				len = g_vfs->FS_ReadFile(s,(void**)&buf);
+				if(buf)
+					break;
+			}
 		}
 	}
 	if(buf == 0)
 		return 0; // cannot open image file
 
 	ext = s.getExt();
+	str profileDecodeName;
+	if(QioProfileEnabled()) {
+		profileDecodeName = "Image.Decode ";
+		profileDecodeName.append(s.c_str());
+	}
+	// Includes format decoding, RGBA conversion/copy, and decoder cleanup.
+	QIO_PROFILE_SCOPE(profileDecodeName.c_str(), g_core->Milliseconds);
 
 	if(1 && !_stricmp(ext,"tga")) {
 		// devil tga loader swaps colors....

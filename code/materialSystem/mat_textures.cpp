@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <shared/str.h>
 #include <shared/hashTableTemplate.h>
 #include <shared/textureWrapMode.h>
+#include <shared/startupProfile.h>
 
 class textureIMPL_c : public textureAPI_i {
 	str name;
@@ -121,6 +122,7 @@ static textureIMPL_c *mat_defaultTexture = 0;
 
 class textureAPI_i *MAT_GetDefaultTexture() {
 	if(mat_defaultTexture == 0) {
+		QIO_PROFILE_SCOPE("Texture.Create default", g_core->Milliseconds);
 		g_core->Print("Magic sizeof(textureIMPL_c) number: %i\n",sizeof(textureIMPL_c));
 		mat_defaultTexture = new textureIMPL_c;
 		mat_defaultTexture->setName("default");
@@ -133,7 +135,8 @@ class textureAPI_i *MAT_GetDefaultTexture() {
 		} else {
 			g_img->getDefaultImage(&data,&w,&h);
 		}
-		rb->uploadTextureRGBA(mat_defaultTexture,data,w,h);
+		QIO_PROFILE_CALL("Texture.Upload default", g_core->Milliseconds,
+			rb->uploadTextureRGBA(mat_defaultTexture,data,w,h));
 		// we must not free the *default* texture data
 	}
 	return mat_defaultTexture;
@@ -163,6 +166,14 @@ class textureAPI_i *MAT_RegisterTexture(const char *texString, enum textureWrapM
 	if(g_img == 0) {
 		return MAT_GetDefaultTexture();
 	}
+	str profileMissName, profileUploadName;
+	if(QioProfileEnabled()) {
+		profileMissName = "Texture.Miss ";
+		profileMissName.append(texString);
+		profileUploadName = "Texture.Upload ";
+		profileUploadName.append(texString);
+	}
+	QIO_PROFILE_SCOPE(profileMissName.c_str(), g_core->Milliseconds);
 	byte *data = 0;
 	u32 w, h;
 	const char *fixedPath = g_img->loadImage(texString,&data,&w,&h);
@@ -173,7 +184,8 @@ class textureAPI_i *MAT_RegisterTexture(const char *texString, enum textureWrapM
 	ret = new textureIMPL_c;
 	ret->setName(fixedPath);
 	ret->setWrapMode(wrapMode);
-	rb->uploadTextureRGBA(ret,data,w,h);
+	QIO_PROFILE_CALL(profileUploadName.c_str(), g_core->Milliseconds,
+		rb->uploadTextureRGBA(ret,data,w,h));
 	g_img->freeImageData(data);
 	if(mat_textures.addObject(ret)) {
 		g_core->Print("Warning: %s added more than once.\n",texString);
@@ -186,6 +198,14 @@ class textureAPI_i *MAT_CreateTexture(const char *texName, const byte *picData, 
 	if(ret) {
 		return ret;
 	}
+	str profileCreateName, profileUploadName;
+	if(QioProfileEnabled()) {
+		profileCreateName = "Texture.Create ";
+		profileCreateName.append(texName);
+		profileUploadName = "Texture.Upload ";
+		profileUploadName.append(texName);
+	}
+	QIO_PROFILE_SCOPE(profileCreateName.c_str(), g_core->Milliseconds);
 	arraySTD_c<byte> b;
 	if(picData == 0) {
 		bpp = 4;
@@ -212,7 +232,8 @@ class textureAPI_i *MAT_CreateTexture(const char *texName, const byte *picData, 
 	ret->setName(texName);
 	ret->setWrapMode(TWM_REPEAT);
 	if(bpp == 4) {
-		rb->uploadTextureRGBA(ret,picData,w,h);
+		QIO_PROFILE_CALL(profileUploadName.c_str(), g_core->Milliseconds,
+			rb->uploadTextureRGBA(ret,picData,w,h));
 	} else {
 		arraySTD_c<byte> fixed;
 		u32 numPixels = w * h;
@@ -230,7 +251,8 @@ class textureAPI_i *MAT_CreateTexture(const char *texName, const byte *picData, 
 			o++; 
 			in++;
 		}
-		rb->uploadTextureRGBA(ret,fixed.getArray(),w,h);
+		QIO_PROFILE_CALL(profileUploadName.c_str(), g_core->Milliseconds,
+			rb->uploadTextureRGBA(ret,fixed.getArray(),w,h));
 	}
 	if(mat_textures.addObject(ret)) {
 		g_core->Print("Warning: %s added more than once.\n",texName);

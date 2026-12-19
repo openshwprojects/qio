@@ -35,6 +35,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <shared/autoCvar.h>
 #include <shared/autoCmd.h>
 #include <shared/infoString.h>
+#include <shared/startupProfile.h>
 #include <stdarg.h>
 
 cg_t				cg;
@@ -135,6 +136,7 @@ Will perform callbacks to make the loading info screen update.
 =================
 */
 void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
+	QIO_PROFILE_SCOPE("CG_Init", g_core->Milliseconds);
 	const char	*s;
 
 	// clear everything
@@ -190,7 +192,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 		g_loadingScreen->addLoadingString("CG_Init: loading world map \"%s\"...",cgs.mapname);
 	}
 	// load world map first so inline models are present when requested
-	rf->loadWorldMap( cgs.mapname );
+	QIO_PROFILE_CALL("CG_LoadWorldMap", g_core->Milliseconds, rf->loadWorldMap(cgs.mapname));
 
 	if(g_loadingScreen) { // update loading screen (if its present)
 		g_loadingScreen->addLoadingString("done.\n");
@@ -200,11 +202,14 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 		g_loadingScreen->addLoadingString("CG_Init: registering render models...");
 	}
 	u32 c_renderModelsLoaded = 0;
-	for(u32 i = 0; i < MAX_MODELS; i++) {
-		const char *str = CG_ConfigString(CS_MODELS+i);
-		if(str && str[0]) {
-			cgs.gameModels[i] = rf->registerModel(str);
-			c_renderModelsLoaded++;
+	{
+		QIO_PROFILE_SCOPE("CG_RegisterModels", g_core->Milliseconds);
+		for(u32 i = 0; i < MAX_MODELS; i++) {
+			const char *str = CG_ConfigString(CS_MODELS+i);
+			if(str && str[0]) {
+				cgs.gameModels[i] = rf->registerModel(str);
+				c_renderModelsLoaded++;
+			}
 		}
 	}
 	if(g_loadingScreen) { // update loading screen (if its present)
@@ -212,11 +217,14 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 		g_loadingScreen->addLoadingString("CG_Init: registering skins...");
 	}
 	u32 c_renderSkinsLoaded = 0;
-	for(u32 i = 0; i < MAX_SKINS; i++) {
-		const char *str = CG_ConfigString(CS_SKINS+i);
-		if(str && str[0]) {
-			//cgs.gameSkins[i] = rf->registerSkin(str);
-			c_renderSkinsLoaded++;
+	{
+		QIO_PROFILE_SCOPE("CG_RegisterSkins", g_core->Milliseconds);
+		for(u32 i = 0; i < MAX_SKINS; i++) {
+			const char *str = CG_ConfigString(CS_SKINS+i);
+			if(str && str[0]) {
+				//cgs.gameSkins[i] = rf->registerSkin(str);
+				c_renderSkinsLoaded++;
+			}
 		}
 	}
 	if(g_loadingScreen) { // update loading screen (if its present)
@@ -224,11 +232,14 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 		g_loadingScreen->addLoadingString("CG_Init: registering animations...");
 	}
 	u32 c_animationsLoaded = 0;
-	for(u32 i = 0; i < MAX_ANIMATIONS; i++) {
-		const char *str = CG_ConfigString(CS_ANIMATIONS+i);
-		if(str && str[0]) {
-			cgs.gameAnims[i] = rf->registerAnimation_getAPI(str);
-			c_animationsLoaded++;
+	{
+		QIO_PROFILE_SCOPE("CG_RegisterAnimations", g_core->Milliseconds);
+		for(u32 i = 0; i < MAX_ANIMATIONS; i++) {
+			const char *str = CG_ConfigString(CS_ANIMATIONS+i);
+			if(str && str[0]) {
+				cgs.gameAnims[i] = rf->registerAnimation_getAPI(str);
+				c_animationsLoaded++;
+			}
 		}
 	}
 	if(g_loadingScreen) { // update loading screen (if its present)
@@ -236,11 +247,14 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 		g_loadingScreen->addLoadingString("CG_Init: registering articulated figures decls...");
 	}
 	u32 c_afsLoaded = 0;
-	for(u32 i = 0; i < MAX_RAGDOLLDEFS; i++) {
-		const char *str = CG_ConfigString(CS_RAGDOLLDEFSS+i);
-		if(str && str[0]) {
-			cgs.gameAFs[i] = g_declMgr->registerAFDecl(str);
-			c_afsLoaded++;
+	{
+		QIO_PROFILE_SCOPE("CG_RegisterAFs", g_core->Milliseconds);
+		for(u32 i = 0; i < MAX_RAGDOLLDEFS; i++) {
+			const char *str = CG_ConfigString(CS_RAGDOLLDEFSS+i);
+			if(str && str[0]) {
+				cgs.gameAFs[i] = g_declMgr->registerAFDecl(str);
+				c_afsLoaded++;
+			}
 		}
 	}
 	if(g_loadingScreen) { // update loading screen (if its present)
@@ -248,11 +262,14 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 		g_loadingScreen->addLoadingString("CG_Init: registering collision models...");
 	}
 	u32 c_collisionModelsLoaded = 0;
-	for(u32 i = 0; i < MAX_MODELS; i++) {
-		const char *str = CG_ConfigString(CS_COLLMODELS+i);
-		if(str && str[0]) {
-			cgs.gameCollModels[i] = cm->registerModel(str);
-			c_collisionModelsLoaded++;
+	{
+		QIO_PROFILE_SCOPE("CG_RegisterCollisionModels", g_core->Milliseconds);
+		for(u32 i = 0; i < MAX_MODELS; i++) {
+			const char *str = CG_ConfigString(CS_COLLMODELS+i);
+			if(str && str[0]) {
+				cgs.gameCollModels[i] = cm->registerModel(str);
+				c_collisionModelsLoaded++;
+			}
 		}
 	}
 	if(g_loadingScreen) { // update loading screen (if its present)
@@ -260,11 +277,14 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 		g_loadingScreen->addLoadingString("CG_Init: registering materials...");
 	}
 	u32 c_renderMaterialsLoaded = 0;
-	for(u32 i = 0; i < MAX_MATERIALS; i++) {
-		const char *str = CG_ConfigString(CS_MATERIALS+i);
-		if(str && str[0]) {
-			cgs.gameMaterials[i] = rf->registerMaterial(str);
-			c_renderMaterialsLoaded++;
+	{
+		QIO_PROFILE_SCOPE("CG_RegisterMaterials", g_core->Milliseconds);
+		for(u32 i = 0; i < MAX_MATERIALS; i++) {
+			const char *str = CG_ConfigString(CS_MATERIALS+i);
+			if(str && str[0]) {
+				cgs.gameMaterials[i] = rf->registerMaterial(str);
+				c_renderMaterialsLoaded++;
+			}
 		}
 	}
 	if(g_loadingScreen) { // update loading screen (if its present)
@@ -272,11 +292,14 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 		g_loadingScreen->addLoadingString("CG_Init: registering sounds...");
 	}
 	u32 c_soundsLoaded = 0;
-	for(u32 i = 0; i < MAX_SOUNDS; i++) {
-		const char *str = CG_ConfigString(CS_SOUNDS+i);
-		if(str && str[0]) {
+	{
+		QIO_PROFILE_SCOPE("CG_RegisterSounds", g_core->Milliseconds);
+		for(u32 i = 0; i < MAX_SOUNDS; i++) {
+			const char *str = CG_ConfigString(CS_SOUNDS+i);
+			if(str && str[0]) {
 //			cgs.gameSounds[i] = 0;//snd->registerSound(str);
-			c_soundsLoaded++;
+				c_soundsLoaded++;
+			}
 		}
 	}
 	if(g_loadingScreen) { // update loading screen (if its present)
@@ -305,5 +328,3 @@ void CG_Shutdown() {
 	// unlink autoCmds
 	AUTOCMD_UnregisterAutoConsoleCommands();
 }
-
-

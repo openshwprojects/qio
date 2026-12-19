@@ -26,6 +26,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "mat_local.h"
 #include "mat_impl.h"
 #include <api/coreAPI.h>
+#include <shared/startupProfile.h>
 #include <api/vfsAPI.h>
 #include <api/rbAPI.h>
 #include <api/imgAPI.h>
@@ -282,9 +283,10 @@ void MAT_ScanForFiles(const char *path, const char *ext) {
 	g_vfs->FS_FreeFileList(fnames);
 }
 void MAT_ScanForMaterialFiles() {
+	QIO_PROFILE_SCOPE("Materials.ScanFiles", g_core->Milliseconds);
 	g_core->Print("Magic sizeof(mtrIMPL_c) number: %i\n",sizeof(mtrIMPL_c));
-	MAT_ScanForFiles("scripts/",".shader");
-	MAT_ScanForFiles("materials/",".mtr");
+	QIO_PROFILE_CALL("Materials.ScanShaders", g_core->Milliseconds, MAT_ScanForFiles("scripts/",".shader"));
+	QIO_PROFILE_CALL("Materials.ScanMtr", g_core->Milliseconds, MAT_ScanForFiles("materials/",".mtr"));
 }
 void MAT_LoadMaterial(class mtrIMPL_c *mat, const char *alternateText = 0) {
 	if(mat == 0) {

@@ -32,6 +32,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include "classes/VehicleCar.h"
 #include <shared/colorTable.h>
 #include <shared/infoString.h>
+#include <shared/startupProfile.h>
 #include <api/cvarAPI.h>
 
 // g_client.c -- client functions that don't happen every frame
@@ -123,6 +124,7 @@ and on transition between teams, but doesn't happen on respawns
 ============
 */
 void ClientBegin( int clientNum ) {
+	QIO_PROFILE_SCOPE("G_ClientBegin", g_core->Milliseconds);
 	edict_s	*ent;
 
 	ent = g_entities + clientNum;
@@ -157,6 +159,7 @@ Initializes all non-persistant parts of playerState
 ============
 */
 void ClientSpawn(edict_s *ent) {
+	QIO_PROFILE_SCOPE("G_ClientSpawn", g_core->Milliseconds);
 	int		index;
 
 	index = ent - g_entities;
@@ -855,5 +858,4 @@ void ClientEndFrame( edict_s *ent ) {
 	// now playerState_s inherts from entityState
 	//BG_PlayerStateToEntityState( &pl->ps, &ent->s, true );
 }
-
 

@@ -28,6 +28,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/vfsAPI.h>
 #include <api/cvarAPI.h>
 #include <api/coreAPI.h>
+#include <shared/startupProfile.h>
 #include <api/rAPI.h>
 #include <api/rbAPI.h>
 #include <api/imgAPI.h>
@@ -40,6 +41,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 class msIMPL_c : public materialSystemAPI_i {
 public:
 	virtual void initMaterialsSystem() {
+		QIO_PROFILE_SCOPE("Materials.Init", g_core->Milliseconds);
 		AUTOCVAR_RegisterAutoCvars();
 		AUTOCMD_RegisterAutoConsoleCommands();
 		MAT_ScanForMaterialFiles();

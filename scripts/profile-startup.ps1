@@ -1,0 +1,183 @@
+<#
+.SYNOPSIS
+Measure fresh-process startup of 20kdm2 with the current Qio runtime settings.
+.DESCRIPTION
+Starts three visible, sequential game processes by default. Each run has its own
+home directory and console log under build/profiles. Qio reads the existing
+game/baseqio/qioconfig.cfg; this Windows engine does not search fs_homepath for
+input files. A copy of the input config is saved with the measurement metadata.
+The original configuration and previous measurements are never overwritten.
+
+An instrumented build writes trace.tsv when QIO_STARTUP_PROFILE is set. The
+first_active_frame trace marker is the startup endpoint; process elapsed time
+also includes 30 command-buffer waits after activation and normal shutdown.
+NoTrace disables instrumentation for comparison while retaining the same settings.
+This measures fresh processes, not a deliberately cold operating-system file cache.
+Developer logging is disabled by default; the buffered logfile records readiness.
+Use -Developer 1 -Logfile 2 to reproduce the earlier diagnostic launch settings.
+.EXAMPLE
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1
+.EXAMPLE
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1 -RunCount 3 -Label baseline -NoTrace
+.EXAMPLE
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1 -Label diagnostic -Developer 1 -Logfile 2
+.EXAMPLE
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1 -PrepareOnly
+#>
+[CmdletBinding()]
+param(
+    [ValidateRange(1, 100)]
+    [int]$RunCount = 3,
+    [ValidatePattern('^[a-zA-Z0-9_-]+$')]
+    [string]$Label = '20kdm2',
+    [ValidateRange(1, 600)]
+    [int]$TimeoutSeconds = 120,
+    [ValidateSet(0, 1)]
+    [int]$Developer = 0,
+    [ValidateSet(1, 2)]
+    [int]$Logfile = 1,
+    [switch]$NoTrace,
+    [switch]$PrepareOnly
+)
+
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Parent $PSScriptRoot
+$gameDirectory = Join-Path $repoRoot 'game'
+$executable = Join-Path $gameDirectory 'qio.exe'
+$configSource = Join-Path $gameDirectory 'baseqio\qioconfig.cfg'
+foreach ($requiredFile in @($executable, $configSource)) {
+    if (-not (Test-Path -LiteralPath $requiredFile -PathType Leaf)) {
+        throw "Required file missing: $requiredFile"
+    }
+}
+if ($repoRoot -match '["\r\n]') {
+    throw 'The repository path must not contain quotes or newlines.'
+}
+
+$batchName = '{0}-{1}-{2}' -f (Get-Date -Format 'yyyyMMdd-HHmmss-fff'), $Label, ([Guid]::NewGuid().ToString('N').Substring(0, 8))
+$batchDirectory = Join-Path $repoRoot ('build\profiles\' + $batchName)
+New-Item -ItemType Directory -Path $batchDirectory | Out-Null
+$configSnapshot = Join-Path $batchDirectory 'qioconfig.input.cfg'
+Copy-Item -LiteralPath $configSource -Destination $configSnapshot
+$metadata = [ordered]@{
+    map = '20kdm2'
+    traceEnabled = -not $NoTrace.IsPresent
+    preparationOnly = $PrepareOnly.IsPresent
+    runCount = $RunCount
+    timeoutSeconds = $TimeoutSeconds
+    developer = $Developer
+    logfile = $Logfile
+    configurationSource = $configSource
+    configurationSha256 = (Get-FileHash -LiteralPath $configSnapshot -Algorithm SHA256).Hash
+    executable = $executable
+    executableSha256 = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash
+    executableLastWriteUtc = (Get-Item -LiteralPath $executable).LastWriteTimeUtc.ToString('o')
+    endpoint = 'first_active_frame in trace.tsv; processElapsedMs includes post-activation waits and shutdown'
+    cachePolicy = 'fresh process; operating-system file cache is not cleared'
+}
+$metadata | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $batchDirectory 'metadata.json') -Encoding UTF8
+$results = New-Object System.Collections.Generic.List[object]
+Write-Host "Profile output: $batchDirectory"
+
+for ($runIndex = 1; $runIndex -le $RunCount; $runIndex++) {
+    $runDirectory = Join-Path $batchDirectory ('run-{0:d2}' -f $runIndex)
+    $homeDirectory = Join-Path $runDirectory 'home'
+    $homeGameDirectory = Join-Path $homeDirectory 'baseqio'
+    New-Item -ItemType Directory -Path $homeGameDirectory | Out-Null
+    $traceFile = Join-Path $runDirectory 'trace.tsv'
+    $consoleLog = Join-Path $homeGameDirectory 'qconsole.log'
+
+    $startInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $startInfo.FileName = $executable
+    $startInfo.WorkingDirectory = $gameDirectory
+    $startInfo.UseShellExecute = $false
+    $startInfo.CreateNoWindow = $false
+    $startInfo.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Normal
+    # Cbuf_Execute accepts the final command without a trailing newline.
+    $startInfo.Arguments = '+set fs_homepath "{0}" +set r_fullscreen 0 +set r_mode 6 +set r_backEnd GL +set com_hunkMegs 256 +set logfile {1} +set developer {2} +set net_ip 127.0.0.1 +set activeAction "echo QIO_PROFILE_READY; wait 30; quit" +devmap 20kdm2' -f $homeDirectory.Replace('\', '/'), $Logfile, $Developer
+    if ($NoTrace) {
+        $startInfo.EnvironmentVariables.Remove('QIO_STARTUP_PROFILE')
+    } else {
+        $startInfo.EnvironmentVariables['QIO_STARTUP_PROFILE'] = $traceFile
+    }
+    $startInfo.Arguments | Set-Content -LiteralPath (Join-Path $runDirectory 'arguments.txt') -Encoding UTF8
+    if ($PrepareOnly) { continue }
+    $process = New-Object System.Diagnostics.Process
+    $process.StartInfo = $startInfo
+    $startedAtUtc = [DateTime]::UtcNow
+    $timer = [System.Diagnostics.Stopwatch]::StartNew()
+    $timedOut = $false
+    $processId = $null
+    $exitCode = $null
+    $processCpuMs = $null
+    $launchError = $null
+    try {
+        Write-Host ('Starting run {0}/{1}...' -f $runIndex, $RunCount)
+        if (-not $process.Start()) { throw 'Qio process did not start.' }
+        $processId = $process.Id
+        if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
+            $timedOut = $true
+            # Only terminate this exact process instance; leave other game sessions alone.
+            if (-not $process.HasExited) { $process.Kill() }
+            $process.WaitForExit()
+        }
+        $exitCode = $process.ExitCode
+        $processCpuMs = [Math]::Round($process.TotalProcessorTime.TotalMilliseconds, 3)
+    } catch {
+        $launchError = $_.Exception.Message
+        if ($processId -and -not $process.HasExited) {
+            $process.Kill()
+            $process.WaitForExit()
+        }
+    } finally {
+        $timer.Stop()
+        $process.Dispose()
+    }
+
+    $ready = $false
+    if (Test-Path -LiteralPath $consoleLog -PathType Leaf) {
+        $ready = [bool](Select-String -LiteralPath $consoleLog -Pattern '^QIO_PROFILE_READY\s*$' -Quiet)
+    }
+    $firstActiveFrameMs = $null
+    if (-not $NoTrace -and (Test-Path -LiteralPath $traceFile -PathType Leaf)) {
+        foreach ($traceLine in [IO.File]::ReadLines($traceFile)) {
+            $fields = $traceLine.Split([char]9)
+            if ($fields.Count -ge 4 -and $fields[3] -eq 'first_active_frame') {
+                $firstActiveFrameMs = [double]::Parse($fields[1], [Globalization.CultureInfo]::InvariantCulture)
+                break
+            }
+        }
+    }
+    $result = [pscustomobject][ordered]@{
+        run = $runIndex
+        startedAtUtc = $startedAtUtc.ToString('o')
+        processId = $processId
+        exitCode = $exitCode
+        timedOut = $timedOut
+        readyInConsoleLog = $ready
+        firstActiveFrameMs = $firstActiveFrameMs
+        processElapsedMs = [Math]::Round($timer.Elapsed.TotalMilliseconds, 3)
+        processCpuMs = $processCpuMs
+        launchError = $launchError
+        traceEnabled = -not $NoTrace.IsPresent
+        runDirectory = $runDirectory
+        consoleLog = $consoleLog
+        traceFile = $(if ($NoTrace) { $null } else { $traceFile })
+    }
+    $results.Add($result)
+    $result | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runDirectory 'result.json') -Encoding UTF8
+    $results | Export-Csv -LiteralPath (Join-Path $batchDirectory 'summary.csv') -NoTypeInformation -Encoding UTF8
+    $results.ToArray() | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $batchDirectory 'summary.json') -Encoding UTF8
+    Write-Host ('Run {0}: ready={1}, first frame={2} ms, process={3} ms, exit={4}, timeout={5}' -f $runIndex, $ready, $firstActiveFrameMs, $result.processElapsedMs, $exitCode, $timedOut)
+    if ($launchError) { Write-Warning $launchError }
+}
+
+if ($PrepareOnly) {
+    Write-Host "Prepared $RunCount runs without launching Qio: $batchDirectory"
+    return
+}
+$results | Format-Table run, readyInConsoleLog, firstActiveFrameMs, processElapsedMs, exitCode, timedOut -AutoSize
+Write-Host "Saved measurements: $batchDirectory"
+if (@($results | Where-Object { $_.timedOut -or $_.launchError -or $_.exitCode -ne 0 -or -not $_.readyInConsoleLog -or ($_.traceEnabled -and $null -eq $_.firstActiveFrameMs) }).Count -gt 0) {
+    throw 'At least one startup run failed or did not reach the required startup markers. Inspect summary.csv and the per-run console logs.'
+}

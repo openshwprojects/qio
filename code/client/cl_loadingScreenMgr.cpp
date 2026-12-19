@@ -28,6 +28,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/iFaceMgrAPI.h>
 #include <api/loadingScreenMgrAPI.h>
 #include <api/rApi.h>
+#include <shared/startupProfile.h>
 
 class clLoadingScreenMgrIMPL_c : public loadingScreenMgrAPI_i {
 	str text;
@@ -61,7 +62,8 @@ class clLoadingScreenMgrIMPL_c : public loadingScreenMgrAPI_i {
 		SCR_UpdateScreen();
 		//printf("clLoadingScreenMgrIMPL_c::redraw() done.\n");
 	}
-	virtual void addLoadingString(const char *fmt, ...) {	
+	virtual void addLoadingString(const char *fmt, ...) {
+		QIO_PROFILE_SCOPE("LoadingScreen.Update", Sys_Milliseconds);
 		va_list	argptr;
 		char	msg[MAXPRINTMSG];
 

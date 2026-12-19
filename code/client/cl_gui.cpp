@@ -30,12 +30,14 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/guiAPI.h>
 
 #include <shared/str.h>
+#include <shared/startupProfile.h>
 
 static moduleAPI_i *cl_guiDLL = 0;
 guiAPI_i *gui;
 
 void CL_InitGUI() {
-	cl_guiDLL = g_moduleMgr->load("gui");
+	QIO_PROFILE_SCOPE("CL_InitGUI", Sys_Milliseconds);
+	QIO_PROFILE_CALL("CL_LoadGUIDLL", Sys_Milliseconds, cl_guiDLL = g_moduleMgr->load("gui"));
 	if ( !cl_guiDLL ) {
 		g_core->RedWarning("GUI module not present\n");
 		return;
@@ -43,6 +45,7 @@ void CL_InitGUI() {
 	g_iFaceMan->registerIFaceUser(&gui,GUI_API_IDENTSTR);
 }
 void CL_ShutdownGUI() {
+	QIO_PROFILE_SCOPE("CL_ShutdownGUI", Sys_Milliseconds);
 	if(cl_guiDLL == 0)
 		return;
 	gui->shutdownGUI();

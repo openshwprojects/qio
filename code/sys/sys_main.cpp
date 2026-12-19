@@ -48,6 +48,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #endif
 
 #include "../common/common.h"
+#include <shared/startupProfile.h>
 #include <shared/colorTable.h>
 #include <shared/infoString.h>
 
@@ -664,6 +665,7 @@ main
 */
 int main( int argc,  char **argv )
 {
+	QioProfileMark("main_enter", Sys_Milliseconds);
 	int   i;
 	char  commandLine[ MAX_STRING_CHARS ] = { 0 };
 
@@ -743,9 +745,9 @@ int main( int argc,  char **argv )
 		Com_Shutdown();
 		return 0;
 	}
-	NET_Init( );
+	QIO_PROFILE_CALL("boot.NET_Init", Sys_Milliseconds, NET_Init());
 
-	CON_Init( );
+	QIO_PROFILE_CALL("boot.CON_Init", Sys_Milliseconds, CON_Init());
 //test();
 #if 0
 	signal( SIGILL, Sys_SigHandler );

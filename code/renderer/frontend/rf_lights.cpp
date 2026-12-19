@@ -32,6 +32,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <shared/autoCvar.h>
 #include "rf_bsp.h"
 #include <api/coreAPI.h>
+#include <shared/startupProfile.h>
 #include <api/mtrAPI.h>
 
 static aCvar_c rf_skipLightInteractionsDrawCalls("rf_skipLightInteractionsDrawCalls","0");
@@ -902,6 +903,7 @@ void RFL_AssignLightOcclusionQueries() {
 	}
 }
 void RFL_RecalculateLightsInteractions() {
+	QIO_PROFILE_SCOPE("Renderer.RecalculateAllLightInteractions", g_core->Milliseconds);
 	for(u32 i = 0; i < rf_lights.size(); i++) {
 		rLightImpl_c *light = rf_lights[i];
 		light->recalcLightInteractions();

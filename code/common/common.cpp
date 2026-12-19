@@ -22,6 +22,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 // common.c -- misc functions used in client and server
 
 #include "common.h"
+#include <shared/startupProfile.h>
 #include <setjmp.h>
 #ifndef _WIN32
 #include <netinet/in.h>
@@ -180,6 +181,8 @@ void QDECL Com_Printf( const char *fmt, ... ) {
 	va_list		argptr;
 	char		msg[MAXPRINTMSG];
 	static bool opening_qconsole = false;
+	const bool profile = QioProfileEnabled();
+	const int profileStart = profile ? Sys_Milliseconds() : 0;
 
 	va_start (argptr,fmt);
 	Q_vsnprintf (msg, sizeof(msg), fmt, argptr);
@@ -194,15 +197,16 @@ void QDECL Com_Printf( const char *fmt, ... ) {
     // TTimo nooo .. that would defeat the purpose
 		//rd_flush(rd_buffer);			
 		//*rd_buffer = 0;
+		if (profile) QioProfileWrite("log", profileStart, Sys_Milliseconds() - profileStart, msg);
 		return;
 	}
 
 #ifndef DEDICATED
-	CL_ConsolePrint( msg );
+	QIO_PROFILE_CALL("Console.InGame", Sys_Milliseconds, CL_ConsolePrint(msg));
 #endif
 
 	// echo to dedicated console and early console
-	Sys_Print( msg );
+	QIO_PROFILE_CALL("Console.Win32", Sys_Milliseconds, Sys_Print(msg));
 
 	// logfile
 	if ( com_logfile && com_logfile->integer ) {
@@ -240,9 +244,10 @@ void QDECL Com_Printf( const char *fmt, ... ) {
 		}
 
 		if ( logfile && FS_Initialized()) {
-			FS_Write(msg, strlen(msg), logfile);
+			QIO_PROFILE_CALL("Console.Logfile", Sys_Milliseconds, FS_Write(msg, strlen(msg), logfile));
 		}
 	}
+	if (profile) QioProfileWrite("log", profileStart, Sys_Milliseconds() - profileStart, msg);
 }
 
 
@@ -1740,6 +1745,7 @@ Com_Init
 =================
 */
 void Com_Init( char *commandLine ) {
+	QIO_PROFILE_SCOPE("Com_Init", Sys_Milliseconds);
 	const char	*s;
 	int	qport;
 
@@ -1790,21 +1796,21 @@ void Com_Init( char *commandLine ) {
 	if(!com_basegame->string[0])
 		Cvar_ForceReset("com_basegame");
 
-	FS_InitFilesystem ();
+	QIO_PROFILE_CALL("boot.filesystem", Sys_Milliseconds, FS_InitFilesystem());
 
 	Com_InitJournaling();
 
-	Com_InitImageLib();
+	QIO_PROFILE_CALL("boot.imageLib", Sys_Milliseconds, Com_InitImageLib());
 
-	Com_InitCMDLL();
+	QIO_PROFILE_CALL("boot.collisionModule", Sys_Milliseconds, Com_InitCMDLL());
 
-	Com_InitModelLoaderDLL();
+	QIO_PROFILE_CALL("boot.modelLoaderModule", Sys_Milliseconds, Com_InitModelLoaderDLL());
 
-	Com_InitDeclManagerDLL();
+	QIO_PROFILE_CALL("boot.declManagerModule", Sys_Milliseconds, Com_InitDeclManagerDLL());
 
-	Com_InitTIKIDLL();
+	QIO_PROFILE_CALL("boot.tikiModule", Sys_Milliseconds, Com_InitTIKIDLL());
 
-	Com_InitRDDLL();
+	QIO_PROFILE_CALL("boot.rdModule", Sys_Milliseconds, Com_InitRDDLL());
 
 	// Add some commands here already so users can use them from config files
 	Cmd_AddCommand ("setenv", Com_Setenv_f);
@@ -1829,7 +1835,7 @@ void Com_Init( char *commandLine ) {
 	Cmd_SetCommandCompletionFunc( "jpg_convertToWebP_lossless", Cmd_CompleteJPGName );
 	Cmd_SetCommandCompletionFunc( "png_convertToWebP_lossless", Cmd_CompletePNGName );
 
-	Com_ExecuteCfg();
+	QIO_PROFILE_CALL("boot.executeConfig", Sys_Milliseconds, Com_ExecuteCfg());
 
 	// override anything from the config files with command line args
 	Com_StartupVariable( NULL );
@@ -1918,7 +1924,7 @@ void Com_Init( char *commandLine ) {
 
 		com_dedicated->modified = false;
 #ifndef DEDICATED
-		CL_Init();
+		QIO_PROFILE_CALL("boot.clientInit", Sys_Milliseconds, CL_Init());
 #if defined (_WIN32)
 		Sys_ShowConsole(com_viewlog->integer, false);
 #endif
@@ -1953,7 +1959,7 @@ void Com_Init( char *commandLine ) {
 	
 	if(com_bEditorMode == false) {
 		if(com_dedicated->integer != 2)
-			CL_StartHunkUsers( false );
+			QIO_PROFILE_CALL("boot.rendererAndUI", Sys_Milliseconds, CL_StartHunkUsers(false));
 	}
 
 	// make sure single player is off by default

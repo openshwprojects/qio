@@ -1,0 +1,15 @@
+/build/
+__pycache__/
+/misc/msvc/Debug*/
+/misc/msvc/Release*/
+/misc/msvc/*.ncb
+/misc/msvc/*.suo
+/misc/msvc/*.user
+/code/external/bullet-2.80-rev2531/lib/
+/code/external/bullet-2.80-rev2531/msvc/vs2008/obj/
+/game/system/*.exp
+/game/system/*.lib
+/game/system/*.pdb
+/game/qkey
+/game/baseqio/qconsole.log
+/game/baseqio/qiohistory.console
