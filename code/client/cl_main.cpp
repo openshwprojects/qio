@@ -1082,12 +1082,16 @@ void CL_NextDemo() {
 CL_ShutdownAll
 =====================
 */
+static bool cl_startupRendererReusable = false;
+
 void CL_ShutdownAll(bool shutdownRef, bool preserveUnusedRenderer)
 {
-	// The boot renderer has only UI resources. A first local map does not need
-	// to destroy and decode those resources again before any world was loaded.
+	// Reuse UI-only resources only for a map queued at process startup. Once
+	// frames have run, files may have changed while the user was at the menu.
 	const bool keepRenderer = preserveUnusedRenderer && !shutdownRef &&
-		cls.rendererStarted && !cls.cgameStarted && rf && !rf->getLoadedMapName()[0];
+		cls.framecount == 0 && cls.rendererStarted && !cls.cgameStarted &&
+		rf && !rf->getLoadedMapName()[0];
+	cl_startupRendererReusable = keepRenderer;
 	if(CL_VideoRecording())
 		CL_CloseAVI();
 
@@ -1888,10 +1892,11 @@ void CL_DownloadsComplete() {
 	// starting to load a map so we get out of full screen ui mode
 	Cvar_Set("r_uiFullScreen", "0");
 
-	// SV_SpawnServer already cleared the local client's old game and restarted
-	// its renderer/UI. Keep that fresh renderer when accepting its gamestate.
-	// Remote connections and an existing client game still require a full flush.
-	if(com_sv_running->integer && clc.serverAddress.type == NA_LOOPBACK &&
+	// Consume the initial command-line map's renderer reuse once. Later loads
+	// must flush after FS_Restart to refresh changed archives and loose assets.
+	const bool reuseStartupRenderer = cl_startupRendererReusable;
+	cl_startupRendererReusable = false;
+	if(reuseStartupRenderer && com_sv_running->integer && clc.serverAddress.type == NA_LOOPBACK &&
 		!cls.cgameStarted && cls.rendererStarted) {
 		CL_StartHunkUsers(false);
 	} else {

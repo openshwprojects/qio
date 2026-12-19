@@ -13,6 +13,7 @@ Measurements use `scripts/profile-startup.ps1`, `developer 0`, `logfile 1`, wind
 | Reuse initial local renderer | 10.402 s, lifecycle run | 1 | 1 | Initial map, second map and video restart all reached active play and exited cleanly |
 | Cache texture filename aliases | 11.746 s, 1 run | 1 | 1 | Eight flame images uploaded once each instead of four times each |
 | One-pass PK3 indexing, all six changes | 19.105 s median, 3 runs | 1 | 1 | All first-frame markers and clean exits verified |
+| Limit reuse to initial queued map | 9.608 s, lifecycle run | 1 | 1 | Immediate and delayed-menu lifecycle regressions passed |
 
 ## 1. Windows argument construction
 
@@ -40,7 +41,7 @@ Traces: `build/profiles/20261219-225744-424-fix03-gpu-control-92a6aba7` and `bui
 
 ## 4. Initial local renderer reuse
 
-Preserve the boot renderer during the first local server load only when it has no world and no active client game. When accepting the local server's gamestate, use the renderer already prepared by server startup instead of flushing it again. GUI initialization is independently idempotent because `Hunk_Clear` can unload the GUI while preserving this renderer. Existing worlds, remote connections, error flushes and video restart retain their teardown paths.
+Preserve the boot renderer for the initial queued local map when it has no world and no active client game. When accepting that server's gamestate, reuse it instead of flushing it again. GUI initialization is independently idempotent because `Hunk_Clear` can unload the GUI while preserving this renderer. The additional guard in section 7 limits this reuse to process startup; later loads, remote connections, error flushes and video restart retain their original teardown paths.
 
 Validation: Release build passed (18 projects, zero failures). `scripts/tests/test-startup-lifecycle.ps1` loaded 20kdm2, loaded it again, then ran `vid_restart`. All four readiness markers appeared exactly once in order, with two server starts, three renderer initializations and three client-game initializations across the whole test, followed by exit 0. Before the first active frame there was exactly one renderer/context and one console-material registration, versus three after the argument fix (four originally). Initial startup was 10.402 s, including 1.775 s for the console material and 2.157 s for GL initialization. The lifecycle run is functional validation, not a controlled timing comparison. Remote-server behavior was not exercised.
 
@@ -62,12 +63,20 @@ Validation: `scripts/tests/test-pk3-index.ps1` passed with production functions 
 
 Evidence: `build/tests/pk3-index/installed-comparison.txt`. Rechecking the original trace also corrected its archive-only count to 38 archives / 114 calls and a 0.854 s median.
 
+## 7. Preserve asset refresh after menu-time changes
+
+Review identified that an archive added while the engine is at the menu becomes visible at `FS_Restart`, after the server's renderer initialization. Reusing that renderer for a later load could retain old material definitions. Restrict reuse to `cls.framecount == 0`, and consume its eligibility once when the local gamestate arrives. Later loads retain the original post-restart flush, including refresh of both archive and loose assets. Initialization ordering is unchanged.
+
+Validation: Release build passed. The updated lifecycle test passed twice: immediate startup used four renderer initializations across the whole initial-map/reload/video-restart sequence; `-FromMenu` delayed the map by three frames and used six, confirming full refresh on both map loads. Both sequences reached all readiness markers exactly once in order and exited with code 0. Immediate first-frame time was 9.608 s; delayed first-frame time was 12.290 s. The first map in the immediate test still used exactly one renderer. These lifecycle runs are not part of the three-run timing batch below.
+
+Traces: `build/profiles/20261219-231407-947-lifecycle-7c9ef420` and `build/profiles/20261219-231444-747-lifecycle-menu-ac6a67e9`.
+
 ## Combined validation
 
 Release build passed: 18 projects succeeded, zero failed, four optional projects skipped. Three fresh-process runs with all six changes reached their first active frame at 17.204, 24.757 and 19.105 s and exited with code 0. This is slower in wall time than the original 15.372 s median, so **an overall startup-time improvement has not been demonstrated under these changing conditions**. Whole-process CPU time (including the fixed post-activation wait and shutdown) was 7.734, 8.484 and 8.891 s, compared with an original median of 15.188 s. That CPU measure is separate from startup elapsed time.
 
 Every run performed one server start and one renderer/context initialization, compared with two and four originally. Console backdrop layers were loaded once each instead of four times; the eight flame images were uploaded once each instead of four times. PK3 indexing made 76 archive calls (38 archives across two filesystem startups), with one directory traversal per call. Native console work was 0.378 s median, accounting for nested flushes.
 
-The remaining largest measured scopes were OpenGL initialization (7.089 s median, range 3.729–7.794), world registration (3.137 s), console-material registration (2.710 s), and player spawn (2.487 s). These inclusive values overlap with their children and must not be added to estimate startup time. The remaining backdrop cost is largely image loading/decoding; this work preserves the existing assets and dimensions.
+The remaining largest measured scopes were OpenGL initialization (7.089 s median, range 3.729–7.794), world registration (3.137 s), console-material registration (2.710 s), and player spawn (2.487 s). These inclusive values overlap with their children and must not be added to estimate startup time. This work preserves the existing backdrop assets and dimensions.
 
 Batch: `build/profiles/20261219-230706-374-optimized-final-fee2fd6d` (raw traces, logs, launch metadata and Chrome/Perfetto exports).

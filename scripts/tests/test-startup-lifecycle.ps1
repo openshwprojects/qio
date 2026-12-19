@@ -5,13 +5,17 @@ Verify local map loading, a second map load, and vid_restart in one Qio process.
 Requires a built runtime with startup instrumentation and desktop graphics access.
 Uses the profiling harness to load 20kdm2, load it again, restart video, and quit.
 Readiness markers must occur exactly once in order, and the trace must contain
-two server starts, three renderer initializations, and three cgame initializations.
-The first local load reuses the initial renderer; the second load and vid_restart
-must each rebuild it. Each phase waits five command-buffer frames after activation.
+two server starts and three cgame initializations. A direct startup map reuses the
+initial renderer: four renderer initializations total (boot, two for the second
+map around its filesystem restart, and vid_restart). FromMenu first runs menu
+frames, requiring the original full refresh on both map loads: six renderer
+initializations total. Each phase waits five command-buffer frames after activation.
 .EXAMPLE
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/test-startup-lifecycle.ps1
 .EXAMPLE
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/test-startup-lifecycle.ps1 -PrepareOnly
+.EXAMPLE
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/test-startup-lifecycle.ps1 -FromMenu
 .EXAMPLE
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/test-startup-lifecycle.ps1 -VerifyRunDirectory build/profiles/<batch>/run-01
 #>
@@ -23,7 +27,8 @@ param(
     [Parameter(ParameterSetName = 'Run')]
     [switch]$PrepareOnly,
     [Parameter(Mandatory = $true, ParameterSetName = 'Verify')]
-    [string]$VerifyRunDirectory
+    [string]$VerifyRunDirectory,
+    [switch]$FromMenu
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,6 +48,10 @@ if ($PSCmdlet.ParameterSetName -eq 'Verify') {
         ExtraStartupCommands = '+set qio_phase2 "echo QIO_SECOND_READY; wait 5; set activeAction vstr qio_phase3; vid_restart" +set qio_phase3 "echo QIO_THIRD_READY; wait 5; echo QIO_PROFILE_READY; quit"'
         PassThru = $true
         PrepareOnly = $PrepareOnly.IsPresent
+    }
+    if ($FromMenu) {
+        $profileParameters.Label = 'lifecycle-menu'
+        $profileParameters.ExtraStartupCommands = '+wait 3 ' + $profileParameters.ExtraStartupCommands
     }
     $results = @(& $profileScript @profileParameters)
     if ($PrepareOnly) { return }
@@ -68,7 +77,8 @@ if (Test-Path -LiteralPath $result.consoleLog -PathType Leaf) {
     $failures.Add("Console log missing: $($result.consoleLog)")
 }
 
-$expectedScopes = [ordered]@{ 'SV_SpawnServer' = 2; 'Renderer.Init' = 3; 'CL_InitCGame' = 3 }
+$expectedRendererInitializations = if ($FromMenu) { 6 } else { 4 }
+$expectedScopes = [ordered]@{ 'SV_SpawnServer' = 2; 'Renderer.Init' = $expectedRendererInitializations; 'CL_InitCGame' = 3 }
 $scopeCounts = [ordered]@{}
 foreach ($name in $expectedScopes.Keys) { $scopeCounts[$name] = 0 }
 if ($result.traceFile -and (Test-Path -LiteralPath $result.traceFile -PathType Leaf)) {
@@ -93,6 +103,7 @@ if ($result.traceFile -and (Test-Path -LiteralPath $result.traceFile -PathType L
 
 $validation = [pscustomobject][ordered]@{
     passed = $failures.Count -eq 0
+    fromMenu = $FromMenu.IsPresent
     runDirectory = $result.runDirectory
     markers = $markers
     scopeCounts = $scopeCounts
@@ -106,6 +117,6 @@ if ($failures.Count) {
     throw "Startup lifecycle regression failed: $($failures -join ' ') See $validationFile"
 }
 Write-Host 'PASS: initial 20kdm2 load, second load, and vid_restart reached active play exactly once in order.'
-Write-Host 'PASS: server starts=2, renderer initializations=3, cgame initializations=3; clean exit without timeout.'
+Write-Host "PASS: server starts=2, renderer initializations=$expectedRendererInitializations, cgame initializations=3; clean exit without timeout."
 Write-Host "Validation saved: $validationFile"
 $validation
