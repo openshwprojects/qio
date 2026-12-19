@@ -80,3 +80,7 @@ Every run performed one server start and one renderer/context initialization, co
 The remaining largest measured scopes were OpenGL initialization (7.089 s median, range 3.729–7.794), world registration (3.137 s), console-material registration (2.710 s), and player spawn (2.487 s). These inclusive values overlap with their children and must not be added to estimate startup time. This work preserves the existing backdrop assets and dimensions.
 
 Batch: `build/profiles/20261219-230706-374-optimized-final-fee2fd6d` (raw traces, logs, launch metadata and Chrome/Perfetto exports).
+
+## 8. DevIL 1.8.0 upgrade
+
+Updated the bundled DevIL runtime, core SDK files and project references. An isolated five-round comparison reduced median CPU time for the three console PNGs from 1,000 ms to 750 ms. Four alternating in-game runs reduced their median decode scope total from 1,195.5 ms to 901 ms. Runtime build, forced imageLib rebuild, and the full 20kdm2 reload/video-restart lifecycle passed. All 35 PNG/TGA/DDS fixtures matched exactly. JPEG reconstruction differs on 22 fixtures; this behavior change and the new VC2015 x86 runtime prerequisite are documented in [the upgrade report](devil-upgrade.md), together with raw evidence and limits on timing conclusions.
