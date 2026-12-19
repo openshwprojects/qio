@@ -1082,8 +1082,12 @@ void CL_NextDemo() {
 CL_ShutdownAll
 =====================
 */
-void CL_ShutdownAll(bool shutdownRef)
+void CL_ShutdownAll(bool shutdownRef, bool preserveUnusedRenderer)
 {
+	// The boot renderer has only UI resources. A first local map does not need
+	// to destroy and decode those resources again before any world was loaded.
+	const bool keepRenderer = preserveUnusedRenderer && !shutdownRef &&
+		cls.rendererStarted && !cls.cgameStarted && rf && !rf->getLoadedMapName()[0];
 	if(CL_VideoRecording())
 		CL_CloseAVI();
 
@@ -1103,11 +1107,11 @@ void CL_ShutdownAll(bool shutdownRef)
 	// shutdown the renderer
 	if(shutdownRef)
 		CL_ShutdownRef();
-	else if(rf)
+	else if(rf && !keepRenderer)
 		rf->shutdown(false);		// don't destroy window or context
 
 	cls.cgameStarted = false;
-	cls.rendererStarted = false;
+	cls.rendererStarted = keepRenderer;
 	cls.soundRegistered = false;
 }
 
@@ -1884,11 +1888,15 @@ void CL_DownloadsComplete() {
 	// starting to load a map so we get out of full screen ui mode
 	Cvar_Set("r_uiFullScreen", "0");
 
-	// flush client memory and start loading stuff
-	// this will also (re)load the UI
-	// if this is a local client then only the client part of the hunk
-	// will be cleared, note that this is done after the hunk mark has been set
-	CL_FlushMemory();
+	// SV_SpawnServer already cleared the local client's old game and restarted
+	// its renderer/UI. Keep that fresh renderer when accepting its gamestate.
+	// Remote connections and an existing client game still require a full flush.
+	if(com_sv_running->integer && clc.serverAddress.type == NA_LOOPBACK &&
+		!cls.cgameStarted && cls.rendererStarted) {
+		CL_StartHunkUsers(false);
+	} else {
+		CL_FlushMemory();
+	}
 
 	// initialize the CGame
 	cls.cgameStarted = true;
@@ -2851,8 +2859,9 @@ void CL_StartHunkUsers( bool rendererOnly ) {
 	if ( !cls.rendererStarted ) {
 		cls.rendererStarted = true;
 		CL_InitRenderer();
-		CL_InitGUI();
 	}
+	// Hunk_Clear can unload the UI while retaining an unused boot renderer.
+	CL_InitGUI();
 
 	if ( rendererOnly ) {
 		return;

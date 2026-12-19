@@ -506,7 +506,7 @@ void SV_SpawnServer( char *server, bool killBots ) {
 	}
 
 	// make sure all the client stuff is unloaded
-	QIO_PROFILE_CALL("SV_CL_ShutdownAll", Sys_Milliseconds, CL_ShutdownAll(false));
+	QIO_PROFILE_CALL("SV_CL_ShutdownAll", Sys_Milliseconds, CL_ShutdownAll(false, true));
 
 	// clear the whole hunk because we're (re)loading the server
 	QIO_PROFILE_CALL("SV_Hunk_Clear", Sys_Milliseconds, Hunk_Clear());

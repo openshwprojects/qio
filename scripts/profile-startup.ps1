@@ -41,7 +41,8 @@ param(
     [ValidatePattern('^[^\r\n]*$')]
     [string]$ExtraStartupCommands = '',
     [switch]$NoTrace,
-    [switch]$PrepareOnly
+    [switch]$PrepareOnly,
+    [switch]$PassThru
 )
 
 $ErrorActionPreference = 'Stop'
@@ -182,7 +183,11 @@ if ($PrepareOnly) {
     Write-Host "Prepared $RunCount runs without launching Qio: $batchDirectory"
     return
 }
-$results | Format-Table run, readyInConsoleLog, firstActiveFrameMs, processElapsedMs, exitCode, timedOut -AutoSize
+if ($PassThru) {
+    $results.ToArray()
+} else {
+    $results | Format-Table run, readyInConsoleLog, firstActiveFrameMs, processElapsedMs, exitCode, timedOut -AutoSize
+}
 Write-Host "Saved measurements: $batchDirectory"
 if (@($results | Where-Object { $_.timedOut -or $_.launchError -or $_.exitCode -ne 0 -or -not $_.readyInConsoleLog -or ($_.traceEnabled -and $null -eq $_.firstActiveFrameMs) }).Count -gt 0) {
     throw 'At least one startup run failed or did not reach the required startup markers. Inspect summary.csv and the per-run console logs.'

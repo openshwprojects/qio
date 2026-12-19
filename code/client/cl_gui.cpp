@@ -36,6 +36,9 @@ static moduleAPI_i *cl_guiDLL = 0;
 guiAPI_i *gui;
 
 void CL_InitGUI() {
+	if(cl_guiDLL) {
+		return;
+	}
 	QIO_PROFILE_SCOPE("CL_InitGUI", Sys_Milliseconds);
 	QIO_PROFILE_CALL("CL_LoadGUIDLL", Sys_Milliseconds, cl_guiDLL = g_moduleMgr->load("gui"));
 	if ( !cl_guiDLL ) {

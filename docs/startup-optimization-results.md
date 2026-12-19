@@ -10,6 +10,7 @@ Measurements use `scripts/profile-startup.ps1`, `developer 0`, `logfile 1`, wind
 | Build Windows arguments once | 20.977 s, 1 run | 1 | 3 | One map command and one readiness marker; successful exit |
 | Batch native console updates | 56.860 s, 1 run | 1 | 3 | Successful exit; native console work fell to 0.436 s despite unrelated startup stalls |
 | GPU mipmap generation | 64.978 s, 1 run | 1 | 3 | 2.416 s in mipmap calls versus 6.790 s with forced GLU; context initialization dominated elapsed time |
+| Reuse initial local renderer | 10.402 s, lifecycle run | 1 | 1 | Initial map, second map and video restart all reached active play and exited cleanly |
 
 ## 1. Windows argument construction
 
@@ -34,3 +35,11 @@ Use the supported core/ARB or EXT mipmap generator for power-of-two textures wit
 Validation: Release build passed; accelerated and forced-GLU startups both reached the first active frame and exited successfully, without OpenGL upload errors. Before that frame, the accelerated run used 70 GPU calls (2.156 s) and three GLU fallbacks (0.260 s); the control used 73 GLU calls (6.790 s). Total startup was 64.978 s accelerated versus 28.172 s in the control, dominated by variable SDL/OpenGL context and GLEW initialization (44.869 s in the accelerated run). These observations support the local mipmap change, not an overall speedup estimate. Capability-failure recovery was inspected but not induced on this GPU.
 
 Traces: `build/profiles/20261219-225744-424-fix03-gpu-control-92a6aba7` and `build/profiles/20261219-225415-829-fix03-glu-control-0ba0e2b9`.
+
+## 4. Initial local renderer reuse
+
+Preserve the boot renderer during the first local server load only when it has no world and no active client game. When accepting the local server's gamestate, use the renderer already prepared by server startup instead of flushing it again. GUI initialization is independently idempotent because `Hunk_Clear` can unload the GUI while preserving this renderer. Existing worlds, remote connections, error flushes and video restart retain their teardown paths.
+
+Validation: Release build passed (18 projects, zero failures). `scripts/tests/test-startup-lifecycle.ps1` loaded 20kdm2, loaded it again, then ran `vid_restart`. All four readiness markers appeared exactly once in order, with two server starts, three renderer initializations and three client-game initializations across the whole test, followed by exit 0. Before the first active frame there was exactly one renderer/context and one console-material registration, versus three after the argument fix (four originally). Initial startup was 10.402 s, including 1.775 s for the console material and 2.157 s for GL initialization. The lifecycle run is functional validation, not a controlled timing comparison. Remote-server behavior was not exercised.
+
+Trace and validation: `build/profiles/20261219-230127-558-lifecycle-dbfe62ac/run-01`.

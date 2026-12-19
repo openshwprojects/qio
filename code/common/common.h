@@ -1002,7 +1002,7 @@ void	CL_ForwardCommandToServer( const char *string );
 void CL_FlushMemory();
 // dump all memory on an error
 
-void CL_ShutdownAll(bool shutdownRef);
+void CL_ShutdownAll(bool shutdownRef, bool preserveUnusedRenderer = false);
 // shutdown client
 
 void CL_InitRef(void);
