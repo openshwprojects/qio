@@ -847,7 +847,6 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	}
 
 	g_WinV.hInstance = hInstance;
-	Q_strncpyz(commandLine, lpCmdLine, sizeof(commandLine));
 
 	Sys_PlatformInit();
 
@@ -861,7 +860,8 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	Sys_SetBinaryPath(Sys_Dirname(__argv[0]));
 	Sys_SetDefaultInstallPath(DEFAULT_BASEDIR);
 	
-	// Concatenate the command line for passing to Com_Init
+	// Build the command line once. lpCmdLine already contains these arguments;
+	// copying it before this loop would execute each +command twice.
 	for (i = 1; i < __argc; i++)
 	{
 		const bool containsSpaces = strchr(__argv[i], ' ') != NULL;
