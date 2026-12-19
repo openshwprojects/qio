@@ -30,7 +30,7 @@ Times below are medians of each run's total for the named operation. **Inclusive
 | Native Windows console output | 559 | **2.875 s** | 2.652–3.009 s | Synchronous edit-control updates on the startup thread |
 | World registration (`Renderer.LoadWorldMap`) | 1 | **1.614 s** | 1.330–2.320 s | Includes BSP surfaces/material dependencies and console output |
 | OpenGL backend initialization | 4 | **1.612 s** | 1.434–1.831 s | Window/context initialization accounts for 1.497 s median |
-| Archive directory loading/indexing | 126 | **0.885 s** | 0.794–1.025 s | 42 archives scanned on three filesystem startups |
+| Archive directory loading/indexing | 114 | **0.854 s** | 0.766–0.994 s | 38 archives scanned on three filesystem startups |
 | Player spawn | 1 | **0.853 s** | 0.842–1.336 s | Most of the interval surrounds player TIKI model/animation loading |
 
 The broader `FS_Startup` scope totals 1.622 s, but 0.667 s median is Windows console output within it. Subtracting that overlap separately in each run gives **0.961 s median** for the remaining filesystem work, mostly the archive indexing above.
@@ -62,7 +62,7 @@ Even with developer logging disabled, 559 calls consume 2.875 s median. In-game 
 
 ## Smaller costs and the restored PK3 files
 
-- The three restored archives consume **0.413 s median total across all three scans**. That is included in the 0.885 s archive total. Their size does not mean their entire contents are expanded at startup: `FS_LoadZipFile` indexes archive entries.
+- The three restored archives consume **0.413 s median total across all three scans**. That is included in the 0.854 s archive total. Their size does not mean their entire contents are expanded at startup: `FS_LoadZipFile` indexes archive entries.
 - BSP file read is 13 ms median. BSP load including surface/material registration is 0.899 s; the surface/material stage accounts for 0.845 s of that.
 - Material script scanning totals 0.101 s across four scans; loading-screen redraws total 0.202 s across 35 updates.
 - Game initialization totals 0.599 s across two calls, including 0.317 s in physics-map loading.

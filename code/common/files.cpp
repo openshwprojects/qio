@@ -1867,12 +1867,20 @@ of a zip file.
 static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 {
 	QIO_PROFILE_SCOPE(zipfile, Sys_Milliseconds);
+	// Retain the first directory walk so building the compact final index does
+	// not seek through and parse every central-directory record a second time.
+	struct zipEntryInfo_s {
+		char name[MAX_QPATH + 1];
+		unsigned long pos;
+		unsigned long len;
+	};
+	zipEntryInfo_s *entries;
 	fileInPack_t	*buildBuffer;
 	pack_t			*pack;
 	unzFile			uf;
 	int				err;
 	unz_global_info gi;
-	char			filename_inzip[MAX_ZPATH];
+	char			filename_inzip[MAX_QPATH + 1];
 	unz_file_info	file_info;
 	int				i, len;
 	long			hash;
@@ -1885,29 +1893,60 @@ static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 	uf = unzOpen(zipfile);
 	err = unzGetGlobalInfo (uf,&gi);
 
-	if (err != UNZ_OK)
+	if (err != UNZ_OK) {
+		if (uf)
+			unzClose(uf);
 		return NULL;
+	}
+
+	entries = (zipEntryInfo_s*)malloc(gi.number_entry * sizeof(*entries));
+	fs_headerLongs = (int*)malloc((gi.number_entry + 1) * sizeof(*fs_headerLongs));
+	if ((!entries && gi.number_entry) || !fs_headerLongs) {
+		free(entries);
+		free(fs_headerLongs);
+		unzClose(uf);
+		return NULL;
+	}
+	fs_headerLongs[fs_numHeaderLongs++] = LittleLong(fs_checksumFeed);
 
 	len = 0;
 	unzGoToFirstFile(uf);
 	for (i = 0; i < gi.number_entry; i++)
 	{
 		err = unzGetCurrentFileInfo(uf, &file_info, filename_inzip, sizeof(filename_inzip), NULL, 0, NULL, 0);
+		filename_inzip[sizeof(filename_inzip) - 1] = '\0';
 		if (err != UNZ_OK) {
-			break;
+			free(entries);
+			free(fs_headerLongs);
+			unzClose(uf);
+			return NULL;
 		}
 		if ( file_info.size_filename > MAX_QPATH ) {
+			free(entries);
+			free(fs_headerLongs);
+			unzClose(uf);
 			Com_Error( ERR_FATAL, "ERROR: filename length > MAX_QPATH ( strlen(%s) = %d) \n", 
 				filename_inzip, file_info.size_filename );
+			return NULL;
+		}
+		strcpy(entries[i].name, filename_inzip);
+		entries[i].pos = unzGetOffset(uf);
+		entries[i].len = file_info.uncompressed_size;
+		if (file_info.uncompressed_size > 0) {
+			fs_headerLongs[fs_numHeaderLongs++] = LittleLong(file_info.crc);
 		}
 		len += strlen(filename_inzip) + 1;
 		unzGoToNextFile(uf);
 	}
 
 	buildBuffer = ( fileInPack_t*)malloc( (gi.number_entry * sizeof( fileInPack_t )) + len );
+	if (!buildBuffer) {
+		free(entries);
+		free(fs_headerLongs);
+		unzClose(uf);
+		return NULL;
+	}
 	namePtr = ((char *) buildBuffer) + gi.number_entry * sizeof( fileInPack_t );
-	fs_headerLongs = (int*)malloc( ( gi.number_entry + 1 ) * sizeof(int) );
-	fs_headerLongs[ fs_numHeaderLongs++ ] = LittleLong( fs_checksumFeed );
 
 	// get the hash table size from the number of files in the zip
 	// because lots of custom pk3 files have less than 32 or 64 files
@@ -1918,6 +1957,13 @@ static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 	}
 
 	pack = (pack_t*)malloc( sizeof( pack_t ) + i * sizeof(fileInPack_t *) );
+	if (!pack) {
+		free(buildBuffer);
+		free(entries);
+		free(fs_headerLongs);
+		unzClose(uf);
+		return NULL;
+	}
 	memset( pack, 0, sizeof( pack_t ) + i * sizeof( fileInPack_t* ) );
 	pack->hashSize = i;
 	pack->hashTable = (fileInPack_t **) (((char *) pack) + sizeof( pack_t ));
@@ -1935,28 +1981,19 @@ static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 
 	pack->handle = uf;
 	pack->numfiles = gi.number_entry;
-	unzGoToFirstFile(uf);
 
 	for (i = 0; i < gi.number_entry; i++)
 	{
-		err = unzGetCurrentFileInfo(uf, &file_info, filename_inzip, sizeof(filename_inzip), NULL, 0, NULL, 0);
-		if (err != UNZ_OK) {
-			break;
-		}
-		if (file_info.uncompressed_size > 0) {
-			fs_headerLongs[fs_numHeaderLongs++] = LittleLong(file_info.crc);
-		}
-		Q_strlwr( filename_inzip );
-		hash = FS_HashFileName(filename_inzip, pack->hashSize);
+		Q_strlwr(entries[i].name);
+		hash = FS_HashFileName(entries[i].name, pack->hashSize);
 		buildBuffer[i].name = namePtr;
-		strcpy( buildBuffer[i].name, filename_inzip );
-		namePtr += strlen(filename_inzip) + 1;
+		strcpy(buildBuffer[i].name, entries[i].name);
+		namePtr += strlen(entries[i].name) + 1;
 		// store the file position in the zip
-		buildBuffer[i].pos = unzGetOffset(uf);
-		buildBuffer[i].len = file_info.uncompressed_size;
+		buildBuffer[i].pos = entries[i].pos;
+		buildBuffer[i].len = entries[i].len;
 		buildBuffer[i].next = pack->hashTable[hash];
 		pack->hashTable[hash] = &buildBuffer[i];
-		unzGoToNextFile(uf);
 	}
 
 	pack->checksum = Com_BlockChecksum( &fs_headerLongs[ 1 ], sizeof(*fs_headerLongs) * ( fs_numHeaderLongs - 1 ) );
@@ -1965,6 +2002,7 @@ static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 	pack->pure_checksum = LittleLong( pack->pure_checksum );
 
 	free(fs_headerLongs);
+	free(entries);
 
 	pack->buildBuffer = buildBuffer;
 	return pack;

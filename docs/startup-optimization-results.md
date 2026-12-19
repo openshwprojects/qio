@@ -12,6 +12,7 @@ Measurements use `scripts/profile-startup.ps1`, `developer 0`, `logfile 1`, wind
 | GPU mipmap generation | 64.978 s, 1 run | 1 | 3 | 2.416 s in mipmap calls versus 6.790 s with forced GLU; context initialization dominated elapsed time |
 | Reuse initial local renderer | 10.402 s, lifecycle run | 1 | 1 | Initial map, second map and video restart all reached active play and exited cleanly |
 | Cache texture filename aliases | 11.746 s, 1 run | 1 | 1 | Eight flame images uploaded once each instead of four times each |
+| One-pass PK3 indexing, all six changes | 19.105 s median, 3 runs | 1 | 1 | All first-frame markers and clean exits verified |
 
 ## 1. Windows argument construction
 
@@ -52,3 +53,21 @@ Cache both the requested filename and the image loader's resolved filename, with
 Validation: Release build and `scripts/tests/test-material-aliases.ps1` passed. The test compiles production registration code and covers request/canonical aliases, case, extension collisions, wrap separation, image-module absence, failed-load retries, cleanup and reinitialization. Live 20kdm2 startup reached the active frame and exited successfully. Each of `flame1` through `flame8` was uploaded once instead of four times, removing 24 redundant decode/upload sequences. First-frame time was 11.746 s; individual upload timings varied sharply from the preceding run, so the verified reduction in work is the useful comparison.
 
 Trace: `build/profiles/20261219-230249-772-fix05-aliases-fdd216ae`.
+
+## 6. One-pass PK3 directory indexing
+
+Retain entry names, ZIP offsets and uncompressed lengths during the existing directory scan, then construct the same compact index from that metadata. This removes the second minizip traversal. Checksum inputs remain in original directory order, and hash chains preserve duplicate-file precedence. Temporary metadata is freed after indexing; allocation and directory-read failures release prior allocations and the archive handle.
+
+Validation: `scripts/tests/test-pk3-index.ps1` passed with production functions and bundled minizip/zlib. Fixtures cover stored/deflated reads through saved offsets, empty archives, duplicate names, hash collisions, maximum accepted filenames, oversized names, a corrupt directory and all allocation failure points. An additional old/new comparison covered all 38 installed PK3s and 6,951 entries with two checksum feeds; names, order, offsets, lengths, both checksums and every hash chain matched exactly. The largest archive had 1,957 entries, using about 145 KiB of temporary metadata. Three optimized-build timing pairs were inconclusive under variable system load, so no standalone indexing speedup is claimed.
+
+Evidence: `build/tests/pk3-index/installed-comparison.txt`. Rechecking the original trace also corrected its archive-only count to 38 archives / 114 calls and a 0.854 s median.
+
+## Combined validation
+
+Release build passed: 18 projects succeeded, zero failed, four optional projects skipped. Three fresh-process runs with all six changes reached their first active frame at 17.204, 24.757 and 19.105 s and exited with code 0. This is slower in wall time than the original 15.372 s median, so **an overall startup-time improvement has not been demonstrated under these changing conditions**. Whole-process CPU time (including the fixed post-activation wait and shutdown) was 7.734, 8.484 and 8.891 s, compared with an original median of 15.188 s. That CPU measure is separate from startup elapsed time.
+
+Every run performed one server start and one renderer/context initialization, compared with two and four originally. Console backdrop layers were loaded once each instead of four times; the eight flame images were uploaded once each instead of four times. PK3 indexing made 76 archive calls (38 archives across two filesystem startups), with one directory traversal per call. Native console work was 0.378 s median, accounting for nested flushes.
+
+The remaining largest measured scopes were OpenGL initialization (7.089 s median, range 3.729–7.794), world registration (3.137 s), console-material registration (2.710 s), and player spawn (2.487 s). These inclusive values overlap with their children and must not be added to estimate startup time. The remaining backdrop cost is largely image loading/decoding; this work preserves the existing assets and dimensions.
+
+Batch: `build/profiles/20261219-230706-374-optimized-final-fee2fd6d` (raw traces, logs, launch metadata and Chrome/Perfetto exports).
