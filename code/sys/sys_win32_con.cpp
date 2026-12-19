@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "sys_win32.h"
 #include <shared/str.h>
 #include <shared/colorTable.h>
+#include <shared/startupProfile.h>
 
 #include <errno.h>
 #include <float.h>
@@ -41,6 +42,9 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 #define SYSCON_DEFAULT_WIDTH    540
 #define SYSCON_DEFAULT_HEIGHT   450
+#define SYSCON_TEXT_LIMIT       0x7fff
+#define SYSCON_FLUSH_INTERVAL   50
+#define SYSCON_FLUSH_TIMER      2
 
 #define COPY_ID         1
 #define QUIT_ID         2
@@ -79,10 +83,68 @@ typedef struct {
 	bool		CloseOnQuit;
 	bool		timerActive;
 
+	// Match the native edit control's bounded scrollback without allocating per print.
+	char		pendingText[SYSCON_TEXT_LIMIT + 1];
+	u32			pendingChars, totalChars;
+	DWORD		lastFlushTime;
+	bool		flushTimerActive;
+
 	WNDPROC		SystemInputLineWndProc;
 } WinConsoleData;
 
 static WinConsoleData s_wcond;
+
+static bool Conbuf_IsVisible() {
+	return IsWindowVisible(s_wcond.handWnd) && !IsIconic(s_wcond.handWnd);
+}
+
+static void Conbuf_StopFlushTimer() {
+	if (s_wcond.flushTimerActive) {
+		KillTimer(s_wcond.handWnd, SYSCON_FLUSH_TIMER);
+		s_wcond.flushTimerActive = false;
+	}
+}
+
+static void Conbuf_Flush() {
+	if (!s_wcond.handWndBuffer || !s_wcond.pendingChars) {
+		return;
+	}
+	QIO_PROFILE_SCOPE("Console.Flush", Sys_Milliseconds);
+	const bool redraw = Conbuf_IsVisible();
+	if (redraw) {
+		SendMessage(s_wcond.handWndBuffer, WM_SETREDRAW, FALSE, 0);
+	}
+
+	if (s_wcond.totalChars + s_wcond.pendingChars > SYSCON_TEXT_LIMIT) {
+		SendMessage(s_wcond.handWndBuffer, EM_SETSEL, 0, -1);
+		s_wcond.totalChars = 0;
+	} else {
+		SendMessage(s_wcond.handWndBuffer, EM_SETSEL, SYSCON_TEXT_LIMIT, SYSCON_TEXT_LIMIT);
+	}
+	SendMessage(s_wcond.handWndBuffer, EM_REPLACESEL, FALSE, (LPARAM)s_wcond.pendingText);
+	s_wcond.totalChars += s_wcond.pendingChars;
+	s_wcond.pendingChars = 0;
+	s_wcond.pendingText[0] = 0;
+	s_wcond.lastFlushTime = GetTickCount();
+	Conbuf_StopFlushTimer();
+
+	if (redraw) {
+		SendMessage(s_wcond.handWndBuffer, EM_SCROLLCARET, 0, 0);
+		SendMessage(s_wcond.handWndBuffer, WM_SETREDRAW, TRUE, 0);
+		InvalidateRect(s_wcond.handWndBuffer, NULL, FALSE);
+	}
+}
+
+static void Conbuf_Clear() {
+	Conbuf_StopFlushTimer();
+	s_wcond.pendingChars = s_wcond.totalChars = 0;
+	s_wcond.pendingText[0] = 0;
+	s_wcond.lastFlushTime = GetTickCount();
+	if (s_wcond.handWndBuffer) {
+		SetWindowText(s_wcond.handWndBuffer, "");
+		UpdateWindow(s_wcond.handWndBuffer);
+	}
+}
 
 /*
 ==============
@@ -139,6 +201,7 @@ static LONG WINAPI ConWndProc( HWND handWnd, u32 uMsg, WPARAM wParam, LPARAM lPa
 
 	case WM_ACTIVATE:
 		if ( LOWORD( wParam ) != WA_INACTIVE ) {
+			Conbuf_Flush();
 			SetFocus(s_wcond.handWndInputLine);
 		}
 
@@ -192,6 +255,7 @@ static LONG WINAPI ConWndProc( HWND handWnd, u32 uMsg, WPARAM wParam, LPARAM lPa
 		break;
 	case WM_COMMAND:
 		if ( wParam == COPY_ID ) {
+			Conbuf_Flush();
 			SendMessage( s_wcond.handWndBuffer, EM_SETSEL, 0, -1 );
 			SendMessage( s_wcond.handWndBuffer, WM_COPY, 0, 0 );
 		} else if ( wParam == QUIT_ID )   {
@@ -202,9 +266,7 @@ static LONG WINAPI ConWndProc( HWND handWnd, u32 uMsg, WPARAM wParam, LPARAM lPa
 				Com_QueueEvent( 0, SE_CONSOLE, 0, 0, strlen( cmdString ) + 1, cmdString );
 			}
 		} else if ( wParam == CLEAR_ID )   {
-			SendMessage( s_wcond.handWndBuffer, EM_SETSEL, 0, -1 );
-			SendMessage( s_wcond.handWndBuffer, EM_REPLACESEL, FALSE, ( LPARAM ) "" );
-			UpdateWindow( s_wcond.handWndBuffer);
+			Conbuf_Clear();
 		}
 		break;
 
@@ -221,7 +283,13 @@ static LONG WINAPI ConWndProc( HWND handWnd, u32 uMsg, WPARAM wParam, LPARAM lPa
 		break;
 
 	case WM_TIMER:
-		if ( wParam == 1 ) {
+		if (wParam == SYSCON_FLUSH_TIMER) {
+			if (Conbuf_IsVisible()) {
+				Conbuf_Flush();
+			} else {
+				Conbuf_StopFlushTimer();
+			}
+		} else if ( wParam == 1 ) {
 			s_timePolarity = (bool)!s_timePolarity;
 			if (s_wcond.handWndErrorBox) {
 				InvalidateRect(s_wcond.handWndErrorBox, NULL, FALSE );
@@ -666,7 +734,7 @@ void Sys_CreateConsole( void ) {
 	s_wcond.SystemInputLineWndProc = ( WNDPROC ) SetWindowLong( s_wcond.handWndInputLine, GWL_WNDPROC,
 		( long ) InputLineWndProc );
 	SendMessage( s_wcond.handWndInputLine, WM_SETFONT, ( WPARAM ) s_wcond.handleFont, 0 );
-	SendMessage( s_wcond.handWndBuffer, EM_LIMITTEXT, ( WPARAM )0x7fff, 0 );
+	SendMessage( s_wcond.handWndBuffer, EM_LIMITTEXT, ( WPARAM )SYSCON_TEXT_LIMIT, 0 );
 
 	ShowWindow( s_wcond.handWnd, SW_SHOWDEFAULT );
 	UpdateWindow( s_wcond.handWnd );
@@ -674,6 +742,7 @@ void Sys_CreateConsole( void ) {
 	SetFocus( s_wcond.handWndInputLine);
 
 	s_wcond.visLevel = 1;
+	s_wcond.lastFlushTime = GetTickCount();
 }
 
 /*
@@ -682,6 +751,8 @@ Sys_DestroyConsole
 ==============
 */
 void Sys_DestroyConsole( void ) {
+	Conbuf_Flush();
+	Conbuf_StopFlushTimer();
 	if (!s_wcond.timerActive) {
 		KillTimer(s_wcond.handWnd, 1);
 	}
@@ -701,6 +772,7 @@ void Sys_DestroyConsole( void ) {
 		}
 		DestroyWindow( s_wcond.handWnd );
 		s_wcond.handWnd = 0;
+		s_wcond.handWndBuffer = 0;
 	}
 }
 
@@ -711,6 +783,9 @@ Sys_ShowConsole
 */
 void Sys_ShowConsole( int visLevel, bool CloseOnQuit) {
 	s_wcond.CloseOnQuit = CloseOnQuit;
+	if (visLevel == 1 && (visLevel != s_wcond.visLevel || CloseOnQuit)) {
+		Conbuf_Flush();
+	}
 
 	if ( visLevel == s_wcond.visLevel ) {
 		return;
@@ -767,7 +842,6 @@ void Conbuf_AppendText( const char *pMsg ) {
 	char buffer[BUFFER_CONSOLE_SIZE * 4], *b = buffer;
 	const char *msg;
 	s32 bufLen, i = 0;
-	static unsigned long s_totalChars;
 
 	if ( strlen( pMsg ) > BUFFER_CONSOLE_SIZE - 1 ) {
 		msg = pMsg + strlen( pMsg ) - BUFFER_CONSOLE_SIZE + 1;
@@ -800,18 +874,27 @@ void Conbuf_AppendText( const char *pMsg ) {
 	*b = 0;
 	bufLen = b - buffer;
 
-	s_totalChars += bufLen;
-
-	if ( s_totalChars > 0x7fff ) {
-		SendMessage( s_wcond.handWndBuffer, EM_SETSEL, 0, -1 );
-		s_totalChars = bufLen;
-	} else {
-		SendMessage( s_wcond.handWndBuffer, EM_SETSEL, 0xFFFF, 0xFFFF );
+	if (!bufLen) {
+		return;
 	}
+	if (s_wcond.pendingChars + bufLen > SYSCON_TEXT_LIMIT) {
+		Conbuf_Flush();
+	}
+	memcpy(s_wcond.pendingText + s_wcond.pendingChars, buffer, bufLen + 1);
+	s_wcond.pendingChars += bufLen;
 
-	SendMessage( s_wcond.handWndBuffer, EM_LINESCROLL, 0, 0xffff );
-	SendMessage( s_wcond.handWndBuffer, EM_SCROLLCARET, 0, 0 );
-	SendMessage( s_wcond.handWndBuffer, EM_REPLACESEL, 0, (LPARAM) buffer );
+	if (Conbuf_IsVisible()) {
+		// Startup can run for a while without pumping WM_TIMER messages.
+		if (GetTickCount() - s_wcond.lastFlushTime >= SYSCON_FLUSH_INTERVAL) {
+			Conbuf_Flush();
+		} else if (!s_wcond.flushTimerActive) {
+			s_wcond.flushTimerActive = SetTimer(s_wcond.handWnd, SYSCON_FLUSH_TIMER,
+				SYSCON_FLUSH_INTERVAL, NULL) != 0;
+			if (!s_wcond.flushTimerActive) {
+				Conbuf_Flush();
+			}
+		}
+	}
 }
 
 /*
@@ -820,6 +903,7 @@ Sys_SetErrorText
 ==============
 */
 void Sys_SetErrorText( const char *buf ) {
+	Conbuf_Flush();
 	Q_strncpyz( s_wcond.errString, buf, sizeof( s_wcond.errString ) );
 
 	if (!s_wcond.timerActive) {
@@ -848,7 +932,7 @@ Sys_ClearViewlog_f
 ==============
 */
 void Sys_ClearViewlog_f( void ) {
-	SendMessage( s_wcond.handWndBuffer, WM_SETTEXT, 0, (LPARAM)"" );
+	Conbuf_Clear();
 }
 
 #endif
