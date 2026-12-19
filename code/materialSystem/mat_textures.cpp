@@ -120,6 +120,46 @@ public:
 static hashTableTemplateExt_c<textureIMPL_c> mat_textures;
 static textureIMPL_c *mat_defaultTexture = 0;
 
+// Non-owning aliases preserve the requested filename when the image loader
+// resolves a different extension. Texture names remain the resolved filenames.
+class textureAlias_c {
+	str name;
+	textureAlias_c *hashNext;
+public:
+	textureIMPL_c *texture;
+	textureAlias_c(const char *key, textureIMPL_c *target) : name(key), hashNext(0), texture(target) {}
+	const char *getName() const { return name; }
+	textureAlias_c *getHashNext() { return hashNext; }
+	void setHashNext(textureAlias_c *next) { hashNext = next; }
+};
+static hashTableTemplateExt_c<textureAlias_c> mat_textureAliases;
+
+static str MAT_TextureAliasKey(const char *name, textureWrapMode_e wrapMode) {
+	str key;
+	key.appendInt((int)wrapMode);
+	key.append(":");
+	key.append(name);
+	return key;
+}
+static textureIMPL_c *MAT_FindTexture(const char *name, textureWrapMode_e wrapMode) {
+	str key = MAT_TextureAliasKey(name,wrapMode);
+	textureAlias_c *alias = mat_textureAliases.getEntry(key);
+	if(alias) {
+		return alias->texture;
+	}
+	textureIMPL_c *texture = mat_textures.getEntry(name);
+	if(texture && texture->getWrapMode() == wrapMode) {
+		return texture;
+	}
+	return 0;
+}
+static void MAT_AddTextureAlias(const char *name, textureIMPL_c *texture) {
+	str key = MAT_TextureAliasKey(name,texture->getWrapMode());
+	if(!mat_textureAliases.getEntry(key)) {
+		mat_textureAliases.addObject(new textureAlias_c(key,texture));
+	}
+}
+
 class textureAPI_i *MAT_GetDefaultTexture() {
 	if(mat_defaultTexture == 0) {
 		QIO_PROFILE_SCOPE("Texture.Create default", g_core->Milliseconds);
@@ -155,7 +195,7 @@ class textureAPI_i *MAT_CreateLightmap(int index, const byte *data, u32 w, u32 h
 // texString can contain doom3-like modifiers
 // TODO: what if a texture is reused with different picmip setting?
 class textureAPI_i *MAT_RegisterTexture(const char *texString, enum textureWrapMode_e wrapMode) {
-	textureIMPL_c *ret = mat_textures.getEntry(texString);
+	textureIMPL_c *ret = MAT_FindTexture(texString,wrapMode);
 	if(ret) {
 		return ret;
 	}
@@ -181,20 +221,26 @@ class textureAPI_i *MAT_RegisterTexture(const char *texString, enum textureWrapM
 		g_core->RedWarning("MAT_RegisterTexture: using default texture for %s\n",texString);
 		return MAT_GetDefaultTexture();
 	}
+	ret = MAT_FindTexture(fixedPath,wrapMode);
+	if(ret) {
+		g_img->freeImageData(data);
+		MAT_AddTextureAlias(texString,ret);
+		return ret;
+	}
 	ret = new textureIMPL_c;
 	ret->setName(fixedPath);
 	ret->setWrapMode(wrapMode);
 	QIO_PROFILE_CALL(profileUploadName.c_str(), g_core->Milliseconds,
 		rb->uploadTextureRGBA(ret,data,w,h));
 	g_img->freeImageData(data);
-	if(mat_textures.addObject(ret)) {
-		g_core->Print("Warning: %s added more than once.\n",texString);
-		mat_textures.addObject(ret,true);
-	}
+	// The owner list can contain the same filename with different wrap modes.
+	mat_textures.addObject(ret,true);
+	MAT_AddTextureAlias(ret->getName(),ret);
+	MAT_AddTextureAlias(texString,ret);
 	return ret;
 }
 class textureAPI_i *MAT_CreateTexture(const char *texName, const byte *picData, u32 w, u32 h, u32 bpp) {
-	textureIMPL_c *ret = mat_textures.getEntry(texName);
+	textureIMPL_c *ret = MAT_FindTexture(texName,TWM_REPEAT);
 	if(ret) {
 		return ret;
 	}
@@ -254,10 +300,8 @@ class textureAPI_i *MAT_CreateTexture(const char *texName, const byte *picData, 
 		QIO_PROFILE_CALL(profileUploadName.c_str(), g_core->Milliseconds,
 			rb->uploadTextureRGBA(ret,fixed.getArray(),w,h));
 	}
-	if(mat_textures.addObject(ret)) {
-		g_core->Print("Warning: %s added more than once.\n",texName);
-		mat_textures.addObject(ret,true);
-	}
+	mat_textures.addObject(ret,true);
+	MAT_AddTextureAlias(ret->getName(),ret);
 	return ret;
 }
 //void MAT_FreeTexture(class textureAPI_i **p) {
@@ -270,6 +314,11 @@ class textureAPI_i *MAT_CreateTexture(const char *texName, const byte *picData, 
 //	delete impl;
 //}
 void MAT_FreeAllTextures() {
+	// Discard all non-owning pointers before deleting their texture owners.
+	for(u32 i = 0; i < mat_textureAliases.size(); i++) {
+		delete mat_textureAliases[i];
+	}
+	mat_textureAliases.clear();
 	for(u32 i = 0; i < mat_textures.size(); i++) {
 		textureIMPL_c *t = mat_textures[i];
 		delete t;

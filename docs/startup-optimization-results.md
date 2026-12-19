@@ -11,6 +11,7 @@ Measurements use `scripts/profile-startup.ps1`, `developer 0`, `logfile 1`, wind
 | Batch native console updates | 56.860 s, 1 run | 1 | 3 | Successful exit; native console work fell to 0.436 s despite unrelated startup stalls |
 | GPU mipmap generation | 64.978 s, 1 run | 1 | 3 | 2.416 s in mipmap calls versus 6.790 s with forced GLU; context initialization dominated elapsed time |
 | Reuse initial local renderer | 10.402 s, lifecycle run | 1 | 1 | Initial map, second map and video restart all reached active play and exited cleanly |
+| Cache texture filename aliases | 11.746 s, 1 run | 1 | 1 | Eight flame images uploaded once each instead of four times each |
 
 ## 1. Windows argument construction
 
@@ -43,3 +44,11 @@ Preserve the boot renderer during the first local server load only when it has n
 Validation: Release build passed (18 projects, zero failures). `scripts/tests/test-startup-lifecycle.ps1` loaded 20kdm2, loaded it again, then ran `vid_restart`. All four readiness markers appeared exactly once in order, with two server starts, three renderer initializations and three client-game initializations across the whole test, followed by exit 0. Before the first active frame there was exactly one renderer/context and one console-material registration, versus three after the argument fix (four originally). Initial startup was 10.402 s, including 1.775 s for the console material and 2.157 s for GL initialization. The lifecycle run is functional validation, not a controlled timing comparison. Remote-server behavior was not exercised.
 
 Trace and validation: `build/profiles/20261219-230127-558-lifecycle-dbfe62ac/run-01`.
+
+## 5. Texture filename aliases
+
+Cache both the requested filename and the image loader's resolved filename, with the exact wrap mode as part of the alias key. Requests such as `flame1.tga` that resolve to `flame1.jpg` now reuse the existing texture. Distinct wrap modes retain distinct textures. Texture owners keep their resolved names; non-owning aliases are cleared before those owners are freed. Failed loads are not cached, so later retries still work.
+
+Validation: Release build and `scripts/tests/test-material-aliases.ps1` passed. The test compiles production registration code and covers request/canonical aliases, case, extension collisions, wrap separation, image-module absence, failed-load retries, cleanup and reinitialization. Live 20kdm2 startup reached the active frame and exited successfully. Each of `flame1` through `flame8` was uploaded once instead of four times, removing 24 redundant decode/upload sequences. First-frame time was 11.746 s; individual upload timings varied sharply from the preceding run, so the verified reduction in work is the useful comparison.
+
+Trace: `build/profiles/20261219-230249-772-fix05-aliases-fdd216ae`.
