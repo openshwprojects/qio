@@ -1,0 +1,12 @@
+The rebuilt DevIL library includes the components and source versions listed in
+sources.json. Their license texts are preserved in the licenses directory.
+
+This software is based in part on the work of the Independent JPEG Group.
+
+The TIFF LZW component includes software developed by the University of
+California, Berkeley. See licenses/TIFF-LICENSE.md for its copyright notice
+and license terms.
+
+DevIL is distributed under the GNU Lesser General Public License, version 2.1.
+See licenses/DevIL-LGPL-2.1.txt. The source manifest, applied patches, and build
+instructions identify the upstream sources and local build changes.

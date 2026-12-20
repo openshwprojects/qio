@@ -20,7 +20,7 @@ param(
     [Parameter(Mandatory = $true)][string]$CandidateDll,
     [Parameter(Mandatory = $true)][string]$FixtureDirectory,
     [ValidateRange(1, 50)][int]$Iterations = 1,
-    [string[]]$Extensions = @('png', 'jpg', 'jpeg', 'tga', 'dds', 'bmp'),
+    [string[]]$Extensions = @('png', 'jpg', 'jpeg', 'tga', 'dds', 'bmp', 'jp2', 'tif', 'tiff', 'mng', 'jng'),
     [string]$Vs2008Root
 )
 
@@ -54,7 +54,7 @@ if (-not (Test-Path -LiteralPath $environmentScript -PathType Leaf)) {
 foreach ($commandPath in @($repoRoot, $Vs2008Root)) {
     if ($commandPath -match '[%"\r\n]') { throw 'Build paths must not contain percent signs, quotes, or newlines.' }
 }
-$supportedExtensions = @('png', 'jpg', 'jpeg', 'tga', 'dds', 'bmp')
+$supportedExtensions = @('png', 'jpg', 'jpeg', 'tga', 'dds', 'bmp', 'jp2', 'tif', 'tiff', 'mng', 'jng')
 $selectedExtensions = @($Extensions | ForEach-Object { $_.TrimStart('.').ToLowerInvariant() })
 foreach ($extension in $selectedExtensions) {
     if ($extension -notin $supportedExtensions) { throw "Unsupported fixture extension: $extension" }

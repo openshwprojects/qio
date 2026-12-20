@@ -1,5 +1,9 @@
 # DevIL 1.8.0 upgrade
 
+This report records the original official-binary upgrade. The subsequent
+[modern dependency rebuild](devil-modern-build.md) replaces that runtime and
+supersedes its VC2015 redistributable requirement.
+
 Updated the Windows x86 ANSI runtime from DevIL 1.7.8 to the official 1.8.0
 Release build. Both deployed DLL copies, the core header, import library, and
 project references are updated together. The image-loading code and assets are

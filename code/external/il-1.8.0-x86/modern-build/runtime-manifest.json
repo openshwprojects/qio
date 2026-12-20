@@ -1,0 +1,15 @@
+{
+  "devil_version": "1.8.0",
+  "architecture": "x86 ANSI",
+  "dll_sha256": "08e7202e7494cfd3a78724bb8e71f041163d13ac9d73028ce1b379da39d66a06",
+  "dll_bytes": 1913856,
+  "compiler": "Microsoft C/C++ 19.36.32532.0",
+  "cmake_version": "3.27.2",
+  "optimization": "/O2 /MT /arch:SSE2",
+  "png_intel_sse_opt": 1,
+  "squish_use_sse": 2,
+  "exports": 146,
+  "imports": ["KERNEL32.dll"],
+  "source_manifest_sha256": "2daa8a3460fa11f6eda6fb3fc479cfe406c36ecefb1aac4402410df142b292ae",
+  "build_script_sha256": "fe8fb5afdbe4eae6f086c0baf7f8132e76be64b590cc79ed95e074363c862a5f"
+}

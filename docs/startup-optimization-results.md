@@ -84,3 +84,20 @@ Batch: `build/profiles/20261219-230706-374-optimized-final-fee2fd6d` (raw traces
 ## 8. DevIL 1.8.0 upgrade
 
 Updated the bundled DevIL runtime, core SDK files and project references. An isolated five-round comparison reduced median CPU time for the three console PNGs from 1,000 ms to 750 ms. Four alternating in-game runs reduced their median decode scope total from 1,195.5 ms to 901 ms. Runtime build, forced imageLib rebuild, and the full 20kdm2 reload/video-restart lifecycle passed. All 35 PNG/TGA/DDS fixtures matched exactly. JPEG reconstruction differs on 22 fixtures; this behavior change and the new VC2015 x86 runtime prerequisite are documented in [the upgrade report](devil-upgrade.md), together with raw evidence and limits on timing conclusions.
+
+## 9. Modern DevIL dependency build
+
+Rebuilt DevIL 1.8.0 with VS2022, libpng 1.6.59, zlib 1.4 and SSE2 PNG filters,
+retaining its codec families and IJG JPEG 9b. Ten isolated rounds per DLL reduced
+median CPU for the three console PNGs from 851.563 ms to 539.063 ms (36.7%).
+Four alternating 20kdm2 runs reduced their median in-game decode total from
+1,119 ms to 649 ms (42.0%). Variable graphics initialization prevents attributing
+the much larger whole-startup difference to this change.
+
+All 678 installed PNGs match exactly. The mixed-format regression, API/ordinal
+checks, tested optional codecs, ICC conversion, Squish compression, image module
+rebuild and map/reload/video-restart lifecycle passed within the scope documented
+in [the rebuild report](devil-modern-build.md). The rebuilt DLL additionally
+accepts JPEG-compressed TIFF. It uses a static CRT and replaces the previous
+VC2015 redistributable requirement. Source pins, patches, licenses and a build
+recipe are checked in with both deployed DLL copies.

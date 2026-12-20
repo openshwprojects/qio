@@ -94,6 +94,9 @@ static ILenum imageType(const wchar_t *path) {
     if (!_wcsicmp(extension, L".tga")) return IL_TGA;
     if (!_wcsicmp(extension, L".dds")) return IL_DDS;
     if (!_wcsicmp(extension, L".bmp")) return IL_BMP;
+    if (!_wcsicmp(extension, L".jp2")) return IL_JP2;
+    if (!_wcsicmp(extension, L".tif") || !_wcsicmp(extension, L".tiff")) return IL_TIF;
+    if (!_wcsicmp(extension, L".mng") || !_wcsicmp(extension, L".jng")) return IL_MNG;
     fail("Unsupported fixture extension");
     return 0;
 }

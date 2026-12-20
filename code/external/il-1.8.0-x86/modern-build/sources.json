@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "description": "Pinned source inputs for the Windows x86 ANSI DevIL 1.8.0 rebuild",
+  "hash_algorithm": "SHA-256",
+  "sources": [
+    {
+      "id": "devil",
+      "name": "DevIL",
+      "version": "1.8.0",
+      "url": "https://codeload.github.com/DentonW/DevIL/zip/refs/tags/v1.8.0",
+      "archive_name": "DevIL-source-1.8.0.zip",
+      "sha256": "b488afe4e797f8cf0c79c4d5120da5cbdcc447fcb142af104807bc9a3d3eabac",
+      "license_files": ["licenses/DevIL-LGPL-2.1.txt"]
+    },
+    {
+      "id": "libpng",
+      "name": "libpng",
+      "version": "1.6.59",
+      "url": "https://codeload.github.com/pnggroup/libpng/zip/refs/tags/v1.6.59",
+      "archive_name": "libpng-1.6.59.zip",
+      "sha256": "6fd97a1e5e2ac55cec0a538a9800a351eb3844086736291844ebd12db72ba433",
+      "license_files": ["licenses/libpng-LICENSE.txt"]
+    },
+    {
+      "id": "zlib",
+      "name": "zlib",
+      "version": "1.4",
+      "url": "https://zlib.net/zlib14.zip",
+      "archive_name": "zlib14.zip",
+      "sha256": "38bc7ed1c8ac3c870a159623deacf74a46c393ae1ad23f1dca1ed8e272deb058",
+      "license_files": ["licenses/zlib-LICENSE.txt"]
+    },
+    {
+      "id": "jpeg",
+      "name": "Independent JPEG Group JPEG library",
+      "version": "9b",
+      "url": "https://ijg.org/files/jpegsrc.v9b.tar.gz",
+      "archive_name": "jpegsrc.v9b.tar.gz",
+      "sha256": "566241ad815df935390b341a5d3d15a73a4000e5aab40c58505324c2855cbbb8",
+      "license_files": ["licenses/IJG-JPEG-9b-README.txt"]
+    },
+    {
+      "id": "tiff",
+      "name": "LibTIFF",
+      "version": "4.7.2",
+      "url": "https://download.osgeo.org/libtiff/tiff-4.7.2.tar.gz",
+      "archive_name": "tiff-4.7.2.tar.gz",
+      "sha256": "672bd7d10aee4606171afb864f3570b83340f6a33e2c186dc0512f7145ffdf6a",
+      "license_files": ["licenses/TIFF-LICENSE.md"]
+    },
+    {
+      "id": "jasper",
+      "name": "JasPer",
+      "version": "4.2.9",
+      "url": "https://github.com/jasper-software/jasper/releases/download/version-4.2.9/jasper-4.2.9.tar.gz",
+      "archive_name": "jasper-4.2.9.tar.gz",
+      "sha256": "f71cf643937a5fcaedcfeb30a22ba406912948ad4413148214df280afc425454",
+      "license_files": ["licenses/JasPer-LICENSE.txt"]
+    },
+    {
+      "id": "lcms",
+      "name": "Little CMS",
+      "version": "2.20",
+      "url": "https://github.com/mm2/Little-CMS/archive/refs/tags/lcms2.20.zip",
+      "archive_name": "lcms2.20.zip",
+      "sha256": "ef5fe8d3e843acf5241fa1be2a80c6777d4fb8b18db675dcbdef869524992e0a",
+      "license_files": ["licenses/Little-CMS-LICENSE.txt"]
+    },
+    {
+      "id": "mng",
+      "name": "libmng",
+      "version": "2.0.3",
+      "url": "https://downloads.sourceforge.net/project/libmng/libmng-devel/2.0.3/lmng203.zip",
+      "archive_name": "lmng203.zip",
+      "sha256": "6640aeba36de8bfe5e85462fb672bd01f221507e96501892c82e3ed6d6b58632",
+      "license_files": ["licenses/libmng-LICENSE.txt"]
+    },
+    {
+      "id": "squish",
+      "name": "libsquish",
+      "version": "1.15",
+      "url": "https://downloads.sourceforge.net/project/libsquish/libsquish-1.15.tgz",
+      "archive_name": "libsquish-1.15.tgz",
+      "sha256": "628796eeba608866183a61d080d46967c9dda6723bc0a3ec52324c85d2147269",
+      "license_files": ["licenses/Squish-LICENSE.txt"]
+    }
+  ],
+  "patches": {
+    "upstream_repository": "https://github.com/microsoft/vcpkg",
+    "commit": "8d16c216d5f23070cd9c384273e9d917e35d1835",
+    "license_file": "licenses/vcpkg-LICENSE.txt",
+    "application_order": [
+      {
+        "file": "patches/0001_fix-encoding.patch",
+        "url": "https://raw.githubusercontent.com/microsoft/vcpkg/8d16c216d5f23070cd9c384273e9d917e35d1835/ports/devil/0001_fix-encoding.patch",
+        "sha256": "ed64a9f736173a0c82100ee3b2d4b95e686798287400ba2105bd0a4130ddbd75"
+      },
+      {
+        "file": "patches/0002_fix-missing-mfc-includes.patch",
+        "url": "https://raw.githubusercontent.com/microsoft/vcpkg/8d16c216d5f23070cd9c384273e9d917e35d1835/ports/devil/0002_fix-missing-mfc-includes.patch",
+        "sha256": "3c06111c494edf23a7c3f25755746ba80c65683e97ee486414949c4ae13ecf2b"
+      },
+      {
+        "file": "patches/0004_compatible-jasper-2-0-20.patch",
+        "url": "https://raw.githubusercontent.com/microsoft/vcpkg/8d16c216d5f23070cd9c384273e9d917e35d1835/ports/devil/0004_compatible-jasper-2-0-20.patch",
+        "sha256": "fc4e7a7fe902526eb55165eaebcfd1a0fccc53874d4965c79c372fe0e62b5235"
+      },
+      {
+        "file": "patches/jasper-4.patch",
+        "url": "https://raw.githubusercontent.com/microsoft/vcpkg/8d16c216d5f23070cd9c384273e9d917e35d1835/ports/devil/jasper-4.patch",
+        "sha256": "987979dece808bc7a033b2f53e4aced80c947c60209e69f9df99614cea49c38e"
+      }
+    ]
+  }
+}
