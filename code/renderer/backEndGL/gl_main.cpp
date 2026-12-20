@@ -3317,6 +3317,26 @@ drawOnlyLightmap:
 		memset(texStates,0xff,sizeof(texStates));
 		curTexSlot = -1;
 		highestTCSlotUsed = 0;
+		// The 0xff fill leaves enabledTexture2D as an invalid bool, so bindTex()
+		// skips glEnable(GL_TEXTURE_2D) until disableAllTextures() resets a unit
+		// at the end of a frame. The first frame after renderer start (the
+		// loading screen) then drew untextured, block-shaped glyphs. Give the
+		// fixed-function units, where GL_TEXTURE_2D may be enabled, a known
+		// state; higher units keep the workaround above.
+		GLint fixedFunctionTextureUnits = 0;
+		glGetIntegerv(GL_MAX_TEXTURE_UNITS, &fixedFunctionTextureUnits);
+		if(fixedFunctionTextureUnits > MAX_TEXTURE_SLOTS) {
+			fixedFunctionTextureUnits = MAX_TEXTURE_SLOTS;
+		}
+		for(int i = fixedFunctionTextureUnits - 1; i >= 0; i--) {
+			glActiveTexture(GL_TEXTURE0 + i);
+			glDisable(GL_TEXTURE_2D);
+			glBindTexture(GL_TEXTURE_2D, 0);
+			texStates[i].enabledTexture2D = false;
+			texStates[i].index = 0;
+			curTexSlot = i;
+		}
+		CHECK_GL_ERRORS;
 		// materials
 		lastMat = 0;
 		lastLightmap = 0;
