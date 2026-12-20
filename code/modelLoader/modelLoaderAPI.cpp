@@ -274,6 +274,9 @@ public:
 		//return 0;
 	}
 	virtual bool isSkelModelFile(const char *fname) {
+		// Call of Duty
+		if(XM_IsXModelName(fname))
+			return true;
 		const char *ext = strchr(fname,'.');
 		if(ext == 0) {
 			return false;
@@ -309,7 +312,12 @@ public:
 			return 0;
 		skelModelIMPL_c *skelModel = new skelModelIMPL_c;
 		str tmp = fname;
-		if(tmp.hasExt("md5mesh")) {
+		if(XM_IsXModelName(fname)) {
+			if(skelModel->loadXModel(fname)) {
+				delete skelModel;
+				return 0;
+			}
+		} else if(tmp.hasExt("md5mesh")) {
 			if(skelModel->loadMD5Mesh(fname)) {
 				delete skelModel;
 				return 0;

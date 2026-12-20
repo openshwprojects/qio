@@ -72,6 +72,12 @@ QIO and QIO's own assets keep priority. All share `run_with_external_data.bat`.
 Call of Duty 2 archives use the `.iwd` extension, which the filesystem mounts
 like `.pk3`. Its `.d3dbsp` maps are not supported by the map loader.
 
+Call of Duty and Call of Duty 2 models (`xmodel/<name>`, LOD 0, bind pose) load
+as skeletal models, e.g. `spawnStatic xmodel/airborne`. CoD1 skins are `.dds`
+and display textured; CoD2 `.iwi` textures are not supported yet. The
+`xmodelTest [filter]` console command loads every matching model and prints
+failures and totals; it also works on a windowless dedicated server.
+
 Validated on 2026-12-19: the Release runtime build completed with 18 projects
 succeeded, zero failed, and four optional projects skipped. The rebuilt game
 initialized OpenGL on an NVIDIA GeForce GTX 1060, loaded `20kdm2`, and logged

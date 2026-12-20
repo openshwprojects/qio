@@ -374,6 +374,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\code\modelLoader\skelModelXModel.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\modelLoader\skelModelImpl.h"
 				>
 			</File>

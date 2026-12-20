@@ -202,7 +202,12 @@ public:
 	bool loadSKB(const char *fname);
 	// MoHAA
 	bool loadSKD(const char *fname);
+	// Call of Duty / Call of Duty 2 ("xmodel/<name>", no extension)
+	bool loadXModel(const char *fname);
 	void recalcEdges();
 };
+
+// True for "xmodel/<name>" paths; Call of Duty models have no extension.
+bool XM_IsXModelName(const char *fname);
 
 #endif // __SKELMODELIMPL_H__
