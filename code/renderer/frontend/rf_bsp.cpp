@@ -679,6 +679,11 @@ bool rBspTree_c::loadSurfs(u32 lumpSurfs, u32 sizeofSurf, u32 lumpIndexes, u32 l
 		// TODO: convert content flags
 		bspMaterials[i].contentFlags = h->getMat(i)->contentFlags;
 	}
+	// Material registration is shared by all surfaces using the same BSP slot.
+	// Keep this cache local so first-use order and material lifetime stay unchanged.
+	arraySTD_c<mtrAPI_i*> surfaceMaterials;
+	surfaceMaterials.resize(ml.fileLen / sizeofMat);
+	surfaceMaterials.nullMemory();
 	int maxLightmapIndex = -5;
 	for(u32 i = 0; i < numSurfs; i++) {
 		if(sf->lightmapNum > maxLightmapIndex) {
@@ -697,7 +702,14 @@ bool rBspTree_c::loadSurfs(u32 lumpSurfs, u32 sizeofSurf, u32 lumpIndexes, u32 l
 	c_flares = 0;
 	for(u32 i = 0; i < numSurfs; i++, out++) {
 		const q3BSPMaterial_s *bspMaterial = (const q3BSPMaterial_s *)(materials + sizeofMat * sf->materialNum);
-		mtrAPI_i *mat = g_ms->registerMaterial(bspMaterial->shader);
+		mtrAPI_i *mat = 0;
+		if(u32(sf->materialNum) < surfaceMaterials.size())
+			mat = surfaceMaterials[sf->materialNum];
+		if(mat == 0) {
+			mat = g_ms->registerMaterial(bspMaterial->shader);
+			if(u32(sf->materialNum) < surfaceMaterials.size())
+				surfaceMaterials[sf->materialNum] = mat;
+		}
 		textureAPI_i *lightmap;
 		textureAPI_i *deluxemap;
 		if(sf->lightmapNum < 0) {
