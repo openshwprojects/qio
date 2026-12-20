@@ -488,6 +488,16 @@ void ClientCommand( int clientNum ) {
 	} else if(!_stricmp(cmd,"quicksave")) {
 		// well, this should be a server command and NOT a client command, but I'll leave it here for testing
 		G_SaveCurrentSceneToMapFile("maps/saves/quicksave.map");
+	} else if(!_stricmp(cmd,"setViewAngles")) {
+		// setViewAngles <pitch> [yaw]: aims the player, e.g. for scripted tests
+		if(g_core->Argc() >= 2) {
+			vec3_c angles = pl->getViewAngles();
+			angles[PITCH] = atof(g_core->Argv(1));
+			if(g_core->Argc() >= 3) {
+				angles[YAW] = atof(g_core->Argv(2));
+			}
+			pl->setClientViewAngle(angles);
+		}
 	} else if(!_stricmp(cmd,"tele")) {
 		if(g_core->Argc() >= 3) {
 			vec3_c newPos;

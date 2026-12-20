@@ -141,6 +141,8 @@ const class vec3_c bulletRigidBody_c::getTotalForce() const {
 	return vec3_c(bulletRigidBody->internalGetDeltaLinearVelocity())*BULLET_TO_QIO;
 }
 void bulletRigidBody_c::setLinearVelocity(const class vec3_c &newVel) {
+	// a sleeping body ignores its velocity, so wake it like the impulse helpers
+	bulletRigidBody->activate(true);
 	bulletRigidBody->setLinearVelocity((newVel*QIO_TO_BULLET).floatPtr());
 }
 // angular velocity access
@@ -148,6 +150,7 @@ const vec3_c bulletRigidBody_c::getAngularVelocity() const {
 	return bulletRigidBody->getAngularVelocity();
 }
 void bulletRigidBody_c::setAngularVelocity(const class vec3_c &newAVel) {
+	bulletRigidBody->activate(true);
 	bulletRigidBody->setAngularVelocity(newAVel.floatPtr());
 }
 void bulletRigidBody_c::setKinematic() {

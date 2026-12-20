@@ -158,6 +158,14 @@ public:
 	class VehicleCar *vehicle;
 	// Half Life2 - style entity carrying
 	safePtr_c<ModelEntity> carryingEntity;
+	// Carried entity rotation in the player's yaw frame (rotation columns:
+	// images of forward, left and up), kept while the player turns.
+	vec3_c carryingRelAxes[3];
+	// Eye-to-object distance and the previous hold point (for feed-forward).
+	float carryingDistance;
+	vec3_c carryingPrevTarget;
+	float carryingPrevYaw;
+	bool carryingHasPrevTarget;
 
 	void disableCharacterController();
 	void enableCharacterController();
@@ -180,6 +188,8 @@ public:
 	void pickupPhysicsProp(class ModelEntity *ent);
 	bool isCarryingEntity() const;
 	void dropCarryingEntity();
+	void updateCarryingEntity(int msec);
+	void throwCarryingEntity();
 	void setClientViewAngle(const vec3_c &angle);
 	void setNetName(const char *newNetName);
 	const char *getNetName() const;

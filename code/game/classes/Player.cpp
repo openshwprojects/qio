@@ -40,6 +40,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/stateConditionsHandlerAPI.h>
 #include <shared/trace.h>
 #include <shared/autoCvar.h>
+#include <math/aabb.h>
 #include <shared/animationFlags.h>
 #include <shared/hashTableTemplate.h>
 #include <shared/stringList.h>
@@ -48,6 +49,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 static aCvar_c g_printPlayerPositions("g_printPlayerPositions","0");
 static aCvar_c g_printPlayersHealth("g_printPlayersHealth","0");
 static aCvar_c g_printPlayerWeaponState("g_printPlayerWeaponState","0");
+// prints how far a carried object is from its hold point and rotation
+static aCvar_c g_carryDebug("g_carryDebug","0");
 static aCvar_c g_printPlayerPrimaryFireState("g_printPlayerPrimaryFireState","0");
 static aCvar_c g_printPlayerSecondaryPrimaryFireState("g_printPlayerSecondaryPrimaryFireState","0");
 static aCvar_c g_printPlayerLanding("g_printPlayerLanding","0");
@@ -186,6 +189,9 @@ public:
 
 Player::Player() {
 	this->characterController = 0;
+	carryingDistance = 0.f;
+	carryingPrevYaw = 0.f;
+	carryingHasPrevTarget = false;
 	memset(&pers,0,sizeof(pers));
 	buttons = 0;
 	oldButtons = 0;
@@ -989,19 +995,7 @@ void Player::runPlayer() {
 		}
 
 		if(carryingEntity) {
-			vec3_c pos = carryingEntity->getRigidBody()->getRealOrigin();
-			vec3_c neededPos = this->getEyePos() + this->getForward() * 60.f;
-			vec3_c delta = neededPos - pos;
-
-			carryingEntity->setLinearVelocity(carryingEntity->getLinearVelocity()*0.5f);
-			carryingEntity->setAngularVelocity(carryingEntity->getAngularVelocity()*0.5f);
-			carryingEntity->applyCentralImpulse(delta*50.f);
-
-			//vec3_c anglesDelta = prevAngles - this->getViewAngles();
-			//carryingEntity->applyTorque(
-			//prevAngles = this->getViewAngles();
-			//carryingEntity->setOrigin(neededPos);
-			//carryingEntity->setAngles(this->getAngles() - carryingEntityRelAngles);
+			updateCarryingEntity(msec);
 		}
 
 		if(noclip == false && this->pers.cmd.buttons & BUTTON_USE_HOLDABLE) {
@@ -1130,7 +1124,12 @@ void Player::onUseKeyDown() {
 	trace_c tr;
 	vec3_c dir = ps.viewangles.getForward();
 	tr.setupRay(eye,eye + dir * 96.f);
-	if(G_TraceRay(tr,this)) {
+	bool traceHit = G_TraceRay(tr,this);
+	if(g_carryDebug.getInt()) {
+		g_core->Print("carry: use pressed, view pitch %.1f yaw %.1f, trace %s\n",
+			ps.viewangles[PITCH], ps.viewangles[YAW], traceHit ? "hit" : "missed");
+	}
+	if(traceHit) {
 		BaseEntity *hit = tr.getHitEntity();
 		if(hit == 0) {
 			g_core->Print("Player::onUseKeyDown: WARNING: null hit entity\n");
@@ -1191,6 +1190,11 @@ void Player::onFireKeyDown() {
 	if(vehicle) {
 		return;
 	}
+	if(this->isCarryingEntity()) {
+		// Half Life2: primary fire throws the carried object
+		this->throwCarryingEntity();
+		return;
+	}
 	if(curWeapon) {
 		if(weaponState == WP_IDLE) {
 			// reload weapon if clip is empty
@@ -1244,13 +1248,150 @@ void Player::onSecondaryFireKeyUp() {
 		return;
 	}
 }
+// Rotations below are three column vectors: the images of the forward,
+// left and up axes, so a rotated vector is c[0]*v.x + c[1]*v.y + c[2]*v.z.
+static void Carry_YawAxes(float yawDegrees, vec3_c out[3]) {
+	float yaw = DEG2RAD(yawDegrees);
+	out[0].set(cos(yaw), sin(yaw), 0.f);
+	out[1].set(-sin(yaw), cos(yaw), 0.f);
+	out[2].set(0.f, 0.f, 1.f);
+}
+static void Carry_BodyAxes(physObjectAPI_i *body, vec3_c out[3]) {
+	matrix_c m;
+	body->getCurrentMatrix(m);
+	out[0] = m.getForward();
+	out[1] = m.getLeft();
+	out[2] = m.getUp();
+	for(u32 i = 0; i < 3; i++) {
+		out[i].normalize();
+	}
+}
+// Rotation vector (axis * angle in radians, world space) that turns
+// "from" into "to"; the rotation is R = to * transpose(from).
+static vec3_c Carry_RotationVector(const vec3_c from[3], const vec3_c to[3]) {
+	float r[3][3];
+	for(u32 row = 0; row < 3; row++) {
+		for(u32 col = 0; col < 3; col++) {
+			r[row][col] = to[0][row] * from[0][col] + to[1][row] * from[1][col] + to[2][row] * from[2][col];
+		}
+	}
+	float cosAngle = (r[0][0] + r[1][1] + r[2][2] - 1.f) * 0.5f;
+	if(cosAngle > 1.f)
+		cosAngle = 1.f;
+	if(cosAngle < -1.f)
+		cosAngle = -1.f;
+	float angle = acos(cosAngle);
+	if(angle < 0.0001f)
+		return vec3_c(0, 0, 0);
+	vec3_c axis(r[2][1] - r[1][2], r[0][2] - r[2][0], r[1][0] - r[0][1]);
+	float twoSin = axis.len();
+	if(twoSin > 0.001f)
+		return axis * (angle / twoSin);
+	// Half a turn: take the axis from the symmetric part, R = 2aa^T - I.
+	u32 i = 0;
+	if(r[1][1] > r[i][i])
+		i = 1;
+	if(r[2][2] > r[i][i])
+		i = 2;
+	vec3_c a;
+	a[i] = sqrt((r[i][i] + 1.f) * 0.5f);
+	for(u32 j = 0; j < 3; j++) {
+		if(j != i)
+			a[j] = r[i][j] / (2.f * a[i]);
+	}
+	return a * angle;
+}
 void Player::pickupPhysicsProp(class ModelEntity *ent) {
-	if(carryingEntity) {
+	if(carryingEntity || ent == 0 || ent->getRigidBody() == 0) {
 		return;
 	}
 	g_core->Print("Picked up %s\n",ent->getClassName());
 	carryingEntity = ent;
-	//carryingEntityRelAngles = this->getAngles() - carryingEntity->getAngles();
+	// Half Life2 keeps the object's rotation relative to the player's yaw;
+	// looking up or down moves it without tilting it.
+	vec3_c yawAxes[3], bodyAxes[3];
+	Carry_YawAxes(ps.viewangles[YAW], yawAxes);
+	Carry_BodyAxes(ent->getRigidBody(), bodyAxes);
+	for(u32 i = 0; i < 3; i++) {
+		carryingRelAxes[i].set(yawAxes[0].dotProduct(bodyAxes[i]),
+			yawAxes[1].dotProduct(bodyAxes[i]), yawAxes[2].dotProduct(bodyAxes[i]));
+	}
+	// Hold it just clear of the player, further away for bigger objects.
+	aabb bb;
+	ent->getLocalBounds(bb);
+	carryingDistance = bb.getRadius() + 24.f;
+	if(carryingDistance < 40.f)
+		carryingDistance = 40.f;
+	if(carryingDistance > 120.f)
+		carryingDistance = 120.f;
+	carryingHasPrevTarget = false;
+}
+// Velocity servo (like Half Life2's shadow controller): the object stays a
+// physics body that collides with the world while it is steered towards the
+// hold point in front of the eyes and towards its yaw-relative rotation.
+void Player::updateCarryingEntity(int msec) {
+	ModelEntity *ent = carryingEntity.getPtr();
+	physObjectAPI_i *body = ent ? ent->getRigidBody() : 0;
+	if(body == 0) {
+		dropCarryingEntity();
+		return;
+	}
+	vec3_c target = this->getEyePos() + ps.viewangles.getForward() * carryingDistance;
+	vec3_c delta = target - body->getRealOrigin();
+	// Blocked by the world (or knocked away): let go, as Half Life2 does.
+	if(delta.len() > carryingDistance + 64.f) {
+		dropCarryingEntity();
+		return;
+	}
+	float dt = msec * 0.001f;
+	if(dt < 0.001f)
+		dt = 0.001f;
+	// Feed the hold point's own motion forward so walking and turning do
+	// not leave the object trailing behind.
+	vec3_c velocity = delta * 15.f;
+	float yawRate = 0.f; // radians per second, about the world up axis
+	if(carryingHasPrevTarget && dt < 0.25f) {
+		velocity += (target - carryingPrevTarget) * (1.f / dt);
+		float yawDelta = ps.viewangles[YAW] - carryingPrevYaw;
+		while(yawDelta > 180.f)
+			yawDelta -= 360.f;
+		while(yawDelta < -180.f)
+			yawDelta += 360.f;
+		yawRate = DEG2RAD(yawDelta) / dt;
+	}
+	carryingPrevTarget = target;
+	carryingPrevYaw = ps.viewangles[YAW];
+	carryingHasPrevTarget = true;
+	float speed = velocity.len();
+	if(speed > 1000.f)
+		velocity *= 1000.f / speed;
+	body->setLinearVelocity(velocity);
+	// Rotation: current yaw frame times the rotation stored at pickup.
+	vec3_c yawAxes[3], targetAxes[3], bodyAxes[3];
+	Carry_YawAxes(ps.viewangles[YAW], yawAxes);
+	for(u32 i = 0; i < 3; i++) {
+		const vec3_c &rel = carryingRelAxes[i];
+		targetAxes[i] = yawAxes[0] * rel.x + yawAxes[1] * rel.y + yawAxes[2] * rel.z;
+	}
+	Carry_BodyAxes(body, bodyAxes);
+	vec3_c rotationError = Carry_RotationVector(bodyAxes, targetAxes);
+	if(g_carryDebug.getInt()) {
+		g_core->Print("carry: yaw %.1f pitch %.1f position error %.1f rotation error %.1f deg\n",
+			ps.viewangles[YAW], ps.viewangles[PITCH], delta.len(), RAD2DEG(rotationError.len()));
+	}
+	// The target turns with the player's yaw; feed that rate forward too.
+	vec3_c angularVelocity = rotationError * 15.f + vec3_c(0.f, 0.f, yawRate);
+	float angularSpeed = angularVelocity.len();
+	if(angularSpeed > 20.f)
+		angularVelocity *= 20.f / angularSpeed;
+	body->setAngularVelocity(angularVelocity);
+}
+void Player::throwCarryingEntity() {
+	ModelEntity *ent = carryingEntity.getPtr();
+	if(ent && ent->getRigidBody()) {
+		ent->getRigidBody()->setLinearVelocity(ps.viewangles.getForward() * 700.f);
+	}
+	dropCarryingEntity();
 }
 bool Player::isCarryingEntity() const {
 	if(carryingEntity.getPtr()) {
