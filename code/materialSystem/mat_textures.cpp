@@ -153,6 +153,9 @@ static textureIMPL_c *MAT_FindTexture(const char *name, textureWrapMode_e wrapMo
 	}
 	return 0;
 }
+class textureAPI_i *MAT_FindCachedTexture(const char *name, textureWrapMode_e wrapMode) {
+	return MAT_FindTexture(name,wrapMode);
+}
 static void MAT_AddTextureAlias(const char *name, textureIMPL_c *texture) {
 	str key = MAT_TextureAliasKey(name,texture->getWrapMode());
 	if(!mat_textureAliases.getEntry(key)) {

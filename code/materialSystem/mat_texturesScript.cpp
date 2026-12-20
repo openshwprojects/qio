@@ -301,7 +301,7 @@ image_c *IMG_LoadImage(const char *fname) {
 	}
 	return ret;
 }
-image_c *MAT_ParseImageScript_r(parser_c &p) {
+image_c *MAT_ParseImageScript_r(parser_c &p, textureAPI_i **cachedTexture = 0, const char *cacheKeyStart = 0) {
 	if(p.atWord_dontNeedWS("addnormals")) {
 		if(p.atChar('(') == false) {
 			g_core->RedWarning("Expected '(' after \"addnormals\" at line %i of %s, found %s\n",p.getCurrentLineNumber(),p.getDebugFileName(),p.getToken());
@@ -474,6 +474,15 @@ image_c *MAT_ParseImageScript_r(parser_c &p) {
 		return rgbImage;	
 	} else {
 		str texName = p.getToken(",)");
+		// Only a top-level literal can reuse a GPU texture. Nested expression
+		// operands still need their pixels for the image operations above.
+		if(cachedTexture) {
+			str cacheKey;
+			cacheKey.setFromTo(cacheKeyStart,p.getCurDataPtr());
+			*cachedTexture = MAT_FindCachedTexture(cacheKey,TWM_REPEAT);
+			if(*cachedTexture)
+				return 0;
+		}
 		image_c *newImage = IMG_LoadImage(texName);
 		return newImage;
 	}
@@ -485,7 +494,10 @@ class textureAPI_i *MAT_ParseImageScript(parser_c &p) {
 		return MAT_RegisterTexture(texName,TWM_REPEAT);
 	}
 	const char *startPos = p.getCurDataPtr();
-	image_c *finalImage = MAT_ParseImageScript_r(p);
+	textureAPI_i *cachedTexture = 0;
+	image_c *finalImage = MAT_ParseImageScript_r(p,&cachedTexture,startPos);
+	if(cachedTexture)
+		return cachedTexture;
 	const char *endPos = p.getCurDataPtr();
 	str texName;
 	texName.setFromTo(startPos,endPos);

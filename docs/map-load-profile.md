@@ -1,7 +1,9 @@
 # Map loading profile — 2026-12-20
 
-The repeated inline BSP loading described below was subsequently fixed; see
-[the cache results](cm-bsp-cache.md). This report's measurements precede that fix.
+The repeated inline BSP loading and plain-image decoding described below were
+subsequently fixed; see [BSP cache results](cm-bsp-cache.md) and
+[image cache results](image-script-cache.md). This report's measurements precede
+those fixes.
 
 The clearest next fixes are sharing BSP data across inline collision-model loads and checking cached textures before decoding image-script inputs. Other substantial costs are graphics initialization/presentation, large-map surface and physics preparation, texture uploads, and eager player animation loading. Navigation meshes are rebuilt during every world load.
 

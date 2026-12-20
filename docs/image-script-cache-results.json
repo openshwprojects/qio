@@ -1,0 +1,290 @@
+{
+  "map": "cqb_ds_b3",
+  "image": "textures/obj_downs_sky/vanilla_sky_up.jpg",
+  "method": "Fresh processes in before/after/after/before order; same input configuration and executable; only materialSystemx86.dll changes. CM BSP cache remains enabled in every run. OS cache not flushed. No external Quake 3 mount.",
+  "source_baseline_commit": "b165d721",
+  "summary": {
+    "before": {
+      "runs": 2,
+      "sky_read_median_ms": 125.5,
+      "sky_decode_median_ms": 1381.0,
+      "sky_load_median_ms": 1507.5,
+      "all_decode_median_ms": 5565.0,
+      "startup_median_ms": 34206.0
+    },
+    "after": {
+      "runs": 2,
+      "sky_read_median_ms": 15.5,
+      "sky_decode_median_ms": 160.0,
+      "sky_load_median_ms": 175.5,
+      "all_decode_median_ms": 3236.0,
+      "startup_median_ms": 28570.0
+    }
+  },
+  "runs": [
+    {
+      "variant": "before",
+      "map": "cqb_ds_b3",
+      "started_at_utc": "2026-12-20T08:47:18.4288909Z",
+      "run_directory": "build\\profiles\\20261220-094718-084-image-script-before-1-4a33d9d3\\run-01",
+      "material_system_sha256": "889a59eed2bbbb389034feaffcfd58e1226962be82e378e55079a27ee6881ea6",
+      "executable_sha256": "0DBF0A8D95842C8B5791DDF6EA9A8FA4F985BE667CDEE867045415E2F95E2ABA",
+      "configuration_sha256": "B2C3E14984AB00899CBEDFD40339382C2771A18DBF5402B54D12E33D6F8589B0",
+      "startup_ms": 36581,
+      "sky_read": {
+        "count": 8,
+        "total_ms": 154
+      },
+      "sky_decode": {
+        "count": 8,
+        "total_ms": 1754
+      },
+      "sky_load": {
+        "count": 8,
+        "total_ms": 1909
+      },
+      "sky_upload": {
+        "count": 1,
+        "total_ms": 79
+      },
+      "all_decode": {
+        "count": 395,
+        "total_ms": 5619
+      },
+      "all_upload": {
+        "count": 364,
+        "total_ms": 2860
+      },
+      "cm_bsp_load": {
+        "count": 1,
+        "total_ms": 343
+      },
+      "process_cpu_ms": 29093.75,
+      "exit_code": 0,
+      "ready": true
+    },
+    {
+      "variant": "after",
+      "map": "cqb_ds_b3",
+      "started_at_utc": "2026-12-20T08:48:36.5191808Z",
+      "run_directory": "build\\profiles\\20261220-094836-266-image-script-after-14506e61\\run-01",
+      "material_system_sha256": "c0ae73cad57d449eb8f0663cdc5288e3a2ea6485c5cf9f97b47bcee413b71fcf",
+      "executable_sha256": "0DBF0A8D95842C8B5791DDF6EA9A8FA4F985BE667CDEE867045415E2F95E2ABA",
+      "configuration_sha256": "B2C3E14984AB00899CBEDFD40339382C2771A18DBF5402B54D12E33D6F8589B0",
+      "startup_ms": 27992,
+      "sky_read": {
+        "count": 1,
+        "total_ms": 12
+      },
+      "sky_decode": {
+        "count": 1,
+        "total_ms": 130
+      },
+      "sky_load": {
+        "count": 1,
+        "total_ms": 142
+      },
+      "sky_upload": {
+        "count": 1,
+        "total_ms": 39
+      },
+      "all_decode": {
+        "count": 363,
+        "total_ms": 3009
+      },
+      "all_upload": {
+        "count": 364,
+        "total_ms": 1786
+      },
+      "cm_bsp_load": {
+        "count": 1,
+        "total_ms": 152
+      },
+      "process_cpu_ms": 25984.375,
+      "exit_code": 0,
+      "ready": true
+    },
+    {
+      "variant": "after",
+      "map": "cqb_ds_b3",
+      "started_at_utc": "2026-12-20T08:49:05.5635741Z",
+      "run_directory": "build\\profiles\\20261220-094836-266-image-script-after-14506e61\\run-02",
+      "material_system_sha256": "c0ae73cad57d449eb8f0663cdc5288e3a2ea6485c5cf9f97b47bcee413b71fcf",
+      "executable_sha256": "0DBF0A8D95842C8B5791DDF6EA9A8FA4F985BE667CDEE867045415E2F95E2ABA",
+      "configuration_sha256": "B2C3E14984AB00899CBEDFD40339382C2771A18DBF5402B54D12E33D6F8589B0",
+      "startup_ms": 29148,
+      "sky_read": {
+        "count": 1,
+        "total_ms": 19
+      },
+      "sky_decode": {
+        "count": 1,
+        "total_ms": 190
+      },
+      "sky_load": {
+        "count": 1,
+        "total_ms": 209
+      },
+      "sky_upload": {
+        "count": 1,
+        "total_ms": 49
+      },
+      "all_decode": {
+        "count": 363,
+        "total_ms": 3463
+      },
+      "all_upload": {
+        "count": 364,
+        "total_ms": 2452
+      },
+      "cm_bsp_load": {
+        "count": 1,
+        "total_ms": 131
+      },
+      "process_cpu_ms": 25390.625,
+      "exit_code": 0,
+      "ready": true
+    },
+    {
+      "variant": "before",
+      "map": "cqb_ds_b3",
+      "started_at_utc": "2026-12-20T08:50:30.6180777Z",
+      "run_directory": "build\\profiles\\20261220-095030-139-image-script-before-2-885e6d59\\run-01",
+      "material_system_sha256": "889a59eed2bbbb389034feaffcfd58e1226962be82e378e55079a27ee6881ea6",
+      "executable_sha256": "0DBF0A8D95842C8B5791DDF6EA9A8FA4F985BE667CDEE867045415E2F95E2ABA",
+      "configuration_sha256": "B2C3E14984AB00899CBEDFD40339382C2771A18DBF5402B54D12E33D6F8589B0",
+      "startup_ms": 31831,
+      "sky_read": {
+        "count": 8,
+        "total_ms": 97
+      },
+      "sky_decode": {
+        "count": 8,
+        "total_ms": 1008
+      },
+      "sky_load": {
+        "count": 8,
+        "total_ms": 1106
+      },
+      "sky_upload": {
+        "count": 1,
+        "total_ms": 38
+      },
+      "all_decode": {
+        "count": 395,
+        "total_ms": 5511
+      },
+      "all_upload": {
+        "count": 364,
+        "total_ms": 2246
+      },
+      "cm_bsp_load": {
+        "count": 1,
+        "total_ms": 167
+      },
+      "process_cpu_ms": 27093.75,
+      "exit_code": 0,
+      "ready": true
+    }
+  ],
+  "lifecycle_validation": {
+    "passed": true,
+    "run_directory": "build\\profiles\\20261220-095130-562-cm-bsp-cache-782ad296\\run-01",
+    "game_lifecycle": {
+      "passed": true,
+      "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-095130-562-cm-bsp-cache-782ad296\\run-01",
+      "markers": [
+        "QIO_CM_FIRST_READY",
+        "QIO_CM_SECOND_READY",
+        "QIO_CM_CHANGED_READY",
+        "QIO_CM_VIDEO_READY",
+        "QIO_PROFILE_READY"
+      ],
+      "serverLoadCount": 3,
+      "cgameInitializationCount": 4,
+      "bspFileLoadCount": 3,
+      "inlineModelBuildCount": 159,
+      "phases": [
+        {
+          "serverLoad": 1,
+          "map": "cqb_sptest",
+          "serverStartMs": 4042,
+          "serverDurationMs": 608,
+          "bspFileLoadCount": 1,
+          "bspFileLoadMs": 8,
+          "inlineModelBuildCount": 28,
+          "inlineModelBuildMs": 9
+        },
+        {
+          "serverLoad": 2,
+          "map": "cqb_sptest",
+          "serverStartMs": 8609,
+          "serverDurationMs": 2425,
+          "bspFileLoadCount": 1,
+          "bspFileLoadMs": 10,
+          "inlineModelBuildCount": 28,
+          "inlineModelBuildMs": 44
+        },
+        {
+          "serverLoad": 3,
+          "map": "cqb_ds_b3",
+          "serverStartMs": 16582,
+          "serverDurationMs": 14037,
+          "bspFileLoadCount": 1,
+          "bspFileLoadMs": 310,
+          "inlineModelBuildCount": 103,
+          "inlineModelBuildMs": 18
+        }
+      ],
+      "exitCode": 0,
+      "timedOut": false,
+      "failures": []
+    },
+    "sky_events": {
+      "Image.FindRead": [
+        {
+          "start_ms": 37493,
+          "duration_ms": 13
+        },
+        {
+          "start_ms": 52567,
+          "duration_ms": 50
+        }
+      ],
+      "Image.Decode": [
+        {
+          "start_ms": 37506,
+          "duration_ms": 118
+        },
+        {
+          "start_ms": 52617,
+          "duration_ms": 239
+        }
+      ],
+      "Image.Load": [
+        {
+          "start_ms": 37493,
+          "duration_ms": 131
+        },
+        {
+          "start_ms": 52567,
+          "duration_ms": 289
+        }
+      ],
+      "Texture.Upload": [
+        {
+          "start_ms": 37624,
+          "duration_ms": 39
+        },
+        {
+          "start_ms": 52856,
+          "duration_ms": 69
+        }
+      ]
+    },
+    "changed_map_ready_ms": 44208,
+    "video_restart_ready_ms": 62690
+  },
+  "unchanged_cm_sha256": "8a4977ee39d9383805abfab538b62c3fe11bbfa13813e29c9e10dd8bb50aa926",
+  "devil_sha256": "08e7202e7494cfd3a78724bb8e71f041163d13ac9d73028ce1b379da39d66a06"
+}

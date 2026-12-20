@@ -1,9 +1,10 @@
 <#
 .SYNOPSIS
-Test production material texture aliases with image and renderer test doubles.
+Test production material texture aliases and image scripts with test doubles.
 .DESCRIPTION
 Requires Visual C++ 2008. Includes code/materialSystem/mat_textures.cpp directly
-and verifies filename aliases, wrap-mode separation, retry, and texture lifetime.
+and the image-script/parser implementation. Verifies filename aliases, wrap-mode
+separation, retry, texture lifetime, parser consumption, and transformed pixels.
 Build outputs and compiler temporary files stay under build/tests/material-aliases.
 .EXAMPLE
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/test-material-aliases.ps1

@@ -121,3 +121,14 @@ constructed 103 inline models. Median BSP loading fell from 14.1775 s to
 0.1325 s; inclusive entity spawning fell from 14.8795 s to 0.453 s. See
 [the cache report](cm-bsp-cache.md) for measurements, memory cost and lifecycle
 validation.
+
+## 11. Check cached image-script textures before decoding
+
+Top-level image filenames now reuse a compatible texture before decoding, using
+the existing parser tokens, exact texture key and wrap-aware alias lookup.
+Nested image operations retain their pixel-processing path. Four alternating
+`cqb_ds_b3` runs confirmed the repeated sky JPEG falls from eight reads/decodes
+to one, with one upload in both builds. Median sky image loading fell from
+1.5075 s to 0.1755 s; total image decode calls fell from 395 to 363 while texture
+uploads stayed at 364. See [the image-cache report](image-script-cache.md) for
+the measurements and regression coverage.
