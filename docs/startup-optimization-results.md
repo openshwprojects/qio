@@ -111,3 +111,13 @@ inline collision models, image decoding before a texture-cache lookup, and
 substantial geometry/physics preparation. Per-map measurements and failed runs
 are retained in the report data. Heavy host CPU contention prevents treating
 these wall times as representative startup speeds or a DevIL speedup comparison.
+
+## 10. Cache BSP source data for inline collision models
+
+CM now shares one loaded BSP across distinct inline collision models and clears
+it on every map load and model teardown. Four alternating `cqb_ds_b3` runs
+confirmed 103 BSP loads before the fix and one afterward, while both builds
+constructed 103 inline models. Median BSP loading fell from 14.1775 s to
+0.1325 s; inclusive entity spawning fell from 14.8795 s to 0.453 s. See
+[the cache report](cm-bsp-cache.md) for measurements, memory cost and lifecycle
+validation.

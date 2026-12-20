@@ -1,5 +1,8 @@
 # Map loading profile — 2026-12-20
 
+The repeated inline BSP loading described below was subsequently fixed; see
+[the cache results](cm-bsp-cache.md). This report's measurements precede that fix.
+
 The clearest next fixes are sharing BSP data across inline collision-model loads and checking cached textures before decoding image-script inputs. Other substantial costs are graphics initialization/presentation, large-map surface and physics preparation, texture uploads, and eager player animation loading. Navigation meshes are rebuilt during every world load.
 
 These are measurements under substantial host contention, not clean estimates of normal loading speed. A 26-second system sample during the second round recorded 99.925–100% CPU utilization across the machine, with roughly 14 GiB of physical memory available. Large wall-time changes must not be interpreted as regressions or as potential CPU savings.

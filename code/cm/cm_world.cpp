@@ -30,6 +30,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 cMod_i *cm_worldModel = 0;
 
 bool CM_LoadWorldMap(const char *mapName) {
+	// Reloads of the same map must see current filesystem contents too.
+	CM_ClearInlineBSPCache();
 	cm_worldModel = 0;
 
 	str path = "maps/";

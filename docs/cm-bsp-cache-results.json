@@ -1,0 +1,190 @@
+{
+  "map": "cqb_ds_b3",
+  "bsp_uncompressed_bytes": 23631352,
+  "method": "Fresh processes in before/after/after/before order; same input configuration and executable; only CM DLL changes. Baseline includes identical profiling scopes and filename resolver refactor, without the cache. OS cache not flushed. No external Quake 3 mount.",
+  "summary": {
+    "before": {
+      "runs": 2,
+      "bsp_load_median_ms": 14177.5,
+      "submodel_build_median_ms": 16.0,
+      "entity_spawn_median_ms": 14879.5,
+      "world_physics_median_ms": 7241.5,
+      "startup_median_ms": 43776.5
+    },
+    "after": {
+      "runs": 2,
+      "bsp_load_median_ms": 132.5,
+      "submodel_build_median_ms": 12.0,
+      "entity_spawn_median_ms": 453.0,
+      "world_physics_median_ms": 6236.5,
+      "startup_median_ms": 26136.0
+    }
+  },
+  "runs": [
+    {
+      "variant": "before",
+      "map": "cqb_ds_b3",
+      "run_directory": "build\\profiles\\20261220-085737-192-cm-bsp-before-1-9861d702\\run-01",
+      "cm_sha256": "76afbc7f71cc642a8bd2a2650d1e1334950e299e79f11cb525e453388bdb38f8",
+      "executable_sha256": "0DBF0A8D95842C8B5791DDF6EA9A8FA4F985BE667CDEE867045415E2F95E2ABA",
+      "configuration_sha256": "B2C3E14984AB00899CBEDFD40339382C2771A18DBF5402B54D12E33D6F8589B0",
+      "startup_ms": 46871,
+      "bsp_load": {
+        "count": 103,
+        "total_ms": 13395
+      },
+      "submodel_build": {
+        "count": 103,
+        "total_ms": 10
+      },
+      "entity_spawn": {
+        "count": 1,
+        "total_ms": 13987
+      },
+      "world_physics": {
+        "count": 1,
+        "total_ms": 6298
+      },
+      "process_cpu_ms": 40140.625,
+      "exit_code": 0,
+      "ready": true
+    },
+    {
+      "variant": "before",
+      "map": "cqb_ds_b3",
+      "run_directory": "build\\profiles\\20261220-090055-244-cm-bsp-before-2-96254d72\\run-01",
+      "cm_sha256": "76afbc7f71cc642a8bd2a2650d1e1334950e299e79f11cb525e453388bdb38f8",
+      "executable_sha256": "0DBF0A8D95842C8B5791DDF6EA9A8FA4F985BE667CDEE867045415E2F95E2ABA",
+      "configuration_sha256": "B2C3E14984AB00899CBEDFD40339382C2771A18DBF5402B54D12E33D6F8589B0",
+      "startup_ms": 40682,
+      "bsp_load": {
+        "count": 103,
+        "total_ms": 14960
+      },
+      "submodel_build": {
+        "count": 103,
+        "total_ms": 22
+      },
+      "entity_spawn": {
+        "count": 1,
+        "total_ms": 15772
+      },
+      "world_physics": {
+        "count": 1,
+        "total_ms": 8185
+      },
+      "process_cpu_ms": 41312.5,
+      "exit_code": 0,
+      "ready": true
+    },
+    {
+      "variant": "after",
+      "map": "cqb_ds_b3",
+      "run_directory": "build\\profiles\\20261220-085915-279-cm-bsp-after-4d2728ec\\run-01",
+      "cm_sha256": "8a4977ee39d9383805abfab538b62c3fe11bbfa13813e29c9e10dd8bb50aa926",
+      "executable_sha256": "0DBF0A8D95842C8B5791DDF6EA9A8FA4F985BE667CDEE867045415E2F95E2ABA",
+      "configuration_sha256": "B2C3E14984AB00899CBEDFD40339382C2771A18DBF5402B54D12E33D6F8589B0",
+      "startup_ms": 26986,
+      "bsp_load": {
+        "count": 1,
+        "total_ms": 146
+      },
+      "submodel_build": {
+        "count": 103,
+        "total_ms": 15
+      },
+      "entity_spawn": {
+        "count": 1,
+        "total_ms": 527
+      },
+      "world_physics": {
+        "count": 1,
+        "total_ms": 6146
+      },
+      "process_cpu_ms": 26453.125,
+      "exit_code": 0,
+      "ready": true
+    },
+    {
+      "variant": "after",
+      "map": "cqb_ds_b3",
+      "run_directory": "build\\profiles\\20261220-085915-279-cm-bsp-after-4d2728ec\\run-02",
+      "cm_sha256": "8a4977ee39d9383805abfab538b62c3fe11bbfa13813e29c9e10dd8bb50aa926",
+      "executable_sha256": "0DBF0A8D95842C8B5791DDF6EA9A8FA4F985BE667CDEE867045415E2F95E2ABA",
+      "configuration_sha256": "B2C3E14984AB00899CBEDFD40339382C2771A18DBF5402B54D12E33D6F8589B0",
+      "startup_ms": 25286,
+      "bsp_load": {
+        "count": 1,
+        "total_ms": 119
+      },
+      "submodel_build": {
+        "count": 103,
+        "total_ms": 9
+      },
+      "entity_spawn": {
+        "count": 1,
+        "total_ms": 379
+      },
+      "world_physics": {
+        "count": 1,
+        "total_ms": 6327
+      },
+      "process_cpu_ms": 25359.375,
+      "exit_code": 0,
+      "ready": true
+    }
+  ],
+  "lifecycle_validation": {
+    "passed": true,
+    "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-090147-280-cm-bsp-cache-025e46af\\run-01",
+    "markers": [
+      "QIO_CM_FIRST_READY",
+      "QIO_CM_SECOND_READY",
+      "QIO_CM_CHANGED_READY",
+      "QIO_CM_VIDEO_READY",
+      "QIO_PROFILE_READY"
+    ],
+    "serverLoadCount": 3,
+    "cgameInitializationCount": 4,
+    "bspFileLoadCount": 3,
+    "inlineModelBuildCount": 159,
+    "phases": [
+      {
+        "serverLoad": 1,
+        "map": "cqb_sptest",
+        "serverStartMs": 2842,
+        "serverDurationMs": 392,
+        "bspFileLoadCount": 1,
+        "bspFileLoadMs": 5,
+        "inlineModelBuildCount": 28,
+        "inlineModelBuildMs": 7
+      },
+      {
+        "serverLoad": 2,
+        "map": "cqb_sptest",
+        "serverStartMs": 5629,
+        "serverDurationMs": 1915,
+        "bspFileLoadCount": 1,
+        "bspFileLoadMs": 12,
+        "inlineModelBuildCount": 28,
+        "inlineModelBuildMs": 7
+      },
+      {
+        "serverLoad": 3,
+        "map": "cqb_ds_b3",
+        "serverStartMs": 11928,
+        "serverDurationMs": 10768,
+        "bspFileLoadCount": 1,
+        "bspFileLoadMs": 125,
+        "inlineModelBuildCount": 103,
+        "inlineModelBuildMs": 13
+      }
+    ],
+    "exitCode": 0,
+    "timedOut": false,
+    "failures": []
+  },
+  "source_baseline_commit": "88daf143",
+  "baseline_instrumented_source_sha256": "a93e79c5cfaf72d99cdeb326fbf4f8762c52713405beea96b1ae26cc32fa8698",
+  "bsp_compressed_bytes": 6412119
+}

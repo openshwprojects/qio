@@ -26,8 +26,24 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "cm_model.h"
 #include <shared/bspPhysicsDataLoader.h>
 #include <api/coreAPI.h>
+#include <shared/startupProfile.h>
+
+struct cmInlineBSPCache_s {
+	str requestedName;
+	bspPhysicsDataLoader_c data;
+};
+
+// CM owns one map's source data. Extracted collision models own their copies.
+// A pointer avoids static destructor ordering with the CM API singleton.
+static cmInlineBSPCache_s *cm_inlineBSPCache = 0;
+
+void CM_ClearInlineBSPCache() {
+	delete cm_inlineBSPCache;
+	cm_inlineBSPCache = 0;
+}
 
 cMod_i *CM_LoadBSPFileSubModel(const bspPhysicsDataLoader_c *bsp, u32 subModelNumber) {
+	QIO_PROFILE_SCOPE("CM.BSP.BuildSubModel", g_core->Milliseconds);
 	if(subModelNumber >= bsp->getNumInlineModels()) {
 		g_core->RedWarning("CM_LoadBSPFileSubModel: subModel index %i out of range <0,%i) - check bsp file %s\n",
 			subModelNumber,bsp->getNumInlineModels(),bsp->getFileName());
@@ -79,11 +95,10 @@ cMod_i *CM_LoadBSPFileSubModel(const bspPhysicsDataLoader_c *bsp, u32 subModelNu
 	CM_AddCObjectBaseToHashTable(retCompound);
 	return retCompound;
 }
-cMod_i *CM_LoadBSPFileSubModel(const char *bspFileName, u32 subModelNumber) {
-#if 0
-	return 0;
-#endif
-	bspPhysicsDataLoader_c l;
+static bool CM_LoadInlineBSPData(const char *bspFileName, bspPhysicsDataLoader_c &l) {
+	str profileName = "CM.BSP.LoadFile ";
+	profileName.append(bspFileName);
+	QIO_PROFILE_SCOPE(profileName, g_core->Milliseconds);
 	if(l.loadBSPFile(bspFileName)) {
 		str fixed = bspFileName;
 		fixed.setExtension("bsp");
@@ -93,10 +108,22 @@ cMod_i *CM_LoadBSPFileSubModel(const char *bspFileName, u32 subModelNumber) {
 			fixed.setExtension("bsp");
 			if(l.loadBSPFile(fixed)) {
 				g_core->RedWarning("CM_LoadBSPFileSubModel: cannot find BSP map %s\n",bspFileName);
-				return 0;
+				return false;
 			}
 		}
 	}
-	cMod_i *ret = CM_LoadBSPFileSubModel(&l,subModelNumber);
-	return ret;
+	return true;
+}
+cMod_i *CM_LoadBSPFileSubModel(const char *bspFileName, u32 subModelNumber) {
+	if(!cm_inlineBSPCache || strcmp(cm_inlineBSPCache->requestedName,bspFileName)) {
+		CM_ClearInlineBSPCache();
+		cmInlineBSPCache_s *loaded = new cmInlineBSPCache_s;
+		if(!CM_LoadInlineBSPData(bspFileName,loaded->data)) {
+			delete loaded;
+			return 0;
+		}
+		loaded->requestedName = bspFileName;
+		cm_inlineBSPCache = loaded;
+	}
+	return CM_LoadBSPFileSubModel(&cm_inlineBSPCache->data,subModelNumber);
 }

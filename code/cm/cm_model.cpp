@@ -370,7 +370,7 @@ class cMod_i *CM_RegisterModel(const char *modName) {
 		}
 	}
 	// check for .BSP inline models
-	// (FIXME: they all should be precached once on map startup??)
+	// The BSP source data is shared across distinct inline model registrations.
 	if(modName[0] == '*') {
 		u32 modelNumber = atoi(modName+1);
 		char mapName[256];
@@ -409,4 +409,5 @@ void CM_FreeAllModels() {
 		delete cm_models[i];
 	}
 	cm_models.clear();
+	CM_ClearInlineBSPCache();
 }
