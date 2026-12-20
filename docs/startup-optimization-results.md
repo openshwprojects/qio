@@ -132,3 +132,37 @@ to one, with one upload in both builds. Median sky image loading fell from
 1.5075 s to 0.1755 s; total image decode calls fell from 395 to 363 while texture
 uploads stayed at 364. See [the image-cache report](image-script-cache.md) for
 the measurements and regression coverage.
+
+## 12. Defer polyhedral features for static world brushes
+
+Every solid world brush became a Bullet convex hull whose polyhedral features
+(hull computation, face merging, unique edges and the SAT internal box) were
+built during the map load. Bullet only reads them when two featured shapes
+collide (contact clipping) or when physics wireframe debug drawing is on.
+World brushes now request them with `deferPolyhedralFeatures()`, and
+`getConvexPolyhedron()` builds them on first use. Entity hulls still build them
+immediately. The player capsule and spheres never trigger a build; a crate or
+barrel builds only the brushes it touches. `btd_drawWireFrame 1` builds features
+for every drawn brush on its first frame. The change adds a member to
+`btPolyhedralConvexShape`, so the Bullet libraries must be rebuilt with the
+physics module (`scripts/build-vs2008.ps1` does both).
+
+Validation: `scripts/tests/test-physics-brush-load.ps1` replays the production
+brush pipeline on 23,637 `cqb_ds_b3` and 950 `20kdm2` brushes (fixtures from
+`extract-bsp-brush-planes.py`). Deferred features are bit-identical to eager ones;
+4,112 contact cases against a featured hull, box, sphere and capsule match
+exactly; 103 dynamic hulls settled on brushes end at identical transforms.
+The stand-alone `cqb_ds_b3` brush stage fell from 6.5–6.8 s to 0.60–0.65 s.
+
+Headless dedicated A/B (`profile-startup.ps1 -Dedicated`, before/after/after/before,
+medians of two runs each; only `gphysics_bulletx86.dll` changed):
+
+| Map | `G_LoadPhysicsMap` | Server ready after start |
+|---|---:|---:|
+| `cqb_ds_b3` | 6,494 → 1,022 ms | 7.90 → 2.43 s |
+| `q3dm6` | 500 → 74 ms | 1.38 → 0.93 s |
+| `20kdm2` | 156 → 25 ms | 1.03 → 0.78 s |
+
+New `Physics.BSP.*` scopes split the rest of the `cqb_ds_b3` physics load: brush
+conversion (plane intersection, hull shapes and one static body per brush)
+about 0.7 s, the patch-surface BVH about 0.17 s and reading the BSP about 0.15 s.

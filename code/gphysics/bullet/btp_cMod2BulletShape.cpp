@@ -41,21 +41,29 @@ void BT_ConvertVerticesArrayFromQioToBullet(btAlignedObjectArray<btVector3> &ver
 		vertices[i] *= QIO_TO_BULLET;
 	}
 }
-btConvexHullShape *BT_ConvexHullShapeFromVerticesArray(const btAlignedObjectArray<btVector3> &vertices) {
+btConvexHullShape *BT_ConvexHullShapeFromVerticesArray(const btAlignedObjectArray<btVector3> &vertices, bool deferPolyhedralFeatures) {
 	if(vertices.size() == 0)
 		return 0;
 	// this create an internal copy of the vertices
 	btConvexHullShape *shape = new btConvexHullShape(&(vertices[0].getX()),vertices.size());
 	
 #if 1
-	// This is not needed by physics code itself, but its needed by bt debug drawing.
-	// (without it convex shapes edges are messed up)
+	// Polyhedral features are used by bt debug drawing (without them convex
+	// shape edges are messed up) and by btConvexConvexAlgorithm's contact
+	// clipping when both colliding shapes have them.
 	// This is causing a Bullet assert hit (related to edges) on 20kdm2.bsp
 
 	//
 	//	THIS METHOD is causing MEMORY LEAKS with unmodified Bullet code!
 	//
-	shape->initializePolyhedralFeatures();
+	if(deferPolyhedralFeatures) {
+		// Same features, built by the first getConvexPolyhedron() call. Large
+		// maps have tens of thousands of world brushes, few of which are ever
+		// touched by another polyhedral shape.
+		shape->deferPolyhedralFeatures();
+	} else {
+		shape->initializePolyhedralFeatures();
+	}
 #endif
 	return shape;
 }
@@ -78,7 +86,8 @@ btConvexHullShape *BT_CModelHullToConvex(const cmHull_i *h, const vec3_c *ofs, c
 		}
 	}
 	BT_ConvertVerticesArrayFromQioToBullet(vertices);
-	btConvexHullShape *shape = BT_ConvexHullShapeFromVerticesArray(vertices);
+	// Entity hulls collide immediately, so build their features now.
+	btConvexHullShape *shape = BT_ConvexHullShapeFromVerticesArray(vertices,false);
 	// the default margin is too high...
 	//shape->setMargin(0.f);
 	return shape;

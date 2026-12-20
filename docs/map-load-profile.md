@@ -2,8 +2,10 @@
 
 The repeated inline BSP loading and plain-image decoding described below were
 subsequently fixed; see [BSP cache results](cm-bsp-cache.md) and
-[image cache results](image-script-cache.md). This report's measurements precede
-those fixes.
+[image cache results](image-script-cache.md). World-brush polyhedral features are
+now built on first use instead of during the physics load; see section 12 of the
+[startup optimization results](startup-optimization-results.md). This report's
+measurements precede those fixes.
 
 The clearest next fixes are sharing BSP data across inline collision-model loads and checking cached textures before decoding image-script inputs. Other substantial costs are graphics initialization/presentation, large-map surface and physics preparation, texture uploads, and eager player animation loading. Navigation meshes are rebuilt during every world load.
 

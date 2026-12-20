@@ -22,7 +22,8 @@ subject to the following restrictions:
 
 
 btPolyhedralConvexShape::btPolyhedralConvexShape() :btConvexInternalShape(),
-m_polyhedron(0)
+m_polyhedron(0),
+m_deferredPolyhedralFeatures(false)
 {
 
 }
@@ -41,6 +42,8 @@ btPolyhedralConvexShape::~btPolyhedralConvexShape()
 
 bool	btPolyhedralConvexShape::initializePolyhedralFeatures()
 {
+	// QIO: an explicit or deferred build satisfies any pending deferred request.
+	m_deferredPolyhedralFeatures = false;
 
 	if (m_polyhedron) {
 		// Vodin: Bullet Physics memory leak fix:

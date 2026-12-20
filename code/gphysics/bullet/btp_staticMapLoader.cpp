@@ -31,6 +31,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <shared/bspPhysicsDataLoader.h>
 #include <shared/str.h>
 #include <shared/cmSurface.h>
+#include <shared/startupProfile.h>
+#include <api/coreAPI.h>
 
 static class bspPhysicsDataLoader_c *g_bspPhysicsLoader = 0;
 static class btpStaticMapLoader_c *g_staticMap = 0;
@@ -113,7 +115,9 @@ btpStaticMapLoader_c::~btpStaticMapLoader_c() {
 }
 bool btpStaticMapLoader_c::loadFromBSPFile(const char *fname) {
 	bspPhysicsDataLoader_c l;		
-	if(l.loadBSPFile(fname)) {
+	bool readFailed;
+	QIO_PROFILE_CALL("Physics.BSP.ReadFile", g_core->Milliseconds, readFailed = l.loadBSPFile(fname));
+	if(readFailed) {
 		return true;
 	}
 	g_bspPhysicsLoader = &l;
@@ -122,14 +126,15 @@ bool btpStaticMapLoader_c::loadFromBSPFile(const char *fname) {
 	if(l.isCoD1BSP() || l.isHLBSP()) {
 		// HL bsps dont have brush data
 		// COD bsps have brush data, but we havent reverse engineered it fully yet
-		l.iterateModelTriSurfs(0,BT_ConvertWorldPoly);
+		QIO_PROFILE_CALL("Physics.BSP.TriSurfs", g_core->Milliseconds, l.iterateModelTriSurfs(0,BT_ConvertWorldPoly));
 	} else {
-		l.iterateModelBrushes(0,BT_ConvertWorldBrush);
-		l.iterateModelBezierPatches(0,BT_ConvertWorldBezierPatch);
-		l.iterateModelDisplacementSurfaces(0,BT_ConvertWorldDisplacementSurface);
+		QIO_PROFILE_CALL("Physics.BSP.Brushes", g_core->Milliseconds, l.iterateModelBrushes(0,BT_ConvertWorldBrush));
+		QIO_PROFILE_CALL("Physics.BSP.Patches", g_core->Milliseconds, l.iterateModelBezierPatches(0,BT_ConvertWorldBezierPatch));
+		QIO_PROFILE_CALL("Physics.BSP.Displacements", g_core->Milliseconds, l.iterateModelDisplacementSurfaces(0,BT_ConvertWorldDisplacementSurface));
 	}
-	l.iterateStaticProps(BT_ConvertStaticProp);
+	QIO_PROFILE_CALL("Physics.BSP.StaticProps", g_core->Milliseconds, l.iterateStaticProps(BT_ConvertStaticProp));
 	if(mainWorldSurface.getNumIndices()) {
+		QIO_PROFILE_SCOPE("Physics.BSP.SurfaceBVH", g_core->Milliseconds);
 		mainWorldSurface_shape = BT_CMSurfaceToBHV(&mainWorldSurface);
 		mainWorldSurface_body = new btRigidBody(0,0,mainWorldSurface_shape,btVector3(0,0,0));	
 		myPhysWorld->getBTDynamicsWorld()->addRigidBody(mainWorldSurface_body);
@@ -163,8 +168,8 @@ bool btpStaticMapLoader_c::loadFromMAPFile(const char *fname) {
 	return false;
 }
 void btpStaticMapLoader_c::createWorldBrush(const btAlignedObjectArray<btVector3> &vertices) {
-	// create convex hull shape
-	class btConvexHullShape *shape = BT_ConvexHullShapeFromVerticesArray(vertices);
+	// create convex hull shape; static brushes build polyhedral features on first use
+	class btConvexHullShape *shape = BT_ConvexHullShapeFromVerticesArray(vertices,true);
 	this->shapes.push_back(shape);
 	// create static body
 	btRigidBody* body = new btRigidBody(0,0,shape,btVector3(0,0,0));	

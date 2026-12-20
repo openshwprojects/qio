@@ -29,6 +29,8 @@ class btPolyhedralConvexShape : public btConvexInternalShape
 protected:
 	
 	btConvexPolyhedron* m_polyhedron;
+	// QIO: set by deferPolyhedralFeatures(), cleared by initializePolyhedralFeatures().
+	bool m_deferredPolyhedralFeatures;
 
 public:
 
@@ -39,8 +41,20 @@ public:
 	///optional method mainly used to generate multiple contact points by clipping polyhedral features (faces/edges)
 	virtual bool	initializePolyhedralFeatures();
 
+	///QIO: request polyhedral features without building them now. The first
+	///getConvexPolyhedron() call builds them with initializePolyhedralFeatures(),
+	///so callers see the same features as eager initialization, provided the
+	///shape's vertices and scaling are unchanged in between. Not thread-safe:
+	///the first query mutates the shape (QIO's Bullet world is single-threaded).
+	void	deferPolyhedralFeatures()
+	{
+		m_deferredPolyhedralFeatures = true;
+	}
+
 	const btConvexPolyhedron*	getConvexPolyhedron() const
 	{
+		if (m_deferredPolyhedralFeatures)
+			const_cast<btPolyhedralConvexShape*>(this)->initializePolyhedralFeatures();
 		return m_polyhedron;
 	}
 
