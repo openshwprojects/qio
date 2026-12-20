@@ -101,3 +101,13 @@ in [the rebuild report](devil-modern-build.md). The rebuilt DLL additionally
 accepts JPEG-compressed TIFF. It uses a static CRT and replaces the previous
 VC2015 redistributable requirement. Source pins, patches, licenses and a build
 recipe are checked in with both deployed DLL copies.
+
+## Multi-map profiling follow-up
+
+The [six-map loading report](map-load-profile.md) covers 18 attempts using QIO
+maps and the external Quake 3 installation: 16 completed and two reached the
+180-second process limit. It identifies repeated BSP decompression for distinct
+inline collision models, image decoding before a texture-cache lookup, and
+substantial geometry/physics preparation. Per-map measurements and failed runs
+are retained in the report data. Heavy host CPU contention prevents treating
+these wall times as representative startup speeds or a DevIL speedup comparison.

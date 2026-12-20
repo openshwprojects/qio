@@ -1,0 +1,2808 @@
+{
+  "status": "Complete diagnostic suite: 18 attempts across six maps",
+  "captured_at_utc": "2026-12-20T00:58:38.329992+00:00",
+  "input": "W:\\GIT\\qio\\build\\profiles\\multi-map-analysis\\suite-20261220-012208\\results.json",
+  "attempt_count": 18,
+  "accepted_count": 16,
+  "rejected_count": 2,
+  "metrics": {
+    "startup_ms": "First active frame",
+    "gl_init_inclusive_ms": "GL/window init (inclusive union)",
+    "loading_screen_exclusive_ms": "LoadingScreen.Update (exclusive)",
+    "entity_spawn_exclusive_ms": "G_SpawnMapEntities (exclusive)",
+    "bsp_surfaces_exclusive_ms": "BSP.LoadSurfacesAndMaterials (exclusive)",
+    "physics_map_exclusive_ms": "G_LoadPhysicsMap (exclusive)",
+    "texture_upload_union_ms": "Texture upload (inclusive union)",
+    "image_decode_union_ms": "Image decode (inclusive union)",
+    "player_spawn_exclusive_ms": "G_ClientSpawn (exclusive)",
+    "recast_build_logged_ms": "Recast logged build TOTAL (overlaps world load)",
+    "ca_active_to_first_frame_ms": "CA_ACTIVE to first active frame",
+    "uninstrumented_ms": "Uninstrumented gaps"
+  },
+  "units": "milliseconds",
+  "maps": [
+    {
+      "map": "20kdm2",
+      "attempt_count": 3,
+      "accepted_count": 3,
+      "rejected_count": 0,
+      "metrics": {
+        "startup_ms": {
+          "count": 3,
+          "median": 52935,
+          "min": 48890,
+          "max": 91242
+        },
+        "gl_init_inclusive_ms": {
+          "count": 3,
+          "median": 20991,
+          "min": 18375,
+          "max": 43406
+        },
+        "loading_screen_exclusive_ms": {
+          "count": 3,
+          "median": 9011,
+          "min": 6896,
+          "max": 14467
+        },
+        "entity_spawn_exclusive_ms": {
+          "count": 3,
+          "median": 97,
+          "min": 90,
+          "max": 117
+        },
+        "bsp_surfaces_exclusive_ms": {
+          "count": 3,
+          "median": 1307,
+          "min": 1163,
+          "max": 1676
+        },
+        "physics_map_exclusive_ms": {
+          "count": 3,
+          "median": 375,
+          "min": 337,
+          "max": 391
+        },
+        "texture_upload_union_ms": {
+          "count": 3,
+          "median": 7488,
+          "min": 6256,
+          "max": 15500
+        },
+        "image_decode_union_ms": {
+          "count": 3,
+          "median": 1025,
+          "min": 1020,
+          "max": 1063
+        },
+        "player_spawn_exclusive_ms": {
+          "count": 3,
+          "median": 2146,
+          "min": 2124,
+          "max": 2233
+        },
+        "recast_build_logged_ms": {
+          "count": 3,
+          "median": 651.65,
+          "min": 625.15,
+          "max": 670.72
+        },
+        "ca_active_to_first_frame_ms": {
+          "count": 3,
+          "median": 860,
+          "min": 555,
+          "max": 7423
+        },
+        "uninstrumented_ms": {
+          "count": 3,
+          "median": 3179,
+          "min": 2533,
+          "max": 9050
+        }
+      }
+    },
+    {
+      "map": "cqb_ds_b3",
+      "attempt_count": 3,
+      "accepted_count": 2,
+      "rejected_count": 1,
+      "metrics": {
+        "startup_ms": {
+          "count": 2,
+          "median": 144122.5,
+          "min": 130057,
+          "max": 158188
+        },
+        "gl_init_inclusive_ms": {
+          "count": 2,
+          "median": 13693.5,
+          "min": 9792,
+          "max": 17595
+        },
+        "loading_screen_exclusive_ms": {
+          "count": 2,
+          "median": 3614.5,
+          "min": 2763,
+          "max": 4466
+        },
+        "entity_spawn_exclusive_ms": {
+          "count": 2,
+          "median": 31055.0,
+          "min": 30238,
+          "max": 31872
+        },
+        "bsp_surfaces_exclusive_ms": {
+          "count": 2,
+          "median": 18912.0,
+          "min": 11554,
+          "max": 26270
+        },
+        "physics_map_exclusive_ms": {
+          "count": 2,
+          "median": 16529.5,
+          "min": 16371,
+          "max": 16688
+        },
+        "texture_upload_union_ms": {
+          "count": 2,
+          "median": 25334.0,
+          "min": 22164,
+          "max": 28504
+        },
+        "image_decode_union_ms": {
+          "count": 2,
+          "median": 10568.0,
+          "min": 8427,
+          "max": 12709
+        },
+        "player_spawn_exclusive_ms": {
+          "count": 2,
+          "median": 2001.5,
+          "min": 1883,
+          "max": 2120
+        },
+        "recast_build_logged_ms": {
+          "count": 2,
+          "median": 3278.0150000000003,
+          "min": 3261.11,
+          "max": 3294.92
+        },
+        "ca_active_to_first_frame_ms": {
+          "count": 2,
+          "median": 526.5,
+          "min": 500,
+          "max": 553
+        },
+        "uninstrumented_ms": {
+          "count": 2,
+          "median": 3607.5,
+          "min": 3576,
+          "max": 3639
+        }
+      }
+    },
+    {
+      "map": "cqb_sptest",
+      "attempt_count": 3,
+      "accepted_count": 3,
+      "rejected_count": 0,
+      "metrics": {
+        "startup_ms": {
+          "count": 3,
+          "median": 71312,
+          "min": 23357,
+          "max": 84296
+        },
+        "gl_init_inclusive_ms": {
+          "count": 3,
+          "median": 21910,
+          "min": 8420,
+          "max": 37507
+        },
+        "loading_screen_exclusive_ms": {
+          "count": 3,
+          "median": 6461,
+          "min": 1553,
+          "max": 11525
+        },
+        "entity_spawn_exclusive_ms": {
+          "count": 3,
+          "median": 405,
+          "min": 315,
+          "max": 408
+        },
+        "bsp_surfaces_exclusive_ms": {
+          "count": 3,
+          "median": 316,
+          "min": 278,
+          "max": 371
+        },
+        "physics_map_exclusive_ms": {
+          "count": 3,
+          "median": 235,
+          "min": 195,
+          "max": 253
+        },
+        "texture_upload_union_ms": {
+          "count": 3,
+          "median": 10376,
+          "min": 4417,
+          "max": 10627
+        },
+        "image_decode_union_ms": {
+          "count": 3,
+          "median": 1401,
+          "min": 1078,
+          "max": 1484
+        },
+        "player_spawn_exclusive_ms": {
+          "count": 3,
+          "median": 2186,
+          "min": 1869,
+          "max": 2194
+        },
+        "recast_build_logged_ms": {
+          "count": 3,
+          "median": 342.93,
+          "min": 341.46,
+          "max": 399.16
+        },
+        "ca_active_to_first_frame_ms": {
+          "count": 3,
+          "median": 8175,
+          "min": 1900,
+          "max": 30499
+        },
+        "uninstrumented_ms": {
+          "count": 3,
+          "median": 9340,
+          "min": 2596,
+          "max": 31711
+        }
+      }
+    },
+    {
+      "map": "q3dm11",
+      "attempt_count": 3,
+      "accepted_count": 2,
+      "rejected_count": 1,
+      "metrics": {
+        "startup_ms": {
+          "count": 2,
+          "median": 61938.5,
+          "min": 55245,
+          "max": 68632
+        },
+        "gl_init_inclusive_ms": {
+          "count": 2,
+          "median": 7608.5,
+          "min": 6833,
+          "max": 8384
+        },
+        "loading_screen_exclusive_ms": {
+          "count": 2,
+          "median": 3899.0,
+          "min": 3612,
+          "max": 4186
+        },
+        "entity_spawn_exclusive_ms": {
+          "count": 2,
+          "median": 3702.0,
+          "min": 3570,
+          "max": 3834
+        },
+        "bsp_surfaces_exclusive_ms": {
+          "count": 2,
+          "median": 5930.5,
+          "min": 4539,
+          "max": 7322
+        },
+        "physics_map_exclusive_ms": {
+          "count": 2,
+          "median": 2187.0,
+          "min": 2180,
+          "max": 2194
+        },
+        "texture_upload_union_ms": {
+          "count": 2,
+          "median": 22602.0,
+          "min": 17635,
+          "max": 27569
+        },
+        "image_decode_union_ms": {
+          "count": 2,
+          "median": 1058.5,
+          "min": 1017,
+          "max": 1100
+        },
+        "player_spawn_exclusive_ms": {
+          "count": 2,
+          "median": 1966.0,
+          "min": 1887,
+          "max": 2045
+        },
+        "recast_build_logged_ms": {
+          "count": 2,
+          "median": 971.175,
+          "min": 964.38,
+          "max": 977.97
+        },
+        "ca_active_to_first_frame_ms": {
+          "count": 2,
+          "median": 532.5,
+          "min": 526,
+          "max": 539
+        },
+        "uninstrumented_ms": {
+          "count": 2,
+          "median": 4141.5,
+          "min": 3417,
+          "max": 4866
+        }
+      }
+    },
+    {
+      "map": "q3dm6",
+      "attempt_count": 3,
+      "accepted_count": 3,
+      "rejected_count": 0,
+      "metrics": {
+        "startup_ms": {
+          "count": 3,
+          "median": 42251,
+          "min": 37294,
+          "max": 125575
+        },
+        "gl_init_inclusive_ms": {
+          "count": 3,
+          "median": 12763,
+          "min": 2829,
+          "max": 35731
+        },
+        "loading_screen_exclusive_ms": {
+          "count": 3,
+          "median": 2430,
+          "min": 2294,
+          "max": 12207
+        },
+        "entity_spawn_exclusive_ms": {
+          "count": 3,
+          "median": 305,
+          "min": 274,
+          "max": 359
+        },
+        "bsp_surfaces_exclusive_ms": {
+          "count": 3,
+          "median": 6809,
+          "min": 2094,
+          "max": 25273
+        },
+        "physics_map_exclusive_ms": {
+          "count": 3,
+          "median": 1108,
+          "min": 868,
+          "max": 1208
+        },
+        "texture_upload_union_ms": {
+          "count": 3,
+          "median": 10123,
+          "min": 7622,
+          "max": 31882
+        },
+        "image_decode_union_ms": {
+          "count": 3,
+          "median": 1035,
+          "min": 1022,
+          "max": 1209
+        },
+        "player_spawn_exclusive_ms": {
+          "count": 3,
+          "median": 2023,
+          "min": 1826,
+          "max": 2213
+        },
+        "recast_build_logged_ms": {
+          "count": 3,
+          "median": 394.78,
+          "min": 357.39,
+          "max": 413.99
+        },
+        "ca_active_to_first_frame_ms": {
+          "count": 3,
+          "median": 516,
+          "min": 427,
+          "max": 12497
+        },
+        "uninstrumented_ms": {
+          "count": 3,
+          "median": 4991,
+          "min": 1158,
+          "max": 13109
+        }
+      }
+    },
+    {
+      "map": "q3tourney5",
+      "attempt_count": 3,
+      "accepted_count": 3,
+      "rejected_count": 0,
+      "metrics": {
+        "startup_ms": {
+          "count": 3,
+          "median": 39622,
+          "min": 31303,
+          "max": 155320
+        },
+        "gl_init_inclusive_ms": {
+          "count": 3,
+          "median": 14235,
+          "min": 8308,
+          "max": 60715
+        },
+        "loading_screen_exclusive_ms": {
+          "count": 3,
+          "median": 5611,
+          "min": 3237,
+          "max": 13372
+        },
+        "entity_spawn_exclusive_ms": {
+          "count": 3,
+          "median": 70,
+          "min": 70,
+          "max": 88
+        },
+        "bsp_surfaces_exclusive_ms": {
+          "count": 3,
+          "median": 3589,
+          "min": 2081,
+          "max": 6199
+        },
+        "physics_map_exclusive_ms": {
+          "count": 3,
+          "median": 292,
+          "min": 236,
+          "max": 303
+        },
+        "texture_upload_union_ms": {
+          "count": 3,
+          "median": 7287,
+          "min": 4806,
+          "max": 19428
+        },
+        "image_decode_union_ms": {
+          "count": 3,
+          "median": 1045,
+          "min": 860,
+          "max": 1052
+        },
+        "player_spawn_exclusive_ms": {
+          "count": 3,
+          "median": 1873,
+          "min": 1817,
+          "max": 2211
+        },
+        "recast_build_logged_ms": {
+          "count": 3,
+          "median": 1272.21,
+          "min": 1231.65,
+          "max": 1306.39
+        },
+        "ca_active_to_first_frame_ms": {
+          "count": 3,
+          "median": 2274,
+          "min": 542,
+          "max": 41547
+        },
+        "uninstrumented_ms": {
+          "count": 3,
+          "median": 3444,
+          "min": 1648,
+          "max": 43477
+        }
+      }
+    }
+  ],
+  "attempts": [
+    {
+      "map": "cqb_sptest",
+      "round": 1,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-012209-458-maps-20261220-012208-r1-cqb_sptest-ed6a1d72\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:22:09.8949942Z",
+        "processId": 49012,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 23357,
+        "processElapsedMs": 110652.226,
+        "processCpuMs": 8796.875,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-012209-458-maps-20261220-012208-r1-cqb_sptest-ed6a1d72\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-012209-458-maps-20261220-012208-r1-cqb_sptest-ed6a1d72\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-012209-458-maps-20261220-012208-r1-cqb_sptest-ed6a1d72\\run-01\\trace.tsv",
+        "map": "cqb_sptest",
+        "round": 1,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 23357,
+        "gl_init_inclusive_ms": 8420,
+        "loading_screen_exclusive_ms": 1553,
+        "entity_spawn_exclusive_ms": 315,
+        "bsp_surfaces_exclusive_ms": 316,
+        "physics_map_exclusive_ms": 195,
+        "texture_upload_union_ms": 4417,
+        "image_decode_union_ms": 1078,
+        "player_spawn_exclusive_ms": 1869,
+        "recast_build_logged_ms": 341.46,
+        "ca_active_to_first_frame_ms": 1900,
+        "uninstrumented_ms": 2596
+      },
+      "decode_call_count": 73,
+      "upload_call_count": 75,
+      "repeated_decode_assets": []
+    },
+    {
+      "map": "20kdm2",
+      "round": 1,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-012401-761-maps-20261220-012208-r1-20kdm2-02cf889f\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:24:02.0547379Z",
+        "processId": 48556,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 48890,
+        "processElapsedMs": 86123.026,
+        "processCpuMs": 8625,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-012401-761-maps-20261220-012208-r1-20kdm2-02cf889f\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-012401-761-maps-20261220-012208-r1-20kdm2-02cf889f\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-012401-761-maps-20261220-012208-r1-20kdm2-02cf889f\\run-01\\trace.tsv",
+        "map": "20kdm2",
+        "round": 1,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 48890,
+        "gl_init_inclusive_ms": 20991,
+        "loading_screen_exclusive_ms": 9011,
+        "entity_spawn_exclusive_ms": 117,
+        "bsp_surfaces_exclusive_ms": 1307,
+        "physics_map_exclusive_ms": 391,
+        "texture_upload_union_ms": 6256,
+        "image_decode_union_ms": 1063,
+        "player_spawn_exclusive_ms": 2146,
+        "recast_build_logged_ms": 625.15,
+        "ca_active_to_first_frame_ms": 860,
+        "uninstrumented_ms": 2533
+      },
+      "decode_call_count": 76,
+      "upload_call_count": 71,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/effects/envmaprail.jpg",
+          "count": 3,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/sfx/flameball.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/effects/tinfx2c.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/sfx/kenelectric.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        }
+      ]
+    },
+    {
+      "map": "cqb_ds_b3",
+      "round": 1,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-012528-442-maps-20261220-012208-r1-cqb_ds_b3-a176f030\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:25:28.8374657Z",
+        "processId": 28704,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 158188,
+        "processElapsedMs": 162817.086,
+        "processCpuMs": 53484.375,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-012528-442-maps-20261220-012208-r1-cqb_ds_b3-a176f030\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-012528-442-maps-20261220-012208-r1-cqb_ds_b3-a176f030\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-012528-442-maps-20261220-012208-r1-cqb_ds_b3-a176f030\\run-01\\trace.tsv",
+        "map": "cqb_ds_b3",
+        "round": 1,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 158188,
+        "gl_init_inclusive_ms": 17595,
+        "loading_screen_exclusive_ms": 2763,
+        "entity_spawn_exclusive_ms": 31872,
+        "bsp_surfaces_exclusive_ms": 26270,
+        "physics_map_exclusive_ms": 16371,
+        "texture_upload_union_ms": 28504,
+        "image_decode_union_ms": 8427,
+        "player_spawn_exclusive_ms": 1883,
+        "recast_build_logged_ms": 3261.11,
+        "ca_active_to_first_frame_ms": 553,
+        "uninstrumented_ms": 3639
+      },
+      "decode_call_count": 407,
+      "upload_call_count": 373,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/obj_downs_sky/vanilla_sky_up.jpg",
+          "count": 8,
+          "inclusive_ms": 2275,
+          "exclusive_ms": 2275,
+          "max_call_ms": 327,
+          "inclusive_union_ms": 2275
+        },
+        {
+          "asset": "textures/bruce_floor/asphalt.jpg",
+          "count": 2,
+          "inclusive_ms": 223,
+          "exclusive_ms": 223,
+          "max_call_ms": 113,
+          "inclusive_union_ms": 223
+        },
+        {
+          "asset": "textures/bruce_floor/bricklarge0151.jpg",
+          "count": 2,
+          "inclusive_ms": 217,
+          "exclusive_ms": 217,
+          "max_call_ms": 111,
+          "inclusive_union_ms": 217
+        },
+        {
+          "asset": "textures/bruce_floor/dirt.jpg",
+          "count": 2,
+          "inclusive_ms": 208,
+          "exclusive_ms": 208,
+          "max_call_ms": 111,
+          "inclusive_union_ms": 208
+        },
+        {
+          "asset": "textures/bruce_plaster/concretepaint0059.jpg",
+          "count": 2,
+          "inclusive_ms": 205,
+          "exclusive_ms": 205,
+          "max_call_ms": 118,
+          "inclusive_union_ms": 205
+        },
+        {
+          "asset": "textures/bruce_crete/crete_square.jpg",
+          "count": 2,
+          "inclusive_ms": 196,
+          "exclusive_ms": 196,
+          "max_call_ms": 114,
+          "inclusive_union_ms": 196
+        },
+        {
+          "asset": "textures/bruce_floor/dried.jpg",
+          "count": 2,
+          "inclusive_ms": 172,
+          "exclusive_ms": 172,
+          "max_call_ms": 86,
+          "inclusive_union_ms": 172
+        },
+        {
+          "asset": "textures/bruce_plaster/paint_dn.jpg",
+          "count": 2,
+          "inclusive_ms": 93,
+          "exclusive_ms": 93,
+          "max_call_ms": 55,
+          "inclusive_union_ms": 93
+        },
+        {
+          "asset": "textures/bruce_plaster/paint.jpg",
+          "count": 2,
+          "inclusive_ms": 78,
+          "exclusive_ms": 78,
+          "max_call_ms": 61,
+          "inclusive_union_ms": 78
+        },
+        {
+          "asset": "models/mapobjects/bruce_mod/door/islam.jpg",
+          "count": 2,
+          "inclusive_ms": 69,
+          "exclusive_ms": 69,
+          "max_call_ms": 45,
+          "inclusive_union_ms": 69
+        },
+        {
+          "asset": "textures/bruce_floor/dust.tga",
+          "count": 7,
+          "inclusive_ms": 66,
+          "exclusive_ms": 66,
+          "max_call_ms": 12,
+          "inclusive_union_ms": 66
+        },
+        {
+          "asset": "textures/bruce_plaster/concretepaint0073.jpg",
+          "count": 2,
+          "inclusive_ms": 65,
+          "exclusive_ms": 65,
+          "max_call_ms": 41,
+          "inclusive_union_ms": 65
+        },
+        {
+          "asset": "textures/bruce_metal/metalwall.jpg",
+          "count": 2,
+          "inclusive_ms": 55,
+          "exclusive_ms": 55,
+          "max_call_ms": 38,
+          "inclusive_union_ms": 55
+        },
+        {
+          "asset": "textures/hos_misc/wall37.jpg",
+          "count": 2,
+          "inclusive_ms": 44,
+          "exclusive_ms": 44,
+          "max_call_ms": 31,
+          "inclusive_union_ms": 44
+        },
+        {
+          "asset": "textures/bruce_plaster/loamwalls0029.jpg",
+          "count": 2,
+          "inclusive_ms": 41,
+          "exclusive_ms": 41,
+          "max_call_ms": 26,
+          "inclusive_union_ms": 41
+        },
+        {
+          "asset": "textures/bruce_tile/tile2.jpg",
+          "count": 2,
+          "inclusive_ms": 35,
+          "exclusive_ms": 35,
+          "max_call_ms": 18,
+          "inclusive_union_ms": 35
+        },
+        {
+          "asset": "models/mapobjects/bruce_mod/generator/generator.jpg",
+          "count": 2,
+          "inclusive_ms": 23,
+          "exclusive_ms": 23,
+          "max_call_ms": 12,
+          "inclusive_union_ms": 23
+        },
+        {
+          "asset": "textures/dim_sky/violentdays_up.tga",
+          "count": 2,
+          "inclusive_ms": 17,
+          "exclusive_ms": 17,
+          "max_call_ms": 9,
+          "inclusive_union_ms": 17
+        },
+        {
+          "asset": "textures/q3tc/q3tc_refl_indoor.jpg",
+          "count": 4,
+          "inclusive_ms": 10,
+          "exclusive_ms": 10,
+          "max_call_ms": 3,
+          "inclusive_union_ms": 10
+        },
+        {
+          "asset": "textures/coroner_models/lamp1_metal.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "models/flags/skull.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/sfx/shadow.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 3,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "models/flags/b_flag2.tga",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/common/clip.tga",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "models/mapobjects/liq/lamp2.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "models/flags/r_flag2.tga",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        }
+      ]
+    },
+    {
+      "map": "q3tourney5",
+      "round": 1,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-012812-258-maps-20261220-012208-r1-q3tourney5-56312d5b\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:28:12.3167580Z",
+        "processId": 43652,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 31303,
+        "processElapsedMs": 33286.343,
+        "processCpuMs": 8703.125,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-012812-258-maps-20261220-012208-r1-q3tourney5-56312d5b\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-012812-258-maps-20261220-012208-r1-q3tourney5-56312d5b\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-012812-258-maps-20261220-012208-r1-q3tourney5-56312d5b\\run-01\\trace.tsv",
+        "map": "q3tourney5",
+        "round": 1,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 31303,
+        "gl_init_inclusive_ms": 8308,
+        "loading_screen_exclusive_ms": 3237,
+        "entity_spawn_exclusive_ms": 70,
+        "bsp_surfaces_exclusive_ms": 3589,
+        "physics_map_exclusive_ms": 236,
+        "texture_upload_union_ms": 4806,
+        "image_decode_union_ms": 860,
+        "player_spawn_exclusive_ms": 1817,
+        "recast_build_logged_ms": 1306.39,
+        "ca_active_to_first_frame_ms": 2274,
+        "uninstrumented_ms": 3444
+      },
+      "decode_call_count": 85,
+      "upload_call_count": 83,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/gothic_block/killblock_i4.jpg",
+          "count": 2,
+          "inclusive_ms": 6,
+          "exclusive_ms": 6,
+          "max_call_ms": 3,
+          "inclusive_union_ms": 6
+        },
+        {
+          "asset": "textures/sfx/flameball.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2c.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        }
+      ]
+    },
+    {
+      "map": "q3dm6",
+      "round": 1,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-012846-194-maps-20261220-012208-r1-q3dm6-7e9c84c1\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:28:46.3489117Z",
+        "processId": 48064,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 37294,
+        "processElapsedMs": 39227.214,
+        "processCpuMs": 10171.875,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-012846-194-maps-20261220-012208-r1-q3dm6-7e9c84c1\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-012846-194-maps-20261220-012208-r1-q3dm6-7e9c84c1\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-012846-194-maps-20261220-012208-r1-q3dm6-7e9c84c1\\run-01\\trace.tsv",
+        "map": "q3dm6",
+        "round": 1,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 37294,
+        "gl_init_inclusive_ms": 2829,
+        "loading_screen_exclusive_ms": 2294,
+        "entity_spawn_exclusive_ms": 274,
+        "bsp_surfaces_exclusive_ms": 2094,
+        "physics_map_exclusive_ms": 868,
+        "texture_upload_union_ms": 7622,
+        "image_decode_union_ms": 1035,
+        "player_spawn_exclusive_ms": 2023,
+        "recast_build_logged_ms": 394.78,
+        "ca_active_to_first_frame_ms": 12497,
+        "uninstrumented_ms": 13109
+      },
+      "decode_call_count": 145,
+      "upload_call_count": 135,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 7,
+          "exclusive_ms": 7,
+          "max_call_ms": 6,
+          "inclusive_union_ms": 7
+        },
+        {
+          "asset": "textures/gothic_block/killblock_i4.jpg",
+          "count": 2,
+          "inclusive_ms": 5,
+          "exclusive_ms": 5,
+          "max_call_ms": 3,
+          "inclusive_union_ms": 5
+        },
+        {
+          "asset": "textures/sfx/bouncepad01b_layer1.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/gothic_block/blocks18cgeomtrn2.tga",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/sfx/zap_scroll.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/sfx/zap_scroll2.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/sfx/x_conduit2.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/sfx/x_conduit3.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/base_light/proto_light2.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/effects/envmapblue.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/sfx/kenelectric.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/effects/envmaprail.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        }
+      ]
+    },
+    {
+      "map": "q3dm11",
+      "round": 1,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-012926-301-maps-20261220-012208-r1-q3dm11-b11f34de\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:29:26.4223710Z",
+        "processId": 49928,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 55245,
+        "processElapsedMs": 58022.754,
+        "processCpuMs": 14390.625,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-012926-301-maps-20261220-012208-r1-q3dm11-b11f34de\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-012926-301-maps-20261220-012208-r1-q3dm11-b11f34de\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-012926-301-maps-20261220-012208-r1-q3dm11-b11f34de\\run-01\\trace.tsv",
+        "map": "q3dm11",
+        "round": 1,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 55245,
+        "gl_init_inclusive_ms": 6833,
+        "loading_screen_exclusive_ms": 4186,
+        "entity_spawn_exclusive_ms": 3570,
+        "bsp_surfaces_exclusive_ms": 4539,
+        "physics_map_exclusive_ms": 2180,
+        "texture_upload_union_ms": 17635,
+        "image_decode_union_ms": 1017,
+        "player_spawn_exclusive_ms": 2045,
+        "recast_build_logged_ms": 977.97,
+        "ca_active_to_first_frame_ms": 539,
+        "uninstrumented_ms": 4866
+      },
+      "decode_call_count": 279,
+      "upload_call_count": 246,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 31,
+          "exclusive_ms": 31,
+          "max_call_ms": 31,
+          "inclusive_union_ms": 31
+        },
+        {
+          "asset": "textures/effects/tinfx.jpg",
+          "count": 3,
+          "inclusive_ms": 9,
+          "exclusive_ms": 9,
+          "max_call_ms": 4,
+          "inclusive_union_ms": 9
+        },
+        {
+          "asset": "models/weapons2/lightning/trail2.jpg",
+          "count": 2,
+          "inclusive_ms": 8,
+          "exclusive_ms": 8,
+          "max_call_ms": 8,
+          "inclusive_union_ms": 8
+        },
+        {
+          "asset": "textures/base_trim/border12b.jpg",
+          "count": 2,
+          "inclusive_ms": 7,
+          "exclusive_ms": 7,
+          "max_call_ms": 6,
+          "inclusive_union_ms": 7
+        },
+        {
+          "asset": "textures/liquids/kc_fogcloud3.jpg",
+          "count": 2,
+          "inclusive_ms": 6,
+          "exclusive_ms": 6,
+          "max_call_ms": 4,
+          "inclusive_union_ms": 6
+        },
+        {
+          "asset": "textures/gothic_light/gothic_light2_blend.jpg",
+          "count": 5,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/base_trim/tin.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/base_light/patch10_pj_lite2.blend.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/base_trim/techborder_fx.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "models/mapobjects/teleporter/transparency2.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2c.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/envmapyel.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/base_trim/border12bfx.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/gothic_light/gothic_light3.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/base_floor/hfloor3.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/base_light/proto_light.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/base_light/proto_lightmap.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/base_light/proto_light2.jpg",
+          "count": 4,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/base_light/patch10_pj_lite2.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/effects/envmapblue.jpg",
+          "count": 3,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/gothic_light/gothic_light2_lrg.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/effects/envmapdim.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/sfx/kenelectric.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/base_light/scrolllight2.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/base_trim/panelbrn010w.tga",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/sfx/portal_sfx1.tga",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/effects/envmapgold.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        }
+      ]
+    },
+    {
+      "map": "cqb_sptest",
+      "round": 2,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-013024-788-maps-20261220-012208-r2-cqb_sptest-e52277ec\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:30:24.9053319Z",
+        "processId": 39544,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 84296,
+        "processElapsedMs": 86980.757,
+        "processCpuMs": 7359.375,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-013024-788-maps-20261220-012208-r2-cqb_sptest-e52277ec\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-013024-788-maps-20261220-012208-r2-cqb_sptest-e52277ec\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-013024-788-maps-20261220-012208-r2-cqb_sptest-e52277ec\\run-01\\trace.tsv",
+        "map": "cqb_sptest",
+        "round": 2,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 84296,
+        "gl_init_inclusive_ms": 21910,
+        "loading_screen_exclusive_ms": 11525,
+        "entity_spawn_exclusive_ms": 408,
+        "bsp_surfaces_exclusive_ms": 278,
+        "physics_map_exclusive_ms": 253,
+        "texture_upload_union_ms": 10627,
+        "image_decode_union_ms": 1401,
+        "player_spawn_exclusive_ms": 2194,
+        "recast_build_logged_ms": 342.93,
+        "ca_active_to_first_frame_ms": 30499,
+        "uninstrumented_ms": 31711
+      },
+      "decode_call_count": 73,
+      "upload_call_count": 75,
+      "repeated_decode_assets": []
+    },
+    {
+      "map": "20kdm2",
+      "round": 2,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-013153-401-maps-20261220-012208-r2-20kdm2-cf80bada\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:31:53.8853715Z",
+        "processId": 45840,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 91242,
+        "processElapsedMs": 93523.246,
+        "processCpuMs": 7437.5,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-013153-401-maps-20261220-012208-r2-20kdm2-cf80bada\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-013153-401-maps-20261220-012208-r2-20kdm2-cf80bada\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-013153-401-maps-20261220-012208-r2-20kdm2-cf80bada\\run-01\\trace.tsv",
+        "map": "20kdm2",
+        "round": 2,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 91242,
+        "gl_init_inclusive_ms": 43406,
+        "loading_screen_exclusive_ms": 14467,
+        "entity_spawn_exclusive_ms": 90,
+        "bsp_surfaces_exclusive_ms": 1676,
+        "physics_map_exclusive_ms": 375,
+        "texture_upload_union_ms": 15500,
+        "image_decode_union_ms": 1025,
+        "player_spawn_exclusive_ms": 2124,
+        "recast_build_logged_ms": 670.72,
+        "ca_active_to_first_frame_ms": 555,
+        "uninstrumented_ms": 3179
+      },
+      "decode_call_count": 76,
+      "upload_call_count": 71,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/sfx/flameball.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2c.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/envmaprail.jpg",
+          "count": 3,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/sfx/kenelectric.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        }
+      ]
+    },
+    {
+      "map": "cqb_ds_b3",
+      "round": 2,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-013328-938-maps-20261220-012208-r2-cqb_ds_b3-25e4c70e\\run-01",
+      "accepted": false,
+      "rejection_reasons": [
+        "timed out",
+        "nonzero or missing exit code",
+        "readiness marker absent",
+        "main_enter/first_active_frame missing"
+      ],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:33:30.3407508Z",
+        "processId": 49704,
+        "exitCode": -1,
+        "timedOut": true,
+        "readyInConsoleLog": false,
+        "firstActiveFrameMs": null,
+        "processElapsedMs": 182704.372,
+        "processCpuMs": 34140.625,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-013328-938-maps-20261220-012208-r2-cqb_ds_b3-25e4c70e\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-013328-938-maps-20261220-012208-r2-cqb_ds_b3-25e4c70e\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-013328-938-maps-20261220-012208-r2-cqb_ds_b3-25e4c70e\\run-01\\trace.tsv",
+        "map": "cqb_ds_b3",
+        "round": 2,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": false,
+      "warnings": [
+        "Incomplete run: first_active_frame missing; excluded from map medians"
+      ],
+      "crossing_scope_count": 0,
+      "last_trace_window_ms": 173677
+    },
+    {
+      "map": "cqb_sptest",
+      "round": 3,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-013842-434-maps-20261220-012208-r3-cqb_sptest-resumed-3ba5bbc3\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:38:45.1480765Z",
+        "processId": 44272,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 71312,
+        "processElapsedMs": 75110.363,
+        "processCpuMs": 7281.25,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-013842-434-maps-20261220-012208-r3-cqb_sptest-resumed-3ba5bbc3\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-013842-434-maps-20261220-012208-r3-cqb_sptest-resumed-3ba5bbc3\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-013842-434-maps-20261220-012208-r3-cqb_sptest-resumed-3ba5bbc3\\run-01\\trace.tsv",
+        "map": "cqb_sptest",
+        "round": 3,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 71312,
+        "gl_init_inclusive_ms": 37507,
+        "loading_screen_exclusive_ms": 6461,
+        "entity_spawn_exclusive_ms": 405,
+        "bsp_surfaces_exclusive_ms": 371,
+        "physics_map_exclusive_ms": 235,
+        "texture_upload_union_ms": 10376,
+        "image_decode_union_ms": 1484,
+        "player_spawn_exclusive_ms": 2186,
+        "recast_build_logged_ms": 399.16,
+        "ca_active_to_first_frame_ms": 8175,
+        "uninstrumented_ms": 9340
+      },
+      "decode_call_count": 73,
+      "upload_call_count": 75,
+      "repeated_decode_assets": []
+    },
+    {
+      "map": "20kdm2",
+      "round": 3,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-014014-928-maps-20261220-012208-r3-20kdm2-resumed-5abfb420\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:40:17.1574569Z",
+        "processId": 41884,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 52935,
+        "processElapsedMs": 56617.641,
+        "processCpuMs": 8140.625,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-014014-928-maps-20261220-012208-r3-20kdm2-resumed-5abfb420\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-014014-928-maps-20261220-012208-r3-20kdm2-resumed-5abfb420\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-014014-928-maps-20261220-012208-r3-20kdm2-resumed-5abfb420\\run-01\\trace.tsv",
+        "map": "20kdm2",
+        "round": 3,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 52935,
+        "gl_init_inclusive_ms": 18375,
+        "loading_screen_exclusive_ms": 6896,
+        "entity_spawn_exclusive_ms": 97,
+        "bsp_surfaces_exclusive_ms": 1163,
+        "physics_map_exclusive_ms": 337,
+        "texture_upload_union_ms": 7488,
+        "image_decode_union_ms": 1020,
+        "player_spawn_exclusive_ms": 2233,
+        "recast_build_logged_ms": 651.65,
+        "ca_active_to_first_frame_ms": 7423,
+        "uninstrumented_ms": 9050
+      },
+      "decode_call_count": 76,
+      "upload_call_count": 71,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/sfx/flameball.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/envmaprail.jpg",
+          "count": 3,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2c.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/sfx/kenelectric.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        }
+      ]
+    },
+    {
+      "map": "cqb_ds_b3",
+      "round": 3,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-014120-965-maps-20261220-012208-r3-cqb_ds_b3-resumed-43d56bf5\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:41:23.5490893Z",
+        "processId": 45504,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 130057,
+        "processElapsedMs": 138428.158,
+        "processCpuMs": 55453.125,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-014120-965-maps-20261220-012208-r3-cqb_ds_b3-resumed-43d56bf5\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-014120-965-maps-20261220-012208-r3-cqb_ds_b3-resumed-43d56bf5\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-014120-965-maps-20261220-012208-r3-cqb_ds_b3-resumed-43d56bf5\\run-01\\trace.tsv",
+        "map": "cqb_ds_b3",
+        "round": 3,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 130057,
+        "gl_init_inclusive_ms": 9792,
+        "loading_screen_exclusive_ms": 4466,
+        "entity_spawn_exclusive_ms": 30238,
+        "bsp_surfaces_exclusive_ms": 11554,
+        "physics_map_exclusive_ms": 16688,
+        "texture_upload_union_ms": 22164,
+        "image_decode_union_ms": 12709,
+        "player_spawn_exclusive_ms": 2120,
+        "recast_build_logged_ms": 3294.92,
+        "ca_active_to_first_frame_ms": 500,
+        "uninstrumented_ms": 3576
+      },
+      "decode_call_count": 407,
+      "upload_call_count": 373,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/obj_downs_sky/vanilla_sky_up.jpg",
+          "count": 8,
+          "inclusive_ms": 5245,
+          "exclusive_ms": 5245,
+          "max_call_ms": 1977,
+          "inclusive_union_ms": 5245
+        },
+        {
+          "asset": "textures/bruce_plaster/concretepaint0059.jpg",
+          "count": 2,
+          "inclusive_ms": 493,
+          "exclusive_ms": 493,
+          "max_call_ms": 389,
+          "inclusive_union_ms": 493
+        },
+        {
+          "asset": "textures/bruce_floor/dirt.jpg",
+          "count": 2,
+          "inclusive_ms": 384,
+          "exclusive_ms": 384,
+          "max_call_ms": 232,
+          "inclusive_union_ms": 384
+        },
+        {
+          "asset": "textures/bruce_floor/bricklarge0151.jpg",
+          "count": 2,
+          "inclusive_ms": 324,
+          "exclusive_ms": 324,
+          "max_call_ms": 218,
+          "inclusive_union_ms": 324
+        },
+        {
+          "asset": "textures/bruce_floor/dried.jpg",
+          "count": 2,
+          "inclusive_ms": 281,
+          "exclusive_ms": 281,
+          "max_call_ms": 201,
+          "inclusive_union_ms": 281
+        },
+        {
+          "asset": "textures/bruce_crete/crete_square.jpg",
+          "count": 2,
+          "inclusive_ms": 243,
+          "exclusive_ms": 243,
+          "max_call_ms": 170,
+          "inclusive_union_ms": 243
+        },
+        {
+          "asset": "textures/bruce_floor/asphalt.jpg",
+          "count": 2,
+          "inclusive_ms": 199,
+          "exclusive_ms": 199,
+          "max_call_ms": 100,
+          "inclusive_union_ms": 199
+        },
+        {
+          "asset": "models/mapobjects/bruce_mod/door/islam.jpg",
+          "count": 2,
+          "inclusive_ms": 179,
+          "exclusive_ms": 179,
+          "max_call_ms": 152,
+          "inclusive_union_ms": 179
+        },
+        {
+          "asset": "textures/bruce_floor/dust.tga",
+          "count": 7,
+          "inclusive_ms": 88,
+          "exclusive_ms": 88,
+          "max_call_ms": 28,
+          "inclusive_union_ms": 88
+        },
+        {
+          "asset": "textures/bruce_plaster/paint_dn.jpg",
+          "count": 2,
+          "inclusive_ms": 60,
+          "exclusive_ms": 60,
+          "max_call_ms": 31,
+          "inclusive_union_ms": 60
+        },
+        {
+          "asset": "textures/bruce_plaster/concretepaint0073.jpg",
+          "count": 2,
+          "inclusive_ms": 49,
+          "exclusive_ms": 49,
+          "max_call_ms": 28,
+          "inclusive_union_ms": 49
+        },
+        {
+          "asset": "textures/bruce_metal/metalwall.jpg",
+          "count": 2,
+          "inclusive_ms": 48,
+          "exclusive_ms": 48,
+          "max_call_ms": 27,
+          "inclusive_union_ms": 48
+        },
+        {
+          "asset": "textures/bruce_plaster/loamwalls0029.jpg",
+          "count": 2,
+          "inclusive_ms": 42,
+          "exclusive_ms": 42,
+          "max_call_ms": 21,
+          "inclusive_union_ms": 42
+        },
+        {
+          "asset": "textures/hos_misc/wall37.jpg",
+          "count": 2,
+          "inclusive_ms": 40,
+          "exclusive_ms": 40,
+          "max_call_ms": 26,
+          "inclusive_union_ms": 40
+        },
+        {
+          "asset": "textures/bruce_tile/tile2.jpg",
+          "count": 2,
+          "inclusive_ms": 38,
+          "exclusive_ms": 38,
+          "max_call_ms": 21,
+          "inclusive_union_ms": 38
+        },
+        {
+          "asset": "models/mapobjects/bruce_mod/generator/generator.jpg",
+          "count": 2,
+          "inclusive_ms": 38,
+          "exclusive_ms": 38,
+          "max_call_ms": 26,
+          "inclusive_union_ms": 38
+        },
+        {
+          "asset": "textures/bruce_plaster/paint.jpg",
+          "count": 2,
+          "inclusive_ms": 29,
+          "exclusive_ms": 29,
+          "max_call_ms": 15,
+          "inclusive_union_ms": 29
+        },
+        {
+          "asset": "textures/dim_sky/violentdays_up.tga",
+          "count": 2,
+          "inclusive_ms": 21,
+          "exclusive_ms": 21,
+          "max_call_ms": 13,
+          "inclusive_union_ms": 21
+        },
+        {
+          "asset": "textures/q3tc/q3tc_refl_indoor.jpg",
+          "count": 4,
+          "inclusive_ms": 13,
+          "exclusive_ms": 13,
+          "max_call_ms": 6,
+          "inclusive_union_ms": 13
+        },
+        {
+          "asset": "textures/coroner_models/lamp1_metal.jpg",
+          "count": 2,
+          "inclusive_ms": 5,
+          "exclusive_ms": 5,
+          "max_call_ms": 4,
+          "inclusive_union_ms": 5
+        },
+        {
+          "asset": "models/flags/b_flag2.tga",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/sfx/shadow.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "models/mapobjects/liq/lamp2.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "models/flags/skull.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/common/clip.tga",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "models/flags/r_flag2.tga",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        }
+      ]
+    },
+    {
+      "map": "q3tourney5",
+      "round": 3,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-014345-819-maps-20261220-012208-r3-q3tourney5-resumed-fa7c1cc2\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:43:46.6595967Z",
+        "processId": 43668,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 39622,
+        "processElapsedMs": 40899.385,
+        "processCpuMs": 8593.75,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-014345-819-maps-20261220-012208-r3-q3tourney5-resumed-fa7c1cc2\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-014345-819-maps-20261220-012208-r3-q3tourney5-resumed-fa7c1cc2\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-014345-819-maps-20261220-012208-r3-q3tourney5-resumed-fa7c1cc2\\run-01\\trace.tsv",
+        "map": "q3tourney5",
+        "round": 3,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 39622,
+        "gl_init_inclusive_ms": 14235,
+        "loading_screen_exclusive_ms": 5611,
+        "entity_spawn_exclusive_ms": 88,
+        "bsp_surfaces_exclusive_ms": 2081,
+        "physics_map_exclusive_ms": 292,
+        "texture_upload_union_ms": 7287,
+        "image_decode_union_ms": 1045,
+        "player_spawn_exclusive_ms": 1873,
+        "recast_build_logged_ms": 1272.21,
+        "ca_active_to_first_frame_ms": 542,
+        "uninstrumented_ms": 1648
+      },
+      "decode_call_count": 85,
+      "upload_call_count": 83,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/gothic_block/killblock_i4.jpg",
+          "count": 2,
+          "inclusive_ms": 6,
+          "exclusive_ms": 6,
+          "max_call_ms": 4,
+          "inclusive_union_ms": 6
+        },
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 5,
+          "exclusive_ms": 5,
+          "max_call_ms": 4,
+          "inclusive_union_ms": 5
+        },
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 4,
+          "exclusive_ms": 4,
+          "max_call_ms": 3,
+          "inclusive_union_ms": 4
+        },
+        {
+          "asset": "textures/sfx/flameball.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2c.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        }
+      ]
+    },
+    {
+      "map": "q3dm6",
+      "round": 3,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-014436-618-maps-20261220-012208-r3-q3dm6-resumed-3093a5d1\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:44:39.3517478Z",
+        "processId": 52160,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 125575,
+        "processElapsedMs": 130119.596,
+        "processCpuMs": 9390.625,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-014436-618-maps-20261220-012208-r3-q3dm6-resumed-3093a5d1\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-014436-618-maps-20261220-012208-r3-q3dm6-resumed-3093a5d1\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-014436-618-maps-20261220-012208-r3-q3dm6-resumed-3093a5d1\\run-01\\trace.tsv",
+        "map": "q3dm6",
+        "round": 3,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 125575,
+        "gl_init_inclusive_ms": 35731,
+        "loading_screen_exclusive_ms": 12207,
+        "entity_spawn_exclusive_ms": 359,
+        "bsp_surfaces_exclusive_ms": 25273,
+        "physics_map_exclusive_ms": 1208,
+        "texture_upload_union_ms": 31882,
+        "image_decode_union_ms": 1209,
+        "player_spawn_exclusive_ms": 2213,
+        "recast_build_logged_ms": 413.99,
+        "ca_active_to_first_frame_ms": 516,
+        "uninstrumented_ms": 4991
+      },
+      "decode_call_count": 145,
+      "upload_call_count": 135,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/sfx/zap_scroll2.jpg",
+          "count": 2,
+          "inclusive_ms": 9,
+          "exclusive_ms": 9,
+          "max_call_ms": 8,
+          "inclusive_union_ms": 9
+        },
+        {
+          "asset": "textures/gothic_block/killblock_i4.jpg",
+          "count": 2,
+          "inclusive_ms": 7,
+          "exclusive_ms": 7,
+          "max_call_ms": 4,
+          "inclusive_union_ms": 7
+        },
+        {
+          "asset": "textures/sfx/bouncepad01b_layer1.jpg",
+          "count": 2,
+          "inclusive_ms": 6,
+          "exclusive_ms": 6,
+          "max_call_ms": 4,
+          "inclusive_union_ms": 6
+        },
+        {
+          "asset": "textures/gothic_block/blocks18cgeomtrn2.tga",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/sfx/zap_scroll.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/base_light/proto_light2.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/sfx/x_conduit2.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/sfx/kenelectric.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/sfx/x_conduit3.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/effects/envmapblue.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/effects/envmaprail.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        }
+      ]
+    },
+    {
+      "map": "q3dm11",
+      "round": 3,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-014704-820-maps-20261220-012208-r3-q3dm11-resumed-c1e4d04d\\run-01",
+      "accepted": false,
+      "rejection_reasons": [
+        "timed out",
+        "nonzero or missing exit code",
+        "readiness marker absent",
+        "main_enter/first_active_frame missing"
+      ],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:47:07.1804880Z",
+        "processId": 44972,
+        "exitCode": -1,
+        "timedOut": true,
+        "readyInConsoleLog": false,
+        "firstActiveFrameMs": null,
+        "processElapsedMs": 182243.336,
+        "processCpuMs": 12203.125,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-014704-820-maps-20261220-012208-r3-q3dm11-resumed-c1e4d04d\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-014704-820-maps-20261220-012208-r3-q3dm11-resumed-c1e4d04d\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-014704-820-maps-20261220-012208-r3-q3dm11-resumed-c1e4d04d\\run-01\\trace.tsv",
+        "map": "q3dm11",
+        "round": 3,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": false,
+      "warnings": [
+        "Incomplete run: first_active_frame missing; excluded from map medians"
+      ],
+      "crossing_scope_count": 0,
+      "last_trace_window_ms": 178086
+    },
+    {
+      "map": "q3tourney5",
+      "round": 2,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-015211-216-maps-20261220-012208-r2-q3tourney5-completion-b0244fdc\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:52:16.3502083Z",
+        "processId": 35644,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 155320,
+        "processElapsedMs": 160829.407,
+        "processCpuMs": 7781.25,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-015211-216-maps-20261220-012208-r2-q3tourney5-completion-b0244fdc\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-015211-216-maps-20261220-012208-r2-q3tourney5-completion-b0244fdc\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-015211-216-maps-20261220-012208-r2-q3tourney5-completion-b0244fdc\\run-01\\trace.tsv",
+        "map": "q3tourney5",
+        "round": 2,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 155320,
+        "gl_init_inclusive_ms": 60715,
+        "loading_screen_exclusive_ms": 13372,
+        "entity_spawn_exclusive_ms": 70,
+        "bsp_surfaces_exclusive_ms": 6199,
+        "physics_map_exclusive_ms": 303,
+        "texture_upload_union_ms": 19428,
+        "image_decode_union_ms": 1052,
+        "player_spawn_exclusive_ms": 2211,
+        "recast_build_logged_ms": 1231.65,
+        "ca_active_to_first_frame_ms": 41547,
+        "uninstrumented_ms": 43477
+      },
+      "decode_call_count": 85,
+      "upload_call_count": 83,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/gothic_block/killblock_i4.jpg",
+          "count": 2,
+          "inclusive_ms": 5,
+          "exclusive_ms": 5,
+          "max_call_ms": 3,
+          "inclusive_union_ms": 5
+        },
+        {
+          "asset": "textures/effects/tinfx2c.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/sfx/flameball.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        }
+      ]
+    },
+    {
+      "map": "q3dm6",
+      "round": 2,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-015518-674-maps-20261220-012208-r2-q3dm6-completion-d03c1ba6\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:55:20.6621567Z",
+        "processId": 52148,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 42251,
+        "processElapsedMs": 45448.908,
+        "processCpuMs": 10281.25,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-015518-674-maps-20261220-012208-r2-q3dm6-completion-d03c1ba6\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-015518-674-maps-20261220-012208-r2-q3dm6-completion-d03c1ba6\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-015518-674-maps-20261220-012208-r2-q3dm6-completion-d03c1ba6\\run-01\\trace.tsv",
+        "map": "q3dm6",
+        "round": 2,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 42251,
+        "gl_init_inclusive_ms": 12763,
+        "loading_screen_exclusive_ms": 2430,
+        "entity_spawn_exclusive_ms": 305,
+        "bsp_surfaces_exclusive_ms": 6809,
+        "physics_map_exclusive_ms": 1108,
+        "texture_upload_union_ms": 10123,
+        "image_decode_union_ms": 1022,
+        "player_spawn_exclusive_ms": 1826,
+        "recast_build_logged_ms": 357.39,
+        "ca_active_to_first_frame_ms": 427,
+        "uninstrumented_ms": 1158
+      },
+      "decode_call_count": 145,
+      "upload_call_count": 135,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/sfx/bouncepad01b_layer1.jpg",
+          "count": 2,
+          "inclusive_ms": 11,
+          "exclusive_ms": 11,
+          "max_call_ms": 8,
+          "inclusive_union_ms": 11
+        },
+        {
+          "asset": "textures/gothic_block/killblock_i4.jpg",
+          "count": 2,
+          "inclusive_ms": 7,
+          "exclusive_ms": 7,
+          "max_call_ms": 4,
+          "inclusive_union_ms": 7
+        },
+        {
+          "asset": "textures/sfx/x_conduit2.jpg",
+          "count": 2,
+          "inclusive_ms": 4,
+          "exclusive_ms": 4,
+          "max_call_ms": 3,
+          "inclusive_union_ms": 4
+        },
+        {
+          "asset": "textures/sfx/zap_scroll.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/sfx/zap_scroll2.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/gothic_block/blocks18cgeomtrn2.tga",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/sfx/x_conduit3.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/sfx/kenelectric.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/effects/envmaprail.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/base_light/proto_light2.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/effects/envmapblue.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        }
+      ]
+    },
+    {
+      "map": "q3dm11",
+      "round": 2,
+      "run_directory": "W:\\GIT\\qio\\build\\profiles\\20261220-015614-554-maps-20261220-012208-r2-q3dm11-completion-3bd598f6\\run-01",
+      "accepted": true,
+      "rejection_reasons": [],
+      "record": {
+        "run": 1,
+        "startedAtUtc": "2026-12-20T00:56:15.5119832Z",
+        "processId": 51784,
+        "exitCode": 0,
+        "timedOut": false,
+        "readyInConsoleLog": true,
+        "firstActiveFrameMs": 68632,
+        "processElapsedMs": 69965.618,
+        "processCpuMs": 14078.125,
+        "launchError": null,
+        "traceEnabled": true,
+        "runDirectory": "W:\\GIT\\qio\\build\\profiles\\20261220-015614-554-maps-20261220-012208-r2-q3dm11-completion-3bd598f6\\run-01",
+        "consoleLog": "W:\\GIT\\qio\\build\\profiles\\20261220-015614-554-maps-20261220-012208-r2-q3dm11-completion-3bd598f6\\run-01\\home\\baseqio\\qconsole.log",
+        "traceFile": "W:\\GIT\\qio\\build\\profiles\\20261220-015614-554-maps-20261220-012208-r2-q3dm11-completion-3bd598f6\\run-01\\trace.tsv",
+        "map": "q3dm11",
+        "round": 2,
+        "devilSha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+        "mountSha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A"
+      },
+      "trace_complete": true,
+      "warnings": [],
+      "crossing_scope_count": 0,
+      "metrics": {
+        "startup_ms": 68632,
+        "gl_init_inclusive_ms": 8384,
+        "loading_screen_exclusive_ms": 3612,
+        "entity_spawn_exclusive_ms": 3834,
+        "bsp_surfaces_exclusive_ms": 7322,
+        "physics_map_exclusive_ms": 2194,
+        "texture_upload_union_ms": 27569,
+        "image_decode_union_ms": 1100,
+        "player_spawn_exclusive_ms": 1887,
+        "recast_build_logged_ms": 964.38,
+        "ca_active_to_first_frame_ms": 526,
+        "uninstrumented_ms": 3417
+      },
+      "decode_call_count": 279,
+      "upload_call_count": 246,
+      "repeated_decode_assets": [
+        {
+          "asset": "textures/base_trim/tin.jpg",
+          "count": 2,
+          "inclusive_ms": 20,
+          "exclusive_ms": 20,
+          "max_call_ms": 19,
+          "inclusive_union_ms": 20
+        },
+        {
+          "asset": "textures/liquids/kc_fogcloud3.jpg",
+          "count": 2,
+          "inclusive_ms": 5,
+          "exclusive_ms": 5,
+          "max_call_ms": 3,
+          "inclusive_union_ms": 5
+        },
+        {
+          "asset": "textures/base_floor/hfloor3.jpg",
+          "count": 2,
+          "inclusive_ms": 4,
+          "exclusive_ms": 4,
+          "max_call_ms": 3,
+          "inclusive_union_ms": 4
+        },
+        {
+          "asset": "textures/gothic_light/gothic_light2_lrg.jpg",
+          "count": 2,
+          "inclusive_ms": 4,
+          "exclusive_ms": 4,
+          "max_call_ms": 4,
+          "inclusive_union_ms": 4
+        },
+        {
+          "asset": "textures/effects/tinfx.jpg",
+          "count": 3,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/base_light/proto_light2.jpg",
+          "count": 4,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/base_trim/techborder_fx.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 2,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/effects/tinfxb.jpg",
+          "count": 2,
+          "inclusive_ms": 3,
+          "exclusive_ms": 3,
+          "max_call_ms": 3,
+          "inclusive_union_ms": 3
+        },
+        {
+          "asset": "textures/base_trim/border12b.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/gothic_light/gothic_light2_blend.jpg",
+          "count": 5,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/base_light/patch10_pj_lite2.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2c.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/effects/tinfx2d.jpg",
+          "count": 2,
+          "inclusive_ms": 2,
+          "exclusive_ms": 2,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 2
+        },
+        {
+          "asset": "textures/base_trim/border12bfx.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/base_light/patch10_pj_lite2.blend.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/effects/envmapblue.jpg",
+          "count": 3,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/base_light/scrolllight2.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/sfx/portal_sfx1.tga",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "models/mapobjects/teleporter/transparency2.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/effects/envmapdim.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "models/weapons2/lightning/trail2.jpg",
+          "count": 2,
+          "inclusive_ms": 1,
+          "exclusive_ms": 1,
+          "max_call_ms": 1,
+          "inclusive_union_ms": 1
+        },
+        {
+          "asset": "textures/gothic_light/gothic_light3.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/base_light/proto_light.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/base_light/proto_lightmap.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/base_trim/panelbrn010w.tga",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/effects/envmapgold.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/sfx/kenelectric.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        },
+        {
+          "asset": "textures/effects/envmapyel.jpg",
+          "count": 2,
+          "inclusive_ms": 0,
+          "exclusive_ms": 0,
+          "max_call_ms": 0,
+          "inclusive_union_ms": 0
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Only complete, ready, exit-zero, non-timeout attempts enter medians; rejected attempts are retained with reasons.",
+    "Inclusive groups are interval unions; exclusive scopes remove nested instrumented work. Do not sum overlapping columns.",
+    "Recast timing is already included in world-load wall time and is null when no TOTAL log exists.",
+    "Times are wall-clock measurements, not sampled CPU or GPU times. Ranges include all accepted runs, including slow outliers."
+  ],
+  "provenance": {
+    "executable_sha256": "0DBF0A8D95842C8B5791DDF6EA9A8FA4F985BE667CDEE867045415E2F95E2ABA",
+    "configuration_sha256": "B2C3E14984AB00899CBEDFD40339382C2771A18DBF5402B54D12E33D6F8589B0",
+    "devil_sha256": "08E7202E7494CFD3A78724BB8E71F041163D13AC9D73028CE1B379DA39D66A06",
+    "mount_sha256": "1317042206790ED08ECF8BCEE92A318958154FEC1E137BC7C93CD2D0ACA5BF0A",
+    "external_data": "W:\\GAMES\\Q3\\Quake III Arena (Complete)",
+    "mount_restored": true,
+    "post_activation_actions": {
+      "echo QIO_PROFILE_READY; wait 1; quit": 15,
+      "echo QIO_PROFILE_READY; wait 30; quit": 3
+    },
+    "timeout_policy": "180 seconds; final cqb_ds_b3 and q3dm11 attempts extended to 360 after earlier timeouts. Both failed attempts retained.",
+    "methodology": "Sequential fresh processes; initially interleaved by map. After the round-2 large-map timeout, round 3 ran before completing the three remaining round-2 Quake 3 maps. Unchanged mounts/input config; OS cache not flushed."
+  }
+}
