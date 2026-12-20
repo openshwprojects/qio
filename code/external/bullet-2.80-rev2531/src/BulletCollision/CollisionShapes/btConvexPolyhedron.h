@@ -23,7 +23,16 @@ subject to the following restrictions:
 #include "LinearMath/btTransform.h"
 #include "LinearMath/btAlignedObjectArray.h"
 
+// QIO: internal-box fitting only accelerates the optional SAT path. QIO uses
+// GJK plus polyhedral contact clipping, so avoid fitting a box for every hull.
+// Rebuild BulletCollision when changing this; both its producer and consumer
+// must use the same setting. Hull faces, edges and contact clipping are retained.
+#ifndef BT_ENABLE_POLYHEDRAL_SAT_INTERNAL_OBJECTS
+#define BT_ENABLE_POLYHEDRAL_SAT_INTERNAL_OBJECTS 0
+#endif
+#if BT_ENABLE_POLYHEDRAL_SAT_INTERNAL_OBJECTS
 #define TEST_INTERNAL_OBJECTS 1
+#endif
 
 
 struct btFace

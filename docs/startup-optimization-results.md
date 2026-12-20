@@ -166,3 +166,20 @@ medians of two runs each; only `gphysics_bulletx86.dll` changed):
 New `Physics.BSP.*` scopes split the rest of the `cqb_ds_b3` physics load: brush
 conversion (plane intersection, hull shapes and one static body per brush)
 about 0.7 s, the patch-surface BVH about 0.17 s and reading the BSP about 0.15 s.
+
+## 13. Skip Bullet SAT internal boxes
+
+`btConvexPolyhedron::initialize()` fitted an internal box to every hull. Bullet
+only uses it to speed up the optional SAT contact path
+(`btDispatcherInfo::m_enableSatConvex`), which QIO never enables; QIO uses GJK
+with polyhedral contact clipping. `BT_ENABLE_POLYHEDRAL_SAT_INTERNAL_OBJECTS`
+now defaults to 0 in `btConvexPolyhedron.h`. Hull faces, edges and clipping are
+retained. Since section 12, world brushes build features only on first contact,
+so this mainly speeds up entity hulls and those first builds.
+
+Validation: `scripts/tests/test-bullet-polyhedron.ps1` with the `20kdm2` and
+`cqb_ds_b3` plane fixtures (24,594 hulls) requires identical hull vertices,
+faces, edges and centers, and identical contacts on the GJK/clipping path.
+SAT-path contacts are reported: 12,695 of 18,437 lines differ because internal
+boxes can choose another separating axis. Feature initialization for those
+hulls took 3.5–4.6 s instead of 5.5–5.9 s in the same test.
