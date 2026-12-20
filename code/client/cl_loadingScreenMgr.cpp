@@ -30,9 +30,16 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/rApi.h>
 #include <shared/startupProfile.h>
 
+#define LOADINGSCREEN_REDRAW_INTERVAL 100
+
 class clLoadingScreenMgrIMPL_c : public loadingScreenMgrAPI_i {
 	str text;
 	arraySTD_c<char> buffer;
+	u32 lastRedrawEnd;
+	bool hasRedrawn;
+	bool redrawPending;
+	public: clLoadingScreenMgrIMPL_c() : lastRedrawEnd(0), hasRedrawn(false), redrawPending(false) {}
+	private:
 	virtual void addDrawCalls() {
 		const char *p = text.c_str();
 		u32 x = 16;
@@ -58,9 +65,12 @@ class clLoadingScreenMgrIMPL_c : public loadingScreenMgrAPI_i {
 		}
 	}
 	void redraw() {
-		//printf("clLoadingScreenMgrIMPL_c::redraw() callind SCR_UpdateScreen...\n");
+		QIO_PROFILE_SCOPE("LoadingScreen.Redraw", Sys_Milliseconds);
+		redrawPending = false;
+		hasRedrawn = true;
 		SCR_UpdateScreen();
-		//printf("clLoadingScreenMgrIMPL_c::redraw() done.\n");
+		// A slow swap must not immediately make another progress redraw due.
+		lastRedrawEnd = (u32)Sys_Milliseconds();
 	}
 	virtual void addLoadingString(const char *fmt, ...) {
 		QIO_PROFILE_SCOPE("LoadingScreen.Update", Sys_Milliseconds);
@@ -73,10 +83,17 @@ class clLoadingScreenMgrIMPL_c : public loadingScreenMgrAPI_i {
 
 		text.append(msg);
 		Com_Printf("LoadingString: %s\n",msg);
-		redraw();
+		redrawPending = true;
+		if(!hasRedrawn || (u32)((u32)Sys_Milliseconds() - lastRedrawEnd) >= LOADINGSCREEN_REDRAW_INTERVAL)
+			redraw();
 	}
 	virtual void clear() {
+		// Show the final coalesced progress before leaving the loading screen.
+		if(redrawPending)
+			redraw();
 		text.clear();
+		hasRedrawn = false;
+		redrawPending = false;
 	}
 	virtual bool isEmpty() {
 		if(text.length())
