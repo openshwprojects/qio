@@ -1888,11 +1888,8 @@ void Com_Init( char *commandLine ) {
 
 	com_introPlayed = Cvar_Get( "com_introplayed", "0", CVAR_ARCHIVE);
 
-	if (com_dedicated->integer) {
-		if (!com_viewlog->integer) {
-			Cvar_Set("viewlog", "1");
-		}
-	}
+	// viewlog defaults to 1, so dedicated servers show their console window.
+	// "+set dedicated 1 +set viewlog 0" runs with no window at all.
 
 	s = va("%s %s %s", Q3_VERSION, PLATFORM_STRING, __DATE__ );
 	com_version = Cvar_Get ("version", s, CVAR_ROM | CVAR_SERVERINFO );
@@ -1958,7 +1955,7 @@ void Com_Init( char *commandLine ) {
 	}
 	
 	if(com_bEditorMode == false) {
-		if(com_dedicated->integer != 2)
+		if(!com_dedicated->integer)
 			QIO_PROFILE_CALL("boot.rendererAndUI", Sys_Milliseconds, CL_StartHunkUsers(false));
 	}
 

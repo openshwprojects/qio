@@ -512,7 +512,7 @@ void SV_SpawnServer( char *server, bool killBots ) {
 	QIO_PROFILE_CALL("SV_Hunk_Clear", Sys_Milliseconds, Hunk_Clear());
 
 #ifndef DEDICATED
-	if(com_dedicated->integer != 2) {
+	if(!com_dedicated->integer) {
 		// Restart renderer
 		QIO_PROFILE_CALL("SV_RestartRenderer", Sys_Milliseconds, CL_StartHunkUsers(true));
 	}
@@ -711,6 +711,8 @@ void SV_SpawnServer( char *server, bool killBots ) {
 		g_loadingScreen->addLoadingString("SV_SpawnServer: finished initializing %s\n",server);
 		g_loadingScreen->addLoadingString("-------------- Server Ready --------------\n",server);
 	}
+	// Endpoint for headless (dedicated) startup profiles.
+	QioProfileMark("server_ready", Sys_Milliseconds);
 
 	Com_Printf ("-----------------------------------\n");
 }

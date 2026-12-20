@@ -736,12 +736,10 @@ void Sys_CreateConsole( void ) {
 	SendMessage( s_wcond.handWndInputLine, WM_SETFONT, ( WPARAM ) s_wcond.handleFont, 0 );
 	SendMessage( s_wcond.handWndBuffer, EM_LIMITTEXT, ( WPARAM )SYSCON_TEXT_LIMIT, 0 );
 
-	ShowWindow( s_wcond.handWnd, SW_SHOWDEFAULT );
-	UpdateWindow( s_wcond.handWnd );
-	SetForegroundWindow( s_wcond.handWnd );
-	SetFocus( s_wcond.handWndInputLine);
-
-	s_wcond.visLevel = 1;
+	// Created hidden: cvars are not parsed yet. Com_Init shows the console
+	// according to viewlog (a "+set viewlog 0" dedicated server stays
+	// windowless), and Sys_Error shows it for errors before that point.
+	s_wcond.visLevel = 0;
 	s_wcond.lastFlushTime = GetTickCount();
 }
 

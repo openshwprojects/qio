@@ -30,6 +30,32 @@ try {
 
 Startup diagnostics are written to `game/baseqio/qconsole.log`.
 
+## Headless dedicated server (no windows)
+
+`+set dedicated 1` (LAN) and `+set dedicated 2` (internet, sends master
+heartbeats) both run without a renderer, input or game window. The log console
+window is created hidden and shown once `viewlog` is known; it defaults to 1, so
+an interactive dedicated server still shows its console. Add `+set viewlog 0`
+for no window at all, for example in automated tests. A fatal error in that mode
+exits with code 3 instead of waiting on an invisible error window, and the error
+text is written to the opt-in startup trace.
+
+Commands after `+devmap` run once the map has loaded:
+
+```powershell
+Push-Location game
+try {
+    .\qio.exe +set dedicated 1 +set viewlog 0 +set logfile 1 +devmap 20kdm2 +echo ready +quit
+} finally {
+    Pop-Location
+}
+```
+
+`scripts/profile-startup.ps1 -Dedicated` profiles server-side loading this way
+(collision, physics, entity spawning and game logic). Its endpoint is the
+`server_ready` trace marker at the end of `SV_SpawnServer`; renderer, texture and
+player-spawn costs are not part of a dedicated load and still need a windowed run.
+
 Validated on 2026-12-19: the Release runtime build completed with 18 projects
 succeeded, zero failed, and four optional projects skipped. The rebuilt game
 initialized OpenGL on an NVIDIA GeForce GTX 1060, loaded `20kdm2`, and logged

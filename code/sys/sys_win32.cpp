@@ -890,7 +890,7 @@ int WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int n
 	QIO_PROFILE_CALL("boot.NET_Init", Sys_Milliseconds, NET_Init());
 
 #ifndef DEDICATED
-	if(com_dedicated->integer != 2)
+	if(!com_dedicated->integer)
 		IN_Init();
 #endif
 

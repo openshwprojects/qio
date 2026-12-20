@@ -223,7 +223,7 @@ text to the screen.
 */
 void SCR_UpdateScreen() {
 
-	if(com_dedicated->integer == 2)
+	if(com_dedicated->integer)
 		return;
 	static int	recursive;
 

@@ -379,6 +379,13 @@ void Sys_Error( const char *error, ... )
 #endif
 
 #if defined (_WIN32) && !defined (_DEBUG)
+	// A dedicated server started with "viewlog 0" has no window. Showing the
+	// console or an error dialog and waiting for input would hang automated
+	// runs, so record the error in the opt-in trace and exit with failure.
+	if ( com_dedicated && com_dedicated->integer && com_viewlog && !com_viewlog->integer ) {
+		QioProfileWrite( "log", Sys_Milliseconds(), 0, va( "Sys_Error: %s", string ) );
+		Sys_Exit( 3 );
+	}
 	Sys_SetErrorText( string );
 	Sys_ShowConsole( 1, true );
 

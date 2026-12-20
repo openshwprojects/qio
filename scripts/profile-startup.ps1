@@ -20,6 +20,13 @@ Use -Developer 1 -Logfile 2 to reproduce the earlier diagnostic launch settings.
 Map name or relative map path, without the maps/ prefix or file extension.
 Defaults to 20kdm2. Use letters, digits, underscores, hyphens, and forward slashes
 between path segments; the maximum length is 128 characters.
+.PARAMETER Dedicated
+Run a windowless dedicated server ("+set dedicated 1 +set viewlog 0") instead of
+the client. No game, console or dialog window is created, so runs do not appear
+on the desktop. Only server-side loading is measured: collision, physics, entity
+spawning and game logic, without the renderer, textures or player spawn (no
+client connects). The endpoint is the server_ready trace marker at the end of
+SV_SpawnServer; ActiveAction commands run after the map has loaded.
 .PARAMETER Label
 Output batch label. Defaults to the selected map, with path separators replaced
 by underscores. An explicit label overrides that default.
@@ -27,6 +34,8 @@ by underscores. An explicit label overrides that default.
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1
 .EXAMPLE
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1 -Map q3dm6
+.EXAMPLE
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1 -Map cqb_ds_b3 -Dedicated
 .EXAMPLE
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1 -Map q3dm6 -Label q3dm6-baseline -NoTrace
 .EXAMPLE
@@ -53,6 +62,7 @@ param(
     [ValidatePattern('^[^\r\n]*$')]
     [string]$ExtraStartupCommands = '',
     [switch]$NoTrace,
+    [switch]$Dedicated,
     [switch]$PrepareOnly,
     [switch]$PassThru,
     [ValidateLength(1, 128)]
@@ -82,8 +92,10 @@ $batchDirectory = Join-Path $repoRoot ('build\profiles\' + $batchName)
 New-Item -ItemType Directory -Path $batchDirectory | Out-Null
 $configSnapshot = Join-Path $batchDirectory 'qioconfig.input.cfg'
 Copy-Item -LiteralPath $configSource -Destination $configSnapshot
+$endpointMarker = if ($Dedicated) { 'server_ready' } else { 'first_active_frame' }
 $metadata = [ordered]@{
     map = $Map
+    dedicated = $Dedicated.IsPresent
     label = $Label
     traceEnabled = -not $NoTrace.IsPresent
     preparationOnly = $PrepareOnly.IsPresent
@@ -98,7 +110,7 @@ $metadata = [ordered]@{
     executable = $executable
     executableSha256 = (Get-FileHash -LiteralPath $executable -Algorithm SHA256).Hash
     executableLastWriteUtc = (Get-Item -LiteralPath $executable).LastWriteTimeUtc.ToString('o')
-    endpoint = 'first_active_frame in trace.tsv; processElapsedMs includes post-activation waits and shutdown'
+    endpoint = '{0} in trace.tsv; processElapsedMs includes post-activation waits and shutdown' -f $endpointMarker
     cachePolicy = 'fresh process; operating-system file cache is not cleared'
 }
 $metadata | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $batchDirectory 'metadata.json') -Encoding UTF8
@@ -117,10 +129,17 @@ for ($runIndex = 1; $runIndex -le $RunCount; $runIndex++) {
     $startInfo.FileName = $executable
     $startInfo.WorkingDirectory = $gameDirectory
     $startInfo.UseShellExecute = $false
-    $startInfo.CreateNoWindow = $false
-    $startInfo.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Normal
+    $startInfo.CreateNoWindow = $Dedicated.IsPresent
+    $startInfo.WindowStyle = if ($Dedicated) { [System.Diagnostics.ProcessWindowStyle]::Hidden } else { [System.Diagnostics.ProcessWindowStyle]::Normal }
+    if ($Dedicated) {
+        # No client, so activeAction never fires: queue its commands after the
+        # synchronous devmap. "viewlog 0" keeps the log console hidden.
+        $afterLoad = (@($ActiveAction -split ';' | ForEach-Object { $_.Trim() } | Where-Object { $_ }) | ForEach-Object { '+' + $_ }) -join ' '
+        $startInfo.Arguments = '+set fs_homepath "{0}" +set dedicated 1 +set viewlog 0 +set com_hunkMegs 256 +set logfile {1} +set developer {2} +set net_ip 127.0.0.1 {3} +devmap {4} {5}' -f $homeDirectory.Replace('\', '/'), $Logfile, $Developer, $ExtraStartupCommands, $Map, $afterLoad
+    } else {
     # Cbuf_Execute accepts the final command without a trailing newline.
     $startInfo.Arguments = '+set fs_homepath "{0}" +set r_fullscreen 0 +set r_mode 6 +set r_backEnd GL +set com_hunkMegs 256 +set logfile {1} +set developer {2} +set net_ip 127.0.0.1 +set activeAction "{3}" {4} +devmap {5}' -f $homeDirectory.Replace('\', '/'), $Logfile, $Developer, $ActiveAction, $ExtraStartupCommands, $Map
+    }
     if ($NoTrace) {
         $startInfo.EnvironmentVariables.Remove('QIO_STARTUP_PROFILE')
     } else {
@@ -164,12 +183,12 @@ for ($runIndex = 1; $runIndex -le $RunCount; $runIndex++) {
     if (Test-Path -LiteralPath $consoleLog -PathType Leaf) {
         $ready = [bool](Select-String -LiteralPath $consoleLog -Pattern '^QIO_PROFILE_READY\s*$' -Quiet)
     }
-    $firstActiveFrameMs = $null
+    $endpointMs = $null
     if (-not $NoTrace -and (Test-Path -LiteralPath $traceFile -PathType Leaf)) {
         foreach ($traceLine in [IO.File]::ReadLines($traceFile)) {
             $fields = $traceLine.Split([char]9)
-            if ($fields.Count -ge 4 -and $fields[3] -eq 'first_active_frame') {
-                $firstActiveFrameMs = [double]::Parse($fields[1], [Globalization.CultureInfo]::InvariantCulture)
+            if ($fields.Count -ge 4 -and $fields[0] -eq 'mark' -and $fields[3] -eq $endpointMarker) {
+                $endpointMs = [double]::Parse($fields[1], [Globalization.CultureInfo]::InvariantCulture)
                 break
             }
         }
@@ -181,7 +200,9 @@ for ($runIndex = 1; $runIndex -le $RunCount; $runIndex++) {
         exitCode = $exitCode
         timedOut = $timedOut
         readyInConsoleLog = $ready
-        firstActiveFrameMs = $firstActiveFrameMs
+        dedicated = $Dedicated.IsPresent
+        firstActiveFrameMs = $(if ($Dedicated) { $null } else { $endpointMs })
+        serverReadyMs = $(if ($Dedicated) { $endpointMs } else { $null })
         processElapsedMs = [Math]::Round($timer.Elapsed.TotalMilliseconds, 3)
         processCpuMs = $processCpuMs
         launchError = $launchError
@@ -194,7 +215,7 @@ for ($runIndex = 1; $runIndex -le $RunCount; $runIndex++) {
     $result | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $runDirectory 'result.json') -Encoding UTF8
     $results | Export-Csv -LiteralPath (Join-Path $batchDirectory 'summary.csv') -NoTypeInformation -Encoding UTF8
     $results.ToArray() | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $batchDirectory 'summary.json') -Encoding UTF8
-    Write-Host ('Run {0}: ready={1}, first frame={2} ms, process={3} ms, exit={4}, timeout={5}' -f $runIndex, $ready, $firstActiveFrameMs, $result.processElapsedMs, $exitCode, $timedOut)
+    Write-Host ('Run {0}: ready={1}, {2}={3} ms, process={4} ms, exit={5}, timeout={6}' -f $runIndex, $ready, $endpointMarker, $endpointMs, $result.processElapsedMs, $exitCode, $timedOut)
     if ($launchError) { Write-Warning $launchError }
 }
 
@@ -205,9 +226,9 @@ if ($PrepareOnly) {
 if ($PassThru) {
     $results.ToArray()
 } else {
-    $results | Format-Table run, readyInConsoleLog, firstActiveFrameMs, processElapsedMs, exitCode, timedOut -AutoSize
+    $results | Format-Table run, readyInConsoleLog, firstActiveFrameMs, serverReadyMs, processElapsedMs, exitCode, timedOut -AutoSize
 }
 Write-Host "Saved measurements: $batchDirectory"
-if (@($results | Where-Object { $_.timedOut -or $_.launchError -or $_.exitCode -ne 0 -or -not $_.readyInConsoleLog -or ($_.traceEnabled -and $null -eq $_.firstActiveFrameMs) }).Count -gt 0) {
+if (@($results | Where-Object { $_.timedOut -or $_.launchError -or $_.exitCode -ne 0 -or -not $_.readyInConsoleLog -or ($_.traceEnabled -and $null -eq $(if ($_.dedicated) { $_.serverReadyMs } else { $_.firstActiveFrameMs })) }).Count -gt 0) {
     throw 'At least one startup run failed or did not reach the required startup markers. Inspect summary.csv and the per-run console logs.'
 }

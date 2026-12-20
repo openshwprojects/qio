@@ -88,7 +88,26 @@ def distribution(values: list[int | float]) -> dict:
     }
 
 
-def analyze(path: Path) -> tuple[dict, list[Event]]:
+ENDPOINTS = ("first_active_frame", "server_ready")
+
+
+def endpoint_for(path: Path, requested: str | None) -> str:
+    """Dedicated (headless) batches end at server_ready; others at the first frame."""
+    if requested:
+        return requested
+    for directory in (path.parent, path.parent.parent):
+        metadata = directory / "metadata.json"
+        if metadata.is_file():
+            try:
+                if json.loads(metadata.read_text(encoding="utf-8-sig")).get("dedicated"):
+                    return "server_ready"
+            except (OSError, ValueError):
+                pass
+            break
+    return "first_active_frame"
+
+
+def analyze(path: Path, endpoint: str = "first_active_frame") -> tuple[dict, list[Event]]:
     events, warnings = read_trace(path)
     marks = [event for event in events if event.kind == "mark"]
     starts = [event for event in marks if event.name == "main_enter"]
@@ -98,16 +117,16 @@ def analyze(path: Path) -> tuple[dict, list[Event]]:
     if len(starts) > 1:
         warnings.append("Multiple main_enter markers; use one trace file per launch")
     finish = next((event for event in marks
-                   if event.name == "first_active_frame" and event.start >= start), None)
+                   if event.name == endpoint and event.start >= start), None)
     active = next((event for event in marks
                    if "CA_ACTIVE" in event.name and event.start >= start), None)
     end = finish.start if finish else max(event.end for event in events)
     if finish is None:
-        warnings.append("first_active_frame missing; run incomplete, aggregation ends at last event")
+        warnings.append(f"{endpoint} missing; run incomplete, aggregation ends at last event")
 
     def in_window(event: Event) -> bool:
         # A zero-duration event exactly at a boundary is included only when it
-        # was written before the first-active-frame marker.
+        # was written before the endpoint marker.
         return (event.end >= start and event.start <= end
                 and (event.start < end or finish is None or event.order < finish.order))
 
@@ -139,8 +158,10 @@ def analyze(path: Path) -> tuple[dict, list[Event]]:
     summary = {
         "trace": str(path.resolve()),
         "complete": bool(starts and finish),
+        "endpoint": endpoint,
         "main_enter_ms": starts[0].start if starts else None,
-        "first_active_frame_ms": finish.start if finish else None,
+        "first_active_frame_ms": finish.start if finish and endpoint == "first_active_frame" else None,
+        "server_ready_ms": finish.start if finish and endpoint == "server_ready" else None,
         "startup_ms": finish.start - start if starts and finish else None,
         "ca_active_ms": active.start if active else None,
         "main_to_ca_active_ms": active.start - start if starts and active else None,
@@ -162,7 +183,7 @@ def analyze(path: Path) -> tuple[dict, list[Event]]:
             "inferred_self_ms excludes contained instrumented scopes only; it is not sampled CPU time.",
             "Self-time inference assumes single-threaded, properly nested scopes; equal intervals use TSV emission order.",
             "Console call times overlap scopes and must not be added to scope totals.",
-            "Aggregation stops at first_active_frame; later shutdown/gameplay events are excluded.",
+            f"Aggregation stops at {endpoint}; later shutdown/gameplay events are excluded.",
         ],
     }
     return summary, events
@@ -237,18 +258,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--chrome", action="store_true", help="Also export Chrome/Perfetto JSON alongside each trace")
     parser.add_argument("--summary", type=Path, help="Combined summary JSON destination")
     parser.add_argument("--top", type=int, default=15, help="Number of scope labels printed per run (default: 15)")
+    parser.add_argument("--endpoint", choices=ENDPOINTS,
+                        help="Startup endpoint marker (default: server_ready for batches whose "
+                             "metadata.json says dedicated, otherwise first_active_frame)")
     args = parser.parse_args(argv)
     try:
         paths = discover(args.inputs)
         runs = []
         for path in paths:
-            run, events = analyze(path)
+            run, events = analyze(path, endpoint_for(path, args.endpoint))
             runs.append(run)
             write_json(path.with_name("startup-summary.json"), run)
             if args.chrome:
                 write_json(path.with_name("startup-trace.json"), chrome_trace(events))
             total = f"{run['startup_ms']} ms" if run["startup_ms"] is not None else "incomplete"
-            print(f"\n{path.parent.name}: main -> first active frame: {total}")
+            label = "server ready" if run["endpoint"] == "server_ready" else "first active frame"
+            print(f"\n{path.parent.name}: main -> {label}: {total}")
             print(f"  CA_ACTIVE after main: {run['main_to_ca_active_ms']} ms; "
                   f"CA_ACTIVE -> first frame: {run['ca_active_to_first_frame_ms']} ms")
             print(f"  Console: {run['console']['count']} calls, {run['console']['total_call_ms']} ms total call time")
