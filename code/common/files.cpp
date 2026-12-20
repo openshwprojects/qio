@@ -2789,6 +2789,7 @@ void FS_AddGameDirectory( const char *path, const char *dir ) {
 	pack_t			*pak;
 	char			curpath[MAX_OSPATH + 1], *pakfile;
 	int				numfiles;
+	int				numPkFiles = 0, numIwdFiles = 0;
 	char			**pakfiles;
 
 	// Unique
@@ -2809,7 +2810,21 @@ void FS_AddGameDirectory( const char *path, const char *dir ) {
 #else
 	// hack to load .pk4 files as well
 	// TODO: it could be done better way
-	pakfiles = Sys_ListFiles(curpath, ".pk*", NULL, &numfiles, false);
+	char **pkFiles = Sys_ListFiles(curpath, ".pk*", NULL, &numPkFiles, false);
+	// Call of Duty 2 ships the same zip archives with an .iwd extension.
+	char **iwdFiles = Sys_ListFiles(curpath, ".iwd", NULL, &numIwdFiles, false);
+	if(!pkFiles) numPkFiles = 0;
+	if(!iwdFiles) numIwdFiles = 0;
+	numfiles = numPkFiles + numIwdFiles;
+	// Merged view only; the strings stay owned by the two lists.
+	pakfiles = (char**)malloc( ( numfiles + 1 ) * sizeof( char* ) );
+	for ( i = 0 ; i < numPkFiles ; i++ ) {
+		pakfiles[i] = pkFiles[i];
+	}
+	for ( i = 0 ; i < numIwdFiles ; i++ ) {
+		pakfiles[numPkFiles + i] = iwdFiles[i];
+	}
+	pakfiles[numfiles] = 0;
 #endif
 	qsort( pakfiles, numfiles, sizeof(char*), paksort );
 
@@ -2832,7 +2847,9 @@ void FS_AddGameDirectory( const char *path, const char *dir ) {
 	}
 
 	// done
-	Sys_FreeFileList( pakfiles );
+	free( pakfiles );
+	Sys_FreeFileList( pkFiles );
+	Sys_FreeFileList( iwdFiles );
 
 	//
 	// add the directory to the search path
