@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-Measure fresh-process startup of 20kdm2 with the current Qio runtime settings.
+Measure fresh-process startup of a map with the current Qio runtime settings.
 .DESCRIPTION
 Starts three visible, sequential game processes by default. Each run has its own
 home directory and console log under build/profiles. Qio reads the existing
@@ -10,13 +10,25 @@ The original configuration and previous measurements are never overwritten.
 
 An instrumented build writes trace.tsv when QIO_STARTUP_PROFILE is set. The
 first_active_frame trace marker is the startup endpoint; process elapsed time
-also includes 30 command-buffer waits after activation and normal shutdown.
+also includes one command-buffer wait after activation and normal shutdown by
+default. ActiveAction can select a longer post-activation sequence explicitly.
 NoTrace disables instrumentation for comparison while retaining the same settings.
 This measures fresh processes, not a deliberately cold operating-system file cache.
 Developer logging is disabled by default; the buffered logfile records readiness.
 Use -Developer 1 -Logfile 2 to reproduce the earlier diagnostic launch settings.
+.PARAMETER Map
+Map name or relative map path, without the maps/ prefix or file extension.
+Defaults to 20kdm2. Use letters, digits, underscores, hyphens, and forward slashes
+between path segments; the maximum length is 128 characters.
+.PARAMETER Label
+Output batch label. Defaults to the selected map, with path separators replaced
+by underscores. An explicit label overrides that default.
 .EXAMPLE
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1
+.EXAMPLE
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1 -Map q3dm6
+.EXAMPLE
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1 -Map q3dm6 -Label q3dm6-baseline -NoTrace
 .EXAMPLE
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/profile-startup.ps1 -RunCount 3 -Label baseline -NoTrace
 .EXAMPLE
@@ -37,15 +49,21 @@ param(
     [ValidateSet(1, 2)]
     [int]$Logfile = 1,
     [ValidatePattern('^[^"\r\n]*$')]
-    [string]$ActiveAction = 'echo QIO_PROFILE_READY; wait 30; quit',
+    [string]$ActiveAction = 'echo QIO_PROFILE_READY; wait 1; quit',
     [ValidatePattern('^[^\r\n]*$')]
     [string]$ExtraStartupCommands = '',
     [switch]$NoTrace,
     [switch]$PrepareOnly,
-    [switch]$PassThru
+    [switch]$PassThru,
+    [ValidateLength(1, 128)]
+    [ValidatePattern('\A[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*\z')]
+    [string]$Map = '20kdm2'
 )
 
 $ErrorActionPreference = 'Stop'
+if (-not $PSBoundParameters.ContainsKey('Label')) {
+    $Label = $Map.Replace('/', '_')
+}
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $gameDirectory = Join-Path $repoRoot 'game'
 $executable = Join-Path $gameDirectory 'qio.exe'
@@ -65,7 +83,8 @@ New-Item -ItemType Directory -Path $batchDirectory | Out-Null
 $configSnapshot = Join-Path $batchDirectory 'qioconfig.input.cfg'
 Copy-Item -LiteralPath $configSource -Destination $configSnapshot
 $metadata = [ordered]@{
-    map = '20kdm2'
+    map = $Map
+    label = $Label
     traceEnabled = -not $NoTrace.IsPresent
     preparationOnly = $PrepareOnly.IsPresent
     runCount = $RunCount
@@ -101,7 +120,7 @@ for ($runIndex = 1; $runIndex -le $RunCount; $runIndex++) {
     $startInfo.CreateNoWindow = $false
     $startInfo.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Normal
     # Cbuf_Execute accepts the final command without a trailing newline.
-    $startInfo.Arguments = '+set fs_homepath "{0}" +set r_fullscreen 0 +set r_mode 6 +set r_backEnd GL +set com_hunkMegs 256 +set logfile {1} +set developer {2} +set net_ip 127.0.0.1 +set activeAction "{3}" {4} +devmap 20kdm2' -f $homeDirectory.Replace('\', '/'), $Logfile, $Developer, $ActiveAction, $ExtraStartupCommands
+    $startInfo.Arguments = '+set fs_homepath "{0}" +set r_fullscreen 0 +set r_mode 6 +set r_backEnd GL +set com_hunkMegs 256 +set logfile {1} +set developer {2} +set net_ip 127.0.0.1 +set activeAction "{3}" {4} +devmap {5}' -f $homeDirectory.Replace('\', '/'), $Logfile, $Developer, $ActiveAction, $ExtraStartupCommands, $Map
     if ($NoTrace) {
         $startInfo.EnvironmentVariables.Remove('QIO_STARTUP_PROFILE')
     } else {
