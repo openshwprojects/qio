@@ -56,6 +56,22 @@ try {
 `server_ready` trace marker at the end of `SV_SpawnServer`; renderer, texture and
 player-spawn costs are not part of a dedicated load and still need a windowed run.
 
+## External game data
+
+`game/run_with_*_data.bat` mount another game's data for one session through
+`game/system/gameDirs.cfg` and restore that file on exit; extra arguments go to
+QIO and QIO's own assets keep priority. All share `run_with_external_data.bat`.
+
+| Launcher | Data folder | Example |
+| --- | --- | --- |
+| `run_with_q3_data.bat` | `W:/GAMES/Q3/Quake III Arena (Complete)/baseq3` | `+devmap q3dm6` |
+| `run_with_moh_data.bat` | `W:/GAMES/MOHAA/main` (extract `MOHAA.rar` first) | `+devmap dm/mohdm1` |
+| `run_with_cod1_data.bat` | `W:/GAMES/Call of Duty/Call of Duty/Main` | `+devmap mp/mp_carentan` |
+| `run_with_cod2_data.bat` | `W:/GAMES/Call of Duty 2/main` | assets only |
+
+Call of Duty 2 archives use the `.iwd` extension, which the filesystem mounts
+like `.pk3`. Its `.d3dbsp` maps are not supported by the map loader.
+
 Validated on 2026-12-19: the Release runtime build completed with 18 projects
 succeeded, zero failed, and four optional projects skipped. The rebuilt game
 initialized OpenGL on an NVIDIA GeForce GTX 1060, loaded `20kdm2`, and logged
