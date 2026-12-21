@@ -1,0 +1,2472 @@
+{
+"classname" "worldspawn"
+"message" "Qio Stress Test: 120-Boulder Galton Board & Plinko Physics Avalanche"
+// brush 0
+{
+( 704 448 -64 ) ( 704 -640 -64 ) ( 704 -640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 -640 -64 ) ( -704 448 -64 ) ( -704 448 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 448 0 ) ( -704 448 -64 ) ( 704 448 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -640 0 ) ( 704 -640 -64 ) ( -704 -640 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -640 0 ) ( -704 -640 0 ) ( -704 448 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 704 448 -64 ) ( -704 448 -64 ) ( -704 -640 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 1
+{
+( 704 448 896 ) ( 704 -640 896 ) ( 704 -640 960 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 -640 896 ) ( -704 448 896 ) ( -704 448 960 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 448 960 ) ( -704 448 896 ) ( 704 448 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -640 960 ) ( 704 -640 896 ) ( -704 -640 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -640 960 ) ( -704 -640 960 ) ( -704 448 960 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 448 896 ) ( -704 448 896 ) ( -704 -640 896 ) hipshot_sky/stormydays 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 2
+{
+( -640 448 0 ) ( -640 -640 0 ) ( -640 -640 896 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -704 -640 0 ) ( -704 448 0 ) ( -704 448 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 448 896 ) ( -704 448 0 ) ( -640 448 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -640 896 ) ( -640 -640 0 ) ( -704 -640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -640 896 ) ( -704 -640 896 ) ( -704 448 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 448 0 ) ( -704 448 0 ) ( -704 -640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 3
+{
+( 704 448 0 ) ( 704 -640 0 ) ( 704 -640 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 -640 0 ) ( 640 448 0 ) ( 640 448 896 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 640 448 896 ) ( 640 448 0 ) ( 704 448 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -640 896 ) ( 704 -640 0 ) ( 640 -640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -640 896 ) ( 640 -640 896 ) ( 640 448 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 448 0 ) ( 640 448 0 ) ( 640 -640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 4
+{
+( 640 -576 0 ) ( 640 -640 0 ) ( 640 -640 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -640 0 ) ( -640 -576 0 ) ( -640 -576 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -576 896 ) ( -640 -576 0 ) ( 640 -576 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 640 -640 896 ) ( 640 -640 0 ) ( -640 -640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 -640 896 ) ( -640 -640 896 ) ( -640 -576 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 -576 0 ) ( -640 -576 0 ) ( -640 -640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 5
+{
+( 640 448 0 ) ( 640 384 0 ) ( 640 384 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 384 0 ) ( -640 448 0 ) ( -640 448 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 448 896 ) ( -640 448 0 ) ( 640 448 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 384 896 ) ( 640 384 0 ) ( -640 384 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 640 384 896 ) ( -640 384 896 ) ( -640 448 896 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 448 0 ) ( -640 448 0 ) ( -640 384 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 6
+{
+( 528 320 0 ) ( 528 80 0 ) ( 528 80 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -528 80 0 ) ( -528 320 0 ) ( -528 320 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -528 320 24 ) ( -528 320 0 ) ( 528 320 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 528 80 24 ) ( 528 80 0 ) ( -528 80 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 528 80 24 ) ( -528 80 24 ) ( -528 320 24 ) qiotests/physics_avalanche/chute_liner_steel 0 0 0 0.250000 0.250000 0 0 0
+( 528 320 0 ) ( -528 320 0 ) ( -528 80 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 7
+{
+( 528 320 24 ) ( 528 256 24 ) ( 528 256 848 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -528 256 24 ) ( -528 320 24 ) ( -528 320 848 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -528 320 848 ) ( -528 320 24 ) ( 528 320 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 528 256 848 ) ( 528 256 24 ) ( -528 256 24 ) qiotests/physics_avalanche/chute_liner_steel 0 0 0 0.250000 0.250000 0 0 0
+( 528 256 848 ) ( -528 256 848 ) ( -528 320 848 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 528 320 24 ) ( -528 320 24 ) ( -528 256 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 8
+{
+( -448 256 24 ) ( -448 80 24 ) ( -448 80 848 ) qiotests/physics_avalanche/chute_liner_steel 0 0 0 0.250000 0.250000 0 0 0
+( -528 80 24 ) ( -528 256 24 ) ( -528 256 848 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -528 256 848 ) ( -528 256 24 ) ( -448 256 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -448 80 848 ) ( -448 80 24 ) ( -528 80 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -448 80 848 ) ( -528 80 848 ) ( -528 256 848 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -448 256 24 ) ( -528 256 24 ) ( -528 80 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 9
+{
+( 528 256 24 ) ( 528 80 24 ) ( 528 80 520 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 448 80 24 ) ( 448 256 24 ) ( 448 256 520 ) qiotests/physics_avalanche/chute_liner_steel 0 0 0 0.250000 0.250000 0 0 0
+( 448 256 520 ) ( 448 256 24 ) ( 528 256 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 528 80 520 ) ( 528 80 24 ) ( 448 80 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 528 80 520 ) ( 448 80 520 ) ( 448 256 520 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 528 256 24 ) ( 448 256 24 ) ( 448 80 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 10
+{
+( 536 256 520 ) ( 536 80 520 ) ( 536 80 552 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 520 80 520 ) ( 520 256 520 ) ( 520 256 552 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 520 256 552 ) ( 520 256 520 ) ( 536 256 520 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 536 80 552 ) ( 536 80 520 ) ( 520 80 520 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 536 80 552 ) ( 520 80 552 ) ( 520 256 552 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 536 256 520 ) ( 520 256 520 ) ( 520 80 520 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 11
+{
+( 528 256 552 ) ( 528 80 552 ) ( 528 80 848 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 448 80 552 ) ( 448 256 552 ) ( 448 256 848 ) qiotests/physics_avalanche/chute_liner_steel 0 0 0 0.250000 0.250000 0 0 0
+( 448 256 848 ) ( 448 256 552 ) ( 528 256 552 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 528 80 848 ) ( 528 80 552 ) ( 448 80 552 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 528 80 848 ) ( 448 80 848 ) ( 448 256 848 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 528 256 552 ) ( 448 256 552 ) ( 448 80 552 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 12
+{
+( 528 320 848 ) ( 528 80 848 ) ( 528 80 872 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -528 80 848 ) ( -528 320 848 ) ( -528 320 872 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -528 320 872 ) ( -528 320 848 ) ( 528 320 848 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 528 80 872 ) ( 528 80 848 ) ( -528 80 848 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 528 80 872 ) ( -528 80 872 ) ( -528 320 872 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 528 320 848 ) ( -528 320 848 ) ( -528 80 848 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 13
+{
+( 448 96 24 ) ( 448 84 24 ) ( 448 84 848 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -448 84 24 ) ( -448 96 24 ) ( -448 96 848 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -448 96 848 ) ( -448 96 24 ) ( 448 96 24 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 448 84 848 ) ( 448 84 24 ) ( -448 84 24 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 448 84 848 ) ( -448 84 848 ) ( -448 96 848 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 448 96 24 ) ( -448 96 24 ) ( -448 84 24 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+}
+// brush 14
+{
+( -168 256 520 ) ( -168 96 520 ) ( -168 96 548 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -448 96 520 ) ( -448 256 520 ) ( -448 256 548 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -448 256 548 ) ( -448 256 520 ) ( -168 256 520 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -168 96 548 ) ( -168 96 520 ) ( -448 96 520 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -168 96 548 ) ( -448 96 548 ) ( -448 256 548 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -168 256 520 ) ( -448 256 520 ) ( -448 96 520 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 15
+{
+( 0 0 548 ) ( 128 0 548 ) ( 0 128 548 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -448 0 0 ) ( -448 0 128 ) ( -448 -128 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.125000 0.125000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.125000 0.125000 0 0 0
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.125000 0.125000 0 0 0
+( 201.861188 0 294.380900 ) ( 96.295895 0 366.768529 ) ( 201.861188 128 294.380900 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 16
+{
+( 0 0 552 ) ( 128 0 552 ) ( 0 128 552 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 448 0 0 ) ( 448 0 128 ) ( 448 128 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.125000 0.125000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.125000 0.125000 0 0 0
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.125000 0.125000 0 0 0
+( -203.258968 0 302.726122 ) ( -96.990663 0 374.077698 ) ( -203.258968 -128 302.726122 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 17
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 90 0 90 ) ( -0.509668 0 180.509668 ) ( 90 128 90 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -378 0 378 ) ( -287.490332 0 468.509668 ) ( -378 -128 378 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -354 0 354 ) ( -263.490332 0 444.509668 ) ( -354 128 354 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 66 0 66 ) ( -24.509668 0 156.509668 ) ( 66 -128 66 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 18
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 162 0 162 ) ( 71.490332 0 252.509668 ) ( 162 128 162 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -306 0 306 ) ( -215.490332 0 396.509668 ) ( -306 -128 306 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -282 0 282 ) ( -191.490332 0 372.509668 ) ( -282 128 282 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 138 0 138 ) ( 47.490332 0 228.509668 ) ( 138 -128 138 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 19
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 234 0 234 ) ( 143.490332 0 324.509668 ) ( 234 128 234 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -234 0 234 ) ( -143.490332 0 324.509668 ) ( -234 -128 234 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -210 0 210 ) ( -119.490332 0 300.509668 ) ( -210 128 210 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 210 0 210 ) ( 119.490332 0 300.509668 ) ( 210 -128 210 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 20
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 306 0 306 ) ( 215.490332 0 396.509668 ) ( 306 128 306 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -162 0 162 ) ( -71.490332 0 252.509668 ) ( -162 -128 162 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -138 0 138 ) ( -47.490332 0 228.509668 ) ( -138 128 138 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 282 0 282 ) ( 191.490332 0 372.509668 ) ( 282 -128 282 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 21
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 378 0 378 ) ( 287.490332 0 468.509668 ) ( 378 128 378 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -90 0 90 ) ( 0.509668 0 180.509668 ) ( -90 -128 90 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -66 0 66 ) ( 24.509668 0 156.509668 ) ( -66 128 66 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 354 0 354 ) ( 263.490332 0 444.509668 ) ( 354 -128 354 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 22
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -2 0 -2 ) ( -92.509668 0 88.509668 ) ( -2 128 -2 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -358 0 358 ) ( -267.490332 0 448.509668 ) ( -358 -128 358 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -334 0 334 ) ( -243.490332 0 424.509668 ) ( -334 128 334 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -26 0 -26 ) ( -116.509668 0 64.509668 ) ( -26 -128 -26 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 23
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 70 0 70 ) ( -20.509668 0 160.509668 ) ( 70 128 70 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -286 0 286 ) ( -195.490332 0 376.509668 ) ( -286 -128 286 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -262 0 262 ) ( -171.490332 0 352.509668 ) ( -262 128 262 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 46 0 46 ) ( -44.509668 0 136.509668 ) ( 46 -128 46 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 24
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 142 0 142 ) ( 51.490332 0 232.509668 ) ( 142 128 142 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -214 0 214 ) ( -123.490332 0 304.509668 ) ( -214 -128 214 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -190 0 190 ) ( -99.490332 0 280.509668 ) ( -190 128 190 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 118 0 118 ) ( 27.490332 0 208.509668 ) ( 118 -128 118 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 25
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 214 0 214 ) ( 123.490332 0 304.509668 ) ( 214 128 214 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -142 0 142 ) ( -51.490332 0 232.509668 ) ( -142 -128 142 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -118 0 118 ) ( -27.490332 0 208.509668 ) ( -118 128 118 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 190 0 190 ) ( 99.490332 0 280.509668 ) ( 190 -128 190 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 26
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 286 0 286 ) ( 195.490332 0 376.509668 ) ( 286 128 286 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -70 0 70 ) ( 20.509668 0 160.509668 ) ( -70 -128 70 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -46 0 46 ) ( 44.509668 0 136.509668 ) ( -46 128 46 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 262 0 262 ) ( 171.490332 0 352.509668 ) ( 262 -128 262 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 27
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 358 0 358 ) ( 267.490332 0 448.509668 ) ( 358 128 358 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 2 0 -2 ) ( 92.509668 0 88.509668 ) ( 2 -128 -2 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 26 0 -26 ) ( 116.509668 0 64.509668 ) ( 26 128 -26 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 334 0 334 ) ( 243.490332 0 424.509668 ) ( 334 -128 334 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 28
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -22 0 -22 ) ( -112.509668 0 68.509668 ) ( -22 128 -22 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -266 0 266 ) ( -175.490332 0 356.509668 ) ( -266 -128 266 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -242 0 242 ) ( -151.490332 0 332.509668 ) ( -242 128 242 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -46 0 -46 ) ( -136.509668 0 44.509668 ) ( -46 -128 -46 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 29
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 50 0 50 ) ( -40.509668 0 140.509668 ) ( 50 128 50 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -194 0 194 ) ( -103.490332 0 284.509668 ) ( -194 -128 194 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -170 0 170 ) ( -79.490332 0 260.509668 ) ( -170 128 170 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 26 0 26 ) ( -64.509668 0 116.509668 ) ( 26 -128 26 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 30
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 122 0 122 ) ( 31.490332 0 212.509668 ) ( 122 128 122 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -122 0 122 ) ( -31.490332 0 212.509668 ) ( -122 -128 122 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -98 0 98 ) ( -7.490332 0 188.509668 ) ( -98 128 98 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 98 0 98 ) ( 7.490332 0 188.509668 ) ( 98 -128 98 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 31
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 194 0 194 ) ( 103.490332 0 284.509668 ) ( 194 128 194 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -50 0 50 ) ( 40.509668 0 140.509668 ) ( -50 -128 50 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -26 0 26 ) ( 64.509668 0 116.509668 ) ( -26 128 26 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 170 0 170 ) ( 79.490332 0 260.509668 ) ( 170 -128 170 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 32
+{
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 266 0 266 ) ( 175.490332 0 356.509668 ) ( 266 128 266 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 22 0 -22 ) ( 112.509668 0 68.509668 ) ( 22 -128 -22 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 46 0 -46 ) ( 136.509668 0 44.509668 ) ( 46 128 -46 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 242 0 242 ) ( 151.490332 0 332.509668 ) ( 242 -128 242 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 33
+{
+( -260 256 24 ) ( -260 96 24 ) ( -260 96 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -276 96 24 ) ( -276 256 24 ) ( -276 256 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -276 256 116 ) ( -276 256 24 ) ( -260 256 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -260 96 116 ) ( -260 96 24 ) ( -276 96 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -260 96 116 ) ( -276 96 116 ) ( -276 256 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -260 256 24 ) ( -276 256 24 ) ( -276 96 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 34
+{
+( 0 0 116 ) ( 128 0 116 ) ( 0 128 116 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -268 0 0 ) ( -268 0 128 ) ( -268 128 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -244.615385 0 163.076923 ) ( -173.613759 0 269.579361 ) ( -244.615385 -128 163.076923 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 35
+{
+( 0 0 116 ) ( 128 0 116 ) ( 0 128 116 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -268 0 0 ) ( -268 0 128 ) ( -268 -128 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -126.461538 0 -84.307692 ) ( -197.463164 0 22.194745 ) ( -126.461538 128 -84.307692 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 36
+{
+( -82 256 24 ) ( -82 96 24 ) ( -82 96 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -98 96 24 ) ( -98 256 24 ) ( -98 256 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -98 256 116 ) ( -98 256 24 ) ( -82 256 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -82 96 116 ) ( -82 96 24 ) ( -98 96 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -82 96 116 ) ( -98 96 116 ) ( -98 256 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -82 256 24 ) ( -98 256 24 ) ( -98 96 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 37
+{
+( 0 0 116 ) ( 128 0 116 ) ( 0 128 116 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -90 0 0 ) ( -90 0 128 ) ( -90 128 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -121.384615 0 80.923077 ) ( -50.382990 0 187.425515 ) ( -121.384615 -128 80.923077 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 38
+{
+( 0 0 116 ) ( 128 0 116 ) ( 0 128 116 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -90 0 0 ) ( -90 0 128 ) ( -90 -128 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -3.230769 0 -2.153846 ) ( -74.232394 0 104.348592 ) ( -3.230769 128 -2.153846 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 39
+{
+( 98 256 24 ) ( 98 96 24 ) ( 98 96 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 82 96 24 ) ( 82 256 24 ) ( 82 256 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 82 256 116 ) ( 82 256 24 ) ( 98 256 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 98 96 116 ) ( 98 96 24 ) ( 82 96 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 98 96 116 ) ( 82 96 116 ) ( 82 256 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 98 256 24 ) ( 82 256 24 ) ( 82 96 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 40
+{
+( 0 0 116 ) ( 128 0 116 ) ( 0 128 116 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 90 0 0 ) ( 90 0 128 ) ( 90 128 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 3.230769 0 -2.153846 ) ( 74.232394 0 104.348592 ) ( 3.230769 -128 -2.153846 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 41
+{
+( 0 0 116 ) ( 128 0 116 ) ( 0 128 116 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 90 0 0 ) ( 90 0 128 ) ( 90 -128 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 121.384615 0 80.923077 ) ( 50.382990 0 187.425515 ) ( 121.384615 128 80.923077 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 42
+{
+( 276 256 24 ) ( 276 96 24 ) ( 276 96 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 260 96 24 ) ( 260 256 24 ) ( 260 256 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 260 256 116 ) ( 260 256 24 ) ( 276 256 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 276 96 116 ) ( 276 96 24 ) ( 260 96 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 276 96 116 ) ( 260 96 116 ) ( 260 256 116 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 276 256 24 ) ( 260 256 24 ) ( 260 96 24 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 43
+{
+( 0 0 116 ) ( 128 0 116 ) ( 0 128 116 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 268 0 0 ) ( 268 0 128 ) ( 268 128 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 126.461538 0 -84.307692 ) ( 197.463164 0 22.194745 ) ( 126.461538 -128 -84.307692 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 44
+{
+( 0 0 116 ) ( 128 0 116 ) ( 0 128 116 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 268 0 0 ) ( 268 0 128 ) ( 268 -128 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( 128 96 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 0 256 0 ) ( 0 256 128 ) ( -128 256 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+( 244.615385 0 163.076923 ) ( 173.613759 0 269.579361 ) ( 244.615385 128 163.076923 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 45
+{
+( 112 -180 0 ) ( 112 -216 0 ) ( 112 -216 42 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -112 -216 0 ) ( -112 -180 0 ) ( -112 -180 42 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -112 -180 42 ) ( -112 -180 0 ) ( 112 -180 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 112 -216 42 ) ( 112 -216 0 ) ( -112 -216 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 112 -216 42 ) ( -112 -216 42 ) ( -112 -180 42 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 112 -180 0 ) ( -112 -180 0 ) ( -112 -216 0 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 46
+{
+( 0 0 12 ) ( 128 0 12 ) ( 0 -128 12 ) qiotests/physics_avalanche/console_reload 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -496 0 0 ) ( -496 0 128 ) ( -496 128 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -366.058875 -366.058875 0 ) ( -366.058875 -366.058875 128 ) ( -456.568542 -275.549207 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 -208 0 ) ( 0 -208 128 ) ( -128 -208 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -177.941125 177.941125 0 ) ( -177.941125 177.941125 128 ) ( -268.450793 87.431458 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -592 0 0 ) ( -592 0 128 ) ( -592 -128 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -433.941125 -433.941125 0 ) ( -433.941125 -433.941125 128 ) ( -343.431458 -524.450793 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 0 -304 0 ) ( 0 -304 128 ) ( 128 -304 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -110.058875 110.058875 0 ) ( -110.058875 110.058875 128 ) ( -19.549207 200.568542 0 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 47
+{
+( 256 80 544 ) ( 256 -64 544 ) ( 256 -64 560 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -640 -64 544 ) ( -640 80 544 ) ( -640 80 560 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( -640 80 560 ) ( -640 80 544 ) ( 256 80 544 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 256 -64 560 ) ( 256 -64 544 ) ( -640 -64 544 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+( 256 -64 560 ) ( -640 -64 560 ) ( -640 80 560 ) qiotests/physics_avalanche/chute_liner_steel 0 0 0 0.250000 0.250000 0 0 0
+( 256 80 544 ) ( -640 80 544 ) ( -640 -64 544 ) qiotests/physics_avalanche/foundry_concrete 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 48
+{
+( 256 -56 560 ) ( 256 -64 560 ) ( 256 -64 600 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -464 -64 560 ) ( -464 -56 560 ) ( -464 -56 600 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -464 -56 600 ) ( -464 -56 560 ) ( 256 -56 560 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 256 -64 600 ) ( 256 -64 560 ) ( -464 -64 560 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 256 -64 600 ) ( -464 -64 600 ) ( -464 -56 600 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 256 -56 560 ) ( -464 -56 560 ) ( -464 -64 560 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+}
+// brush 49
+{
+( 256 80 560 ) ( 256 -56 560 ) ( 256 -56 600 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 248 -56 560 ) ( 248 80 560 ) ( 248 80 600 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 248 80 600 ) ( 248 80 560 ) ( 256 80 560 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 256 -56 600 ) ( 256 -56 560 ) ( 248 -56 560 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 256 -56 600 ) ( 248 -56 600 ) ( 248 80 600 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 256 80 560 ) ( 248 80 560 ) ( 248 -56 560 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+}
+}
+// entity 1
+{
+"classname" "script_mover"
+"targetname" "avalanche_floodgate"
+"scriptName" "avalanche_floodgate"
+"model" "models/qiotests/physics_avalanche/avalanche_floodgate_slab.obj"
+"cmodel" "models/qiotests/physics_avalanche/avalanche_floodgate_slab.map"
+"origin" "0 176 536"
+}
+// entity 2
+{
+"classname" "path_corner"
+"targetname" "floodgate_closed_wp"
+"origin" "0 176 536"
+}
+// entity 3
+{
+"classname" "path_corner"
+"targetname" "floodgate_open_wp"
+"origin" "344 176 536"
+}
+// entity 4
+{
+"classname" "script_mover"
+"targetname" "hopper_agitator_ram"
+"scriptName" "hopper_agitator_ram"
+"model" "models/qiotests/physics_avalanche/hopper_agitator_ram.obj"
+"cmodel" "models/qiotests/physics_avalanche/hopper_agitator_ram.map"
+"origin" "0 176 826"
+}
+// entity 5
+{
+"classname" "path_corner"
+"targetname" "ram_top_wp"
+"origin" "0 176 826"
+}
+// entity 6
+{
+"classname" "path_corner"
+"targetname" "ram_low_wp"
+"origin" "0 176 596"
+}
+// entity 7
+{
+"classname" "brushmodel"
+"targetname" "baffle_paddle_west"
+// brush 0
+{
+( -102 242 382 ) ( -102 110 382 ) ( -102 110 394 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -186 110 382 ) ( -186 242 382 ) ( -186 242 394 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -186 242 394 ) ( -186 242 382 ) ( -102 242 382 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -102 110 394 ) ( -102 110 382 ) ( -186 110 382 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -102 110 394 ) ( -186 110 394 ) ( -186 242 394 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -102 242 382 ) ( -186 242 382 ) ( -186 110 382 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 8
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "baffle_paddle_west"
+"origin" "-144 122 388"
+}
+// entity 9
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "baffle_paddle_west"
+"origin" "-144 230 388"
+}
+// entity 10
+{
+"classname" "brushmodel"
+"targetname" "baffle_paddle_east"
+// brush 0
+{
+( 186 242 382 ) ( 186 110 382 ) ( 186 110 394 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 102 110 382 ) ( 102 242 382 ) ( 102 242 394 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 102 242 394 ) ( 102 242 382 ) ( 186 242 382 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 186 110 394 ) ( 186 110 382 ) ( 102 110 382 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 186 110 394 ) ( 102 110 394 ) ( 102 242 394 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 186 242 382 ) ( 102 242 382 ) ( 102 110 382 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 11
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "baffle_paddle_east"
+"origin" "144 122 388"
+}
+// entity 12
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "baffle_paddle_east"
+"origin" "144 230 388"
+}
+// entity 13
+{
+"classname" "brushmodel"
+"targetname" "baffle_paddle_center"
+// brush 0
+{
+( 42 242 270 ) ( 42 110 270 ) ( 42 110 282 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -42 110 270 ) ( -42 242 270 ) ( -42 242 282 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -42 242 282 ) ( -42 242 270 ) ( 42 242 270 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 42 110 282 ) ( 42 110 270 ) ( -42 110 270 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 42 110 282 ) ( -42 110 282 ) ( -42 242 282 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 42 242 270 ) ( -42 242 270 ) ( -42 110 270 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 14
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "baffle_paddle_center"
+"origin" "0 122 276"
+}
+// entity 15
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "baffle_paddle_center"
+"origin" "0 230 276"
+}
+// entity 16
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_000"
+"scriptName" "avalanche_body_000"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-147.0 132.0 576.0"
+}
+// entity 17
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_000"
+"origin" "-147.0 132.0 576.0"
+}
+// entity 18
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_001"
+"scriptName" "avalanche_body_001"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-147.0 176.0 576.0"
+}
+// entity 19
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_001"
+"origin" "-147.0 176.0 576.0"
+}
+// entity 20
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_002"
+"scriptName" "avalanche_body_002"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-147.0 220.0 576.0"
+}
+// entity 21
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_002"
+"origin" "-147.0 220.0 576.0"
+}
+// entity 22
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_003"
+"scriptName" "avalanche_body_003"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-103.0 132.0 576.0"
+}
+// entity 23
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_003"
+"origin" "-103.0 132.0 576.0"
+}
+// entity 24
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_004"
+"scriptName" "avalanche_body_004"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-103.0 176.0 576.0"
+}
+// entity 25
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_004"
+"origin" "-103.0 176.0 576.0"
+}
+// entity 26
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_005"
+"scriptName" "avalanche_body_005"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-103.0 220.0 576.0"
+}
+// entity 27
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_005"
+"origin" "-103.0 220.0 576.0"
+}
+// entity 28
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_006"
+"scriptName" "avalanche_body_006"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-59.0 132.0 576.0"
+}
+// entity 29
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_006"
+"origin" "-59.0 132.0 576.0"
+}
+// entity 30
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_007"
+"scriptName" "avalanche_body_007"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-59.0 176.0 576.0"
+}
+// entity 31
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_007"
+"origin" "-59.0 176.0 576.0"
+}
+// entity 32
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_008"
+"scriptName" "avalanche_body_008"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-59.0 220.0 576.0"
+}
+// entity 33
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_008"
+"origin" "-59.0 220.0 576.0"
+}
+// entity 34
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_009"
+"scriptName" "avalanche_body_009"
+"model" "models/props/crates/crate1.obj"
+"origin" "-15.0 132.0 576.0"
+}
+// entity 35
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_009"
+"origin" "-15.0 132.0 576.0"
+}
+// entity 36
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_010"
+"scriptName" "avalanche_body_010"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-15.0 176.0 576.0"
+}
+// entity 37
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_010"
+"origin" "-15.0 176.0 576.0"
+}
+// entity 38
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_011"
+"scriptName" "avalanche_body_011"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-15.0 220.0 576.0"
+}
+// entity 39
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_011"
+"origin" "-15.0 220.0 576.0"
+}
+// entity 40
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_012"
+"scriptName" "avalanche_body_012"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "29.0 132.0 576.0"
+}
+// entity 41
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_012"
+"origin" "29.0 132.0 576.0"
+}
+// entity 42
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_013"
+"scriptName" "avalanche_body_013"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "29.0 176.0 576.0"
+}
+// entity 43
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_013"
+"origin" "29.0 176.0 576.0"
+}
+// entity 44
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_014"
+"scriptName" "avalanche_body_014"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "29.0 220.0 576.0"
+}
+// entity 45
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_014"
+"origin" "29.0 220.0 576.0"
+}
+// entity 46
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_015"
+"scriptName" "avalanche_body_015"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "73.0 132.0 576.0"
+}
+// entity 47
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_015"
+"origin" "73.0 132.0 576.0"
+}
+// entity 48
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_016"
+"scriptName" "avalanche_body_016"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "73.0 176.0 576.0"
+}
+// entity 49
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_016"
+"origin" "73.0 176.0 576.0"
+}
+// entity 50
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_017"
+"scriptName" "avalanche_body_017"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "73.0 220.0 576.0"
+}
+// entity 51
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_017"
+"origin" "73.0 220.0 576.0"
+}
+// entity 52
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_018"
+"scriptName" "avalanche_body_018"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "117.0 132.0 576.0"
+}
+// entity 53
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_018"
+"origin" "117.0 132.0 576.0"
+}
+// entity 54
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_019"
+"scriptName" "avalanche_body_019"
+"model" "models/props/crates/crate2.obj"
+"origin" "117.0 176.0 576.0"
+}
+// entity 55
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_019"
+"origin" "117.0 176.0 576.0"
+}
+// entity 56
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_020"
+"scriptName" "avalanche_body_020"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "117.0 220.0 576.0"
+}
+// entity 57
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_020"
+"origin" "117.0 220.0 576.0"
+}
+// entity 58
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_021"
+"scriptName" "avalanche_body_021"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "161.0 132.0 576.0"
+}
+// entity 59
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_021"
+"origin" "161.0 132.0 576.0"
+}
+// entity 60
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_022"
+"scriptName" "avalanche_body_022"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "161.0 176.0 576.0"
+}
+// entity 61
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_022"
+"origin" "161.0 176.0 576.0"
+}
+// entity 62
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_023"
+"scriptName" "avalanche_body_023"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "161.0 220.0 576.0"
+}
+// entity 63
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_023"
+"origin" "161.0 220.0 576.0"
+}
+// entity 64
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_024"
+"scriptName" "avalanche_body_024"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-161.0 132.0 620.0"
+}
+// entity 65
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_024"
+"origin" "-161.0 132.0 620.0"
+}
+// entity 66
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_025"
+"scriptName" "avalanche_body_025"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-161.0 176.0 620.0"
+}
+// entity 67
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_025"
+"origin" "-161.0 176.0 620.0"
+}
+// entity 68
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_026"
+"scriptName" "avalanche_body_026"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-161.0 220.0 620.0"
+}
+// entity 69
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_026"
+"origin" "-161.0 220.0 620.0"
+}
+// entity 70
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_027"
+"scriptName" "avalanche_body_027"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-117.0 132.0 620.0"
+}
+// entity 71
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_027"
+"origin" "-117.0 132.0 620.0"
+}
+// entity 72
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_028"
+"scriptName" "avalanche_body_028"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-117.0 176.0 620.0"
+}
+// entity 73
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_028"
+"origin" "-117.0 176.0 620.0"
+}
+// entity 74
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_029"
+"scriptName" "avalanche_body_029"
+"model" "models/props/barrel_c/Barrel_C.obj"
+"origin" "-117.0 220.0 620.0"
+}
+// entity 75
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_029"
+"origin" "-117.0 220.0 620.0"
+}
+// entity 76
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_030"
+"scriptName" "avalanche_body_030"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-73.0 132.0 620.0"
+}
+// entity 77
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_030"
+"origin" "-73.0 132.0 620.0"
+}
+// entity 78
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_031"
+"scriptName" "avalanche_body_031"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-73.0 176.0 620.0"
+}
+// entity 79
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_031"
+"origin" "-73.0 176.0 620.0"
+}
+// entity 80
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_032"
+"scriptName" "avalanche_body_032"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-73.0 220.0 620.0"
+}
+// entity 81
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_032"
+"origin" "-73.0 220.0 620.0"
+}
+// entity 82
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_033"
+"scriptName" "avalanche_body_033"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-29.0 132.0 620.0"
+}
+// entity 83
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_033"
+"origin" "-29.0 132.0 620.0"
+}
+// entity 84
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_034"
+"scriptName" "avalanche_body_034"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-29.0 176.0 620.0"
+}
+// entity 85
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_034"
+"origin" "-29.0 176.0 620.0"
+}
+// entity 86
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_035"
+"scriptName" "avalanche_body_035"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-29.0 220.0 620.0"
+}
+// entity 87
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_035"
+"origin" "-29.0 220.0 620.0"
+}
+// entity 88
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_036"
+"scriptName" "avalanche_body_036"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "15.0 132.0 620.0"
+}
+// entity 89
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_036"
+"origin" "15.0 132.0 620.0"
+}
+// entity 90
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_037"
+"scriptName" "avalanche_body_037"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "15.0 176.0 620.0"
+}
+// entity 91
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_037"
+"origin" "15.0 176.0 620.0"
+}
+// entity 92
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_038"
+"scriptName" "avalanche_body_038"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "15.0 220.0 620.0"
+}
+// entity 93
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_038"
+"origin" "15.0 220.0 620.0"
+}
+// entity 94
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_039"
+"scriptName" "avalanche_body_039"
+"model" "models/props/crates/crate1.obj"
+"origin" "59.0 132.0 620.0"
+}
+// entity 95
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_039"
+"origin" "59.0 132.0 620.0"
+}
+// entity 96
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_040"
+"scriptName" "avalanche_body_040"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "59.0 176.0 620.0"
+}
+// entity 97
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_040"
+"origin" "59.0 176.0 620.0"
+}
+// entity 98
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_041"
+"scriptName" "avalanche_body_041"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "59.0 220.0 620.0"
+}
+// entity 99
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_041"
+"origin" "59.0 220.0 620.0"
+}
+// entity 100
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_042"
+"scriptName" "avalanche_body_042"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "103.0 132.0 620.0"
+}
+// entity 101
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_042"
+"origin" "103.0 132.0 620.0"
+}
+// entity 102
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_043"
+"scriptName" "avalanche_body_043"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "103.0 176.0 620.0"
+}
+// entity 103
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_043"
+"origin" "103.0 176.0 620.0"
+}
+// entity 104
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_044"
+"scriptName" "avalanche_body_044"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "103.0 220.0 620.0"
+}
+// entity 105
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_044"
+"origin" "103.0 220.0 620.0"
+}
+// entity 106
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_045"
+"scriptName" "avalanche_body_045"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "147.0 132.0 620.0"
+}
+// entity 107
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_045"
+"origin" "147.0 132.0 620.0"
+}
+// entity 108
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_046"
+"scriptName" "avalanche_body_046"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "147.0 176.0 620.0"
+}
+// entity 109
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_046"
+"origin" "147.0 176.0 620.0"
+}
+// entity 110
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_047"
+"scriptName" "avalanche_body_047"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "147.0 220.0 620.0"
+}
+// entity 111
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_047"
+"origin" "147.0 220.0 620.0"
+}
+// entity 112
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_048"
+"scriptName" "avalanche_body_048"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-147.0 132.0 664.0"
+}
+// entity 113
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_048"
+"origin" "-147.0 132.0 664.0"
+}
+// entity 114
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_049"
+"scriptName" "avalanche_body_049"
+"model" "models/props/crates/crate2.obj"
+"origin" "-147.0 176.0 664.0"
+}
+// entity 115
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_049"
+"origin" "-147.0 176.0 664.0"
+}
+// entity 116
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_050"
+"scriptName" "avalanche_body_050"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-147.0 220.0 664.0"
+}
+// entity 117
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_050"
+"origin" "-147.0 220.0 664.0"
+}
+// entity 118
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_051"
+"scriptName" "avalanche_body_051"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-103.0 132.0 664.0"
+}
+// entity 119
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_051"
+"origin" "-103.0 132.0 664.0"
+}
+// entity 120
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_052"
+"scriptName" "avalanche_body_052"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-103.0 176.0 664.0"
+}
+// entity 121
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_052"
+"origin" "-103.0 176.0 664.0"
+}
+// entity 122
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_053"
+"scriptName" "avalanche_body_053"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-103.0 220.0 664.0"
+}
+// entity 123
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_053"
+"origin" "-103.0 220.0 664.0"
+}
+// entity 124
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_054"
+"scriptName" "avalanche_body_054"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-59.0 132.0 664.0"
+}
+// entity 125
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_054"
+"origin" "-59.0 132.0 664.0"
+}
+// entity 126
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_055"
+"scriptName" "avalanche_body_055"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-59.0 176.0 664.0"
+}
+// entity 127
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_055"
+"origin" "-59.0 176.0 664.0"
+}
+// entity 128
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_056"
+"scriptName" "avalanche_body_056"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-59.0 220.0 664.0"
+}
+// entity 129
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_056"
+"origin" "-59.0 220.0 664.0"
+}
+// entity 130
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_057"
+"scriptName" "avalanche_body_057"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-15.0 132.0 664.0"
+}
+// entity 131
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_057"
+"origin" "-15.0 132.0 664.0"
+}
+// entity 132
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_058"
+"scriptName" "avalanche_body_058"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-15.0 176.0 664.0"
+}
+// entity 133
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_058"
+"origin" "-15.0 176.0 664.0"
+}
+// entity 134
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_059"
+"scriptName" "avalanche_body_059"
+"model" "models/props/barrel_c/Barrel_C.obj"
+"origin" "-15.0 220.0 664.0"
+}
+// entity 135
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_059"
+"origin" "-15.0 220.0 664.0"
+}
+// entity 136
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_060"
+"scriptName" "avalanche_body_060"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "29.0 132.0 664.0"
+}
+// entity 137
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_060"
+"origin" "29.0 132.0 664.0"
+}
+// entity 138
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_061"
+"scriptName" "avalanche_body_061"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "29.0 176.0 664.0"
+}
+// entity 139
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_061"
+"origin" "29.0 176.0 664.0"
+}
+// entity 140
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_062"
+"scriptName" "avalanche_body_062"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "29.0 220.0 664.0"
+}
+// entity 141
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_062"
+"origin" "29.0 220.0 664.0"
+}
+// entity 142
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_063"
+"scriptName" "avalanche_body_063"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "73.0 132.0 664.0"
+}
+// entity 143
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_063"
+"origin" "73.0 132.0 664.0"
+}
+// entity 144
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_064"
+"scriptName" "avalanche_body_064"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "73.0 176.0 664.0"
+}
+// entity 145
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_064"
+"origin" "73.0 176.0 664.0"
+}
+// entity 146
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_065"
+"scriptName" "avalanche_body_065"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "73.0 220.0 664.0"
+}
+// entity 147
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_065"
+"origin" "73.0 220.0 664.0"
+}
+// entity 148
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_066"
+"scriptName" "avalanche_body_066"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "117.0 132.0 664.0"
+}
+// entity 149
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_066"
+"origin" "117.0 132.0 664.0"
+}
+// entity 150
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_067"
+"scriptName" "avalanche_body_067"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "117.0 176.0 664.0"
+}
+// entity 151
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_067"
+"origin" "117.0 176.0 664.0"
+}
+// entity 152
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_068"
+"scriptName" "avalanche_body_068"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "117.0 220.0 664.0"
+}
+// entity 153
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_068"
+"origin" "117.0 220.0 664.0"
+}
+// entity 154
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_069"
+"scriptName" "avalanche_body_069"
+"model" "models/props/crates/crate1.obj"
+"origin" "161.0 132.0 664.0"
+}
+// entity 155
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_069"
+"origin" "161.0 132.0 664.0"
+}
+// entity 156
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_070"
+"scriptName" "avalanche_body_070"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "161.0 176.0 664.0"
+}
+// entity 157
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_070"
+"origin" "161.0 176.0 664.0"
+}
+// entity 158
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_071"
+"scriptName" "avalanche_body_071"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "161.0 220.0 664.0"
+}
+// entity 159
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_071"
+"origin" "161.0 220.0 664.0"
+}
+// entity 160
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_072"
+"scriptName" "avalanche_body_072"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-161.0 132.0 708.0"
+}
+// entity 161
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_072"
+"origin" "-161.0 132.0 708.0"
+}
+// entity 162
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_073"
+"scriptName" "avalanche_body_073"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-161.0 176.0 708.0"
+}
+// entity 163
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_073"
+"origin" "-161.0 176.0 708.0"
+}
+// entity 164
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_074"
+"scriptName" "avalanche_body_074"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-161.0 220.0 708.0"
+}
+// entity 165
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_074"
+"origin" "-161.0 220.0 708.0"
+}
+// entity 166
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_075"
+"scriptName" "avalanche_body_075"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-117.0 132.0 708.0"
+}
+// entity 167
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_075"
+"origin" "-117.0 132.0 708.0"
+}
+// entity 168
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_076"
+"scriptName" "avalanche_body_076"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-117.0 176.0 708.0"
+}
+// entity 169
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_076"
+"origin" "-117.0 176.0 708.0"
+}
+// entity 170
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_077"
+"scriptName" "avalanche_body_077"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-117.0 220.0 708.0"
+}
+// entity 171
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_077"
+"origin" "-117.0 220.0 708.0"
+}
+// entity 172
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_078"
+"scriptName" "avalanche_body_078"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-73.0 132.0 708.0"
+}
+// entity 173
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_078"
+"origin" "-73.0 132.0 708.0"
+}
+// entity 174
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_079"
+"scriptName" "avalanche_body_079"
+"model" "models/props/crates/crate2.obj"
+"origin" "-73.0 176.0 708.0"
+}
+// entity 175
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_079"
+"origin" "-73.0 176.0 708.0"
+}
+// entity 176
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_080"
+"scriptName" "avalanche_body_080"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-73.0 220.0 708.0"
+}
+// entity 177
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_080"
+"origin" "-73.0 220.0 708.0"
+}
+// entity 178
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_081"
+"scriptName" "avalanche_body_081"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-29.0 132.0 708.0"
+}
+// entity 179
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_081"
+"origin" "-29.0 132.0 708.0"
+}
+// entity 180
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_082"
+"scriptName" "avalanche_body_082"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-29.0 176.0 708.0"
+}
+// entity 181
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_082"
+"origin" "-29.0 176.0 708.0"
+}
+// entity 182
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_083"
+"scriptName" "avalanche_body_083"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-29.0 220.0 708.0"
+}
+// entity 183
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_083"
+"origin" "-29.0 220.0 708.0"
+}
+// entity 184
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_084"
+"scriptName" "avalanche_body_084"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "15.0 132.0 708.0"
+}
+// entity 185
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_084"
+"origin" "15.0 132.0 708.0"
+}
+// entity 186
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_085"
+"scriptName" "avalanche_body_085"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "15.0 176.0 708.0"
+}
+// entity 187
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_085"
+"origin" "15.0 176.0 708.0"
+}
+// entity 188
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_086"
+"scriptName" "avalanche_body_086"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "15.0 220.0 708.0"
+}
+// entity 189
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_086"
+"origin" "15.0 220.0 708.0"
+}
+// entity 190
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_087"
+"scriptName" "avalanche_body_087"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "59.0 132.0 708.0"
+}
+// entity 191
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_087"
+"origin" "59.0 132.0 708.0"
+}
+// entity 192
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_088"
+"scriptName" "avalanche_body_088"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "59.0 176.0 708.0"
+}
+// entity 193
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_088"
+"origin" "59.0 176.0 708.0"
+}
+// entity 194
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_089"
+"scriptName" "avalanche_body_089"
+"model" "models/props/barrel_c/Barrel_C.obj"
+"origin" "59.0 220.0 708.0"
+}
+// entity 195
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_089"
+"origin" "59.0 220.0 708.0"
+}
+// entity 196
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_090"
+"scriptName" "avalanche_body_090"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "103.0 132.0 708.0"
+}
+// entity 197
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_090"
+"origin" "103.0 132.0 708.0"
+}
+// entity 198
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_091"
+"scriptName" "avalanche_body_091"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "103.0 176.0 708.0"
+}
+// entity 199
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_091"
+"origin" "103.0 176.0 708.0"
+}
+// entity 200
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_092"
+"scriptName" "avalanche_body_092"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "103.0 220.0 708.0"
+}
+// entity 201
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_092"
+"origin" "103.0 220.0 708.0"
+}
+// entity 202
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_093"
+"scriptName" "avalanche_body_093"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "147.0 132.0 708.0"
+}
+// entity 203
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_093"
+"origin" "147.0 132.0 708.0"
+}
+// entity 204
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_094"
+"scriptName" "avalanche_body_094"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "147.0 176.0 708.0"
+}
+// entity 205
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_094"
+"origin" "147.0 176.0 708.0"
+}
+// entity 206
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_095"
+"scriptName" "avalanche_body_095"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "147.0 220.0 708.0"
+}
+// entity 207
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_095"
+"origin" "147.0 220.0 708.0"
+}
+// entity 208
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_096"
+"scriptName" "avalanche_body_096"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-147.0 132.0 752.0"
+}
+// entity 209
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_096"
+"origin" "-147.0 132.0 752.0"
+}
+// entity 210
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_097"
+"scriptName" "avalanche_body_097"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-147.0 176.0 752.0"
+}
+// entity 211
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_097"
+"origin" "-147.0 176.0 752.0"
+}
+// entity 212
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_098"
+"scriptName" "avalanche_body_098"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-147.0 220.0 752.0"
+}
+// entity 213
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_098"
+"origin" "-147.0 220.0 752.0"
+}
+// entity 214
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_099"
+"scriptName" "avalanche_body_099"
+"model" "models/props/crates/crate1.obj"
+"origin" "-103.0 132.0 752.0"
+}
+// entity 215
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_099"
+"origin" "-103.0 132.0 752.0"
+}
+// entity 216
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_100"
+"scriptName" "avalanche_body_100"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-103.0 176.0 752.0"
+}
+// entity 217
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_100"
+"origin" "-103.0 176.0 752.0"
+}
+// entity 218
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_101"
+"scriptName" "avalanche_body_101"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-103.0 220.0 752.0"
+}
+// entity 219
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_101"
+"origin" "-103.0 220.0 752.0"
+}
+// entity 220
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_102"
+"scriptName" "avalanche_body_102"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-59.0 132.0 752.0"
+}
+// entity 221
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_102"
+"origin" "-59.0 132.0 752.0"
+}
+// entity 222
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_103"
+"scriptName" "avalanche_body_103"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-59.0 176.0 752.0"
+}
+// entity 223
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_103"
+"origin" "-59.0 176.0 752.0"
+}
+// entity 224
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_104"
+"scriptName" "avalanche_body_104"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-59.0 220.0 752.0"
+}
+// entity 225
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_104"
+"origin" "-59.0 220.0 752.0"
+}
+// entity 226
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_105"
+"scriptName" "avalanche_body_105"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "-15.0 132.0 752.0"
+}
+// entity 227
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_105"
+"origin" "-15.0 132.0 752.0"
+}
+// entity 228
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_106"
+"scriptName" "avalanche_body_106"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "-15.0 176.0 752.0"
+}
+// entity 229
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_106"
+"origin" "-15.0 176.0 752.0"
+}
+// entity 230
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_107"
+"scriptName" "avalanche_body_107"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "-15.0 220.0 752.0"
+}
+// entity 231
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_107"
+"origin" "-15.0 220.0 752.0"
+}
+// entity 232
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_108"
+"scriptName" "avalanche_body_108"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "29.0 132.0 752.0"
+}
+// entity 233
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_108"
+"origin" "29.0 132.0 752.0"
+}
+// entity 234
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_109"
+"scriptName" "avalanche_body_109"
+"model" "models/props/crates/crate2.obj"
+"origin" "29.0 176.0 752.0"
+}
+// entity 235
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_109"
+"origin" "29.0 176.0 752.0"
+}
+// entity 236
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_110"
+"scriptName" "avalanche_body_110"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "29.0 220.0 752.0"
+}
+// entity 237
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_110"
+"origin" "29.0 220.0 752.0"
+}
+// entity 238
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_111"
+"scriptName" "avalanche_body_111"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "73.0 132.0 752.0"
+}
+// entity 239
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_111"
+"origin" "73.0 132.0 752.0"
+}
+// entity 240
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_112"
+"scriptName" "avalanche_body_112"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "73.0 176.0 752.0"
+}
+// entity 241
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_112"
+"origin" "73.0 176.0 752.0"
+}
+// entity 242
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_113"
+"scriptName" "avalanche_body_113"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "73.0 220.0 752.0"
+}
+// entity 243
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_113"
+"origin" "73.0 220.0 752.0"
+}
+// entity 244
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_114"
+"scriptName" "avalanche_body_114"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "117.0 132.0 752.0"
+}
+// entity 245
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_114"
+"origin" "117.0 132.0 752.0"
+}
+// entity 246
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_115"
+"scriptName" "avalanche_body_115"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "117.0 176.0 752.0"
+}
+// entity 247
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_115"
+"origin" "117.0 176.0 752.0"
+}
+// entity 248
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_116"
+"scriptName" "avalanche_body_116"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "117.0 220.0 752.0"
+}
+// entity 249
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_116"
+"origin" "117.0 220.0 752.0"
+}
+// entity 250
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_117"
+"scriptName" "avalanche_body_117"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "161.0 132.0 752.0"
+}
+// entity 251
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_117"
+"origin" "161.0 132.0 752.0"
+}
+// entity 252
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_118"
+"scriptName" "avalanche_body_118"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "161.0 176.0 752.0"
+}
+// entity 253
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_118"
+"origin" "161.0 176.0 752.0"
+}
+// entity 254
+{
+"classname" "prop_physics"
+"targetname" "avalanche_body_119"
+"scriptName" "avalanche_body_119"
+"model" "models/props/barrel_c/Barrel_C.obj"
+"origin" "161.0 220.0 752.0"
+}
+// entity 255
+{
+"classname" "info_notnull"
+"targetname" "hopper_slot_119"
+"origin" "161.0 220.0 752.0"
+}
+// entity 256
+{
+"classname" "qio_spawner"
+"origin" "-150 176 792"
+"interval" "3800"
+"random" "1600"
+}
+// entity 257
+{
+"classname" "qio_spawner"
+"origin" "-50 176 792"
+"interval" "3800"
+"random" "1600"
+}
+// entity 258
+{
+"classname" "qio_spawner"
+"origin" "50 176 792"
+"interval" "3800"
+"random" "1600"
+}
+// entity 259
+{
+"classname" "qio_spawner"
+"origin" "150 176 792"
+"interval" "3800"
+"random" "1600"
+}
+// entity 260
+{
+"classname" "func_button"
+"target" "trig_reload_avalanche"
+"angle" "90"
+"lip" "6"
+// brush 0
+{
+( -28 -196 42 ) ( -28 -220 42 ) ( -28 -220 62 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -84 -220 42 ) ( -84 -196 42 ) ( -84 -196 62 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -84 -196 62 ) ( -84 -196 42 ) ( -28 -196 42 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -28 -220 62 ) ( -28 -220 42 ) ( -84 -220 42 ) qiotests/physics_avalanche/console_reload 0 0 0 0.250000 0.250000 0 0 0
+( -28 -220 62 ) ( -84 -220 62 ) ( -84 -196 62 ) qiotests/physics_avalanche/console_reload 0 0 0 0.250000 0.250000 0 0 0
+( -28 -196 42 ) ( -84 -196 42 ) ( -84 -220 42 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 261
+{
+"classname" "target_script_trigger"
+"targetname" "trig_reload_avalanche"
+"scriptname" "avalanche_controller"
+"target" "reload_and_drop"
+"origin" "-56 -208 76"
+}
+// entity 262
+{
+"classname" "func_button"
+"target" "trig_cycle_floodgate"
+"angle" "90"
+"lip" "6"
+// brush 0
+{
+( 84 -196 42 ) ( 84 -220 42 ) ( 84 -220 62 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 28 -220 42 ) ( 28 -196 42 ) ( 28 -196 62 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 28 -196 62 ) ( 28 -196 42 ) ( 84 -196 42 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 84 -220 62 ) ( 84 -220 42 ) ( 28 -220 42 ) qiotests/physics_avalanche/console_floodgate 0 0 0 0.250000 0.250000 0 0 0
+( 84 -220 62 ) ( 28 -220 62 ) ( 28 -196 62 ) qiotests/physics_avalanche/console_floodgate 0 0 0 0.250000 0.250000 0 0 0
+( 84 -196 42 ) ( 28 -196 42 ) ( 28 -220 42 ) qiotests/physics_avalanche/floodgate_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 263
+{
+"classname" "target_script_trigger"
+"targetname" "trig_cycle_floodgate"
+"scriptname" "avalanche_floodgate"
+"target" "manual_cycle"
+"origin" "56 -208 76"
+}
+// entity 264
+{
+"classname" "info_notnull"
+"targetname" "avalanche_controller"
+"scriptName" "avalanche_controller"
+"origin" "0 -208 96"
+}
+// entity 265
+{
+"classname" "trigger_push"
+"target" "jp_upper_catwalk_apex"
+// brush 0
+{
+( -512 -224 12 ) ( -512 -288 12 ) ( -512 -288 52 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -576 -288 12 ) ( -576 -224 12 ) ( -576 -224 52 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -576 -224 52 ) ( -576 -224 12 ) ( -512 -224 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -512 -288 52 ) ( -512 -288 12 ) ( -576 -288 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -512 -288 52 ) ( -576 -288 52 ) ( -576 -224 52 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -512 -224 12 ) ( -576 -224 12 ) ( -576 -288 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+}
+}
+// entity 266
+{
+"classname" "target_position"
+"targetname" "jp_upper_catwalk_apex"
+"origin" "-544 -24 624"
+}
+// entity 267
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "220 -240 28"
+}
+// entity 268
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "268 -240 28"
+}
+// entity 269
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "316 -240 28"
+}
+// entity 270
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_avalanche/boulder_icosa_cyan.obj"
+"origin" "220 -288 28"
+}
+// entity 271
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_avalanche/boulder_dodeca_amber.obj"
+"origin" "268 -288 28"
+}
+// entity 272
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_avalanche/boulder_cubocta_crimson.obj"
+"origin" "316 -288 28"
+}
+// entity 273
+{
+"classname" "info_player_start"
+"origin" "0 -400 44"
+"angle" "90"
+}
+// entity 274
+{
+"classname" "weapon_qio_physGun"
+"origin" "-152 -200 28"
+}
+// entity 275
+{
+"classname" "weapon_qio_flashlight"
+"origin" "152 -200 28"
+}
+// entity 276
+{
+"classname" "light"
+"origin" "-220 176 700"
+"light" "560"
+"_color" "0.65 0.92 1.00"
+}
+// entity 277
+{
+"classname" "light"
+"origin" "220 176 700"
+"light" "560"
+"_color" "1.00 0.84 0.55"
+}
+// entity 278
+{
+"classname" "light"
+"origin" "-240 176 380"
+"light" "540"
+"_color" "0.75 0.90 1.00"
+}
+// entity 279
+{
+"classname" "light"
+"origin" "240 176 380"
+"light" "540"
+"_color" "1.00 0.78 0.58"
+}
+// entity 280
+{
+"classname" "light"
+"origin" "0 176 140"
+"light" "520"
+"_color" "0.85 0.95 1.00"
+}
+// entity 281
+{
+"classname" "light"
+"origin" "0 -240 320"
+"light" "720"
+"_color" "1.00 0.96 0.88"
+}
+// entity 282
+{
+"classname" "light"
+"origin" "-420 -260 320"
+"light" "560"
+"_color" "0.72 0.88 1.00"
+}
+// entity 283
+{
+"classname" "light"
+"origin" "420 -260 320"
+"light" "560"
+"_color" "0.72 0.88 1.00"
+}
+// entity 284
+{
+"classname" "light"
+"origin" "-160 16 700"
+"light" "580"
+"_color" "0.92 0.96 1.00"
+}

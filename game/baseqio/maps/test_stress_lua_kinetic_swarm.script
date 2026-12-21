@@ -1,0 +1,1187 @@
+// WolfScript radial phase-staggered 64-mover kinetic wave field for test_stress_lua_kinetic_swarm
+
+zenith_core_light
+{
+	spawn
+	{
+		wait 250
+		trigger self ambient_cycle
+	}
+
+	trigger ambient_cycle
+	{
+		_color 0.25 0.92 1.00
+		wait 2200
+		_color 0.96 0.36 0.92
+		wait 2200
+		_color 1.00 0.80 0.28
+		wait 2200
+		trigger self ambient_cycle
+	}
+
+	trigger harmonic_surge
+	{
+		wm_announce "Harmonic Resonance Surge Triggered Across 64-Node Wave Matrix!"
+		_color 1.00 1.00 1.00
+		wait 220
+		_color 0.20 0.95 1.00
+		wait 220
+		_color 1.00 0.30 0.92
+		wait 220
+		_color 1.00 0.86 0.25
+		wait 220
+		trigger self ambient_cycle
+	}
+}
+
+wave_node_0_0
+{
+	spawn
+	{
+		wait 1561
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_0_0 115 wait
+		wait 60
+		gotomarker wave_lo_0_0 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_0_1
+{
+	spawn
+	{
+		wait 1367
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_0_1 115 wait
+		wait 60
+		gotomarker wave_lo_0_1 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_0_2
+{
+	spawn
+	{
+		wait 1219
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_0_2 115 wait
+		wait 60
+		gotomarker wave_lo_0_2 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_0_3
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_0_3 115 wait
+		wait 60
+		gotomarker wave_lo_0_3 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_0_4
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_0_4 115 wait
+		wait 60
+		gotomarker wave_lo_0_4 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_0_5
+{
+	spawn
+	{
+		wait 1219
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_0_5 115 wait
+		wait 60
+		gotomarker wave_lo_0_5 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_0_6
+{
+	spawn
+	{
+		wait 1367
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_0_6 115 wait
+		wait 60
+		gotomarker wave_lo_0_6 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_0_7
+{
+	spawn
+	{
+		wait 1561
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_0_7 115 wait
+		wait 60
+		gotomarker wave_lo_0_7 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_1_0
+{
+	spawn
+	{
+		wait 1367
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_1_0 115 wait
+		wait 60
+		gotomarker wave_lo_1_0 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_1_1
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_1_1 115 wait
+		wait 60
+		gotomarker wave_lo_1_1 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_1_2
+{
+	spawn
+	{
+		wait 952
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_1_2 115 wait
+		wait 60
+		gotomarker wave_lo_1_2 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_1_3
+{
+	spawn
+	{
+		wait 843
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_1_3 115 wait
+		wait 60
+		gotomarker wave_lo_1_3 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_1_4
+{
+	spawn
+	{
+		wait 843
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_1_4 115 wait
+		wait 60
+		gotomarker wave_lo_1_4 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_1_5
+{
+	spawn
+	{
+		wait 952
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_1_5 115 wait
+		wait 60
+		gotomarker wave_lo_1_5 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_1_6
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_1_6 115 wait
+		wait 60
+		gotomarker wave_lo_1_6 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_1_7
+{
+	spawn
+	{
+		wait 1367
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_1_7 115 wait
+		wait 60
+		gotomarker wave_lo_1_7 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_2_0
+{
+	spawn
+	{
+		wait 1219
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_2_0 115 wait
+		wait 60
+		gotomarker wave_lo_2_0 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_2_1
+{
+	spawn
+	{
+		wait 952
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_2_1 115 wait
+		wait 60
+		gotomarker wave_lo_2_1 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_2_2
+{
+	spawn
+	{
+		wait 715
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_2_2 115 wait
+		wait 60
+		gotomarker wave_lo_2_2 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_2_3
+{
+	spawn
+	{
+		wait 553
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_2_3 115 wait
+		wait 60
+		gotomarker wave_lo_2_3 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_2_4
+{
+	spawn
+	{
+		wait 553
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_2_4 115 wait
+		wait 60
+		gotomarker wave_lo_2_4 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_2_5
+{
+	spawn
+	{
+		wait 715
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_2_5 115 wait
+		wait 60
+		gotomarker wave_lo_2_5 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_2_6
+{
+	spawn
+	{
+		wait 952
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_2_6 115 wait
+		wait 60
+		gotomarker wave_lo_2_6 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_2_7
+{
+	spawn
+	{
+		wait 1219
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_2_7 115 wait
+		wait 60
+		gotomarker wave_lo_2_7 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_3_0
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_3_0 115 wait
+		wait 60
+		gotomarker wave_lo_3_0 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_3_1
+{
+	spawn
+	{
+		wait 843
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_3_1 115 wait
+		wait 60
+		gotomarker wave_lo_3_1 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_3_2
+{
+	spawn
+	{
+		wait 553
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_3_2 115 wait
+		wait 60
+		gotomarker wave_lo_3_2 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_3_3
+{
+	spawn
+	{
+		wait 292
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_3_3 115 wait
+		wait 60
+		gotomarker wave_lo_3_3 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_3_4
+{
+	spawn
+	{
+		wait 292
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_3_4 115 wait
+		wait 60
+		gotomarker wave_lo_3_4 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_3_5
+{
+	spawn
+	{
+		wait 553
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_3_5 115 wait
+		wait 60
+		gotomarker wave_lo_3_5 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_3_6
+{
+	spawn
+	{
+		wait 843
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_3_6 115 wait
+		wait 60
+		gotomarker wave_lo_3_6 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_3_7
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_3_7 115 wait
+		wait 60
+		gotomarker wave_lo_3_7 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_4_0
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_4_0 115 wait
+		wait 60
+		gotomarker wave_lo_4_0 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_4_1
+{
+	spawn
+	{
+		wait 843
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_4_1 115 wait
+		wait 60
+		gotomarker wave_lo_4_1 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_4_2
+{
+	spawn
+	{
+		wait 553
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_4_2 115 wait
+		wait 60
+		gotomarker wave_lo_4_2 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_4_3
+{
+	spawn
+	{
+		wait 292
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_4_3 115 wait
+		wait 60
+		gotomarker wave_lo_4_3 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_4_4
+{
+	spawn
+	{
+		wait 292
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_4_4 115 wait
+		wait 60
+		gotomarker wave_lo_4_4 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_4_5
+{
+	spawn
+	{
+		wait 553
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_4_5 115 wait
+		wait 60
+		gotomarker wave_lo_4_5 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_4_6
+{
+	spawn
+	{
+		wait 843
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_4_6 115 wait
+		wait 60
+		gotomarker wave_lo_4_6 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_4_7
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_4_7 115 wait
+		wait 60
+		gotomarker wave_lo_4_7 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_5_0
+{
+	spawn
+	{
+		wait 1219
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_5_0 115 wait
+		wait 60
+		gotomarker wave_lo_5_0 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_5_1
+{
+	spawn
+	{
+		wait 952
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_5_1 115 wait
+		wait 60
+		gotomarker wave_lo_5_1 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_5_2
+{
+	spawn
+	{
+		wait 715
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_5_2 115 wait
+		wait 60
+		gotomarker wave_lo_5_2 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_5_3
+{
+	spawn
+	{
+		wait 553
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_5_3 115 wait
+		wait 60
+		gotomarker wave_lo_5_3 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_5_4
+{
+	spawn
+	{
+		wait 553
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_5_4 115 wait
+		wait 60
+		gotomarker wave_lo_5_4 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_5_5
+{
+	spawn
+	{
+		wait 715
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_5_5 115 wait
+		wait 60
+		gotomarker wave_lo_5_5 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_5_6
+{
+	spawn
+	{
+		wait 952
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_5_6 115 wait
+		wait 60
+		gotomarker wave_lo_5_6 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_5_7
+{
+	spawn
+	{
+		wait 1219
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_5_7 115 wait
+		wait 60
+		gotomarker wave_lo_5_7 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_6_0
+{
+	spawn
+	{
+		wait 1367
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_6_0 115 wait
+		wait 60
+		gotomarker wave_lo_6_0 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_6_1
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_6_1 115 wait
+		wait 60
+		gotomarker wave_lo_6_1 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_6_2
+{
+	spawn
+	{
+		wait 952
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_6_2 115 wait
+		wait 60
+		gotomarker wave_lo_6_2 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_6_3
+{
+	spawn
+	{
+		wait 843
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_6_3 115 wait
+		wait 60
+		gotomarker wave_lo_6_3 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_6_4
+{
+	spawn
+	{
+		wait 843
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_6_4 115 wait
+		wait 60
+		gotomarker wave_lo_6_4 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_6_5
+{
+	spawn
+	{
+		wait 952
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_6_5 115 wait
+		wait 60
+		gotomarker wave_lo_6_5 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_6_6
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_6_6 115 wait
+		wait 60
+		gotomarker wave_lo_6_6 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_6_7
+{
+	spawn
+	{
+		wait 1367
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_6_7 115 wait
+		wait 60
+		gotomarker wave_lo_6_7 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_7_0
+{
+	spawn
+	{
+		wait 1561
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_7_0 115 wait
+		wait 60
+		gotomarker wave_lo_7_0 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_7_1
+{
+	spawn
+	{
+		wait 1367
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_7_1 115 wait
+		wait 60
+		gotomarker wave_lo_7_1 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_7_2
+{
+	spawn
+	{
+		wait 1219
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_7_2 115 wait
+		wait 60
+		gotomarker wave_lo_7_2 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_7_3
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_7_3 115 wait
+		wait 60
+		gotomarker wave_lo_7_3 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_7_4
+{
+	spawn
+	{
+		wait 1138
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_7_4 115 wait
+		wait 60
+		gotomarker wave_lo_7_4 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_7_5
+{
+	spawn
+	{
+		wait 1219
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_7_5 115 wait
+		wait 60
+		gotomarker wave_lo_7_5 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_7_6
+{
+	spawn
+	{
+		wait 1367
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_7_6 115 wait
+		wait 60
+		gotomarker wave_lo_7_6 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}
+
+wave_node_7_7
+{
+	spawn
+	{
+		wait 1561
+		trigger self oscillate
+	}
+
+	trigger oscillate
+	{
+		gotomarker wave_hi_7_7 115 wait
+		wait 60
+		gotomarker wave_lo_7_7 115 wait
+		wait 60
+		trigger self oscillate
+	}
+}

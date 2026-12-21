@@ -1,0 +1,5360 @@
+{
+"classname" "worldspawn"
+"message" "Qio Stress Test: 680-Entity Kinetic Crystal Swarm Amphitheater"
+// brush 0
+{
+( 1216 1216 -64 ) ( 1216 -1216 -64 ) ( 1216 -1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1216 -1216 -64 ) ( -1216 1216 -64 ) ( -1216 1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1216 1216 0 ) ( -1216 1216 -64 ) ( 1216 1216 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 -1216 0 ) ( 1216 -1216 -64 ) ( -1216 -1216 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 -1216 0 ) ( -1216 -1216 0 ) ( -1216 1216 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 1216 1216 -64 ) ( -1216 1216 -64 ) ( -1216 -1216 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 1
+{
+( 1216 1216 768 ) ( 1216 -1216 768 ) ( 1216 -1216 832 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1216 -1216 768 ) ( -1216 1216 768 ) ( -1216 1216 832 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1216 1216 832 ) ( -1216 1216 768 ) ( 1216 1216 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 -1216 832 ) ( 1216 -1216 768 ) ( -1216 -1216 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 -1216 832 ) ( -1216 -1216 832 ) ( -1216 1216 832 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 1216 768 ) ( -1216 1216 768 ) ( -1216 -1216 768 ) hipshot_sky/grimmnight 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 2
+{
+( -1152 1216 0 ) ( -1152 -1216 0 ) ( -1152 -1216 272 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( -1216 -1216 0 ) ( -1216 1216 0 ) ( -1216 1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1216 1216 272 ) ( -1216 1216 0 ) ( -1152 1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -1216 272 ) ( -1152 -1216 0 ) ( -1216 -1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -1216 272 ) ( -1216 -1216 272 ) ( -1216 1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 1216 0 ) ( -1216 1216 0 ) ( -1216 -1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 3
+{
+( 1216 1216 0 ) ( 1216 -1216 0 ) ( 1216 -1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -1216 0 ) ( 1152 1216 0 ) ( 1152 1216 272 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 1152 1216 272 ) ( 1152 1216 0 ) ( 1216 1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 -1216 272 ) ( 1216 -1216 0 ) ( 1152 -1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 -1216 272 ) ( 1152 -1216 272 ) ( 1152 1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 1216 0 ) ( 1152 1216 0 ) ( 1152 -1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 4
+{
+( 1152 -1152 0 ) ( 1152 -1216 0 ) ( 1152 -1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -1216 0 ) ( -1152 -1152 0 ) ( -1152 -1152 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -1152 272 ) ( -1152 -1152 0 ) ( 1152 -1152 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -1216 272 ) ( 1152 -1216 0 ) ( -1152 -1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -1216 272 ) ( -1152 -1216 272 ) ( -1152 -1152 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -1152 0 ) ( -1152 -1152 0 ) ( -1152 -1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 5
+{
+( 1152 1216 0 ) ( 1152 1152 0 ) ( 1152 1152 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 1152 0 ) ( -1152 1216 0 ) ( -1152 1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 1216 272 ) ( -1152 1216 0 ) ( 1152 1216 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1152 1152 272 ) ( 1152 1152 0 ) ( -1152 1152 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 1152 1152 272 ) ( -1152 1152 272 ) ( -1152 1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1152 1216 0 ) ( -1152 1216 0 ) ( -1152 1152 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 6
+{
+( -1152 1216 272 ) ( -1152 -1216 272 ) ( -1152 -1216 768 ) hipshot_sky/grimmnight 0 0 0 0.250000 0.250000 0 0 0
+( -1216 -1216 272 ) ( -1216 1216 272 ) ( -1216 1216 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1216 1216 768 ) ( -1216 1216 272 ) ( -1152 1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -1216 768 ) ( -1152 -1216 272 ) ( -1216 -1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -1216 768 ) ( -1216 -1216 768 ) ( -1216 1216 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 1216 272 ) ( -1216 1216 272 ) ( -1216 -1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 7
+{
+( 1216 1216 272 ) ( 1216 -1216 272 ) ( 1216 -1216 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -1216 272 ) ( 1152 1216 272 ) ( 1152 1216 768 ) hipshot_sky/grimmnight 0 0 0 0.250000 0.250000 0 0 0
+( 1152 1216 768 ) ( 1152 1216 272 ) ( 1216 1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 -1216 768 ) ( 1216 -1216 272 ) ( 1152 -1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 -1216 768 ) ( 1152 -1216 768 ) ( 1152 1216 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1216 1216 272 ) ( 1152 1216 272 ) ( 1152 -1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 8
+{
+( 1152 -1152 272 ) ( 1152 -1216 272 ) ( 1152 -1216 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -1216 272 ) ( -1152 -1152 272 ) ( -1152 -1152 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -1152 768 ) ( -1152 -1152 272 ) ( 1152 -1152 272 ) hipshot_sky/grimmnight 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -1216 768 ) ( 1152 -1216 272 ) ( -1152 -1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -1216 768 ) ( -1152 -1216 768 ) ( -1152 -1152 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -1152 272 ) ( -1152 -1152 272 ) ( -1152 -1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 9
+{
+( 1152 1216 272 ) ( 1152 1152 272 ) ( 1152 1152 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 1152 272 ) ( -1152 1216 272 ) ( -1152 1216 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -1152 1216 768 ) ( -1152 1216 272 ) ( 1152 1216 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1152 1152 768 ) ( 1152 1152 272 ) ( -1152 1152 272 ) hipshot_sky/grimmnight 0 0 0 0.250000 0.250000 0 0 0
+( 1152 1152 768 ) ( -1152 1152 768 ) ( -1152 1216 768 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 1152 1216 272 ) ( -1152 1216 272 ) ( -1152 1152 272 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 10
+{
+( 640 640 0 ) ( 640 384 0 ) ( 640 384 48 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -640 384 0 ) ( -640 640 0 ) ( -640 640 48 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -640 640 48 ) ( -640 640 0 ) ( 640 640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 640 384 48 ) ( 640 384 0 ) ( -640 384 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 640 384 48 ) ( -640 384 48 ) ( -640 640 48 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 640 640 0 ) ( -640 640 0 ) ( -640 384 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 11
+{
+( 640 -384 0 ) ( 640 -640 0 ) ( 640 -640 48 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -640 -640 0 ) ( -640 -384 0 ) ( -640 -384 48 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -640 -384 48 ) ( -640 -384 0 ) ( 640 -384 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 640 -640 48 ) ( 640 -640 0 ) ( -640 -640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 640 -640 48 ) ( -640 -640 48 ) ( -640 -384 48 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 640 -384 0 ) ( -640 -384 0 ) ( -640 -640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 12
+{
+( -384 384 0 ) ( -384 -384 0 ) ( -384 -384 48 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -640 -384 0 ) ( -640 384 0 ) ( -640 384 48 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -640 384 48 ) ( -640 384 0 ) ( -384 384 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -384 -384 48 ) ( -384 -384 0 ) ( -640 -384 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -384 -384 48 ) ( -640 -384 48 ) ( -640 384 48 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( -384 384 0 ) ( -640 384 0 ) ( -640 -384 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 13
+{
+( 640 384 0 ) ( 640 -384 0 ) ( 640 -384 48 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 384 -384 0 ) ( 384 384 0 ) ( 384 384 48 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 384 384 48 ) ( 384 384 0 ) ( 640 384 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 640 -384 48 ) ( 640 -384 0 ) ( 384 -384 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 640 -384 48 ) ( 384 -384 48 ) ( 384 384 48 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 640 384 0 ) ( 384 384 0 ) ( 384 -384 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 14
+{
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 0 -384 0 ) ( 0 -384 128 ) ( 128 -384 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( -72 0 0 ) ( -72 0 128 ) ( -72 -128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 72 0 0 ) ( 72 0 128 ) ( 72 128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 -80.470588 -134.117647 ) ( 0 -190.229683 -68.262190 ) ( -128 -80.470588 -134.117647 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 15
+{
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 0 384 0 ) ( 0 384 128 ) ( -128 384 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( -72 0 0 ) ( -72 0 128 ) ( -72 -128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 72 0 0 ) ( 72 0 128 ) ( 72 128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 80.470588 -134.117647 ) ( 0 190.229683 -68.262190 ) ( 128 80.470588 -134.117647 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 16
+{
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -384 0 0 ) ( -384 0 128 ) ( -384 -128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 -72 0 ) ( 0 -72 128 ) ( 128 -72 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 72 0 ) ( 0 72 128 ) ( -128 72 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( -80.470588 0 -134.117647 ) ( -190.229683 0 -68.262190 ) ( -80.470588 128 -134.117647 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 17
+{
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 384 0 0 ) ( 384 0 128 ) ( 384 128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 -72 0 ) ( 0 -72 128 ) ( 128 -72 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 72 0 ) ( 0 72 128 ) ( -128 72 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 80.470588 0 -134.117647 ) ( 190.229683 0 -68.262190 ) ( 80.470588 -128 -134.117647 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 18
+{
+( 896 896 0 ) ( 896 640 0 ) ( 896 640 96 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -896 640 0 ) ( -896 896 0 ) ( -896 896 96 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -896 896 96 ) ( -896 896 0 ) ( 896 896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 896 640 96 ) ( 896 640 0 ) ( -896 640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 896 640 96 ) ( -896 640 96 ) ( -896 896 96 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 896 896 0 ) ( -896 896 0 ) ( -896 640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 19
+{
+( 896 -640 0 ) ( 896 -896 0 ) ( 896 -896 96 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -896 -896 0 ) ( -896 -640 0 ) ( -896 -640 96 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -896 -640 96 ) ( -896 -640 0 ) ( 896 -640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 896 -896 96 ) ( 896 -896 0 ) ( -896 -896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 896 -896 96 ) ( -896 -896 96 ) ( -896 -640 96 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 896 -640 0 ) ( -896 -640 0 ) ( -896 -896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 20
+{
+( -640 640 0 ) ( -640 -640 0 ) ( -640 -640 96 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -896 -640 0 ) ( -896 640 0 ) ( -896 640 96 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -896 640 96 ) ( -896 640 0 ) ( -640 640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -640 -640 96 ) ( -640 -640 0 ) ( -896 -640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -640 -640 96 ) ( -896 -640 96 ) ( -896 640 96 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( -640 640 0 ) ( -896 640 0 ) ( -896 -640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 21
+{
+( 896 640 0 ) ( 896 -640 0 ) ( 896 -640 96 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 640 -640 0 ) ( 640 640 0 ) ( 640 640 96 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 640 640 96 ) ( 640 640 0 ) ( 896 640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 896 -640 96 ) ( 896 -640 0 ) ( 640 -640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 896 -640 96 ) ( 640 -640 96 ) ( 640 640 96 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 896 640 0 ) ( 640 640 0 ) ( 640 -640 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 22
+{
+( 0 0 48 ) ( 128 0 48 ) ( 0 128 48 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 0 -640 0 ) ( 0 -640 128 ) ( 128 -640 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( -80 0 0 ) ( -80 0 128 ) ( -80 -128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 80 0 0 ) ( 80 0 128 ) ( 80 128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 -127.058824 -211.764706 ) ( 0 -236.817918 -145.909249 ) ( -128 -127.058824 -211.764706 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 23
+{
+( 0 0 48 ) ( 128 0 48 ) ( 0 128 48 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 0 640 0 ) ( 0 640 128 ) ( -128 640 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( -80 0 0 ) ( -80 0 128 ) ( -80 -128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 80 0 0 ) ( 80 0 128 ) ( 80 128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 127.058824 -211.764706 ) ( 0 236.817918 -145.909249 ) ( 128 127.058824 -211.764706 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 24
+{
+( 0 0 48 ) ( 128 0 48 ) ( 0 128 48 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -640 0 0 ) ( -640 0 128 ) ( -640 -128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 -80 0 ) ( 0 -80 128 ) ( 128 -80 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 80 0 ) ( 0 80 128 ) ( -128 80 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( -127.058824 0 -211.764706 ) ( -236.817918 0 -145.909249 ) ( -127.058824 128 -211.764706 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 25
+{
+( 0 0 48 ) ( 128 0 48 ) ( 0 128 48 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 640 0 0 ) ( 640 0 128 ) ( 640 128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 -80 0 ) ( 0 -80 128 ) ( 128 -80 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 80 0 ) ( 0 80 128 ) ( -128 80 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 127.058824 0 -211.764706 ) ( 236.817918 0 -145.909249 ) ( 127.058824 -128 -211.764706 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 26
+{
+( 1152 1152 0 ) ( 1152 896 0 ) ( 1152 896 144 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -1152 896 0 ) ( -1152 1152 0 ) ( -1152 1152 144 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -1152 1152 144 ) ( -1152 1152 0 ) ( 1152 1152 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 1152 896 144 ) ( 1152 896 0 ) ( -1152 896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 1152 896 144 ) ( -1152 896 144 ) ( -1152 1152 144 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 1152 1152 0 ) ( -1152 1152 0 ) ( -1152 896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 27
+{
+( 1152 -896 0 ) ( 1152 -1152 0 ) ( 1152 -1152 144 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -1152 0 ) ( -1152 -896 0 ) ( -1152 -896 144 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -896 144 ) ( -1152 -896 0 ) ( 1152 -896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -1152 144 ) ( 1152 -1152 0 ) ( -1152 -1152 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -1152 144 ) ( -1152 -1152 144 ) ( -1152 -896 144 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -896 0 ) ( -1152 -896 0 ) ( -1152 -1152 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 28
+{
+( -896 896 0 ) ( -896 -896 0 ) ( -896 -896 144 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -1152 -896 0 ) ( -1152 896 0 ) ( -1152 896 144 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -1152 896 144 ) ( -1152 896 0 ) ( -896 896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -896 -896 144 ) ( -896 -896 0 ) ( -1152 -896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -896 -896 144 ) ( -1152 -896 144 ) ( -1152 896 144 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( -896 896 0 ) ( -1152 896 0 ) ( -1152 -896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 29
+{
+( 1152 896 0 ) ( 1152 -896 0 ) ( 1152 -896 144 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 896 -896 0 ) ( 896 896 0 ) ( 896 896 144 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 896 896 144 ) ( 896 896 0 ) ( 1152 896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -896 144 ) ( 1152 -896 0 ) ( 896 -896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 1152 -896 144 ) ( 896 -896 144 ) ( 896 896 144 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 1152 896 0 ) ( 896 896 0 ) ( 896 -896 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 30
+{
+( 0 0 96 ) ( 128 0 96 ) ( 0 128 96 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 0 -896 0 ) ( 0 -896 128 ) ( 128 -896 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( -88 0 0 ) ( -88 0 128 ) ( -88 -128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 88 0 0 ) ( 88 0 128 ) ( 88 128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 -173.647059 -289.411765 ) ( 0 -283.406153 -223.556308 ) ( -128 -173.647059 -289.411765 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 31
+{
+( 0 0 96 ) ( 128 0 96 ) ( 0 128 96 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 0 896 0 ) ( 0 896 128 ) ( -128 896 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( -88 0 0 ) ( -88 0 128 ) ( -88 -128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 88 0 0 ) ( 88 0 128 ) ( 88 128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 173.647059 -289.411765 ) ( 0 283.406153 -223.556308 ) ( 128 173.647059 -289.411765 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 32
+{
+( 0 0 96 ) ( 128 0 96 ) ( 0 128 96 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -896 0 0 ) ( -896 0 128 ) ( -896 -128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 -88 0 ) ( 0 -88 128 ) ( 128 -88 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 88 0 ) ( 0 88 128 ) ( -128 88 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( -173.647059 0 -289.411765 ) ( -283.406153 0 -223.556308 ) ( -173.647059 128 -289.411765 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 33
+{
+( 0 0 96 ) ( 128 0 96 ) ( 0 128 96 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 896 0 0 ) ( 896 0 128 ) ( 896 128 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 -88 0 ) ( 0 -88 128 ) ( 128 -88 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 0 88 0 ) ( 0 88 128 ) ( -128 88 0 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.125000 0.125000 0 0 0
+( 173.647059 0 -289.411765 ) ( 283.406153 0 -223.556308 ) ( 173.647059 -128 -289.411765 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 34
+{
+( 0 0 12 ) ( 128 0 12 ) ( 0 -128 12 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 296 0 0 ) ( 296 0 128 ) ( 296 128 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 209.303607 209.303607 0 ) ( 209.303607 209.303607 128 ) ( 118.793939 299.813275 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 0 296 0 ) ( 0 296 128 ) ( -128 296 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -209.303607 209.303607 0 ) ( -209.303607 209.303607 128 ) ( -299.813275 118.793939 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -296 0 0 ) ( -296 0 128 ) ( -296 -128 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( -209.303607 -209.303607 0 ) ( -209.303607 -209.303607 128 ) ( -118.793939 -299.813275 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 0 -296 0 ) ( 0 -296 128 ) ( 128 -296 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 209.303607 -209.303607 0 ) ( 209.303607 -209.303607 128 ) ( 299.813275 -118.793939 0 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 35
+{
+( 184 -908 144 ) ( 184 -932 144 ) ( 184 -932 184 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 144 -932 144 ) ( 144 -908 144 ) ( 144 -908 184 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 144 -908 184 ) ( 144 -908 144 ) ( 184 -908 144 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 184 -932 184 ) ( 184 -932 144 ) ( 144 -932 144 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 184 -932 184 ) ( 144 -932 184 ) ( 144 -908 184 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+( 184 -908 144 ) ( 144 -908 144 ) ( 144 -932 144 ) qiotests/kinetic_swarm/obsidian_amphitheater 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 1
+{
+"classname" "script_mover"
+"targetname" "wave_node_0_0"
+"scriptName" "wave_node_0_0"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-238.0 -238.0 54.0"
+}
+// entity 2
+{
+"classname" "path_corner"
+"targetname" "wave_lo_0_0"
+"origin" "-238.0 -238.0 54.0"
+}
+// entity 3
+{
+"classname" "path_corner"
+"targetname" "wave_hi_0_0"
+"origin" "-238.0 -238.0 149.0"
+}
+// entity 4
+{
+"classname" "script_mover"
+"targetname" "wave_node_0_1"
+"scriptName" "wave_node_0_1"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-170.0 -238.0 54.0"
+}
+// entity 5
+{
+"classname" "path_corner"
+"targetname" "wave_lo_0_1"
+"origin" "-170.0 -238.0 54.0"
+}
+// entity 6
+{
+"classname" "path_corner"
+"targetname" "wave_hi_0_1"
+"origin" "-170.0 -238.0 153.8"
+}
+// entity 7
+{
+"classname" "script_mover"
+"targetname" "wave_node_0_2"
+"scriptName" "wave_node_0_2"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-102.0 -238.0 54.0"
+}
+// entity 8
+{
+"classname" "path_corner"
+"targetname" "wave_lo_0_2"
+"origin" "-102.0 -238.0 54.0"
+}
+// entity 9
+{
+"classname" "path_corner"
+"targetname" "wave_hi_0_2"
+"origin" "-102.0 -238.0 157.5"
+}
+// entity 10
+{
+"classname" "script_mover"
+"targetname" "wave_node_0_3"
+"scriptName" "wave_node_0_3"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-34.0 -238.0 54.0"
+}
+// entity 11
+{
+"classname" "path_corner"
+"targetname" "wave_lo_0_3"
+"origin" "-34.0 -238.0 54.0"
+}
+// entity 12
+{
+"classname" "path_corner"
+"targetname" "wave_hi_0_3"
+"origin" "-34.0 -238.0 159.6"
+}
+// entity 13
+{
+"classname" "script_mover"
+"targetname" "wave_node_0_4"
+"scriptName" "wave_node_0_4"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "34.0 -238.0 54.0"
+}
+// entity 14
+{
+"classname" "path_corner"
+"targetname" "wave_lo_0_4"
+"origin" "34.0 -238.0 54.0"
+}
+// entity 15
+{
+"classname" "path_corner"
+"targetname" "wave_hi_0_4"
+"origin" "34.0 -238.0 159.6"
+}
+// entity 16
+{
+"classname" "script_mover"
+"targetname" "wave_node_0_5"
+"scriptName" "wave_node_0_5"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "102.0 -238.0 54.0"
+}
+// entity 17
+{
+"classname" "path_corner"
+"targetname" "wave_lo_0_5"
+"origin" "102.0 -238.0 54.0"
+}
+// entity 18
+{
+"classname" "path_corner"
+"targetname" "wave_hi_0_5"
+"origin" "102.0 -238.0 157.5"
+}
+// entity 19
+{
+"classname" "script_mover"
+"targetname" "wave_node_0_6"
+"scriptName" "wave_node_0_6"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "170.0 -238.0 54.0"
+}
+// entity 20
+{
+"classname" "path_corner"
+"targetname" "wave_lo_0_6"
+"origin" "170.0 -238.0 54.0"
+}
+// entity 21
+{
+"classname" "path_corner"
+"targetname" "wave_hi_0_6"
+"origin" "170.0 -238.0 153.8"
+}
+// entity 22
+{
+"classname" "script_mover"
+"targetname" "wave_node_0_7"
+"scriptName" "wave_node_0_7"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "238.0 -238.0 54.0"
+}
+// entity 23
+{
+"classname" "path_corner"
+"targetname" "wave_lo_0_7"
+"origin" "238.0 -238.0 54.0"
+}
+// entity 24
+{
+"classname" "path_corner"
+"targetname" "wave_hi_0_7"
+"origin" "238.0 -238.0 149.0"
+}
+// entity 25
+{
+"classname" "script_mover"
+"targetname" "wave_node_1_0"
+"scriptName" "wave_node_1_0"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-238.0 -170.0 54.0"
+}
+// entity 26
+{
+"classname" "path_corner"
+"targetname" "wave_lo_1_0"
+"origin" "-238.0 -170.0 54.0"
+}
+// entity 27
+{
+"classname" "path_corner"
+"targetname" "wave_hi_1_0"
+"origin" "-238.0 -170.0 153.8"
+}
+// entity 28
+{
+"classname" "script_mover"
+"targetname" "wave_node_1_1"
+"scriptName" "wave_node_1_1"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-170.0 -170.0 54.0"
+}
+// entity 29
+{
+"classname" "path_corner"
+"targetname" "wave_lo_1_1"
+"origin" "-170.0 -170.0 54.0"
+}
+// entity 30
+{
+"classname" "path_corner"
+"targetname" "wave_hi_1_1"
+"origin" "-170.0 -170.0 159.6"
+}
+// entity 31
+{
+"classname" "script_mover"
+"targetname" "wave_node_1_2"
+"scriptName" "wave_node_1_2"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-102.0 -170.0 54.0"
+}
+// entity 32
+{
+"classname" "path_corner"
+"targetname" "wave_lo_1_2"
+"origin" "-102.0 -170.0 54.0"
+}
+// entity 33
+{
+"classname" "path_corner"
+"targetname" "wave_hi_1_2"
+"origin" "-102.0 -170.0 164.2"
+}
+// entity 34
+{
+"classname" "script_mover"
+"targetname" "wave_node_1_3"
+"scriptName" "wave_node_1_3"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-34.0 -170.0 54.0"
+}
+// entity 35
+{
+"classname" "path_corner"
+"targetname" "wave_lo_1_3"
+"origin" "-34.0 -170.0 54.0"
+}
+// entity 36
+{
+"classname" "path_corner"
+"targetname" "wave_hi_1_3"
+"origin" "-34.0 -170.0 166.9"
+}
+// entity 37
+{
+"classname" "script_mover"
+"targetname" "wave_node_1_4"
+"scriptName" "wave_node_1_4"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "34.0 -170.0 54.0"
+}
+// entity 38
+{
+"classname" "path_corner"
+"targetname" "wave_lo_1_4"
+"origin" "34.0 -170.0 54.0"
+}
+// entity 39
+{
+"classname" "path_corner"
+"targetname" "wave_hi_1_4"
+"origin" "34.0 -170.0 166.9"
+}
+// entity 40
+{
+"classname" "script_mover"
+"targetname" "wave_node_1_5"
+"scriptName" "wave_node_1_5"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "102.0 -170.0 54.0"
+}
+// entity 41
+{
+"classname" "path_corner"
+"targetname" "wave_lo_1_5"
+"origin" "102.0 -170.0 54.0"
+}
+// entity 42
+{
+"classname" "path_corner"
+"targetname" "wave_hi_1_5"
+"origin" "102.0 -170.0 164.2"
+}
+// entity 43
+{
+"classname" "script_mover"
+"targetname" "wave_node_1_6"
+"scriptName" "wave_node_1_6"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "170.0 -170.0 54.0"
+}
+// entity 44
+{
+"classname" "path_corner"
+"targetname" "wave_lo_1_6"
+"origin" "170.0 -170.0 54.0"
+}
+// entity 45
+{
+"classname" "path_corner"
+"targetname" "wave_hi_1_6"
+"origin" "170.0 -170.0 159.6"
+}
+// entity 46
+{
+"classname" "script_mover"
+"targetname" "wave_node_1_7"
+"scriptName" "wave_node_1_7"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "238.0 -170.0 54.0"
+}
+// entity 47
+{
+"classname" "path_corner"
+"targetname" "wave_lo_1_7"
+"origin" "238.0 -170.0 54.0"
+}
+// entity 48
+{
+"classname" "path_corner"
+"targetname" "wave_hi_1_7"
+"origin" "238.0 -170.0 153.8"
+}
+// entity 49
+{
+"classname" "script_mover"
+"targetname" "wave_node_2_0"
+"scriptName" "wave_node_2_0"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-238.0 -102.0 54.0"
+}
+// entity 50
+{
+"classname" "path_corner"
+"targetname" "wave_lo_2_0"
+"origin" "-238.0 -102.0 54.0"
+}
+// entity 51
+{
+"classname" "path_corner"
+"targetname" "wave_hi_2_0"
+"origin" "-238.0 -102.0 157.5"
+}
+// entity 52
+{
+"classname" "script_mover"
+"targetname" "wave_node_2_1"
+"scriptName" "wave_node_2_1"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-170.0 -102.0 54.0"
+}
+// entity 53
+{
+"classname" "path_corner"
+"targetname" "wave_lo_2_1"
+"origin" "-170.0 -102.0 54.0"
+}
+// entity 54
+{
+"classname" "path_corner"
+"targetname" "wave_hi_2_1"
+"origin" "-170.0 -102.0 164.2"
+}
+// entity 55
+{
+"classname" "script_mover"
+"targetname" "wave_node_2_2"
+"scriptName" "wave_node_2_2"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-102.0 -102.0 54.0"
+}
+// entity 56
+{
+"classname" "path_corner"
+"targetname" "wave_lo_2_2"
+"origin" "-102.0 -102.0 54.0"
+}
+// entity 57
+{
+"classname" "path_corner"
+"targetname" "wave_hi_2_2"
+"origin" "-102.0 -102.0 170.1"
+}
+// entity 58
+{
+"classname" "script_mover"
+"targetname" "wave_node_2_3"
+"scriptName" "wave_node_2_3"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-34.0 -102.0 54.0"
+}
+// entity 59
+{
+"classname" "path_corner"
+"targetname" "wave_lo_2_3"
+"origin" "-34.0 -102.0 54.0"
+}
+// entity 60
+{
+"classname" "path_corner"
+"targetname" "wave_hi_2_3"
+"origin" "-34.0 -102.0 174.2"
+}
+// entity 61
+{
+"classname" "script_mover"
+"targetname" "wave_node_2_4"
+"scriptName" "wave_node_2_4"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "34.0 -102.0 54.0"
+}
+// entity 62
+{
+"classname" "path_corner"
+"targetname" "wave_lo_2_4"
+"origin" "34.0 -102.0 54.0"
+}
+// entity 63
+{
+"classname" "path_corner"
+"targetname" "wave_hi_2_4"
+"origin" "34.0 -102.0 174.2"
+}
+// entity 64
+{
+"classname" "script_mover"
+"targetname" "wave_node_2_5"
+"scriptName" "wave_node_2_5"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "102.0 -102.0 54.0"
+}
+// entity 65
+{
+"classname" "path_corner"
+"targetname" "wave_lo_2_5"
+"origin" "102.0 -102.0 54.0"
+}
+// entity 66
+{
+"classname" "path_corner"
+"targetname" "wave_hi_2_5"
+"origin" "102.0 -102.0 170.1"
+}
+// entity 67
+{
+"classname" "script_mover"
+"targetname" "wave_node_2_6"
+"scriptName" "wave_node_2_6"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "170.0 -102.0 54.0"
+}
+// entity 68
+{
+"classname" "path_corner"
+"targetname" "wave_lo_2_6"
+"origin" "170.0 -102.0 54.0"
+}
+// entity 69
+{
+"classname" "path_corner"
+"targetname" "wave_hi_2_6"
+"origin" "170.0 -102.0 164.2"
+}
+// entity 70
+{
+"classname" "script_mover"
+"targetname" "wave_node_2_7"
+"scriptName" "wave_node_2_7"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "238.0 -102.0 54.0"
+}
+// entity 71
+{
+"classname" "path_corner"
+"targetname" "wave_lo_2_7"
+"origin" "238.0 -102.0 54.0"
+}
+// entity 72
+{
+"classname" "path_corner"
+"targetname" "wave_hi_2_7"
+"origin" "238.0 -102.0 157.5"
+}
+// entity 73
+{
+"classname" "script_mover"
+"targetname" "wave_node_3_0"
+"scriptName" "wave_node_3_0"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-238.0 -34.0 54.0"
+}
+// entity 74
+{
+"classname" "path_corner"
+"targetname" "wave_lo_3_0"
+"origin" "-238.0 -34.0 54.0"
+}
+// entity 75
+{
+"classname" "path_corner"
+"targetname" "wave_hi_3_0"
+"origin" "-238.0 -34.0 159.6"
+}
+// entity 76
+{
+"classname" "script_mover"
+"targetname" "wave_node_3_1"
+"scriptName" "wave_node_3_1"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-170.0 -34.0 54.0"
+}
+// entity 77
+{
+"classname" "path_corner"
+"targetname" "wave_lo_3_1"
+"origin" "-170.0 -34.0 54.0"
+}
+// entity 78
+{
+"classname" "path_corner"
+"targetname" "wave_hi_3_1"
+"origin" "-170.0 -34.0 166.9"
+}
+// entity 79
+{
+"classname" "script_mover"
+"targetname" "wave_node_3_2"
+"scriptName" "wave_node_3_2"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-102.0 -34.0 54.0"
+}
+// entity 80
+{
+"classname" "path_corner"
+"targetname" "wave_lo_3_2"
+"origin" "-102.0 -34.0 54.0"
+}
+// entity 81
+{
+"classname" "path_corner"
+"targetname" "wave_hi_3_2"
+"origin" "-102.0 -34.0 174.2"
+}
+// entity 82
+{
+"classname" "script_mover"
+"targetname" "wave_node_3_3"
+"scriptName" "wave_node_3_3"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-34.0 -34.0 54.0"
+}
+// entity 83
+{
+"classname" "path_corner"
+"targetname" "wave_lo_3_3"
+"origin" "-34.0 -34.0 54.0"
+}
+// entity 84
+{
+"classname" "path_corner"
+"targetname" "wave_hi_3_3"
+"origin" "-34.0 -34.0 180.7"
+}
+// entity 85
+{
+"classname" "script_mover"
+"targetname" "wave_node_3_4"
+"scriptName" "wave_node_3_4"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "34.0 -34.0 54.0"
+}
+// entity 86
+{
+"classname" "path_corner"
+"targetname" "wave_lo_3_4"
+"origin" "34.0 -34.0 54.0"
+}
+// entity 87
+{
+"classname" "path_corner"
+"targetname" "wave_hi_3_4"
+"origin" "34.0 -34.0 180.7"
+}
+// entity 88
+{
+"classname" "script_mover"
+"targetname" "wave_node_3_5"
+"scriptName" "wave_node_3_5"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "102.0 -34.0 54.0"
+}
+// entity 89
+{
+"classname" "path_corner"
+"targetname" "wave_lo_3_5"
+"origin" "102.0 -34.0 54.0"
+}
+// entity 90
+{
+"classname" "path_corner"
+"targetname" "wave_hi_3_5"
+"origin" "102.0 -34.0 174.2"
+}
+// entity 91
+{
+"classname" "script_mover"
+"targetname" "wave_node_3_6"
+"scriptName" "wave_node_3_6"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "170.0 -34.0 54.0"
+}
+// entity 92
+{
+"classname" "path_corner"
+"targetname" "wave_lo_3_6"
+"origin" "170.0 -34.0 54.0"
+}
+// entity 93
+{
+"classname" "path_corner"
+"targetname" "wave_hi_3_6"
+"origin" "170.0 -34.0 166.9"
+}
+// entity 94
+{
+"classname" "script_mover"
+"targetname" "wave_node_3_7"
+"scriptName" "wave_node_3_7"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "238.0 -34.0 54.0"
+}
+// entity 95
+{
+"classname" "path_corner"
+"targetname" "wave_lo_3_7"
+"origin" "238.0 -34.0 54.0"
+}
+// entity 96
+{
+"classname" "path_corner"
+"targetname" "wave_hi_3_7"
+"origin" "238.0 -34.0 159.6"
+}
+// entity 97
+{
+"classname" "script_mover"
+"targetname" "wave_node_4_0"
+"scriptName" "wave_node_4_0"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-238.0 34.0 54.0"
+}
+// entity 98
+{
+"classname" "path_corner"
+"targetname" "wave_lo_4_0"
+"origin" "-238.0 34.0 54.0"
+}
+// entity 99
+{
+"classname" "path_corner"
+"targetname" "wave_hi_4_0"
+"origin" "-238.0 34.0 159.6"
+}
+// entity 100
+{
+"classname" "script_mover"
+"targetname" "wave_node_4_1"
+"scriptName" "wave_node_4_1"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-170.0 34.0 54.0"
+}
+// entity 101
+{
+"classname" "path_corner"
+"targetname" "wave_lo_4_1"
+"origin" "-170.0 34.0 54.0"
+}
+// entity 102
+{
+"classname" "path_corner"
+"targetname" "wave_hi_4_1"
+"origin" "-170.0 34.0 166.9"
+}
+// entity 103
+{
+"classname" "script_mover"
+"targetname" "wave_node_4_2"
+"scriptName" "wave_node_4_2"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-102.0 34.0 54.0"
+}
+// entity 104
+{
+"classname" "path_corner"
+"targetname" "wave_lo_4_2"
+"origin" "-102.0 34.0 54.0"
+}
+// entity 105
+{
+"classname" "path_corner"
+"targetname" "wave_hi_4_2"
+"origin" "-102.0 34.0 174.2"
+}
+// entity 106
+{
+"classname" "script_mover"
+"targetname" "wave_node_4_3"
+"scriptName" "wave_node_4_3"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-34.0 34.0 54.0"
+}
+// entity 107
+{
+"classname" "path_corner"
+"targetname" "wave_lo_4_3"
+"origin" "-34.0 34.0 54.0"
+}
+// entity 108
+{
+"classname" "path_corner"
+"targetname" "wave_hi_4_3"
+"origin" "-34.0 34.0 180.7"
+}
+// entity 109
+{
+"classname" "script_mover"
+"targetname" "wave_node_4_4"
+"scriptName" "wave_node_4_4"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "34.0 34.0 54.0"
+}
+// entity 110
+{
+"classname" "path_corner"
+"targetname" "wave_lo_4_4"
+"origin" "34.0 34.0 54.0"
+}
+// entity 111
+{
+"classname" "path_corner"
+"targetname" "wave_hi_4_4"
+"origin" "34.0 34.0 180.7"
+}
+// entity 112
+{
+"classname" "script_mover"
+"targetname" "wave_node_4_5"
+"scriptName" "wave_node_4_5"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "102.0 34.0 54.0"
+}
+// entity 113
+{
+"classname" "path_corner"
+"targetname" "wave_lo_4_5"
+"origin" "102.0 34.0 54.0"
+}
+// entity 114
+{
+"classname" "path_corner"
+"targetname" "wave_hi_4_5"
+"origin" "102.0 34.0 174.2"
+}
+// entity 115
+{
+"classname" "script_mover"
+"targetname" "wave_node_4_6"
+"scriptName" "wave_node_4_6"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "170.0 34.0 54.0"
+}
+// entity 116
+{
+"classname" "path_corner"
+"targetname" "wave_lo_4_6"
+"origin" "170.0 34.0 54.0"
+}
+// entity 117
+{
+"classname" "path_corner"
+"targetname" "wave_hi_4_6"
+"origin" "170.0 34.0 166.9"
+}
+// entity 118
+{
+"classname" "script_mover"
+"targetname" "wave_node_4_7"
+"scriptName" "wave_node_4_7"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "238.0 34.0 54.0"
+}
+// entity 119
+{
+"classname" "path_corner"
+"targetname" "wave_lo_4_7"
+"origin" "238.0 34.0 54.0"
+}
+// entity 120
+{
+"classname" "path_corner"
+"targetname" "wave_hi_4_7"
+"origin" "238.0 34.0 159.6"
+}
+// entity 121
+{
+"classname" "script_mover"
+"targetname" "wave_node_5_0"
+"scriptName" "wave_node_5_0"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-238.0 102.0 54.0"
+}
+// entity 122
+{
+"classname" "path_corner"
+"targetname" "wave_lo_5_0"
+"origin" "-238.0 102.0 54.0"
+}
+// entity 123
+{
+"classname" "path_corner"
+"targetname" "wave_hi_5_0"
+"origin" "-238.0 102.0 157.5"
+}
+// entity 124
+{
+"classname" "script_mover"
+"targetname" "wave_node_5_1"
+"scriptName" "wave_node_5_1"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-170.0 102.0 54.0"
+}
+// entity 125
+{
+"classname" "path_corner"
+"targetname" "wave_lo_5_1"
+"origin" "-170.0 102.0 54.0"
+}
+// entity 126
+{
+"classname" "path_corner"
+"targetname" "wave_hi_5_1"
+"origin" "-170.0 102.0 164.2"
+}
+// entity 127
+{
+"classname" "script_mover"
+"targetname" "wave_node_5_2"
+"scriptName" "wave_node_5_2"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-102.0 102.0 54.0"
+}
+// entity 128
+{
+"classname" "path_corner"
+"targetname" "wave_lo_5_2"
+"origin" "-102.0 102.0 54.0"
+}
+// entity 129
+{
+"classname" "path_corner"
+"targetname" "wave_hi_5_2"
+"origin" "-102.0 102.0 170.1"
+}
+// entity 130
+{
+"classname" "script_mover"
+"targetname" "wave_node_5_3"
+"scriptName" "wave_node_5_3"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-34.0 102.0 54.0"
+}
+// entity 131
+{
+"classname" "path_corner"
+"targetname" "wave_lo_5_3"
+"origin" "-34.0 102.0 54.0"
+}
+// entity 132
+{
+"classname" "path_corner"
+"targetname" "wave_hi_5_3"
+"origin" "-34.0 102.0 174.2"
+}
+// entity 133
+{
+"classname" "script_mover"
+"targetname" "wave_node_5_4"
+"scriptName" "wave_node_5_4"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "34.0 102.0 54.0"
+}
+// entity 134
+{
+"classname" "path_corner"
+"targetname" "wave_lo_5_4"
+"origin" "34.0 102.0 54.0"
+}
+// entity 135
+{
+"classname" "path_corner"
+"targetname" "wave_hi_5_4"
+"origin" "34.0 102.0 174.2"
+}
+// entity 136
+{
+"classname" "script_mover"
+"targetname" "wave_node_5_5"
+"scriptName" "wave_node_5_5"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "102.0 102.0 54.0"
+}
+// entity 137
+{
+"classname" "path_corner"
+"targetname" "wave_lo_5_5"
+"origin" "102.0 102.0 54.0"
+}
+// entity 138
+{
+"classname" "path_corner"
+"targetname" "wave_hi_5_5"
+"origin" "102.0 102.0 170.1"
+}
+// entity 139
+{
+"classname" "script_mover"
+"targetname" "wave_node_5_6"
+"scriptName" "wave_node_5_6"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "170.0 102.0 54.0"
+}
+// entity 140
+{
+"classname" "path_corner"
+"targetname" "wave_lo_5_6"
+"origin" "170.0 102.0 54.0"
+}
+// entity 141
+{
+"classname" "path_corner"
+"targetname" "wave_hi_5_6"
+"origin" "170.0 102.0 164.2"
+}
+// entity 142
+{
+"classname" "script_mover"
+"targetname" "wave_node_5_7"
+"scriptName" "wave_node_5_7"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "238.0 102.0 54.0"
+}
+// entity 143
+{
+"classname" "path_corner"
+"targetname" "wave_lo_5_7"
+"origin" "238.0 102.0 54.0"
+}
+// entity 144
+{
+"classname" "path_corner"
+"targetname" "wave_hi_5_7"
+"origin" "238.0 102.0 157.5"
+}
+// entity 145
+{
+"classname" "script_mover"
+"targetname" "wave_node_6_0"
+"scriptName" "wave_node_6_0"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-238.0 170.0 54.0"
+}
+// entity 146
+{
+"classname" "path_corner"
+"targetname" "wave_lo_6_0"
+"origin" "-238.0 170.0 54.0"
+}
+// entity 147
+{
+"classname" "path_corner"
+"targetname" "wave_hi_6_0"
+"origin" "-238.0 170.0 153.8"
+}
+// entity 148
+{
+"classname" "script_mover"
+"targetname" "wave_node_6_1"
+"scriptName" "wave_node_6_1"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-170.0 170.0 54.0"
+}
+// entity 149
+{
+"classname" "path_corner"
+"targetname" "wave_lo_6_1"
+"origin" "-170.0 170.0 54.0"
+}
+// entity 150
+{
+"classname" "path_corner"
+"targetname" "wave_hi_6_1"
+"origin" "-170.0 170.0 159.6"
+}
+// entity 151
+{
+"classname" "script_mover"
+"targetname" "wave_node_6_2"
+"scriptName" "wave_node_6_2"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-102.0 170.0 54.0"
+}
+// entity 152
+{
+"classname" "path_corner"
+"targetname" "wave_lo_6_2"
+"origin" "-102.0 170.0 54.0"
+}
+// entity 153
+{
+"classname" "path_corner"
+"targetname" "wave_hi_6_2"
+"origin" "-102.0 170.0 164.2"
+}
+// entity 154
+{
+"classname" "script_mover"
+"targetname" "wave_node_6_3"
+"scriptName" "wave_node_6_3"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-34.0 170.0 54.0"
+}
+// entity 155
+{
+"classname" "path_corner"
+"targetname" "wave_lo_6_3"
+"origin" "-34.0 170.0 54.0"
+}
+// entity 156
+{
+"classname" "path_corner"
+"targetname" "wave_hi_6_3"
+"origin" "-34.0 170.0 166.9"
+}
+// entity 157
+{
+"classname" "script_mover"
+"targetname" "wave_node_6_4"
+"scriptName" "wave_node_6_4"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "34.0 170.0 54.0"
+}
+// entity 158
+{
+"classname" "path_corner"
+"targetname" "wave_lo_6_4"
+"origin" "34.0 170.0 54.0"
+}
+// entity 159
+{
+"classname" "path_corner"
+"targetname" "wave_hi_6_4"
+"origin" "34.0 170.0 166.9"
+}
+// entity 160
+{
+"classname" "script_mover"
+"targetname" "wave_node_6_5"
+"scriptName" "wave_node_6_5"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "102.0 170.0 54.0"
+}
+// entity 161
+{
+"classname" "path_corner"
+"targetname" "wave_lo_6_5"
+"origin" "102.0 170.0 54.0"
+}
+// entity 162
+{
+"classname" "path_corner"
+"targetname" "wave_hi_6_5"
+"origin" "102.0 170.0 164.2"
+}
+// entity 163
+{
+"classname" "script_mover"
+"targetname" "wave_node_6_6"
+"scriptName" "wave_node_6_6"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "170.0 170.0 54.0"
+}
+// entity 164
+{
+"classname" "path_corner"
+"targetname" "wave_lo_6_6"
+"origin" "170.0 170.0 54.0"
+}
+// entity 165
+{
+"classname" "path_corner"
+"targetname" "wave_hi_6_6"
+"origin" "170.0 170.0 159.6"
+}
+// entity 166
+{
+"classname" "script_mover"
+"targetname" "wave_node_6_7"
+"scriptName" "wave_node_6_7"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "238.0 170.0 54.0"
+}
+// entity 167
+{
+"classname" "path_corner"
+"targetname" "wave_lo_6_7"
+"origin" "238.0 170.0 54.0"
+}
+// entity 168
+{
+"classname" "path_corner"
+"targetname" "wave_hi_6_7"
+"origin" "238.0 170.0 153.8"
+}
+// entity 169
+{
+"classname" "script_mover"
+"targetname" "wave_node_7_0"
+"scriptName" "wave_node_7_0"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-238.0 238.0 54.0"
+}
+// entity 170
+{
+"classname" "path_corner"
+"targetname" "wave_lo_7_0"
+"origin" "-238.0 238.0 54.0"
+}
+// entity 171
+{
+"classname" "path_corner"
+"targetname" "wave_hi_7_0"
+"origin" "-238.0 238.0 149.0"
+}
+// entity 172
+{
+"classname" "script_mover"
+"targetname" "wave_node_7_1"
+"scriptName" "wave_node_7_1"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-170.0 238.0 54.0"
+}
+// entity 173
+{
+"classname" "path_corner"
+"targetname" "wave_lo_7_1"
+"origin" "-170.0 238.0 54.0"
+}
+// entity 174
+{
+"classname" "path_corner"
+"targetname" "wave_hi_7_1"
+"origin" "-170.0 238.0 153.8"
+}
+// entity 175
+{
+"classname" "script_mover"
+"targetname" "wave_node_7_2"
+"scriptName" "wave_node_7_2"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-102.0 238.0 54.0"
+}
+// entity 176
+{
+"classname" "path_corner"
+"targetname" "wave_lo_7_2"
+"origin" "-102.0 238.0 54.0"
+}
+// entity 177
+{
+"classname" "path_corner"
+"targetname" "wave_hi_7_2"
+"origin" "-102.0 238.0 157.5"
+}
+// entity 178
+{
+"classname" "script_mover"
+"targetname" "wave_node_7_3"
+"scriptName" "wave_node_7_3"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-34.0 238.0 54.0"
+}
+// entity 179
+{
+"classname" "path_corner"
+"targetname" "wave_lo_7_3"
+"origin" "-34.0 238.0 54.0"
+}
+// entity 180
+{
+"classname" "path_corner"
+"targetname" "wave_hi_7_3"
+"origin" "-34.0 238.0 159.6"
+}
+// entity 181
+{
+"classname" "script_mover"
+"targetname" "wave_node_7_4"
+"scriptName" "wave_node_7_4"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "34.0 238.0 54.0"
+}
+// entity 182
+{
+"classname" "path_corner"
+"targetname" "wave_lo_7_4"
+"origin" "34.0 238.0 54.0"
+}
+// entity 183
+{
+"classname" "path_corner"
+"targetname" "wave_hi_7_4"
+"origin" "34.0 238.0 159.6"
+}
+// entity 184
+{
+"classname" "script_mover"
+"targetname" "wave_node_7_5"
+"scriptName" "wave_node_7_5"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "102.0 238.0 54.0"
+}
+// entity 185
+{
+"classname" "path_corner"
+"targetname" "wave_lo_7_5"
+"origin" "102.0 238.0 54.0"
+}
+// entity 186
+{
+"classname" "path_corner"
+"targetname" "wave_hi_7_5"
+"origin" "102.0 238.0 157.5"
+}
+// entity 187
+{
+"classname" "script_mover"
+"targetname" "wave_node_7_6"
+"scriptName" "wave_node_7_6"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "170.0 238.0 54.0"
+}
+// entity 188
+{
+"classname" "path_corner"
+"targetname" "wave_lo_7_6"
+"origin" "170.0 238.0 54.0"
+}
+// entity 189
+{
+"classname" "path_corner"
+"targetname" "wave_hi_7_6"
+"origin" "170.0 238.0 153.8"
+}
+// entity 190
+{
+"classname" "script_mover"
+"targetname" "wave_node_7_7"
+"scriptName" "wave_node_7_7"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "238.0 238.0 54.0"
+}
+// entity 191
+{
+"classname" "path_corner"
+"targetname" "wave_lo_7_7"
+"origin" "238.0 238.0 54.0"
+}
+// entity 192
+{
+"classname" "path_corner"
+"targetname" "wave_hi_7_7"
+"origin" "238.0 238.0 149.0"
+}
+// entity 193
+{
+"classname" "func_rotating"
+"model" "models/qiotests/kinetic_swarm/galaxy_arm_ring_inner.obj"
+"origin" "0 0 340"
+}
+// entity 194
+{
+"classname" "func_rotating"
+"y_axis" "1"
+"model" "models/qiotests/kinetic_swarm/galaxy_arm_ring_outer.obj"
+"origin" "0 0 390"
+}
+// entity 195
+{
+"classname" "func_rotating"
+"model" "models/qiotests/kinetic_swarm/galaxy_spiral_crown.obj"
+"origin" "0 0 540"
+}
+// entity 196
+{
+"classname" "func_rotating"
+"model" "models/qiotests/kinetic_swarm/galaxy_arm_ring_inner.obj"
+"scale" "0.45"
+"origin" "-768 -768 268"
+}
+// entity 197
+{
+"classname" "func_rotating"
+"model" "models/qiotests/kinetic_swarm/galaxy_arm_ring_inner.obj"
+"scale" "0.45"
+"origin" "768 -768 268"
+}
+// entity 198
+{
+"classname" "func_rotating"
+"model" "models/qiotests/kinetic_swarm/galaxy_arm_ring_inner.obj"
+"scale" "0.45"
+"origin" "-768 768 268"
+}
+// entity 199
+{
+"classname" "func_rotating"
+"model" "models/qiotests/kinetic_swarm/galaxy_arm_ring_inner.obj"
+"scale" "0.45"
+"origin" "768 768 268"
+}
+// entity 200
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "998.3 227.9 144"
+"angles" "0 192.9 0"
+}
+// entity 201
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "922.6 444.3 144"
+"angles" "0 205.7 0"
+}
+// entity 202
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "800.6 638.5 144"
+"angles" "0 218.6 0"
+}
+// entity 203
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "638.5 800.6 144"
+"angles" "0 231.4 0"
+}
+// entity 204
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "444.3 922.6 144"
+"angles" "0 244.3 0"
+}
+// entity 205
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "227.9 998.3 144"
+"angles" "0 257.1 0"
+}
+// entity 206
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-227.9 998.3 144"
+"angles" "0 282.9 0"
+}
+// entity 207
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-444.3 922.6 144"
+"angles" "0 295.7 0"
+}
+// entity 208
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-638.5 800.6 144"
+"angles" "0 308.6 0"
+}
+// entity 209
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-800.6 638.5 144"
+"angles" "0 321.4 0"
+}
+// entity 210
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-922.6 444.3 144"
+"angles" "0 334.3 0"
+}
+// entity 211
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-998.3 227.9 144"
+"angles" "0 347.1 0"
+}
+// entity 212
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-998.3 -227.9 144"
+"angles" "0 372.9 0"
+}
+// entity 213
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-922.6 -444.3 144"
+"angles" "0 385.7 0"
+}
+// entity 214
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-800.6 -638.5 144"
+"angles" "0 398.6 0"
+}
+// entity 215
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-638.5 -800.6 144"
+"angles" "0 411.4 0"
+}
+// entity 216
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-444.3 -922.6 144"
+"angles" "0 424.3 0"
+}
+// entity 217
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "-227.9 -998.3 144"
+"angles" "0 437.1 0"
+}
+// entity 218
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "227.9 -998.3 144"
+"angles" "0 462.9 0"
+}
+// entity 219
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "444.3 -922.6 144"
+"angles" "0 475.7 0"
+}
+// entity 220
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "638.5 -800.6 144"
+"angles" "0 488.6 0"
+}
+// entity 221
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "800.6 -638.5 144"
+"angles" "0 501.4 0"
+}
+// entity 222
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "922.6 -444.3 144"
+"angles" "0 514.3 0"
+}
+// entity 223
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/chrome_obelisk_pillar.obj"
+"origin" "998.3 -227.9 144"
+"angles" "0 527.1 0"
+}
+// entity 224
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "496.0 0.0 152.0"
+"angles" "14.0 90.0 0"
+}
+// entity 225
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "491.8 64.7 167.6"
+"angles" "12.1 97.5 0"
+}
+// entity 226
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "479.1 128.4 174.0"
+"angles" "7.0 105.0 0"
+}
+// entity 227
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "458.2 189.8 167.6"
+"angles" "0.0 112.5 0"
+}
+// entity 228
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "429.5 248.0 152.0"
+"angles" "-7.0 120.0 0"
+}
+// entity 229
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "393.5 301.9 136.4"
+"angles" "-12.1 127.5 0"
+}
+// entity 230
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "350.7 350.7 130.0"
+"angles" "-14.0 135.0 0"
+}
+// entity 231
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "301.9 393.5 136.4"
+"angles" "-12.1 142.5 0"
+}
+// entity 232
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "248.0 429.5 152.0"
+"angles" "-7.0 150.0 0"
+}
+// entity 233
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "189.8 458.2 167.6"
+"angles" "-0.0 157.5 0"
+}
+// entity 234
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "128.4 479.1 174.0"
+"angles" "7.0 165.0 0"
+}
+// entity 235
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "64.7 491.8 167.6"
+"angles" "12.1 172.5 0"
+}
+// entity 236
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "0.0 496.0 152.0"
+"angles" "14.0 180.0 0"
+}
+// entity 237
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-64.7 491.8 136.4"
+"angles" "12.1 187.5 0"
+}
+// entity 238
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-128.4 479.1 130.0"
+"angles" "7.0 195.0 0"
+}
+// entity 239
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-189.8 458.2 136.4"
+"angles" "0.0 202.5 0"
+}
+// entity 240
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-248.0 429.5 152.0"
+"angles" "-7.0 210.0 0"
+}
+// entity 241
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-301.9 393.5 167.6"
+"angles" "-12.1 217.5 0"
+}
+// entity 242
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-350.7 350.7 174.0"
+"angles" "-14.0 225.0 0"
+}
+// entity 243
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-393.5 301.9 167.6"
+"angles" "-12.1 232.5 0"
+}
+// entity 244
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-429.5 248.0 152.0"
+"angles" "-7.0 240.0 0"
+}
+// entity 245
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-458.2 189.8 136.4"
+"angles" "-0.0 247.5 0"
+}
+// entity 246
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-479.1 128.4 130.0"
+"angles" "7.0 255.0 0"
+}
+// entity 247
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-491.8 64.7 136.4"
+"angles" "12.1 262.5 0"
+}
+// entity 248
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-496.0 0.0 152.0"
+"angles" "14.0 270.0 0"
+}
+// entity 249
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-491.8 -64.7 167.6"
+"angles" "12.1 277.5 0"
+}
+// entity 250
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-479.1 -128.4 174.0"
+"angles" "7.0 285.0 0"
+}
+// entity 251
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-458.2 -189.8 167.6"
+"angles" "0.0 292.5 0"
+}
+// entity 252
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-429.5 -248.0 152.0"
+"angles" "-7.0 300.0 0"
+}
+// entity 253
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-393.5 -301.9 136.4"
+"angles" "-12.1 307.5 0"
+}
+// entity 254
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-350.7 -350.7 130.0"
+"angles" "-14.0 315.0 0"
+}
+// entity 255
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-301.9 -393.5 136.4"
+"angles" "-12.1 322.5 0"
+}
+// entity 256
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-248.0 -429.5 152.0"
+"angles" "-7.0 330.0 0"
+}
+// entity 257
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-189.8 -458.2 167.6"
+"angles" "0.0 337.5 0"
+}
+// entity 258
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-128.4 -479.1 174.0"
+"angles" "7.0 345.0 0"
+}
+// entity 259
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-64.7 -491.8 167.6"
+"angles" "12.1 352.5 0"
+}
+// entity 260
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-0.0 -496.0 152.0"
+"angles" "14.0 360.0 0"
+}
+// entity 261
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "64.7 -491.8 136.4"
+"angles" "12.1 367.5 0"
+}
+// entity 262
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "128.4 -479.1 130.0"
+"angles" "7.0 375.0 0"
+}
+// entity 263
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "189.8 -458.2 136.4"
+"angles" "0.0 382.5 0"
+}
+// entity 264
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "248.0 -429.5 152.0"
+"angles" "-7.0 390.0 0"
+}
+// entity 265
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "301.9 -393.5 167.6"
+"angles" "-12.1 397.5 0"
+}
+// entity 266
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "350.7 -350.7 174.0"
+"angles" "-14.0 405.0 0"
+}
+// entity 267
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "393.5 -301.9 167.6"
+"angles" "-12.1 412.5 0"
+}
+// entity 268
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "429.5 -248.0 152.0"
+"angles" "-7.0 420.0 0"
+}
+// entity 269
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "458.2 -189.8 136.4"
+"angles" "0.0 427.5 0"
+}
+// entity 270
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "479.1 -128.4 130.0"
+"angles" "7.0 435.0 0"
+}
+// entity 271
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "491.8 -64.7 136.4"
+"angles" "12.1 442.5 0"
+}
+// entity 272
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "748.0 0.0 225.9"
+"angles" "14.0 90.0 0"
+}
+// entity 273
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "741.6 97.6 229.4"
+"angles" "12.1 97.5 0"
+}
+// entity 274
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "722.5 193.6 218.0"
+"angles" "7.0 105.0 0"
+}
+// entity 275
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "691.1 286.2 198.5"
+"angles" "0.0 112.5 0"
+}
+// entity 276
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "647.8 374.0 182.1"
+"angles" "-7.0 120.0 0"
+}
+// entity 277
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "593.4 455.4 178.6"
+"angles" "-12.1 127.5 0"
+}
+// entity 278
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "528.9 528.9 190.0"
+"angles" "-14.0 135.0 0"
+}
+// entity 279
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "455.4 593.4 209.5"
+"angles" "-12.1 142.5 0"
+}
+// entity 280
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "374.0 647.8 225.9"
+"angles" "-7.0 150.0 0"
+}
+// entity 281
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "286.2 691.1 229.4"
+"angles" "-0.0 157.5 0"
+}
+// entity 282
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "193.6 722.5 218.0"
+"angles" "7.0 165.0 0"
+}
+// entity 283
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "97.6 741.6 198.5"
+"angles" "12.1 172.5 0"
+}
+// entity 284
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "0.0 748.0 182.1"
+"angles" "14.0 180.0 0"
+}
+// entity 285
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-97.6 741.6 178.6"
+"angles" "12.1 187.5 0"
+}
+// entity 286
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-193.6 722.5 190.0"
+"angles" "7.0 195.0 0"
+}
+// entity 287
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-286.2 691.1 209.5"
+"angles" "0.0 202.5 0"
+}
+// entity 288
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-374.0 647.8 225.9"
+"angles" "-7.0 210.0 0"
+}
+// entity 289
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-455.4 593.4 229.4"
+"angles" "-12.1 217.5 0"
+}
+// entity 290
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-528.9 528.9 218.0"
+"angles" "-14.0 225.0 0"
+}
+// entity 291
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-593.4 455.4 198.5"
+"angles" "-12.1 232.5 0"
+}
+// entity 292
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-647.8 374.0 182.1"
+"angles" "-7.0 240.0 0"
+}
+// entity 293
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-691.1 286.2 178.6"
+"angles" "-0.0 247.5 0"
+}
+// entity 294
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-722.5 193.6 190.0"
+"angles" "7.0 255.0 0"
+}
+// entity 295
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-741.6 97.6 209.5"
+"angles" "12.1 262.5 0"
+}
+// entity 296
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-748.0 0.0 225.9"
+"angles" "14.0 270.0 0"
+}
+// entity 297
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-741.6 -97.6 229.4"
+"angles" "12.1 277.5 0"
+}
+// entity 298
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-722.5 -193.6 218.0"
+"angles" "7.0 285.0 0"
+}
+// entity 299
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-691.1 -286.2 198.5"
+"angles" "0.0 292.5 0"
+}
+// entity 300
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-647.8 -374.0 182.1"
+"angles" "-7.0 300.0 0"
+}
+// entity 301
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-593.4 -455.4 178.6"
+"angles" "-12.1 307.5 0"
+}
+// entity 302
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-528.9 -528.9 190.0"
+"angles" "-14.0 315.0 0"
+}
+// entity 303
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-455.4 -593.4 209.5"
+"angles" "-12.1 322.5 0"
+}
+// entity 304
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-374.0 -647.8 225.9"
+"angles" "-7.0 330.0 0"
+}
+// entity 305
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-286.2 -691.1 229.4"
+"angles" "0.0 337.5 0"
+}
+// entity 306
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-193.6 -722.5 218.0"
+"angles" "7.0 345.0 0"
+}
+// entity 307
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-97.6 -741.6 198.5"
+"angles" "12.1 352.5 0"
+}
+// entity 308
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-0.0 -748.0 182.1"
+"angles" "14.0 360.0 0"
+}
+// entity 309
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "97.6 -741.6 178.6"
+"angles" "12.1 367.5 0"
+}
+// entity 310
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "193.6 -722.5 190.0"
+"angles" "7.0 375.0 0"
+}
+// entity 311
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "286.2 -691.1 209.5"
+"angles" "0.0 382.5 0"
+}
+// entity 312
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "374.0 -647.8 225.9"
+"angles" "-7.0 390.0 0"
+}
+// entity 313
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "455.4 -593.4 229.4"
+"angles" "-12.1 397.5 0"
+}
+// entity 314
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "528.9 -528.9 218.0"
+"angles" "-14.0 405.0 0"
+}
+// entity 315
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "593.4 -455.4 198.5"
+"angles" "-12.1 412.5 0"
+}
+// entity 316
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "647.8 -374.0 182.1"
+"angles" "-7.0 420.0 0"
+}
+// entity 317
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "691.1 -286.2 178.6"
+"angles" "0.0 427.5 0"
+}
+// entity 318
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "722.5 -193.6 190.0"
+"angles" "7.0 435.0 0"
+}
+// entity 319
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "741.6 -97.6 209.5"
+"angles" "12.1 442.5 0"
+}
+// entity 320
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "956.0 0.0 289.3"
+"angles" "14.0 90.0 0"
+}
+// entity 321
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "947.8 124.8 272.5"
+"angles" "12.1 97.5 0"
+}
+// entity 322
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "923.4 247.4 249.5"
+"angles" "7.0 105.0 0"
+}
+// entity 323
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "883.2 365.8 233.9"
+"angles" "0.0 112.5 0"
+}
+// entity 324
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "827.9 478.0 234.7"
+"angles" "-7.0 120.0 0"
+}
+// entity 325
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "758.4 582.0 251.5"
+"angles" "-12.1 127.5 0"
+}
+// entity 326
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "676.0 676.0 274.5"
+"angles" "-14.0 135.0 0"
+}
+// entity 327
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "582.0 758.4 290.1"
+"angles" "-12.1 142.5 0"
+}
+// entity 328
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "478.0 827.9 289.3"
+"angles" "-7.0 150.0 0"
+}
+// entity 329
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "365.8 883.2 272.5"
+"angles" "-0.0 157.5 0"
+}
+// entity 330
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "247.4 923.4 249.5"
+"angles" "7.0 165.0 0"
+}
+// entity 331
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "124.8 947.8 233.9"
+"angles" "12.1 172.5 0"
+}
+// entity 332
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "0.0 956.0 234.7"
+"angles" "14.0 180.0 0"
+}
+// entity 333
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-124.8 947.8 251.5"
+"angles" "12.1 187.5 0"
+}
+// entity 334
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-247.4 923.4 274.5"
+"angles" "7.0 195.0 0"
+}
+// entity 335
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-365.8 883.2 290.1"
+"angles" "0.0 202.5 0"
+}
+// entity 336
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-478.0 827.9 289.3"
+"angles" "-7.0 210.0 0"
+}
+// entity 337
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-582.0 758.4 272.5"
+"angles" "-12.1 217.5 0"
+}
+// entity 338
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-676.0 676.0 249.5"
+"angles" "-14.0 225.0 0"
+}
+// entity 339
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-758.4 582.0 233.9"
+"angles" "-12.1 232.5 0"
+}
+// entity 340
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-827.9 478.0 234.7"
+"angles" "-7.0 240.0 0"
+}
+// entity 341
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-883.2 365.8 251.5"
+"angles" "-0.0 247.5 0"
+}
+// entity 342
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-923.4 247.4 274.5"
+"angles" "7.0 255.0 0"
+}
+// entity 343
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-947.8 124.8 290.1"
+"angles" "12.1 262.5 0"
+}
+// entity 344
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-956.0 0.0 289.3"
+"angles" "14.0 270.0 0"
+}
+// entity 345
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-947.8 -124.8 272.5"
+"angles" "12.1 277.5 0"
+}
+// entity 346
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-923.4 -247.4 249.5"
+"angles" "7.0 285.0 0"
+}
+// entity 347
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-883.2 -365.8 233.9"
+"angles" "0.0 292.5 0"
+}
+// entity 348
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-827.9 -478.0 234.7"
+"angles" "-7.0 300.0 0"
+}
+// entity 349
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-758.4 -582.0 251.5"
+"angles" "-12.1 307.5 0"
+}
+// entity 350
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-676.0 -676.0 274.5"
+"angles" "-14.0 315.0 0"
+}
+// entity 351
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-582.0 -758.4 290.1"
+"angles" "-12.1 322.5 0"
+}
+// entity 352
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-478.0 -827.9 289.3"
+"angles" "-7.0 330.0 0"
+}
+// entity 353
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-365.8 -883.2 272.5"
+"angles" "0.0 337.5 0"
+}
+// entity 354
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-247.4 -923.4 249.5"
+"angles" "7.0 345.0 0"
+}
+// entity 355
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-124.8 -947.8 233.9"
+"angles" "12.1 352.5 0"
+}
+// entity 356
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "124.8 -947.8 251.5"
+"angles" "12.1 367.5 0"
+}
+// entity 357
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "247.4 -923.4 274.5"
+"angles" "7.0 375.0 0"
+}
+// entity 358
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "365.8 -883.2 290.1"
+"angles" "0.0 382.5 0"
+}
+// entity 359
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "478.0 -827.9 289.3"
+"angles" "-7.0 390.0 0"
+}
+// entity 360
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "582.0 -758.4 272.5"
+"angles" "-12.1 397.5 0"
+}
+// entity 361
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "676.0 -676.0 249.5"
+"angles" "-14.0 405.0 0"
+}
+// entity 362
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "758.4 -582.0 233.9"
+"angles" "-12.1 412.5 0"
+}
+// entity 363
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "827.9 -478.0 234.7"
+"angles" "-7.0 420.0 0"
+}
+// entity 364
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "883.2 -365.8 251.5"
+"angles" "0.0 427.5 0"
+}
+// entity 365
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "923.4 -247.4 274.5"
+"angles" "7.0 435.0 0"
+}
+// entity 366
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "947.8 -124.8 290.1"
+"angles" "12.1 442.5 0"
+}
+// entity 367
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "420.0 0.0 225.0"
+"angles" "22.0 0.0 11.0"
+"scale" "1.20"
+}
+// entity 368
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "412.0 108.9 230.3"
+"angles" "22.0 14.8 11.0"
+"scale" "1.20"
+}
+// entity 369
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "375.9 213.7 235.6"
+"angles" "22.0 29.6 11.0"
+"scale" "1.19"
+}
+// entity 370
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "313.2 307.0 240.9"
+"angles" "22.0 44.4 11.0"
+"scale" "1.19"
+}
+// entity 371
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "227.5 382.2 246.3"
+"angles" "22.0 59.2 11.0"
+"scale" "1.18"
+}
+// entity 372
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "123.9 433.7 251.6"
+"angles" "22.0 74.1 11.0"
+"scale" "1.18"
+}
+// entity 373
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "9.1 457.1 256.9"
+"angles" "22.0 88.9 11.0"
+"scale" "1.17"
+}
+// entity 374
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-109.5 450.3 262.2"
+"angles" "22.0 103.7 11.0"
+"scale" "1.17"
+}
+// entity 375
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-223.9 412.8 267.5"
+"angles" "22.0 118.5 11.0"
+"scale" "1.16"
+}
+// entity 376
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-326.3 346.3 272.8"
+"angles" "22.0 133.3 11.0"
+"scale" "1.16"
+}
+// entity 377
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-409.2 254.7 278.2"
+"angles" "22.0 148.1 11.0"
+"scale" "1.16"
+}
+// entity 378
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-466.7 143.5 283.5"
+"angles" "22.0 162.9 11.0"
+"scale" "1.15"
+}
+// entity 379
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-494.0 19.7 288.8"
+"angles" "22.0 177.7 11.0"
+"scale" "1.15"
+}
+// entity 380
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-488.7 -108.6 294.1"
+"angles" "22.0 192.5 11.0"
+"scale" "1.14"
+}
+// entity 381
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-450.2 -232.8 299.4"
+"angles" "22.0 207.3 11.0"
+"scale" "1.14"
+}
+// entity 382
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-380.4 -344.3 304.7"
+"angles" "22.0 222.2 11.0"
+"scale" "1.13"
+}
+// entity 383
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-283.1 -435.3 310.1"
+"angles" "22.0 237.0 11.0"
+"scale" "1.13"
+}
+// entity 384
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-164.4 -499.1 315.4"
+"angles" "22.0 251.8 11.0"
+"scale" "1.12"
+}
+// entity 385
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-31.7 -530.7 320.7"
+"angles" "22.0 266.6 11.0"
+"scale" "1.12"
+}
+// entity 386
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "106.2 -527.3 326.0"
+"angles" "22.0 281.4 11.0"
+"scale" "1.12"
+}
+// entity 387
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "240.2 -488.1 331.3"
+"angles" "22.0 296.2 11.0"
+"scale" "1.11"
+}
+// entity 388
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "361.1 -415.2 336.6"
+"angles" "22.0 311.0 11.0"
+"scale" "1.11"
+}
+// entity 389
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "460.4 -312.6 342.0"
+"angles" "22.0 325.8 11.0"
+"scale" "1.10"
+}
+// entity 390
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "530.8 -186.6 347.3"
+"angles" "22.0 340.6 11.0"
+"scale" "1.10"
+}
+// entity 391
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "567.1 -45.2 352.6"
+"angles" "22.0 355.4 11.0"
+"scale" "1.09"
+}
+// entity 392
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "565.9 102.4 357.9"
+"angles" "22.0 370.3 11.0"
+"scale" "1.09"
+}
+// entity 393
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "526.5 246.2 363.2"
+"angles" "22.0 385.1 11.0"
+"scale" "1.08"
+}
+// entity 394
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "450.9 376.6 368.5"
+"angles" "22.0 399.9 11.0"
+"scale" "1.08"
+}
+// entity 395
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "343.2 484.4 373.9"
+"angles" "22.0 414.7 11.0"
+"scale" "1.08"
+}
+// entity 396
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "210.1 561.9 379.2"
+"angles" "22.0 429.5 11.0"
+"scale" "1.07"
+}
+// entity 397
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "60.2 603.1 384.5"
+"angles" "22.0 444.3 11.0"
+"scale" "1.07"
+}
+// entity 398
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-97.0 604.5 389.8"
+"angles" "22.0 459.1 11.0"
+"scale" "1.06"
+}
+// entity 399
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-250.8 565.3 395.1"
+"angles" "22.0 473.9 11.0"
+"scale" "1.06"
+}
+// entity 400
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-390.9 487.3 400.4"
+"angles" "22.0 488.7 11.0"
+"scale" "1.05"
+}
+// entity 401
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-507.4 374.9 405.8"
+"angles" "22.0 503.5 11.0"
+"scale" "1.05"
+}
+// entity 402
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-592.2 235.0 411.1"
+"angles" "22.0 518.4 11.0"
+"scale" "1.04"
+}
+// entity 403
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-638.7 76.6 416.4"
+"angles" "22.0 533.2 11.0"
+"scale" "1.04"
+}
+// entity 404
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-643.2 -90.1 421.7"
+"angles" "22.0 548.0 11.0"
+"scale" "1.04"
+}
+// entity 405
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-604.5 -253.9 427.0"
+"angles" "22.0 562.8 11.0"
+"scale" "1.03"
+}
+// entity 406
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-524.5 -403.8 432.3"
+"angles" "22.0 577.6 11.0"
+"scale" "1.03"
+}
+// entity 407
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-407.6 -529.4 437.7"
+"angles" "22.0 592.4 11.0"
+"scale" "1.02"
+}
+// entity 408
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-261.1 -621.7 443.0"
+"angles" "22.0 607.2 11.0"
+"scale" "1.02"
+}
+// entity 409
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-94.4 -673.9 448.3"
+"angles" "22.0 622.0 11.0"
+"scale" "1.01"
+}
+// entity 410
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "81.7 -681.8 453.6"
+"angles" "22.0 636.8 11.0"
+"scale" "1.01"
+}
+// entity 411
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "255.6 -644.0 458.9"
+"angles" "22.0 651.6 11.0"
+"scale" "1.01"
+}
+// entity 412
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "415.4 -562.3 464.2"
+"angles" "22.0 666.5 11.0"
+"scale" "1.00"
+}
+// entity 413
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "550.2 -441.3 469.6"
+"angles" "22.0 681.3 11.0"
+"scale" "1.00"
+}
+// entity 414
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "650.4 -288.5 474.9"
+"angles" "22.0 696.1 11.0"
+"scale" "0.99"
+}
+// entity 415
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "708.7 -113.7 480.2"
+"angles" "22.0 710.9 11.0"
+"scale" "0.99"
+}
+// entity 416
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "720.3 71.9 485.5"
+"angles" "22.0 725.7 11.0"
+"scale" "0.98"
+}
+// entity 417
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "683.9 255.8 490.8"
+"angles" "22.0 740.5 11.0"
+"scale" "0.98"
+}
+// entity 418
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "600.8 425.7 496.1"
+"angles" "22.0 755.3 11.0"
+"scale" "0.97"
+}
+// entity 419
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "476.0 569.9 501.5"
+"angles" "22.0 770.1 11.0"
+"scale" "0.97"
+}
+// entity 420
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "317.2 678.2 506.8"
+"angles" "22.0 784.9 11.0"
+"scale" "0.97"
+}
+// entity 421
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "134.4 742.9 512.1"
+"angles" "22.0 799.7 11.0"
+"scale" "0.96"
+}
+// entity 422
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-60.5 758.7 517.4"
+"angles" "22.0 814.6 11.0"
+"scale" "0.96"
+}
+// entity 423
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-254.5 723.9 522.7"
+"angles" "22.0 829.4 11.0"
+"scale" "0.95"
+}
+// entity 424
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-434.5 640.0 528.0"
+"angles" "22.0 844.2 11.0"
+"scale" "0.95"
+}
+// entity 425
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-588.4 511.7 533.4"
+"angles" "22.0 859.0 11.0"
+"scale" "0.94"
+}
+// entity 426
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-705.2 347.0 538.7"
+"angles" "22.0 873.8 11.0"
+"scale" "0.94"
+}
+// entity 427
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-776.5 156.5 544.0"
+"angles" "22.0 888.6 11.0"
+"scale" "0.93"
+}
+// entity 428
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-796.9 -47.6 549.3"
+"angles" "22.0 903.4 11.0"
+"scale" "0.93"
+}
+// entity 429
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-764.2 -251.7 554.6"
+"angles" "22.0 918.2 11.0"
+"scale" "0.93"
+}
+// entity 430
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-679.7 -442.0 559.9"
+"angles" "22.0 933.0 11.0"
+"scale" "0.92"
+}
+// entity 431
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-548.3 -605.7 565.3"
+"angles" "22.0 947.8 11.0"
+"scale" "0.92"
+}
+// entity 432
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-378.1 -731.2 570.6"
+"angles" "22.0 962.7 11.0"
+"scale" "0.91"
+}
+// entity 433
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-180.0 -809.6 575.9"
+"angles" "22.0 977.5 11.0"
+"scale" "0.91"
+}
+// entity 434
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "33.2 -834.9 581.2"
+"angles" "22.0 992.3 11.0"
+"scale" "0.90"
+}
+// entity 435
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "247.4 -804.6 586.5"
+"angles" "22.0 1007.1 11.0"
+"scale" "0.90"
+}
+// entity 436
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "448.1 -719.9 591.8"
+"angles" "22.0 1021.9 11.0"
+"scale" "0.89"
+}
+// entity 437
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "621.7 -585.7 597.2"
+"angles" "22.0 1036.7 11.0"
+"scale" "0.89"
+}
+// entity 438
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "756.3 -410.3 602.5"
+"angles" "22.0 1051.5 11.0"
+"scale" "0.89"
+}
+// entity 439
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "842.0 -204.8 607.8"
+"angles" "22.0 1066.3 11.0"
+"scale" "0.88"
+}
+// entity 440
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "872.6 17.4 613.1"
+"angles" "22.0 1081.1 11.0"
+"scale" "0.88"
+}
+// entity 441
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "845.2 241.5 618.4"
+"angles" "22.0 1095.9 11.0"
+"scale" "0.87"
+}
+// entity 442
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "760.7 452.7 623.7"
+"angles" "22.0 1110.8 11.0"
+"scale" "0.87"
+}
+// entity 443
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "624.0 636.5 629.1"
+"angles" "22.0 1125.6 11.0"
+"scale" "0.86"
+}
+// entity 444
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "443.6 780.3 634.4"
+"angles" "22.0 1140.4 11.0"
+"scale" "0.86"
+}
+// entity 445
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "231.0 873.8 639.7"
+"angles" "22.0 1155.2 11.0"
+"scale" "0.85"
+}
+// entity 446
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-0.0 910.0 645.0"
+"angles" "22.0 1170.0 11.0"
+"scale" "0.85"
+}
+// entity 447
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-420.0 0.0 225.0"
+"angles" "-22.0 180.0 -11.0"
+"scale" "1.20"
+}
+// entity 448
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-412.0 -108.9 230.3"
+"angles" "-22.0 194.8 -11.0"
+"scale" "1.20"
+}
+// entity 449
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-375.9 -213.7 235.6"
+"angles" "-22.0 209.6 -11.0"
+"scale" "1.19"
+}
+// entity 450
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-313.2 -307.0 240.9"
+"angles" "-22.0 224.4 -11.0"
+"scale" "1.19"
+}
+// entity 451
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-227.5 -382.2 246.3"
+"angles" "-22.0 239.2 -11.0"
+"scale" "1.18"
+}
+// entity 452
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-123.9 -433.7 251.6"
+"angles" "-22.0 254.1 -11.0"
+"scale" "1.18"
+}
+// entity 453
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-9.1 -457.1 256.9"
+"angles" "-22.0 268.9 -11.0"
+"scale" "1.17"
+}
+// entity 454
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "109.5 -450.3 262.2"
+"angles" "-22.0 283.7 -11.0"
+"scale" "1.17"
+}
+// entity 455
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "223.9 -412.8 267.5"
+"angles" "-22.0 298.5 -11.0"
+"scale" "1.16"
+}
+// entity 456
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "326.3 -346.3 272.8"
+"angles" "-22.0 313.3 -11.0"
+"scale" "1.16"
+}
+// entity 457
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "409.2 -254.7 278.2"
+"angles" "-22.0 328.1 -11.0"
+"scale" "1.16"
+}
+// entity 458
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "466.7 -143.5 283.5"
+"angles" "-22.0 342.9 -11.0"
+"scale" "1.15"
+}
+// entity 459
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "494.0 -19.7 288.8"
+"angles" "-22.0 357.7 -11.0"
+"scale" "1.15"
+}
+// entity 460
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "488.7 108.6 294.1"
+"angles" "-22.0 372.5 -11.0"
+"scale" "1.14"
+}
+// entity 461
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "450.2 232.8 299.4"
+"angles" "-22.0 387.3 -11.0"
+"scale" "1.14"
+}
+// entity 462
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "380.4 344.3 304.7"
+"angles" "-22.0 402.2 -11.0"
+"scale" "1.13"
+}
+// entity 463
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "283.1 435.3 310.1"
+"angles" "-22.0 417.0 -11.0"
+"scale" "1.13"
+}
+// entity 464
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "164.4 499.1 315.4"
+"angles" "-22.0 431.8 -11.0"
+"scale" "1.12"
+}
+// entity 465
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "31.7 530.7 320.7"
+"angles" "-22.0 446.6 -11.0"
+"scale" "1.12"
+}
+// entity 466
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-106.2 527.3 326.0"
+"angles" "-22.0 461.4 -11.0"
+"scale" "1.12"
+}
+// entity 467
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-240.2 488.1 331.3"
+"angles" "-22.0 476.2 -11.0"
+"scale" "1.11"
+}
+// entity 468
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-361.1 415.2 336.6"
+"angles" "-22.0 491.0 -11.0"
+"scale" "1.11"
+}
+// entity 469
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-460.4 312.6 342.0"
+"angles" "-22.0 505.8 -11.0"
+"scale" "1.10"
+}
+// entity 470
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-530.8 186.6 347.3"
+"angles" "-22.0 520.6 -11.0"
+"scale" "1.10"
+}
+// entity 471
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-567.1 45.2 352.6"
+"angles" "-22.0 535.4 -11.0"
+"scale" "1.09"
+}
+// entity 472
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-565.9 -102.4 357.9"
+"angles" "-22.0 550.3 -11.0"
+"scale" "1.09"
+}
+// entity 473
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-526.5 -246.2 363.2"
+"angles" "-22.0 565.1 -11.0"
+"scale" "1.08"
+}
+// entity 474
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-450.9 -376.6 368.5"
+"angles" "-22.0 579.9 -11.0"
+"scale" "1.08"
+}
+// entity 475
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-343.2 -484.4 373.9"
+"angles" "-22.0 594.7 -11.0"
+"scale" "1.08"
+}
+// entity 476
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-210.1 -561.9 379.2"
+"angles" "-22.0 609.5 -11.0"
+"scale" "1.07"
+}
+// entity 477
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-60.2 -603.1 384.5"
+"angles" "-22.0 624.3 -11.0"
+"scale" "1.07"
+}
+// entity 478
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "97.0 -604.5 389.8"
+"angles" "-22.0 639.1 -11.0"
+"scale" "1.06"
+}
+// entity 479
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "250.8 -565.3 395.1"
+"angles" "-22.0 653.9 -11.0"
+"scale" "1.06"
+}
+// entity 480
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "390.9 -487.3 400.4"
+"angles" "-22.0 668.7 -11.0"
+"scale" "1.05"
+}
+// entity 481
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "507.4 -374.9 405.8"
+"angles" "-22.0 683.5 -11.0"
+"scale" "1.05"
+}
+// entity 482
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "592.2 -235.0 411.1"
+"angles" "-22.0 698.4 -11.0"
+"scale" "1.04"
+}
+// entity 483
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "638.7 -76.6 416.4"
+"angles" "-22.0 713.2 -11.0"
+"scale" "1.04"
+}
+// entity 484
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "643.2 90.1 421.7"
+"angles" "-22.0 728.0 -11.0"
+"scale" "1.04"
+}
+// entity 485
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "604.5 253.9 427.0"
+"angles" "-22.0 742.8 -11.0"
+"scale" "1.03"
+}
+// entity 486
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "524.5 403.8 432.3"
+"angles" "-22.0 757.6 -11.0"
+"scale" "1.03"
+}
+// entity 487
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "407.6 529.4 437.7"
+"angles" "-22.0 772.4 -11.0"
+"scale" "1.02"
+}
+// entity 488
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "261.1 621.7 443.0"
+"angles" "-22.0 787.2 -11.0"
+"scale" "1.02"
+}
+// entity 489
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "94.4 673.9 448.3"
+"angles" "-22.0 802.0 -11.0"
+"scale" "1.01"
+}
+// entity 490
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-81.7 681.8 453.6"
+"angles" "-22.0 816.8 -11.0"
+"scale" "1.01"
+}
+// entity 491
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-255.6 644.0 458.9"
+"angles" "-22.0 831.6 -11.0"
+"scale" "1.01"
+}
+// entity 492
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-415.4 562.3 464.2"
+"angles" "-22.0 846.5 -11.0"
+"scale" "1.00"
+}
+// entity 493
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-550.2 441.3 469.6"
+"angles" "-22.0 861.3 -11.0"
+"scale" "1.00"
+}
+// entity 494
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-650.4 288.5 474.9"
+"angles" "-22.0 876.1 -11.0"
+"scale" "0.99"
+}
+// entity 495
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-708.7 113.7 480.2"
+"angles" "-22.0 890.9 -11.0"
+"scale" "0.99"
+}
+// entity 496
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-720.3 -71.9 485.5"
+"angles" "-22.0 905.7 -11.0"
+"scale" "0.98"
+}
+// entity 497
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-683.9 -255.8 490.8"
+"angles" "-22.0 920.5 -11.0"
+"scale" "0.98"
+}
+// entity 498
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-600.8 -425.7 496.1"
+"angles" "-22.0 935.3 -11.0"
+"scale" "0.97"
+}
+// entity 499
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-476.0 -569.9 501.5"
+"angles" "-22.0 950.1 -11.0"
+"scale" "0.97"
+}
+// entity 500
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-317.2 -678.2 506.8"
+"angles" "-22.0 964.9 -11.0"
+"scale" "0.97"
+}
+// entity 501
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-134.4 -742.9 512.1"
+"angles" "-22.0 979.7 -11.0"
+"scale" "0.96"
+}
+// entity 502
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "60.5 -758.7 517.4"
+"angles" "-22.0 994.6 -11.0"
+"scale" "0.96"
+}
+// entity 503
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "254.5 -723.9 522.7"
+"angles" "-22.0 1009.4 -11.0"
+"scale" "0.95"
+}
+// entity 504
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "434.5 -640.0 528.0"
+"angles" "-22.0 1024.2 -11.0"
+"scale" "0.95"
+}
+// entity 505
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "588.4 -511.7 533.4"
+"angles" "-22.0 1039.0 -11.0"
+"scale" "0.94"
+}
+// entity 506
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "705.2 -347.0 538.7"
+"angles" "-22.0 1053.8 -11.0"
+"scale" "0.94"
+}
+// entity 507
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "776.5 -156.5 544.0"
+"angles" "-22.0 1068.6 -11.0"
+"scale" "0.93"
+}
+// entity 508
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "796.9 47.6 549.3"
+"angles" "-22.0 1083.4 -11.0"
+"scale" "0.93"
+}
+// entity 509
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "764.2 251.7 554.6"
+"angles" "-22.0 1098.2 -11.0"
+"scale" "0.93"
+}
+// entity 510
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "679.7 442.0 559.9"
+"angles" "-22.0 1113.0 -11.0"
+"scale" "0.92"
+}
+// entity 511
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "548.3 605.7 565.3"
+"angles" "-22.0 1127.8 -11.0"
+"scale" "0.92"
+}
+// entity 512
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "378.1 731.2 570.6"
+"angles" "-22.0 1142.7 -11.0"
+"scale" "0.91"
+}
+// entity 513
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "180.0 809.6 575.9"
+"angles" "-22.0 1157.5 -11.0"
+"scale" "0.91"
+}
+// entity 514
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-33.2 834.9 581.2"
+"angles" "-22.0 1172.3 -11.0"
+"scale" "0.90"
+}
+// entity 515
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-247.4 804.6 586.5"
+"angles" "-22.0 1187.1 -11.0"
+"scale" "0.90"
+}
+// entity 516
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-448.1 719.9 591.8"
+"angles" "-22.0 1201.9 -11.0"
+"scale" "0.89"
+}
+// entity 517
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-621.7 585.7 597.2"
+"angles" "-22.0 1216.7 -11.0"
+"scale" "0.89"
+}
+// entity 518
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-756.3 410.3 602.5"
+"angles" "-22.0 1231.5 -11.0"
+"scale" "0.89"
+}
+// entity 519
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-842.0 204.8 607.8"
+"angles" "-22.0 1246.3 -11.0"
+"scale" "0.88"
+}
+// entity 520
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-872.6 -17.4 613.1"
+"angles" "-22.0 1261.1 -11.0"
+"scale" "0.88"
+}
+// entity 521
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-845.2 -241.5 618.4"
+"angles" "-22.0 1275.9 -11.0"
+"scale" "0.87"
+}
+// entity 522
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-760.7 -452.7 623.7"
+"angles" "-22.0 1290.8 -11.0"
+"scale" "0.87"
+}
+// entity 523
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-624.0 -636.5 629.1"
+"angles" "-22.0 1305.6 -11.0"
+"scale" "0.86"
+}
+// entity 524
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-443.6 -780.3 634.4"
+"angles" "-22.0 1320.4 -11.0"
+"scale" "0.86"
+}
+// entity 525
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-231.0 -873.8 639.7"
+"angles" "-22.0 1335.2 -11.0"
+"scale" "0.85"
+}
+// entity 526
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "0.0 -910.0 645.0"
+"angles" "-22.0 1350.0 -11.0"
+"scale" "0.85"
+}
+// entity 527
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-902.0 -902.0 584.0"
+"angles" "12 0 0"
+"scale" "0.80"
+}
+// entity 528
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-738.0 -902.0 612.9"
+"angles" "12 53 0"
+"scale" "0.80"
+}
+// entity 529
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-574.0 -902.0 630.8"
+"angles" "12 106 0"
+"scale" "0.80"
+}
+// entity 530
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-410.0 -902.0 635.9"
+"angles" "12 159 0"
+"scale" "0.80"
+}
+// entity 531
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-246.0 -902.0 633.3"
+"angles" "12 212 0"
+"scale" "0.80"
+}
+// entity 532
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-82.0 -902.0 630.8"
+"angles" "12 265 0"
+"scale" "0.80"
+}
+// entity 533
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "82.0 -902.0 633.2"
+"angles" "12 318 0"
+"scale" "0.80"
+}
+// entity 534
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "246.0 -902.0 638.8"
+"angles" "12 11 0"
+"scale" "0.80"
+}
+// entity 535
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "410.0 -902.0 640.3"
+"angles" "12 64 0"
+"scale" "0.80"
+}
+// entity 536
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "574.0 -902.0 630.7"
+"angles" "12 117 0"
+"scale" "0.80"
+}
+// entity 537
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "738.0 -902.0 608.4"
+"angles" "12 170 0"
+"scale" "0.80"
+}
+// entity 538
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "902.0 -902.0 578.5"
+"angles" "12 223 0"
+"scale" "0.80"
+}
+// entity 539
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-902.0 -738.0 603.5"
+"angles" "12 37 0"
+"scale" "0.80"
+}
+// entity 540
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-738.0 -738.0 628.9"
+"angles" "12 90 0"
+"scale" "0.80"
+}
+// entity 541
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-574.0 -738.0 645.9"
+"angles" "12 143 0"
+"scale" "0.80"
+}
+// entity 542
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-410.0 -738.0 653.5"
+"angles" "12 196 0"
+"scale" "0.80"
+}
+// entity 543
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-246.0 -738.0 654.8"
+"angles" "12 249 0"
+"scale" "0.80"
+}
+// entity 544
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-82.0 -738.0 654.7"
+"angles" "12 302 0"
+"scale" "0.80"
+}
+// entity 545
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "82.0 -738.0 656.3"
+"angles" "12 355 0"
+"scale" "0.80"
+}
+// entity 546
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "246.0 -738.0 658.2"
+"angles" "12 48 0"
+"scale" "0.80"
+}
+// entity 547
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "410.0 -738.0 656.2"
+"angles" "12 101 0"
+"scale" "0.80"
+}
+// entity 548
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "574.0 -738.0 645.8"
+"angles" "12 154 0"
+"scale" "0.80"
+}
+// entity 549
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "738.0 -738.0 626.1"
+"angles" "12 207 0"
+"scale" "0.80"
+}
+// entity 550
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "902.0 -738.0 600.1"
+"angles" "12 260 0"
+"scale" "0.80"
+}
+// entity 551
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-902.0 -574.0 619.1"
+"angles" "12 74 0"
+"scale" "0.80"
+}
+// entity 552
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-738.0 -574.0 636.5"
+"angles" "12 127 0"
+"scale" "0.80"
+}
+// entity 553
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-574.0 -574.0 651.6"
+"angles" "12 180 0"
+"scale" "0.80"
+}
+// entity 554
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-410.0 -574.0 664.8"
+"angles" "12 233 0"
+"scale" "0.80"
+}
+// entity 555
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-246.0 -574.0 674.9"
+"angles" "12 286 0"
+"scale" "0.80"
+}
+// entity 556
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-82.0 -574.0 680.3"
+"angles" "12 339 0"
+"scale" "0.80"
+}
+// entity 557
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "82.0 -574.0 679.7"
+"angles" "12 32 0"
+"scale" "0.80"
+}
+// entity 558
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "246.0 -574.0 673.7"
+"angles" "12 85 0"
+"scale" "0.80"
+}
+// entity 559
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "410.0 -574.0 663.8"
+"angles" "12 138 0"
+"scale" "0.80"
+}
+// entity 560
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "574.0 -574.0 651.6"
+"angles" "12 191 0"
+"scale" "0.80"
+}
+// entity 561
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "738.0 -574.0 637.5"
+"angles" "12 244 0"
+"scale" "0.80"
+}
+// entity 562
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "902.0 -574.0 620.4"
+"angles" "12 297 0"
+"scale" "0.80"
+}
+// entity 563
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-902.0 -410.0 630.8"
+"angles" "12 111 0"
+"scale" "0.80"
+}
+// entity 564
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-738.0 -410.0 641.8"
+"angles" "12 164 0"
+"scale" "0.80"
+}
+// entity 565
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-574.0 -410.0 655.4"
+"angles" "12 217 0"
+"scale" "0.80"
+}
+// entity 566
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-410.0 -410.0 673.0"
+"angles" "12 270 0"
+"scale" "0.80"
+}
+// entity 567
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-246.0 -410.0 690.2"
+"angles" "12 323 0"
+"scale" "0.80"
+}
+// entity 568
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-82.0 -410.0 699.9"
+"angles" "12 16 0"
+"scale" "0.80"
+}
+// entity 569
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "82.0 -410.0 697.7"
+"angles" "12 69 0"
+"scale" "0.80"
+}
+// entity 570
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "246.0 -410.0 685.2"
+"angles" "12 122 0"
+"scale" "0.80"
+}
+// entity 571
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "410.0 -410.0 669.0"
+"angles" "12 175 0"
+"scale" "0.80"
+}
+// entity 572
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "574.0 -410.0 655.4"
+"angles" "12 228 0"
+"scale" "0.80"
+}
+// entity 573
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "738.0 -410.0 645.8"
+"angles" "12 281 0"
+"scale" "0.80"
+}
+// entity 574
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "902.0 -410.0 635.8"
+"angles" "12 334 0"
+"scale" "0.80"
+}
+// entity 575
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-902.0 -246.0 638.6"
+"angles" "12 148 0"
+"scale" "0.80"
+}
+// entity 576
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-738.0 -246.0 649.7"
+"angles" "12 201 0"
+"scale" "0.80"
+}
+// entity 577
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-574.0 -246.0 663.2"
+"angles" "12 254 0"
+"scale" "0.80"
+}
+// entity 578
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-410.0 -246.0 680.8"
+"angles" "12 307 0"
+"scale" "0.80"
+}
+// entity 579
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-246.0 -246.0 698.0"
+"angles" "12 0 0"
+"scale" "0.80"
+}
+// entity 580
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-82.0 -246.0 707.6"
+"angles" "12 53 0"
+"scale" "0.80"
+}
+// entity 581
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "82.0 -246.0 705.4"
+"angles" "12 106 0"
+"scale" "0.80"
+}
+// entity 582
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "246.0 -246.0 693.0"
+"angles" "12 159 0"
+"scale" "0.80"
+}
+// entity 583
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "410.0 -246.0 676.9"
+"angles" "12 212 0"
+"scale" "0.80"
+}
+// entity 584
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "574.0 -246.0 663.3"
+"angles" "12 265 0"
+"scale" "0.80"
+}
+// entity 585
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "738.0 -246.0 653.7"
+"angles" "12 318 0"
+"scale" "0.80"
+}
+// entity 586
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "902.0 -246.0 643.5"
+"angles" "12 11 0"
+"scale" "0.80"
+}
+// entity 587
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-902.0 -82.0 642.5"
+"angles" "12 185 0"
+"scale" "0.80"
+}
+// entity 588
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-738.0 -82.0 660.0"
+"angles" "12 238 0"
+"scale" "0.80"
+}
+// entity 589
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-574.0 -82.0 675.2"
+"angles" "12 291 0"
+"scale" "0.80"
+}
+// entity 590
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-410.0 -82.0 688.2"
+"angles" "12 344 0"
+"scale" "0.80"
+}
+// entity 591
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-246.0 -82.0 698.2"
+"angles" "12 37 0"
+"scale" "0.80"
+}
+// entity 592
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-82.0 -82.0 703.5"
+"angles" "12 90 0"
+"scale" "0.80"
+}
+// entity 593
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "82.0 -82.0 703.0"
+"angles" "12 143 0"
+"scale" "0.80"
+}
+// entity 594
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "246.0 -82.0 697.1"
+"angles" "12 196 0"
+"scale" "0.80"
+}
+// entity 595
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "410.0 -82.0 687.3"
+"angles" "12 249 0"
+"scale" "0.80"
+}
+// entity 596
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "574.0 -82.0 675.2"
+"angles" "12 302 0"
+"scale" "0.80"
+}
+// entity 597
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "738.0 -82.0 661.0"
+"angles" "12 355 0"
+"scale" "0.80"
+}
+// entity 598
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "902.0 -82.0 643.7"
+"angles" "12 48 0"
+"scale" "0.80"
+}
+// entity 599
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-902.0 82.0 642.5"
+"angles" "12 222 0"
+"scale" "0.80"
+}
+// entity 600
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-738.0 82.0 668.0"
+"angles" "12 275 0"
+"scale" "0.80"
+}
+// entity 601
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-574.0 82.0 685.0"
+"angles" "12 328 0"
+"scale" "0.80"
+}
+// entity 602
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-410.0 82.0 692.6"
+"angles" "12 21 0"
+"scale" "0.80"
+}
+// entity 603
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-246.0 82.0 693.8"
+"angles" "12 74 0"
+"scale" "0.80"
+}
+// entity 604
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-82.0 82.0 693.6"
+"angles" "12 127 0"
+"scale" "0.80"
+}
+// entity 605
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "82.0 82.0 695.1"
+"angles" "12 180 0"
+"scale" "0.80"
+}
+// entity 606
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "246.0 82.0 697.3"
+"angles" "12 233 0"
+"scale" "0.80"
+}
+// entity 607
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "410.0 82.0 695.4"
+"angles" "12 286 0"
+"scale" "0.80"
+}
+// entity 608
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "574.0 82.0 685.0"
+"angles" "12 339 0"
+"scale" "0.80"
+}
+// entity 609
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "738.0 82.0 665.2"
+"angles" "12 32 0"
+"scale" "0.80"
+}
+// entity 610
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "902.0 82.0 639.0"
+"angles" "12 85 0"
+"scale" "0.80"
+}
+// entity 611
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-902.0 246.0 638.6"
+"angles" "12 259 0"
+"scale" "0.80"
+}
+// entity 612
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-738.0 246.0 667.5"
+"angles" "12 312 0"
+"scale" "0.80"
+}
+// entity 613
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-574.0 246.0 685.4"
+"angles" "12 5 0"
+"scale" "0.80"
+}
+// entity 614
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-410.0 246.0 690.5"
+"angles" "12 58 0"
+"scale" "0.80"
+}
+// entity 615
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-246.0 246.0 687.9"
+"angles" "12 111 0"
+"scale" "0.80"
+}
+// entity 616
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-82.0 246.0 685.4"
+"angles" "12 164 0"
+"scale" "0.80"
+}
+// entity 617
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "82.0 246.0 687.9"
+"angles" "12 217 0"
+"scale" "0.80"
+}
+// entity 618
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "246.0 246.0 693.4"
+"angles" "12 270 0"
+"scale" "0.80"
+}
+// entity 619
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "410.0 246.0 694.9"
+"angles" "12 323 0"
+"scale" "0.80"
+}
+// entity 620
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "574.0 246.0 685.4"
+"angles" "12 16 0"
+"scale" "0.80"
+}
+// entity 621
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "738.0 246.0 663.1"
+"angles" "12 69 0"
+"scale" "0.80"
+}
+// entity 622
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "902.0 246.0 633.1"
+"angles" "12 122 0"
+"scale" "0.80"
+}
+// entity 623
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-902.0 410.0 630.8"
+"angles" "12 296 0"
+"scale" "0.80"
+}
+// entity 624
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-738.0 410.0 656.0"
+"angles" "12 349 0"
+"scale" "0.80"
+}
+// entity 625
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-574.0 410.0 673.0"
+"angles" "12 42 0"
+"scale" "0.80"
+}
+// entity 626
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-410.0 410.0 680.7"
+"angles" "12 95 0"
+"scale" "0.80"
+}
+// entity 627
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-246.0 410.0 682.2"
+"angles" "12 148 0"
+"scale" "0.80"
+}
+// entity 628
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-82.0 410.0 682.2"
+"angles" "12 201 0"
+"scale" "0.80"
+}
+// entity 629
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "82.0 410.0 683.7"
+"angles" "12 254 0"
+"scale" "0.80"
+}
+// entity 630
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "246.0 410.0 685.5"
+"angles" "12 307 0"
+"scale" "0.80"
+}
+// entity 631
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "410.0 410.0 683.4"
+"angles" "12 0 0"
+"scale" "0.80"
+}
+// entity 632
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "574.0 410.0 673.0"
+"angles" "12 53 0"
+"scale" "0.80"
+}
+// entity 633
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "738.0 410.0 653.3"
+"angles" "12 106 0"
+"scale" "0.80"
+}
+// entity 634
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "902.0 410.0 627.5"
+"angles" "12 159 0"
+"scale" "0.80"
+}
+// entity 635
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-902.0 574.0 619.1"
+"angles" "12 333 0"
+"scale" "0.80"
+}
+// entity 636
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-738.0 574.0 636.3"
+"angles" "12 26 0"
+"scale" "0.80"
+}
+// entity 637
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-574.0 574.0 651.4"
+"angles" "12 79 0"
+"scale" "0.80"
+}
+// entity 638
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-410.0 574.0 664.7"
+"angles" "12 132 0"
+"scale" "0.80"
+}
+// entity 639
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-246.0 574.0 675.0"
+"angles" "12 185 0"
+"scale" "0.80"
+}
+// entity 640
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "-82.0 574.0 680.5"
+"angles" "12 238 0"
+"scale" "0.80"
+}
+// entity 641
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "82.0 574.0 679.9"
+"angles" "12 291 0"
+"scale" "0.80"
+}
+// entity 642
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "246.0 574.0 673.7"
+"angles" "12 344 0"
+"scale" "0.80"
+}
+// entity 643
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "410.0 574.0 663.6"
+"angles" "12 37 0"
+"scale" "0.80"
+}
+// entity 644
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "574.0 574.0 651.4"
+"angles" "12 90 0"
+"scale" "0.80"
+}
+// entity 645
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "738.0 574.0 637.4"
+"angles" "12 143 0"
+"scale" "0.80"
+}
+// entity 646
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_cyan.obj"
+"origin" "902.0 574.0 620.4"
+"angles" "12 196 0"
+"scale" "0.80"
+}
+// entity 647
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-902.0 738.0 603.5"
+"angles" "12 10 0"
+"scale" "0.80"
+}
+// entity 648
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-738.0 738.0 614.4"
+"angles" "12 63 0"
+"scale" "0.80"
+}
+// entity 649
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-574.0 738.0 628.0"
+"angles" "12 116 0"
+"scale" "0.80"
+}
+// entity 650
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-410.0 738.0 645.6"
+"angles" "12 169 0"
+"scale" "0.80"
+}
+// entity 651
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-246.0 738.0 663.0"
+"angles" "12 222 0"
+"scale" "0.80"
+}
+// entity 652
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "-82.0 738.0 672.7"
+"angles" "12 275 0"
+"scale" "0.80"
+}
+// entity 653
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "82.0 738.0 670.5"
+"angles" "12 328 0"
+"scale" "0.80"
+}
+// entity 654
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "246.0 738.0 657.9"
+"angles" "12 21 0"
+"scale" "0.80"
+}
+// entity 655
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "410.0 738.0 641.6"
+"angles" "12 74 0"
+"scale" "0.80"
+}
+// entity 656
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "574.0 738.0 628.0"
+"angles" "12 127 0"
+"scale" "0.80"
+}
+// entity 657
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "738.0 738.0 618.5"
+"angles" "12 180 0"
+"scale" "0.80"
+}
+// entity 658
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_gold.obj"
+"origin" "902.0 738.0 608.5"
+"angles" "12 233 0"
+"scale" "0.80"
+}
+// entity 659
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-902.0 902.0 584.0"
+"angles" "12 47 0"
+"scale" "0.80"
+}
+// entity 660
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-738.0 902.0 595.1"
+"angles" "12 100 0"
+"scale" "0.80"
+}
+// entity 661
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-574.0 902.0 608.7"
+"angles" "12 153 0"
+"scale" "0.80"
+}
+// entity 662
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-410.0 902.0 626.2"
+"angles" "12 206 0"
+"scale" "0.80"
+}
+// entity 663
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-246.0 902.0 643.3"
+"angles" "12 259 0"
+"scale" "0.80"
+}
+// entity 664
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "-82.0 902.0 652.9"
+"angles" "12 312 0"
+"scale" "0.80"
+}
+// entity 665
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "82.0 902.0 650.8"
+"angles" "12 5 0"
+"scale" "0.80"
+}
+// entity 666
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "246.0 902.0 638.4"
+"angles" "12 58 0"
+"scale" "0.80"
+}
+// entity 667
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "410.0 902.0 622.3"
+"angles" "12 111 0"
+"scale" "0.80"
+}
+// entity 668
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "574.0 902.0 608.8"
+"angles" "12 164 0"
+"scale" "0.80"
+}
+// entity 669
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "738.0 902.0 599.1"
+"angles" "12 217 0"
+"scale" "0.80"
+}
+// entity 670
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/kinetic_swarm/swarm_octa_magenta.obj"
+"origin" "902.0 902.0 588.9"
+"angles" "12 270 0"
+"scale" "0.80"
+}
+// entity 671
+{
+"classname" "func_button"
+"target" "trig_harmonic_surge"
+"angle" "90"
+"lip" "6"
+// brush 0
+{
+( 180 -926 162 ) ( 180 -938 162 ) ( 180 -938 182 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 148 -938 162 ) ( 148 -926 162 ) ( 148 -926 182 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 148 -926 182 ) ( 148 -926 162 ) ( 180 -926 162 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 180 -938 182 ) ( 180 -938 162 ) ( 148 -938 162 ) qiotests/kinetic_swarm/harmonic_console 0 0 0 0.250000 0.250000 0 0 0
+( 180 -938 182 ) ( 148 -938 182 ) ( 148 -926 182 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+( 180 -926 162 ) ( 148 -926 162 ) ( 148 -938 162 ) qiotests/kinetic_swarm/harmonic_trim 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 672
+{
+"classname" "target_script_trigger"
+"targetname" "trig_harmonic_surge"
+"scriptname" "zenith_core_light"
+"target" "harmonic_surge"
+"origin" "164 -924 196"
+}
+// entity 673
+{
+"classname" "info_player_start"
+"origin" "0 -1016 188"
+"angle" "90"
+}
+// entity 674
+{
+"classname" "weapon_qio_physGun"
+"origin" "-96 -984 168"
+}
+// entity 675
+{
+"classname" "weapon_qio_flashlight"
+"origin" "96 -984 168"
+}
+// entity 676
+{
+"classname" "light"
+"targetname" "zenith_core_light"
+"scriptName" "zenith_core_light"
+"origin" "0 0 296"
+"light" "820"
+"_color" "0.30 0.92 1.00"
+}
+// entity 677
+{
+"classname" "light"
+"origin" "0 0 580"
+"light" "780"
+"_color" "0.95 0.72 1.00"
+}
+// entity 678
+{
+"classname" "light"
+"origin" "820.0 0.0 320"
+"light" "640"
+"_color" "0.25 0.88 1.00"
+}
+// entity 679
+{
+"classname" "light"
+"origin" "579.8 579.8 320"
+"light" "640"
+"_color" "0.96 0.38 0.92"
+}
+// entity 680
+{
+"classname" "light"
+"origin" "0.0 820.0 320"
+"light" "640"
+"_color" "1.00 0.80 0.30"
+}
+// entity 681
+{
+"classname" "light"
+"origin" "-579.8 579.8 320"
+"light" "640"
+"_color" "0.25 0.88 1.00"
+}
+// entity 682
+{
+"classname" "light"
+"origin" "-820.0 0.0 320"
+"light" "640"
+"_color" "0.96 0.38 0.92"
+}
+// entity 683
+{
+"classname" "light"
+"origin" "-579.8 -579.8 320"
+"light" "640"
+"_color" "1.00 0.80 0.30"
+}
+// entity 684
+{
+"classname" "light"
+"origin" "-0.0 -820.0 320"
+"light" "640"
+"_color" "0.35 0.92 1.00"
+}
+// entity 685
+{
+"classname" "light"
+"origin" "579.8 -579.8 320"
+"light" "640"
+"_color" "1.00 0.72 0.40"
+}

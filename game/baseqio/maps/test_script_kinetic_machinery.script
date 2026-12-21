@@ -1,0 +1,74 @@
+// WolfScript choreography for test_script_kinetic_machinery
+
+cargo_shuttle
+{
+	spawn
+	{
+		wait 150
+		trigger self shuttle_circuit
+	}
+
+	trigger shuttle_circuit
+	{
+		gotomarker rail_wp_nw 170 wait
+		wait 250
+		gotomarker rail_wp_ne 170 wait
+		wait 250
+		gotomarker rail_wp_se 170 wait
+		wait 250
+		gotomarker rail_wp_sw 170 wait
+		wait 250
+		trigger self shuttle_circuit
+	}
+}
+
+reactor_piston
+{
+	spawn
+	{
+		wait 100
+		trigger self stroke_loop
+	}
+
+	trigger stroke_loop
+	{
+		gotomarker piston_high_wp 125 wait
+		wait 200
+		gotomarker piston_low_wp 125 wait
+		wait 200
+		trigger self stroke_loop
+	}
+}
+
+reactor_status_light
+{
+	spawn
+	{
+		wait 300
+		trigger self pulse_colors
+	}
+
+	trigger pulse_colors
+	{
+		_color 0.20 0.92 1.00
+		wait 1800
+		_color 1.00 0.68 0.18
+		wait 1800
+		_color 0.35 1.00 0.65
+		wait 1800
+		trigger self pulse_colors
+	}
+}
+
+catwalk_lift
+{
+	trigger cycle_lift
+	{
+		wm_announce "Catwalk Lift Ascending to Observation Deck..."
+		gotomarker lift_top_marker 110 wait
+		wm_announce "Catwalk Lift Docked at Upper Mezzanine."
+		wait 3500
+		wm_announce "Catwalk Lift Returning to Factory Floor..."
+		gotomarker lift_bottom_marker 110 wait
+	}
+}

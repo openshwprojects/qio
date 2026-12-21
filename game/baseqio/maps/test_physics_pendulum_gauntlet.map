@@ -1,0 +1,834 @@
+{
+"classname" "worldspawn"
+// brush 0
+{
+( 960 704 448 ) ( 960 -704 448 ) ( 960 -704 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -960 -704 448 ) ( -960 704 448 ) ( -960 704 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -960 704 512 ) ( -960 704 448 ) ( 960 704 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 960 -704 512 ) ( 960 -704 448 ) ( -960 -704 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 960 -704 512 ) ( -960 -704 512 ) ( -960 704 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 960 704 448 ) ( -960 704 448 ) ( -960 -704 448 ) hipshot_sky/violentdays_min02 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 1
+{
+( -896 704 -224 ) ( -896 -704 -224 ) ( -896 -704 448 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -960 -704 -224 ) ( -960 704 -224 ) ( -960 704 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -960 704 448 ) ( -960 704 -224 ) ( -896 704 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 -704 448 ) ( -896 -704 -224 ) ( -960 -704 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 -704 448 ) ( -960 -704 448 ) ( -960 704 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 704 -224 ) ( -960 704 -224 ) ( -960 -704 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 2
+{
+( 960 704 -224 ) ( 960 -704 -224 ) ( 960 -704 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 -704 -224 ) ( 896 704 -224 ) ( 896 704 448 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 896 704 448 ) ( 896 704 -224 ) ( 960 704 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 960 -704 448 ) ( 960 -704 -224 ) ( 896 -704 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 960 -704 448 ) ( 896 -704 448 ) ( 896 704 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 960 704 -224 ) ( 896 704 -224 ) ( 896 -704 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 3
+{
+( 896 -640 -224 ) ( 896 -704 -224 ) ( 896 -704 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 -704 -224 ) ( -896 -640 -224 ) ( -896 -640 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 -640 448 ) ( -896 -640 -224 ) ( 896 -640 -224 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 896 -704 448 ) ( 896 -704 -224 ) ( -896 -704 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 -704 448 ) ( -896 -704 448 ) ( -896 -640 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 -640 -224 ) ( -896 -640 -224 ) ( -896 -704 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 4
+{
+( 896 704 -224 ) ( 896 640 -224 ) ( 896 640 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 640 -224 ) ( -896 704 -224 ) ( -896 704 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 704 448 ) ( -896 704 -224 ) ( 896 704 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 640 448 ) ( 896 640 -224 ) ( -896 640 -224 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 896 640 448 ) ( -896 640 448 ) ( -896 704 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 704 -224 ) ( -896 704 -224 ) ( -896 640 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 5
+{
+( 896 -144 -160 ) ( 896 -640 -160 ) ( 896 -640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 -640 -160 ) ( -896 -144 -160 ) ( -896 -144 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 -144 0 ) ( -896 -144 -160 ) ( 896 -144 -160 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 896 -640 0 ) ( 896 -640 -160 ) ( -896 -640 -160 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 -640 0 ) ( -896 -640 0 ) ( -896 -144 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 896 -144 -160 ) ( -896 -144 -160 ) ( -896 -640 -160 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 6
+{
+( 896 640 -160 ) ( 896 144 -160 ) ( 896 144 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 144 -160 ) ( -896 640 -160 ) ( -896 640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 640 0 ) ( -896 640 -160 ) ( 896 640 -160 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 144 0 ) ( 896 144 -160 ) ( -896 144 -160 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 896 144 0 ) ( -896 144 0 ) ( -896 640 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 896 640 -160 ) ( -896 640 -160 ) ( -896 144 -160 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 7
+{
+( -256 144 -160 ) ( -256 -144 -160 ) ( -256 -144 0 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -896 -144 -160 ) ( -896 144 -160 ) ( -896 144 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 144 0 ) ( -896 144 -160 ) ( -256 144 -160 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -256 -144 0 ) ( -256 -144 -160 ) ( -896 -144 -160 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -256 -144 0 ) ( -896 -144 0 ) ( -896 144 0 ) qiotests/physics_lab/chamber_grid_orange 0 0 0 0.250000 0.250000 0 0 0
+( -256 144 -160 ) ( -896 144 -160 ) ( -896 -144 -160 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 8
+{
+( 896 144 -160 ) ( 896 -144 -160 ) ( 896 -144 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 320 -144 -160 ) ( 320 144 -160 ) ( 320 144 0 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 320 144 0 ) ( 320 144 -160 ) ( 896 144 -160 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 -144 0 ) ( 896 -144 -160 ) ( 320 -144 -160 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 -144 0 ) ( 320 -144 0 ) ( 320 144 0 ) qiotests/physics_lab/chamber_grid_orange 0 0 0 0.250000 0.250000 0 0 0
+( 896 144 -160 ) ( 320 144 -160 ) ( 320 -144 -160 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 9
+{
+( 320 144 -224 ) ( 320 -144 -224 ) ( 320 -144 -144 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -256 -144 -224 ) ( -256 144 -224 ) ( -256 144 -144 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -256 144 -144 ) ( -256 144 -224 ) ( 320 144 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 320 -144 -144 ) ( 320 -144 -224 ) ( -256 -144 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 320 -144 -144 ) ( -256 -144 -144 ) ( -256 144 -144 ) qiotests/physics_lab/chamber_grid_orange 0 0 0 0.250000 0.250000 0 0 0
+( 320 144 -224 ) ( -256 144 -224 ) ( -256 -144 -224 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 10
+{
+( 0 0 -144 ) ( 128 0 -144 ) ( 0 128 -144 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 128 0 0 ) ( 128 0 128 ) ( 128 128 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 0 -144 0 ) ( 0 -144 128 ) ( 128 -144 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 0 -88 0 ) ( 0 -88 128 ) ( -128 -88 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 25.600000 0 -51.200000 ) ( 140.086680 0 6.043340 ) ( 25.600000 -128 -51.200000 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 11
+{
+( -504 256 0 ) ( -504 224 0 ) ( -504 224 336 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -536 224 0 ) ( -536 256 0 ) ( -536 256 336 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -536 256 336 ) ( -536 256 0 ) ( -504 256 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -504 224 336 ) ( -504 224 0 ) ( -536 224 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -504 224 336 ) ( -536 224 336 ) ( -536 256 336 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -504 256 0 ) ( -536 256 0 ) ( -536 224 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 12
+{
+( -504 536 0 ) ( -504 504 0 ) ( -504 504 336 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -536 504 0 ) ( -536 536 0 ) ( -536 536 336 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -536 536 336 ) ( -536 536 0 ) ( -504 536 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -504 504 336 ) ( -504 504 0 ) ( -536 504 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -504 504 336 ) ( -536 504 336 ) ( -536 536 336 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -504 536 0 ) ( -536 536 0 ) ( -536 504 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 13
+{
+( -496 536 336 ) ( -496 224 336 ) ( -496 224 364 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -544 224 336 ) ( -544 536 336 ) ( -544 536 364 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -544 536 364 ) ( -544 536 336 ) ( -496 536 336 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -496 224 364 ) ( -496 224 336 ) ( -544 224 336 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -496 224 364 ) ( -544 224 364 ) ( -544 536 364 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -496 536 336 ) ( -544 536 336 ) ( -544 224 336 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 14
+{
+( -340 500 0 ) ( -340 260 0 ) ( -340 260 4 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -640 260 0 ) ( -640 500 0 ) ( -640 500 4 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -640 500 4 ) ( -640 500 0 ) ( -340 500 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -340 260 4 ) ( -340 260 0 ) ( -640 260 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( -340 260 4 ) ( -640 260 4 ) ( -640 500 4 ) qiotests/physics_lab/chamber_grid_orange 0 0 0 0.250000 0.250000 0 0 0
+( -340 500 0 ) ( -640 500 0 ) ( -640 260 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 15
+{
+( -560 -384 0 ) ( -560 -456 0 ) ( -560 -456 64 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -624 -456 0 ) ( -624 -384 0 ) ( -624 -384 64 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -624 -384 64 ) ( -624 -384 0 ) ( -560 -384 0 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -560 -456 64 ) ( -560 -456 0 ) ( -624 -456 0 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -560 -456 64 ) ( -624 -456 64 ) ( -624 -384 64 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( -560 -384 0 ) ( -624 -384 0 ) ( -624 -456 0 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 16
+{
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -560 0 0 ) ( -560 0 128 ) ( -560 -128 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 0 -456 0 ) ( 0 -456 128 ) ( 128 -456 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 0 -384 0 ) ( 0 -384 128 ) ( -128 -384 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -110.276923 0 -192.984615 ) ( -221.412045 0 -129.478831 ) ( -110.276923 128 -192.984615 ) qiotests/physics_lab/chamber_grid_orange 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 17
+{
+( 160 -492 0 ) ( 160 -524 0 ) ( 160 -524 160 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 136 -524 0 ) ( 136 -492 0 ) ( 136 -492 160 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 136 -492 160 ) ( 136 -492 0 ) ( 160 -492 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 160 -524 160 ) ( 160 -524 0 ) ( 136 -524 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 160 -524 160 ) ( 136 -524 160 ) ( 136 -492 160 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 160 -492 0 ) ( 136 -492 0 ) ( 136 -524 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 18
+{
+( 160 -316 0 ) ( 160 -348 0 ) ( 160 -348 160 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 136 -348 0 ) ( 136 -316 0 ) ( 136 -316 160 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 136 -316 160 ) ( 136 -316 0 ) ( 160 -316 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 160 -348 160 ) ( 160 -348 0 ) ( 136 -348 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 160 -348 160 ) ( 136 -348 160 ) ( 136 -316 160 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 160 -316 0 ) ( 136 -316 0 ) ( 136 -348 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 19
+{
+( 160 -316 144 ) ( 160 -524 144 ) ( 160 -524 168 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 136 -524 144 ) ( 136 -316 144 ) ( 136 -316 168 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 136 -316 168 ) ( 136 -316 144 ) ( 160 -316 144 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 160 -524 168 ) ( 160 -524 144 ) ( 136 -524 144 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 160 -524 168 ) ( 136 -524 168 ) ( 136 -316 168 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 160 -316 144 ) ( 136 -316 144 ) ( 136 -524 144 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 20
+{
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 544 0 0 ) ( 544 0 128 ) ( 544 128 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 0 312 0 ) ( 0 312 128 ) ( 128 312 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 0 408 0 ) ( 0 408 128 ) ( -128 408 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 321.507692 0 -250.061538 ) ( 400.092091 0 -149.024455 ) ( 321.507692 -128 -250.061538 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 21
+{
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 544 0 0 ) ( 544 0 128 ) ( 544 -128 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 0 312 0 ) ( 0 312 128 ) ( 128 312 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 0 408 0 ) ( 0 408 128 ) ( -128 408 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 356.400000 0 277.200000 ) ( 277.815601 0 378.237084 ) ( 356.400000 128 277.200000 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 22
+{
+( 816 416 0 ) ( 816 304 0 ) ( 816 304 128 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 688 304 0 ) ( 688 416 0 ) ( 688 416 128 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 688 416 128 ) ( 688 416 0 ) ( 816 416 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 816 304 128 ) ( 816 304 0 ) ( 688 304 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 816 304 128 ) ( 688 304 128 ) ( 688 416 128 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+( 816 416 0 ) ( 688 416 0 ) ( 688 304 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 23
+{
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 0 304 0 ) ( 0 304 128 ) ( -128 304 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 688 0 0 ) ( 688 0 128 ) ( 688 -128 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 816 0 0 ) ( 816 0 128 ) ( 816 128 0 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( 0 88 -88 ) ( 0 178.509668 2.509668 ) ( 128 88 -88 ) qiotests/physics_lab/chamber_grid_orange 0 0 0 0.125000 0.125000 0 0 0
+}
+}
+// entity 1
+{
+"classname" "brushmodel"
+"targetname" "wrecking_arm_alpha"
+// brush 0
+{
+( -524 326 326 ) ( -524 314 326 ) ( -524 314 338 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -704 314 326 ) ( -704 326 326 ) ( -704 326 338 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -704 326 338 ) ( -704 326 326 ) ( -524 326 326 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -524 314 338 ) ( -524 314 326 ) ( -704 314 326 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -524 314 338 ) ( -704 314 338 ) ( -704 326 338 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -524 326 326 ) ( -704 326 326 ) ( -704 314 326 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 1
+{
+( -704 346 306 ) ( -704 294 306 ) ( -704 294 358 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -756 294 306 ) ( -756 346 306 ) ( -756 346 358 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -756 346 358 ) ( -756 346 306 ) ( -704 346 306 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -704 294 358 ) ( -704 294 306 ) ( -756 294 306 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -704 294 358 ) ( -756 294 358 ) ( -756 346 358 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -704 346 306 ) ( -756 346 306 ) ( -756 294 306 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+}
+// entity 2
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "wrecking_arm_alpha"
+"origin" "-520 304 332"
+}
+// entity 3
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "wrecking_arm_alpha"
+"origin" "-520 336 332"
+}
+// entity 4
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate1.obj"
+"origin" "-496 288 20"
+}
+// entity 5
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate1.obj"
+"origin" "-496 320 20"
+}
+// entity 6
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate1.obj"
+"origin" "-496 352 20"
+}
+// entity 7
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate2.obj"
+"origin" "-496 304 52"
+}
+// entity 8
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate2.obj"
+"origin" "-496 336 52"
+}
+// entity 9
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate3.obj"
+"origin" "-496 320 84"
+}
+// entity 10
+{
+"classname" "brushmodel"
+"targetname" "wrecking_arm_beta"
+// brush 0
+{
+( -514 454 148 ) ( -514 442 148 ) ( -514 442 328 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -526 442 148 ) ( -526 454 148 ) ( -526 454 328 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -526 454 328 ) ( -526 454 148 ) ( -514 454 148 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -514 442 328 ) ( -514 442 148 ) ( -526 442 148 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -514 442 328 ) ( -526 442 328 ) ( -526 454 328 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+( -514 454 148 ) ( -526 454 148 ) ( -526 442 148 ) qiotests/physics_lab/chamber_grid_slate 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 1
+{
+( -494 474 96 ) ( -494 422 96 ) ( -494 422 148 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -546 422 96 ) ( -546 474 96 ) ( -546 474 148 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -546 474 148 ) ( -546 474 96 ) ( -494 474 96 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -494 422 148 ) ( -494 422 96 ) ( -546 422 96 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -494 422 148 ) ( -546 422 148 ) ( -546 474 148 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+( -494 474 96 ) ( -546 474 96 ) ( -546 422 96 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.125000 0.125000 0 0 0
+}
+}
+// entity 11
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "wrecking_arm_beta"
+"origin" "-520 432 332"
+}
+// entity 12
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "wrecking_arm_beta"
+"origin" "-520 464 332"
+}
+// entity 13
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/target_pin.obj"
+"origin" "-444 448 33"
+}
+// entity 14
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/target_pin.obj"
+"origin" "-420 432 33"
+}
+// entity 15
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/target_pin.obj"
+"origin" "-420 464 33"
+}
+// entity 16
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/target_pin.obj"
+"origin" "-396 416 33"
+}
+// entity 17
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/target_pin.obj"
+"origin" "-396 448 33"
+}
+// entity 18
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/target_pin.obj"
+"origin" "-396 480 33"
+}
+// entity 19
+{
+"classname" "brushmodel"
+"targetname" "susp_plank_0"
+// brush 0
+{
+( -187 72 -12 ) ( -187 -72 -12 ) ( -187 -72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -253 -72 -12 ) ( -253 72 -12 ) ( -253 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -253 72 -2 ) ( -253 72 -12 ) ( -187 72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -187 -72 -2 ) ( -187 -72 -12 ) ( -253 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -187 -72 -2 ) ( -253 -72 -2 ) ( -253 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -187 72 -12 ) ( -253 72 -12 ) ( -253 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 20
+{
+"classname" "brushmodel"
+"targetname" "susp_plank_1"
+// brush 0
+{
+( -115 72 -12 ) ( -115 -72 -12 ) ( -115 -72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -181 -72 -12 ) ( -181 72 -12 ) ( -181 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -181 72 -2 ) ( -181 72 -12 ) ( -115 72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -115 -72 -2 ) ( -115 -72 -12 ) ( -181 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -115 -72 -2 ) ( -181 -72 -2 ) ( -181 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -115 72 -12 ) ( -181 72 -12 ) ( -181 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 21
+{
+"classname" "brushmodel"
+"targetname" "susp_plank_2"
+// brush 0
+{
+( -43 72 -12 ) ( -43 -72 -12 ) ( -43 -72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -109 -72 -12 ) ( -109 72 -12 ) ( -109 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -109 72 -2 ) ( -109 72 -12 ) ( -43 72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -43 -72 -2 ) ( -43 -72 -12 ) ( -109 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -43 -72 -2 ) ( -109 -72 -2 ) ( -109 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -43 72 -12 ) ( -109 72 -12 ) ( -109 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 22
+{
+"classname" "brushmodel"
+"targetname" "susp_plank_3"
+// brush 0
+{
+( 29 72 -12 ) ( 29 -72 -12 ) ( 29 -72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -37 -72 -12 ) ( -37 72 -12 ) ( -37 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( -37 72 -2 ) ( -37 72 -12 ) ( 29 72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 29 -72 -2 ) ( 29 -72 -12 ) ( -37 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 29 -72 -2 ) ( -37 -72 -2 ) ( -37 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 29 72 -12 ) ( -37 72 -12 ) ( -37 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 23
+{
+"classname" "brushmodel"
+"targetname" "susp_plank_4"
+// brush 0
+{
+( 101 72 -12 ) ( 101 -72 -12 ) ( 101 -72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 35 -72 -12 ) ( 35 72 -12 ) ( 35 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 35 72 -2 ) ( 35 72 -12 ) ( 101 72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 101 -72 -2 ) ( 101 -72 -12 ) ( 35 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 101 -72 -2 ) ( 35 -72 -2 ) ( 35 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 101 72 -12 ) ( 35 72 -12 ) ( 35 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 24
+{
+"classname" "brushmodel"
+"targetname" "susp_plank_5"
+// brush 0
+{
+( 173 72 -12 ) ( 173 -72 -12 ) ( 173 -72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 107 -72 -12 ) ( 107 72 -12 ) ( 107 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 107 72 -2 ) ( 107 72 -12 ) ( 173 72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 173 -72 -2 ) ( 173 -72 -12 ) ( 107 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 173 -72 -2 ) ( 107 -72 -2 ) ( 107 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 173 72 -12 ) ( 107 72 -12 ) ( 107 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 25
+{
+"classname" "brushmodel"
+"targetname" "susp_plank_6"
+// brush 0
+{
+( 245 72 -12 ) ( 245 -72 -12 ) ( 245 -72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 179 -72 -12 ) ( 179 72 -12 ) ( 179 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 179 72 -2 ) ( 179 72 -12 ) ( 245 72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 245 -72 -2 ) ( 245 -72 -12 ) ( 179 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 245 -72 -2 ) ( 179 -72 -2 ) ( 179 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 245 72 -12 ) ( 179 72 -12 ) ( 179 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 26
+{
+"classname" "brushmodel"
+"targetname" "susp_plank_7"
+// brush 0
+{
+( 317 72 -12 ) ( 317 -72 -12 ) ( 317 -72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 251 -72 -12 ) ( 251 72 -12 ) ( 251 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 251 72 -2 ) ( 251 72 -12 ) ( 317 72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 317 -72 -2 ) ( 317 -72 -12 ) ( 251 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 317 -72 -2 ) ( 251 -72 -2 ) ( 251 72 -2 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 317 72 -12 ) ( 251 72 -12 ) ( 251 -72 -12 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 27
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "susp_plank_0"
+"origin" "-256 -56 -7"
+}
+// entity 28
+{
+"classname" "func_constraint"
+"body0" "susp_plank_0"
+"body1" "susp_plank_1"
+"origin" "-184 -56 -7"
+}
+// entity 29
+{
+"classname" "func_constraint"
+"body0" "susp_plank_1"
+"body1" "susp_plank_2"
+"origin" "-112 -56 -7"
+}
+// entity 30
+{
+"classname" "func_constraint"
+"body0" "susp_plank_2"
+"body1" "susp_plank_3"
+"origin" "-40 -56 -7"
+}
+// entity 31
+{
+"classname" "func_constraint"
+"body0" "susp_plank_3"
+"body1" "susp_plank_4"
+"origin" "32 -56 -7"
+}
+// entity 32
+{
+"classname" "func_constraint"
+"body0" "susp_plank_4"
+"body1" "susp_plank_5"
+"origin" "104 -56 -7"
+}
+// entity 33
+{
+"classname" "func_constraint"
+"body0" "susp_plank_5"
+"body1" "susp_plank_6"
+"origin" "176 -56 -7"
+}
+// entity 34
+{
+"classname" "func_constraint"
+"body0" "susp_plank_6"
+"body1" "susp_plank_7"
+"origin" "248 -56 -7"
+}
+// entity 35
+{
+"classname" "func_constraint"
+"body0" "susp_plank_7"
+"body1" "worldspawn"
+"origin" "320 -56 -7"
+}
+// entity 36
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "susp_plank_0"
+"origin" "-256 56 -7"
+}
+// entity 37
+{
+"classname" "func_constraint"
+"body0" "susp_plank_0"
+"body1" "susp_plank_1"
+"origin" "-184 56 -7"
+}
+// entity 38
+{
+"classname" "func_constraint"
+"body0" "susp_plank_1"
+"body1" "susp_plank_2"
+"origin" "-112 56 -7"
+}
+// entity 39
+{
+"classname" "func_constraint"
+"body0" "susp_plank_2"
+"body1" "susp_plank_3"
+"origin" "-40 56 -7"
+}
+// entity 40
+{
+"classname" "func_constraint"
+"body0" "susp_plank_3"
+"body1" "susp_plank_4"
+"origin" "32 56 -7"
+}
+// entity 41
+{
+"classname" "func_constraint"
+"body0" "susp_plank_4"
+"body1" "susp_plank_5"
+"origin" "104 56 -7"
+}
+// entity 42
+{
+"classname" "func_constraint"
+"body0" "susp_plank_5"
+"body1" "susp_plank_6"
+"origin" "176 56 -7"
+}
+// entity 43
+{
+"classname" "func_constraint"
+"body0" "susp_plank_6"
+"body1" "susp_plank_7"
+"origin" "248 56 -7"
+}
+// entity 44
+{
+"classname" "func_constraint"
+"body0" "susp_plank_7"
+"body1" "worldspawn"
+"origin" "320 56 -7"
+}
+// entity 45
+{
+"classname" "qio_spawner"
+"origin" "32 0 280"
+"interval" "3500"
+"random" "1500"
+}
+// entity 46
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/wrecking_weight.obj"
+"origin" "-576 -420 88"
+}
+// entity 47
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "-400 -420 39"
+}
+// entity 48
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "-356 -420 39"
+}
+// entity 49
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "-312 -420 39"
+}
+// entity 50
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "-268 -420 39"
+}
+// entity 51
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "-224 -420 39"
+}
+// entity 52
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "-180 -420 39"
+}
+// entity 53
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "-136 -420 39"
+}
+// entity 54
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "-92 -420 39"
+}
+// entity 55
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "-48 -420 39"
+}
+// entity 56
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "-4 -420 39"
+}
+// entity 57
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "40 -420 39"
+}
+// entity 58
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/domino_slab.obj"
+"origin" "84 -420 39"
+}
+// entity 59
+{
+"classname" "brushmodel"
+"targetname" "saloon_leaf_south"
+// brush 0
+{
+( 152 -422 4 ) ( 152 -490 4 ) ( 152 -490 136 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 144 -490 4 ) ( 144 -422 4 ) ( 144 -422 136 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 144 -422 136 ) ( 144 -422 4 ) ( 152 -422 4 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 152 -490 136 ) ( 152 -490 4 ) ( 144 -490 4 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 152 -490 136 ) ( 144 -490 136 ) ( 144 -422 136 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 152 -422 4 ) ( 144 -422 4 ) ( 144 -490 4 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 60
+{
+"classname" "func_constraint"
+"type" "hinge"
+"body0" "worldspawn"
+"body1" "saloon_leaf_south"
+"origin" "148 -491 64"
+}
+// entity 61
+{
+"classname" "brushmodel"
+"targetname" "saloon_leaf_north"
+// brush 0
+{
+( 152 -350 4 ) ( 152 -418 4 ) ( 152 -418 136 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 144 -418 4 ) ( 144 -350 4 ) ( 144 -350 136 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 144 -350 136 ) ( 144 -350 4 ) ( 152 -350 4 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 152 -418 136 ) ( 152 -418 4 ) ( 144 -418 4 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 152 -418 136 ) ( 144 -418 136 ) ( 144 -350 136 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 152 -350 4 ) ( 144 -350 4 ) ( 144 -418 4 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 62
+{
+"classname" "func_constraint"
+"type" "hinge"
+"body0" "worldspawn"
+"body1" "saloon_leaf_north"
+"origin" "148 -349 64"
+}
+// entity 63
+{
+"classname" "brushmodel"
+"targetname" "catapult_seesaw_beam"
+// brush 0
+{
+( 672 404 38 ) ( 672 316 38 ) ( 672 316 48 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 416 316 38 ) ( 416 404 38 ) ( 416 404 48 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 416 404 48 ) ( 416 404 38 ) ( 672 404 38 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 672 316 48 ) ( 672 316 38 ) ( 416 316 38 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 672 316 48 ) ( 416 316 48 ) ( 416 404 48 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+( 672 404 38 ) ( 416 404 38 ) ( 416 316 38 ) qiotests/physics_lab/bridge_plank 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 64
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "catapult_seesaw_beam"
+"origin" "544 324 42"
+}
+// entity 65
+{
+"classname" "func_constraint"
+"body0" "worldspawn"
+"body1" "catapult_seesaw_beam"
+"origin" "544 396 42"
+}
+// entity 66
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate1.obj"
+"origin" "444 344 66"
+}
+// entity 67
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate4.obj"
+"origin" "444 376 66"
+}
+// entity 68
+{
+"classname" "prop_physics_brush"
+"mass" "350"
+// brush 0
+{
+( 732 384 130 ) ( 732 336 130 ) ( 732 336 178 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 684 336 130 ) ( 684 384 130 ) ( 684 384 178 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 684 384 178 ) ( 684 384 130 ) ( 732 384 130 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 732 336 178 ) ( 732 336 130 ) ( 684 336 130 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 732 336 178 ) ( 684 336 178 ) ( 684 384 178 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+( 732 384 130 ) ( 684 384 130 ) ( 684 336 130 ) qiotests/physics_lab/hazard_chevron 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 69
+{
+"classname" "prop_physics"
+"model" "models/qiotests/physics_lab/wrecking_weight.obj"
+"origin" "-280 -220 26"
+}
+// entity 70
+{
+"classname" "prop_physics"
+"model" "models/props/barrel_c/Barrel_C.obj"
+"origin" "-220 -220 34"
+}
+// entity 71
+{
+"classname" "info_player_start"
+"origin" "-360 -240 44"
+"angle" "45"
+}
+// entity 72
+{
+"classname" "light"
+"origin" "-520 380 310"
+"light" "750"
+"_color" "1.0 0.94 0.84"
+}
+// entity 73
+{
+"classname" "light"
+"origin" "32 0 320"
+"light" "800"
+"_color" "0.90 0.96 1.0"
+}
+// entity 74
+{
+"classname" "light"
+"origin" "-180 -420 260"
+"light" "700"
+"_color" "1.0 0.92 0.80"
+}
+// entity 75
+{
+"classname" "light"
+"origin" "560 360 310"
+"light" "750"
+"_color" "0.92 0.98 1.0"
+}
+// entity 76
+{
+"classname" "light"
+"origin" "480 -360 280"
+"light" "650"
+"_color" "1.0 0.88 0.72"
+}

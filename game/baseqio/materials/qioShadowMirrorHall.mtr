@@ -1,0 +1,61 @@
+// Qio Lighting, Stencil Shadow, Bezier Vault & Mirror Hall Materials
+
+textures/qiotests/shadow_hall/cathedral_stone
+{
+	qer_editorImage textures/qiotests/shadow_hall/cathedral_stone_d.png
+	colormap textures/qiotests/shadow_hall/cathedral_stone_d.png
+	bumpmap textures/qiotests/shadow_hall/cathedral_stone_n.png
+	heightmap invert(textures/qiotests/shadow_hall/cathedral_stone_h.png)
+	{
+		stage specularmap
+		map makeRGB(0.24,0.24,0.28)
+		shininess 20
+	}
+}
+
+textures/qiotests/shadow_hall/cathedral_vault
+{
+	qer_editorImage textures/qiotests/shadow_hall/cathedral_stone_d.png
+	cull none
+	colormap textures/qiotests/shadow_hall/cathedral_stone_d.png
+	bumpmap textures/qiotests/shadow_hall/cathedral_stone_n.png
+	heightmap invert(textures/qiotests/shadow_hall/cathedral_stone_h.png)
+	{
+		stage specularmap
+		map makeRGB(0.28,0.28,0.34)
+		shininess 24
+	}
+}
+
+textures/qiotests/shadow_hall/checker_marble
+{
+	qer_editorImage textures/qiotests/shadow_hall/checker_marble_d.png
+	colormap textures/qiotests/shadow_hall/checker_marble_d.png
+	bumpmap textures/qiotests/shadow_hall/checker_marble_n.png
+	{
+		stage specularmap
+		map makeRGB(0.75,0.75,0.80)
+		shininess 72
+	}
+}
+
+textures/qiotests/shadow_hall/stained_rose_glass
+{
+	qer_editorImage textures/qiotests/shadow_hall/stained_rose_d.png
+	{
+		stage diffuseMap
+		map textures/qiotests/shadow_hall/stained_rose_d.png
+	}
+}
+
+textures/qiotests/shadow_hall/gobo_shadow_screen
+{
+	qer_editorImage textures/qiotests/shadow_hall/gobo_cutout_a.png
+	surfaceparm alphaShadow
+	cull none
+	{
+		stage diffuseMap
+		map textures/qiotests/shadow_hall/gobo_cutout_a.png
+		alphaTest 0.5
+	}
+}

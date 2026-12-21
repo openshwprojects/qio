@@ -1,0 +1,193 @@
+// Qio Shader Gallery Laboratory Materials
+// Exercises normal mapping, parallax heightmaps, Doom3 addnormals() texture scripts,
+// specular shininess expressions, lookup tables, UV modifiers, Q3 tcMod turb,
+// alphaTest shadow-casting cutouts, RGB blendMap splatting, and cubemap reflections.
+
+table labPulseTable {{ 0.25, 0.45, 0.75, 1.0, 0.75, 0.45, 0.25 }}
+table labZoomTable {{ 0.75, 0.85, 1.0, 1.2, 1.35, 1.2, 1.0, 0.85 }}
+
+textures/qiotests/shader_lab/gallery_floor
+{
+	qer_editorImage textures/qiotests/shader_lab/gallery_floor_d.png
+	colormap textures/qiotests/shader_lab/gallery_floor_d.png
+	bumpmap textures/qiotests/shader_lab/gallery_floor_n.png
+	{
+		stage specularmap
+		map makeRGB(0.35,0.40,0.48)
+		shininess 28
+	}
+}
+
+textures/qiotests/shader_lab/gallery_wall
+{
+	qer_editorImage textures/qiotests/shader_lab/gallery_wall_d.png
+	colormap textures/qiotests/shader_lab/gallery_wall_d.png
+	bumpmap textures/qiotests/shader_lab/gallery_wall_n.png
+	{
+		stage specularmap
+		map makeRGB(0.25,0.28,0.34)
+		shininess 20
+	}
+}
+
+textures/qiotests/shader_lab/hex_normal_only
+{
+	qer_editorImage textures/qiotests/shader_lab/hex_armor_d.png
+	colormap textures/qiotests/shader_lab/hex_armor_d.png
+	bumpmap textures/qiotests/shader_lab/hex_armor_n.png
+	{
+		stage specularmap
+		map textures/qiotests/shader_lab/hex_armor_s.png
+		shininess 32
+	}
+}
+
+textures/qiotests/shader_lab/hex_parallax_relief
+{
+	qer_editorImage textures/qiotests/shader_lab/hex_armor_d.png
+	colormap textures/qiotests/shader_lab/hex_armor_d.png
+	bumpmap textures/qiotests/shader_lab/hex_armor_n.png
+	heightmap invert(textures/qiotests/shader_lab/hex_armor_h.png)
+	{
+		stage specularmap
+		map textures/qiotests/shader_lab/hex_armor_s.png
+		shininess 48
+	}
+}
+
+textures/qiotests/shader_lab/hex_combined_addnormals
+{
+	qer_editorImage textures/qiotests/shader_lab/hex_armor_d.png
+	colormap textures/qiotests/shader_lab/hex_armor_d.png
+	bumpmap addnormals(textures/qiotests/shader_lab/hex_armor_n.png, heightmap(textures/qiotests/shader_lab/hex_armor_h.png, 8))
+	heightmap invert(textures/qiotests/shader_lab/hex_armor_h.png)
+	{
+		stage specularmap
+		map textures/qiotests/shader_lab/hex_armor_s.png
+		shininess 64
+	}
+}
+
+textures/qiotests/shader_lab/spec_matte_low
+{
+	qer_editorImage textures/qiotests/shader_lab/hex_armor_d.png
+	colormap textures/qiotests/shader_lab/hex_armor_d.png
+	bumpmap textures/qiotests/shader_lab/hex_armor_n.png
+	{
+		stage specularmap
+		map makeRGB(0.45,0.45,0.45)
+		shininess 6
+	}
+}
+
+textures/qiotests/shader_lab/spec_gold_high
+{
+	qer_editorImage textures/qiotests/shader_lab/hex_armor_d.png
+	colormap textures/qiotests/shader_lab/hex_armor_d.png
+	bumpmap textures/qiotests/shader_lab/hex_armor_n.png
+	{
+		stage specularmap
+		map makeRGB(1.0,0.78,0.28)
+		shininess 96
+	}
+}
+
+textures/qiotests/shader_lab/spec_dynamic_pulse
+{
+	qer_editorImage textures/qiotests/shader_lab/hex_armor_d.png
+	colormap textures/qiotests/shader_lab/hex_armor_d.png
+	bumpmap textures/qiotests/shader_lab/hex_armor_n.png
+	{
+		stage specularmap
+		map makeRGB(0.35,0.85,1.0)
+		shininess 12 + abs(sin(time * 2.0)) * 100
+	}
+}
+
+textures/qiotests/shader_lab/circuit_scroll_pulse
+{
+	qer_editorImage textures/qiotests/shader_lab/energy_circuit_d.png
+	cull none
+	{
+		stage diffuseMap
+		map textures/qiotests/shader_lab/energy_circuit_d.png
+		scroll time * 0.25, 0
+		red 0.55 + labPulseTable[time * 0.6] * 0.45
+		green 0.85
+		blue labPulseTable[time * 0.6]
+	}
+}
+
+textures/qiotests/shader_lab/circuit_centerscale_rot
+{
+	qer_editorImage textures/qiotests/shader_lab/energy_circuit_d.png
+	cull none
+	{
+		stage diffuseMap
+		map textures/qiotests/shader_lab/energy_circuit_d.png
+		centerScale labZoomTable[time * 0.4], labZoomTable[time * 0.4]
+		rotate time * 0.12
+	}
+}
+
+textures/qiotests/shader_lab/plasma_forcefield
+{
+	qer_editorImage textures/qiotests/shader_lab/plasma_vortex_d.png
+	surfaceparm nolightmap
+	surfaceparm nonsolid
+	surfaceparm trans
+	nonsolid
+	noshadows
+	cull none
+	{
+		map textures/qiotests/shader_lab/plasma_vortex_d.png
+		tcMod turb 0 0.08 0 0.45
+		tcMod scroll 0.12 0.07
+		blendFunc GL_ONE GL_ONE
+	}
+	{
+		map textures/qiotests/shader_lab/energy_circuit_d.png
+		tcMod scroll -0.08 0.15
+		blendFunc GL_ONE GL_ONE
+		rgbGen wave sin 0.35 0.25 0 0.8
+	}
+}
+
+textures/qiotests/shader_lab/filigree_alphatest
+{
+	qer_editorImage textures/qiotests/shader_lab/filigree_lattice_a.png
+	surfaceparm alphaShadow
+	cull none
+	{
+		stage diffuseMap
+		map textures/qiotests/shader_lab/filigree_lattice_a.png
+		alphaTest 0.5
+	}
+	{
+		stage specularmap
+		map makeRGB(0.8,0.75,0.55)
+		shininess 48
+	}
+}
+
+textures/qiotests/shader_lab/triplanar_blendmap
+{
+	qer_editorImage textures/qiotests/shader_lab/splat_blend_mask.png
+	{
+		stage blendMap
+		map textures/qiotests/shader_lab/splat_blend_mask.png
+		blendChannelRed textures/qiotests/shader_lab/basalt_stone_d.png
+		blendChannelGreen textures/qiotests/shader_lab/copper_patina_d.png
+		blendChannelBlue textures/qiotests/shader_lab/gilded_trim_d.png
+	}
+}
+
+textures/qiotests/shader_lab/cubemap_chrome
+{
+	qer_editorImage cubemaps/hipshot/interstellar/interstellar_pz.png
+	{
+		stage reflectionMap
+		cubeMap cubemaps/hipshot/interstellar/interstellar
+		texgen reflect
+	}
+}

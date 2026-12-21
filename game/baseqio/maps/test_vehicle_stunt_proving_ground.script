@@ -1,0 +1,37 @@
+grid_marshall
+{
+	spawn
+	{
+		wait 50
+		trigger stunt_buggy_crimson place_on_grid
+		trigger stunt_buggy_cobalt place_on_grid
+	}
+}
+
+stunt_buggy_crimson
+{
+	trigger place_on_grid
+	{
+		setPosition grid_slot_crimson
+	}
+
+	trigger recover_grid
+	{
+		wm_announce "Recovering Stunt Buggies to Starting Grid!"
+		setPosition grid_slot_crimson
+		trigger stunt_buggy_cobalt recover_grid
+	}
+}
+
+stunt_buggy_cobalt
+{
+	trigger place_on_grid
+	{
+		setPosition grid_slot_cobalt
+	}
+
+	trigger recover_grid
+	{
+		setPosition grid_slot_cobalt
+	}
+}

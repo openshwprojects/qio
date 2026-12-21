@@ -1,0 +1,59 @@
+// Qio Scripted Kinetic Machinery Materials (WolfScript + Lua Orrery)
+
+table machPulseTable {{ 0.55, 0.75, 1.0, 0.75, 0.55 }}
+
+textures/qiotests/kinetic_machinery/factory_steel
+{
+	qer_editorImage textures/qiotests/kinetic_machinery/factory_steel_d.png
+	colormap textures/qiotests/kinetic_machinery/factory_steel_d.png
+	bumpmap textures/qiotests/kinetic_machinery/factory_steel_n.png
+	{
+		stage specularmap
+		map makeRGB(0.35,0.38,0.44)
+		shininess 32
+	}
+}
+
+textures/qiotests/kinetic_machinery/crane_gantry
+{
+	qer_editorImage textures/qiotests/kinetic_machinery/crane_gantry_d.png
+	colormap textures/qiotests/kinetic_machinery/crane_gantry_d.png
+	bumpmap textures/qiotests/kinetic_machinery/crane_gantry_n.png
+	{
+		stage specularmap
+		map makeRGB(0.50,0.45,0.32)
+		shininess 40
+	}
+}
+
+textures/qiotests/kinetic_machinery/reactor_coil_cyan
+{
+	qer_editorImage textures/qiotests/kinetic_machinery/reactor_coil_cyan_d.png
+	{
+		stage diffuseMap
+		map textures/qiotests/kinetic_machinery/reactor_coil_cyan_d.png
+		scroll 0, time * 0.45
+		rgb machPulseTable[time * 1.2]
+	}
+}
+
+textures/qiotests/kinetic_machinery/reactor_coil_amber
+{
+	qer_editorImage textures/qiotests/kinetic_machinery/reactor_coil_amber_d.png
+	{
+		stage diffuseMap
+		map textures/qiotests/kinetic_machinery/reactor_coil_amber_d.png
+		scroll 0, time * -0.45
+		rgb machPulseTable[time * 1.2]
+	}
+}
+
+textures/qiotests/kinetic_machinery/dispatch_console
+{
+	qer_editorImage textures/qiotests/kinetic_machinery/dispatch_console_d.png
+	{
+		stage diffuseMap
+		map textures/qiotests/kinetic_machinery/dispatch_console_d.png
+		rgb machPulseTable[time * 0.8]
+	}
+}

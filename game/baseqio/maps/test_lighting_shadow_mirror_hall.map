@@ -1,0 +1,708 @@
+{
+"classname" "worldspawn"
+// brush 0
+{
+( 704 896 -64 ) ( 704 -832 -64 ) ( 704 -832 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 -832 -64 ) ( -704 896 -64 ) ( -704 896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 896 0 ) ( -704 896 -64 ) ( 704 896 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -832 0 ) ( 704 -832 -64 ) ( -704 -832 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -832 0 ) ( -704 -832 0 ) ( -704 896 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 704 896 -64 ) ( -704 896 -64 ) ( -704 -832 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 1
+{
+( 704 896 448 ) ( 704 -832 448 ) ( 704 -832 512 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 -832 448 ) ( -704 896 448 ) ( -704 896 512 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 896 512 ) ( -704 896 448 ) ( 704 896 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -832 512 ) ( 704 -832 448 ) ( -704 -832 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -832 512 ) ( -704 -832 512 ) ( -704 896 512 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 896 448 ) ( -704 896 448 ) ( -704 -832 448 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 2
+{
+( -640 896 0 ) ( -640 -832 0 ) ( -640 -832 448 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -704 -832 0 ) ( -704 896 0 ) ( -704 896 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 896 448 ) ( -704 896 0 ) ( -640 896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -832 448 ) ( -640 -832 0 ) ( -704 -832 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -832 448 ) ( -704 -832 448 ) ( -704 896 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 896 0 ) ( -704 896 0 ) ( -704 -832 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 3
+{
+( 704 896 0 ) ( 704 -832 0 ) ( 704 -832 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 -832 0 ) ( 640 896 0 ) ( 640 896 448 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 896 448 ) ( 640 896 0 ) ( 704 896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -832 448 ) ( 704 -832 0 ) ( 640 -832 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -832 448 ) ( 640 -832 448 ) ( 640 896 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 896 0 ) ( 640 896 0 ) ( 640 -832 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 4
+{
+( 640 -768 0 ) ( 640 -832 0 ) ( 640 -832 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -832 0 ) ( -640 -768 0 ) ( -640 -768 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -768 448 ) ( -640 -768 0 ) ( 640 -768 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 -832 448 ) ( 640 -832 0 ) ( -640 -832 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 -832 448 ) ( -640 -832 448 ) ( -640 -768 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 -768 0 ) ( -640 -768 0 ) ( -640 -832 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 5
+{
+( 640 896 0 ) ( 640 832 0 ) ( 640 832 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 832 0 ) ( -640 896 0 ) ( -640 896 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 896 448 ) ( -640 896 0 ) ( 640 896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 832 448 ) ( 640 832 0 ) ( -640 832 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 832 448 ) ( -640 832 448 ) ( -640 896 448 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 896 0 ) ( -640 896 0 ) ( -640 832 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 6
+{
+( -320 832 272 ) ( -320 -768 272 ) ( -320 -768 296 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 -768 272 ) ( -640 832 272 ) ( -640 832 296 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 832 296 ) ( -640 832 272 ) ( -320 832 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -320 -768 296 ) ( -320 -768 272 ) ( -640 -768 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -320 -768 296 ) ( -640 -768 296 ) ( -640 832 296 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -320 832 272 ) ( -640 832 272 ) ( -640 -768 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 7
+{
+( 640 832 272 ) ( 640 -768 272 ) ( 640 -768 296 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 320 -768 272 ) ( 320 832 272 ) ( 320 832 296 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 320 832 296 ) ( 320 832 272 ) ( 640 832 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 -768 296 ) ( 640 -768 272 ) ( 320 -768 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 -768 296 ) ( 320 -768 296 ) ( 320 832 296 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 832 272 ) ( 320 832 272 ) ( 320 -768 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 8
+ {
+  patchDef2
+  {
+   textures/qiotests/shadow_hall/cathedral_vault
+   ( 5 3 0 0 0 ) 
+(
+( ( 320 -768 272 4 0 ) ( 320 -608 272 4 1.250000 ) ( 320 -448 272 4 2.500000 ) )
+( ( 320 -768 432 3 0 ) ( 320 -608 432 3 1.250000 ) ( 320 -448 432 3 2.500000 ) )
+( ( 0 -768 432 2 0 ) ( 0 -608 432 2 1.250000 ) ( 0 -448 432 2 2.500000 ) )
+( ( -320 -768 432 1 0 ) ( -320 -608 432 1 1.250000 ) ( -320 -448 432 1 2.500000 ) )
+( ( -320 -768 272 0 0 ) ( -320 -608 272 0 1.250000 ) ( -320 -448 272 0 2.500000 ) )
+)
+  }
+ }
+// brush 9
+ {
+  patchDef2
+  {
+   textures/qiotests/shadow_hall/cathedral_vault
+   ( 5 3 0 0 0 ) 
+(
+( ( 320 -448 272 4 0 ) ( 320 -288 272 4 1.250000 ) ( 320 -128 272 4 2.500000 ) )
+( ( 320 -448 432 3 0 ) ( 320 -288 432 3 1.250000 ) ( 320 -128 432 3 2.500000 ) )
+( ( 0 -448 432 2 0 ) ( 0 -288 432 2 1.250000 ) ( 0 -128 432 2 2.500000 ) )
+( ( -320 -448 432 1 0 ) ( -320 -288 432 1 1.250000 ) ( -320 -128 432 1 2.500000 ) )
+( ( -320 -448 272 0 0 ) ( -320 -288 272 0 1.250000 ) ( -320 -128 272 0 2.500000 ) )
+)
+  }
+ }
+// brush 10
+{
+( -304 -436 256 ) ( -304 -460 256 ) ( -304 -460 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -344 -460 256 ) ( -344 -436 256 ) ( -344 -436 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -344 -436 280 ) ( -344 -436 256 ) ( -304 -436 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 -460 280 ) ( -304 -460 256 ) ( -344 -460 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 -460 280 ) ( -344 -460 280 ) ( -344 -436 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 -436 256 ) ( -344 -436 256 ) ( -344 -460 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 11
+{
+( 344 -436 256 ) ( 344 -460 256 ) ( 344 -460 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 304 -460 256 ) ( 304 -436 256 ) ( 304 -436 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 304 -436 280 ) ( 304 -436 256 ) ( 344 -436 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 -460 280 ) ( 344 -460 256 ) ( 304 -460 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 -460 280 ) ( 304 -460 280 ) ( 304 -436 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 -436 256 ) ( 304 -436 256 ) ( 304 -460 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 12
+ {
+  patchDef2
+  {
+   textures/qiotests/shadow_hall/cathedral_vault
+   ( 5 3 0 0 0 ) 
+(
+( ( 320 -128 272 4 0 ) ( 320 32 272 4 1.250000 ) ( 320 192 272 4 2.500000 ) )
+( ( 320 -128 432 3 0 ) ( 320 32 432 3 1.250000 ) ( 320 192 432 3 2.500000 ) )
+( ( 0 -128 432 2 0 ) ( 0 32 432 2 1.250000 ) ( 0 192 432 2 2.500000 ) )
+( ( -320 -128 432 1 0 ) ( -320 32 432 1 1.250000 ) ( -320 192 432 1 2.500000 ) )
+( ( -320 -128 272 0 0 ) ( -320 32 272 0 1.250000 ) ( -320 192 272 0 2.500000 ) )
+)
+  }
+ }
+// brush 13
+{
+( -304 -116 256 ) ( -304 -140 256 ) ( -304 -140 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -344 -140 256 ) ( -344 -116 256 ) ( -344 -116 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -344 -116 280 ) ( -344 -116 256 ) ( -304 -116 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 -140 280 ) ( -304 -140 256 ) ( -344 -140 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 -140 280 ) ( -344 -140 280 ) ( -344 -116 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 -116 256 ) ( -344 -116 256 ) ( -344 -140 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 14
+{
+( 344 -116 256 ) ( 344 -140 256 ) ( 344 -140 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 304 -140 256 ) ( 304 -116 256 ) ( 304 -116 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 304 -116 280 ) ( 304 -116 256 ) ( 344 -116 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 -140 280 ) ( 344 -140 256 ) ( 304 -140 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 -140 280 ) ( 304 -140 280 ) ( 304 -116 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 -116 256 ) ( 304 -116 256 ) ( 304 -140 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 15
+ {
+  patchDef2
+  {
+   textures/qiotests/shadow_hall/cathedral_vault
+   ( 5 3 0 0 0 ) 
+(
+( ( 320 192 272 4 0 ) ( 320 352 272 4 1.250000 ) ( 320 512 272 4 2.500000 ) )
+( ( 320 192 432 3 0 ) ( 320 352 432 3 1.250000 ) ( 320 512 432 3 2.500000 ) )
+( ( 0 192 432 2 0 ) ( 0 352 432 2 1.250000 ) ( 0 512 432 2 2.500000 ) )
+( ( -320 192 432 1 0 ) ( -320 352 432 1 1.250000 ) ( -320 512 432 1 2.500000 ) )
+( ( -320 192 272 0 0 ) ( -320 352 272 0 1.250000 ) ( -320 512 272 0 2.500000 ) )
+)
+  }
+ }
+// brush 16
+{
+( -304 204 256 ) ( -304 180 256 ) ( -304 180 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -344 180 256 ) ( -344 204 256 ) ( -344 204 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -344 204 280 ) ( -344 204 256 ) ( -304 204 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 180 280 ) ( -304 180 256 ) ( -344 180 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 180 280 ) ( -344 180 280 ) ( -344 204 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 204 256 ) ( -344 204 256 ) ( -344 180 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 17
+{
+( 344 204 256 ) ( 344 180 256 ) ( 344 180 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 304 180 256 ) ( 304 204 256 ) ( 304 204 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 304 204 280 ) ( 304 204 256 ) ( 344 204 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 180 280 ) ( 344 180 256 ) ( 304 180 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 180 280 ) ( 304 180 280 ) ( 304 204 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 204 256 ) ( 304 204 256 ) ( 304 180 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 18
+ {
+  patchDef2
+  {
+   textures/qiotests/shadow_hall/cathedral_vault
+   ( 5 3 0 0 0 ) 
+(
+( ( 320 512 272 4 0 ) ( 320 672 272 4 1.250000 ) ( 320 832 272 4 2.500000 ) )
+( ( 320 512 432 3 0 ) ( 320 672 432 3 1.250000 ) ( 320 832 432 3 2.500000 ) )
+( ( 0 512 432 2 0 ) ( 0 672 432 2 1.250000 ) ( 0 832 432 2 2.500000 ) )
+( ( -320 512 432 1 0 ) ( -320 672 432 1 1.250000 ) ( -320 832 432 1 2.500000 ) )
+( ( -320 512 272 0 0 ) ( -320 672 272 0 1.250000 ) ( -320 832 272 0 2.500000 ) )
+)
+  }
+ }
+// brush 19
+{
+( -304 524 256 ) ( -304 500 256 ) ( -304 500 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -344 500 256 ) ( -344 524 256 ) ( -344 524 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -344 524 280 ) ( -344 524 256 ) ( -304 524 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 500 280 ) ( -304 500 256 ) ( -344 500 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 500 280 ) ( -344 500 280 ) ( -344 524 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -304 524 256 ) ( -344 524 256 ) ( -344 500 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 20
+{
+( 344 524 256 ) ( 344 500 256 ) ( 344 500 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 304 500 256 ) ( 304 524 256 ) ( 304 524 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 304 524 280 ) ( 304 524 256 ) ( 344 524 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 500 280 ) ( 344 500 256 ) ( 304 500 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 500 280 ) ( 304 500 280 ) ( 304 524 280 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 344 524 256 ) ( 304 524 256 ) ( 304 500 256 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 21
+{
+( 0 0 272 ) ( 128 0 272 ) ( 0 -128 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -294 0 0 ) ( -294 0 128 ) ( -294 128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -365.615224 -365.615224 0 ) ( -365.615224 -365.615224 128 ) ( -456.124892 -275.105556 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 -422 0 ) ( 0 -422 128 ) ( -128 -422 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 45.615224 -45.615224 0 ) ( 45.615224 -45.615224 128 ) ( -44.894444 -136.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -346 0 0 ) ( -346 0 128 ) ( -346 -128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -402.384776 -402.384776 0 ) ( -402.384776 -402.384776 128 ) ( -311.875108 -492.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 -474 0 ) ( 0 -474 128 ) ( 128 -474 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 82.384776 -82.384776 0 ) ( 82.384776 -82.384776 128 ) ( 172.894444 8.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 22
+{
+( -286 -414 0 ) ( -286 -482 0 ) ( -286 -482 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -354 -482 0 ) ( -354 -414 0 ) ( -354 -414 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -354 -414 20 ) ( -354 -414 0 ) ( -286 -414 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 -482 20 ) ( -286 -482 0 ) ( -354 -482 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 -482 20 ) ( -354 -482 20 ) ( -354 -414 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 -414 0 ) ( -354 -414 0 ) ( -354 -482 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 23
+{
+( 0 0 272 ) ( 128 0 272 ) ( 0 -128 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 346 0 0 ) ( 346 0 128 ) ( 346 128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -45.615224 -45.615224 0 ) ( -45.615224 -45.615224 128 ) ( -136.124892 44.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 -422 0 ) ( 0 -422 128 ) ( -128 -422 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 365.615224 -365.615224 0 ) ( 365.615224 -365.615224 128 ) ( 275.105556 -456.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 294 0 0 ) ( 294 0 128 ) ( 294 -128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -82.384776 -82.384776 0 ) ( -82.384776 -82.384776 128 ) ( 8.124892 -172.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 -474 0 ) ( 0 -474 128 ) ( 128 -474 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 402.384776 -402.384776 0 ) ( 402.384776 -402.384776 128 ) ( 492.894444 -311.875108 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 24
+{
+( 354 -414 0 ) ( 354 -482 0 ) ( 354 -482 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 286 -482 0 ) ( 286 -414 0 ) ( 286 -414 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 286 -414 20 ) ( 286 -414 0 ) ( 354 -414 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 -482 20 ) ( 354 -482 0 ) ( 286 -482 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 -482 20 ) ( 286 -482 20 ) ( 286 -414 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 -414 0 ) ( 286 -414 0 ) ( 286 -482 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 25
+{
+( 0 0 272 ) ( 128 0 272 ) ( 0 -128 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -294 0 0 ) ( -294 0 128 ) ( -294 128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -237.615224 -237.615224 0 ) ( -237.615224 -237.615224 128 ) ( -328.124892 -147.105556 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 -166 0 ) ( 0 -166 128 ) ( -128 -166 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -82.384776 82.384776 0 ) ( -82.384776 82.384776 128 ) ( -172.894444 -8.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -346 0 0 ) ( -346 0 128 ) ( -346 -128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -274.384776 -274.384776 0 ) ( -274.384776 -274.384776 128 ) ( -183.875108 -364.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 -218 0 ) ( 0 -218 128 ) ( 128 -218 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -45.615224 45.615224 0 ) ( -45.615224 45.615224 128 ) ( 44.894444 136.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 26
+{
+( -286 -158 0 ) ( -286 -226 0 ) ( -286 -226 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -354 -226 0 ) ( -354 -158 0 ) ( -354 -158 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -354 -158 20 ) ( -354 -158 0 ) ( -286 -158 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 -226 20 ) ( -286 -226 0 ) ( -354 -226 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 -226 20 ) ( -354 -226 20 ) ( -354 -158 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 -158 0 ) ( -354 -158 0 ) ( -354 -226 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 27
+{
+( 0 0 272 ) ( 128 0 272 ) ( 0 -128 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 346 0 0 ) ( 346 0 128 ) ( 346 128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 82.384776 82.384776 0 ) ( 82.384776 82.384776 128 ) ( -8.124892 172.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 -166 0 ) ( 0 -166 128 ) ( -128 -166 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 237.615224 -237.615224 0 ) ( 237.615224 -237.615224 128 ) ( 147.105556 -328.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 294 0 0 ) ( 294 0 128 ) ( 294 -128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 45.615224 45.615224 0 ) ( 45.615224 45.615224 128 ) ( 136.124892 -44.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 -218 0 ) ( 0 -218 128 ) ( 128 -218 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 274.384776 -274.384776 0 ) ( 274.384776 -274.384776 128 ) ( 364.894444 -183.875108 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 28
+{
+( 354 -158 0 ) ( 354 -226 0 ) ( 354 -226 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 286 -226 0 ) ( 286 -158 0 ) ( 286 -158 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 286 -158 20 ) ( 286 -158 0 ) ( 354 -158 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 -226 20 ) ( 354 -226 0 ) ( 286 -226 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 -226 20 ) ( 286 -226 20 ) ( 286 -158 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 -158 0 ) ( 286 -158 0 ) ( 286 -226 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 29
+{
+( 0 0 272 ) ( 128 0 272 ) ( 0 -128 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -294 0 0 ) ( -294 0 128 ) ( -294 128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -45.615224 -45.615224 0 ) ( -45.615224 -45.615224 128 ) ( -136.124892 44.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 218 0 ) ( 0 218 128 ) ( -128 218 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -274.384776 274.384776 0 ) ( -274.384776 274.384776 128 ) ( -364.894444 183.875108 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -346 0 0 ) ( -346 0 128 ) ( -346 -128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -82.384776 -82.384776 0 ) ( -82.384776 -82.384776 128 ) ( 8.124892 -172.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 166 0 ) ( 0 166 128 ) ( 128 166 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -237.615224 237.615224 0 ) ( -237.615224 237.615224 128 ) ( -147.105556 328.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 30
+{
+( -286 226 0 ) ( -286 158 0 ) ( -286 158 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -354 158 0 ) ( -354 226 0 ) ( -354 226 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -354 226 20 ) ( -354 226 0 ) ( -286 226 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 158 20 ) ( -286 158 0 ) ( -354 158 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 158 20 ) ( -354 158 20 ) ( -354 226 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 226 0 ) ( -354 226 0 ) ( -354 158 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 31
+{
+( 0 0 272 ) ( 128 0 272 ) ( 0 -128 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 346 0 0 ) ( 346 0 128 ) ( 346 128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 274.384776 274.384776 0 ) ( 274.384776 274.384776 128 ) ( 183.875108 364.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 218 0 ) ( 0 218 128 ) ( -128 218 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 45.615224 -45.615224 0 ) ( 45.615224 -45.615224 128 ) ( -44.894444 -136.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 294 0 0 ) ( 294 0 128 ) ( 294 -128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 237.615224 237.615224 0 ) ( 237.615224 237.615224 128 ) ( 328.124892 147.105556 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 166 0 ) ( 0 166 128 ) ( 128 166 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 82.384776 -82.384776 0 ) ( 82.384776 -82.384776 128 ) ( 172.894444 8.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 32
+{
+( 354 226 0 ) ( 354 158 0 ) ( 354 158 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 286 158 0 ) ( 286 226 0 ) ( 286 226 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 286 226 20 ) ( 286 226 0 ) ( 354 226 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 158 20 ) ( 354 158 0 ) ( 286 158 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 158 20 ) ( 286 158 20 ) ( 286 226 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 226 0 ) ( 286 226 0 ) ( 286 158 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 33
+{
+( 0 0 272 ) ( 128 0 272 ) ( 0 -128 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -294 0 0 ) ( -294 0 128 ) ( -294 128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 82.384776 82.384776 0 ) ( 82.384776 82.384776 128 ) ( -8.124892 172.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 474 0 ) ( 0 474 128 ) ( -128 474 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -402.384776 402.384776 0 ) ( -402.384776 402.384776 128 ) ( -492.894444 311.875108 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -346 0 0 ) ( -346 0 128 ) ( -346 -128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 45.615224 45.615224 0 ) ( 45.615224 45.615224 128 ) ( 136.124892 -44.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 422 0 ) ( 0 422 128 ) ( 128 422 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -365.615224 365.615224 0 ) ( -365.615224 365.615224 128 ) ( -275.105556 456.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 34
+{
+( -286 482 0 ) ( -286 414 0 ) ( -286 414 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -354 414 0 ) ( -354 482 0 ) ( -354 482 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -354 482 20 ) ( -354 482 0 ) ( -286 482 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 414 20 ) ( -286 414 0 ) ( -354 414 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 414 20 ) ( -354 414 20 ) ( -354 482 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -286 482 0 ) ( -354 482 0 ) ( -354 414 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 35
+{
+( 0 0 272 ) ( 128 0 272 ) ( 0 -128 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 346 0 0 ) ( 346 0 128 ) ( 346 128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 402.384776 402.384776 0 ) ( 402.384776 402.384776 128 ) ( 311.875108 492.894444 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 474 0 ) ( 0 474 128 ) ( -128 474 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -82.384776 82.384776 0 ) ( -82.384776 82.384776 128 ) ( -172.894444 -8.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 294 0 0 ) ( 294 0 128 ) ( 294 -128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 365.615224 365.615224 0 ) ( 365.615224 365.615224 128 ) ( 456.124892 275.105556 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 422 0 ) ( 0 422 128 ) ( 128 422 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -45.615224 45.615224 0 ) ( -45.615224 45.615224 128 ) ( 44.894444 136.124892 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 36
+{
+( 354 482 0 ) ( 354 414 0 ) ( 354 414 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 286 414 0 ) ( 286 482 0 ) ( 286 482 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 286 482 20 ) ( 286 482 0 ) ( 354 482 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 414 20 ) ( 354 414 0 ) ( 286 414 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 414 20 ) ( 286 414 20 ) ( 286 482 20 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 354 482 0 ) ( 286 482 0 ) ( 286 414 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 37
+{
+( 128 832 208 ) ( 128 820 208 ) ( 128 820 384 ) qiotests/shadow_hall/cathedral_stone 0 0 0 1.000000 0.720000 0 0 0
+( -128 820 208 ) ( -128 832 208 ) ( -128 832 384 ) qiotests/shadow_hall/cathedral_stone 0 0 0 1.000000 0.720000 0 0 0
+( -128 832 384 ) ( -128 832 208 ) ( 128 832 208 ) qiotests/shadow_hall/cathedral_stone 0 0 0 1.000000 0.720000 0 0 0
+( 128 820 384 ) ( 128 820 208 ) ( -128 820 208 ) qiotests/shadow_hall/stained_rose_glass 0 0 0 1.000000 0.720000 0 0 0
+( 128 820 384 ) ( -128 820 384 ) ( -128 832 384 ) qiotests/shadow_hall/cathedral_stone 0 0 0 1.000000 0.720000 0 0 0
+( 128 832 208 ) ( -128 832 208 ) ( -128 820 208 ) qiotests/shadow_hall/cathedral_stone 0 0 0 1.000000 0.720000 0 0 0
+}
+// brush 38
+{
+( 0 0 12 ) ( 128 0 12 ) ( 0 -128 12 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 96 0 0 ) ( 96 0 128 ) ( 96 128 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 83.138439 48 0 ) ( 83.138439 48 128 ) ( 19.138439 158.851252 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 48 83.138439 0 ) ( 48 83.138439 128 ) ( -62.851252 147.138439 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 0 96 0 ) ( 0 96 128 ) ( -128 96 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -48 83.138439 0 ) ( -48 83.138439 128 ) ( -158.851252 19.138439 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -83.138439 48 0 ) ( -83.138439 48 128 ) ( -147.138439 -62.851252 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -96 0 0 ) ( -96 0 128 ) ( -96 -128 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -83.138439 -48 0 ) ( -83.138439 -48 128 ) ( -19.138439 -158.851252 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( -48 -83.138439 0 ) ( -48 -83.138439 128 ) ( 62.851252 -147.138439 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 0 -96 0 ) ( 0 -96 128 ) ( 128 -96 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 48 -83.138439 0 ) ( 48 -83.138439 128 ) ( 158.851252 -19.138439 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 83.138439 -48 0 ) ( 83.138439 -48 128 ) ( 147.138439 62.851252 0 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 39
+{
+( 0 0 16 ) ( 128 0 16 ) ( 0 -128 16 ) qiotests/shadow_hall/checker_marble 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 176 0 0 ) ( 176 0 128 ) ( 176 128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 415.692194 240 0 ) ( 415.692194 240 128 ) ( 351.692194 350.851252 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 351.271723 608.420471 0 ) ( 351.271723 608.420471 128 ) ( 240.420471 672.420471 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 784 0 ) ( 0 784 128 ) ( -128 784 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -351.271723 608.420471 0 ) ( -351.271723 608.420471 128 ) ( -462.122974 544.420471 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -415.692194 240 0 ) ( -415.692194 240 128 ) ( -479.692194 129.148748 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -176 0 0 ) ( -176 0 128 ) ( -176 -128 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 110.851252 64 0 ) ( 110.851252 64 128 ) ( 174.851252 -46.851252 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 175.271723 303.579529 0 ) ( 175.271723 303.579529 128 ) ( 286.122974 239.579529 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 0 432 0 ) ( 0 432 128 ) ( 128 432 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -175.271723 303.579529 0 ) ( -175.271723 303.579529 128 ) ( -64.420471 367.579529 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -110.851252 64 0 ) ( -110.851252 64 128 ) ( -46.851252 174.851252 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 40
+{
+( -604 -368 0 ) ( -604 -384 0 ) ( -604 -384 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 -384 0 ) ( -640 -368 0 ) ( -640 -368 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 -368 248 ) ( -640 -368 0 ) ( -604 -368 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -384 248 ) ( -604 -384 0 ) ( -640 -384 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -384 248 ) ( -640 -384 248 ) ( -640 -368 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -368 0 ) ( -640 -368 0 ) ( -640 -384 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 41
+{
+( -604 -32 0 ) ( -604 -48 0 ) ( -604 -48 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 -48 0 ) ( -640 -32 0 ) ( -640 -32 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 -32 248 ) ( -640 -32 0 ) ( -604 -32 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -48 248 ) ( -604 -48 0 ) ( -640 -48 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -48 248 ) ( -640 -48 248 ) ( -640 -32 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -32 0 ) ( -640 -32 0 ) ( -640 -48 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 42
+{
+( -604 -48 232 ) ( -604 -368 232 ) ( -604 -368 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 -368 232 ) ( -640 -48 232 ) ( -640 -48 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 -48 248 ) ( -640 -48 232 ) ( -604 -48 232 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -368 248 ) ( -604 -368 232 ) ( -640 -368 232 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -368 248 ) ( -640 -368 248 ) ( -640 -48 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -48 232 ) ( -640 -48 232 ) ( -640 -368 232 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 43
+{
+( -604 -48 0 ) ( -604 -368 0 ) ( -604 -368 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 -368 0 ) ( -640 -48 0 ) ( -640 -48 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 -48 16 ) ( -640 -48 0 ) ( -604 -48 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -368 16 ) ( -604 -368 0 ) ( -640 -368 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -368 16 ) ( -640 -368 16 ) ( -640 -48 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 -48 0 ) ( -640 -48 0 ) ( -640 -368 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 44
+{
+( -612 -48 16 ) ( -612 -368 16 ) ( -612 -368 232 ) common/mirror 0 0 0 0.250000 0.250000 0 0 0
+( -624 -368 16 ) ( -624 -48 16 ) ( -624 -48 232 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -624 -48 232 ) ( -624 -48 16 ) ( -612 -48 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -612 -368 232 ) ( -612 -368 16 ) ( -624 -368 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -612 -368 232 ) ( -624 -368 232 ) ( -624 -48 232 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -612 -48 16 ) ( -624 -48 16 ) ( -624 -368 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 45
+{
+( -604 48 0 ) ( -604 32 0 ) ( -604 32 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 32 0 ) ( -640 48 0 ) ( -640 48 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 48 248 ) ( -640 48 0 ) ( -604 48 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 32 248 ) ( -604 32 0 ) ( -640 32 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 32 248 ) ( -640 32 248 ) ( -640 48 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 48 0 ) ( -640 48 0 ) ( -640 32 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 46
+{
+( -604 384 0 ) ( -604 368 0 ) ( -604 368 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 368 0 ) ( -640 384 0 ) ( -640 384 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 384 248 ) ( -640 384 0 ) ( -604 384 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 368 248 ) ( -604 368 0 ) ( -640 368 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 368 248 ) ( -640 368 248 ) ( -640 384 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 384 0 ) ( -640 384 0 ) ( -640 368 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 47
+{
+( -604 368 232 ) ( -604 48 232 ) ( -604 48 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 48 232 ) ( -640 368 232 ) ( -640 368 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 368 248 ) ( -640 368 232 ) ( -604 368 232 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 48 248 ) ( -604 48 232 ) ( -640 48 232 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 48 248 ) ( -640 48 248 ) ( -640 368 248 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 368 232 ) ( -640 368 232 ) ( -640 48 232 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 48
+{
+( -604 368 0 ) ( -604 48 0 ) ( -604 48 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 48 0 ) ( -640 368 0 ) ( -640 368 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -640 368 16 ) ( -640 368 0 ) ( -604 368 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 48 16 ) ( -604 48 0 ) ( -640 48 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 48 16 ) ( -640 48 16 ) ( -640 368 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -604 368 0 ) ( -640 368 0 ) ( -640 48 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 49
+{
+( -612 368 16 ) ( -612 48 16 ) ( -612 48 232 ) common/mirror 0 0 0 0.250000 0.250000 0 0 0
+( -624 48 16 ) ( -624 368 16 ) ( -624 368 232 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -624 368 232 ) ( -624 368 16 ) ( -612 368 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -612 48 232 ) ( -612 48 16 ) ( -624 48 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -612 48 232 ) ( -624 48 232 ) ( -624 368 232 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( -612 368 16 ) ( -624 368 16 ) ( -624 48 16 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 50
+{
+( 640 -352 0 ) ( 640 -364 0 ) ( 640 -364 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 460 -364 0 ) ( 460 -352 0 ) ( 460 -352 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 460 -352 272 ) ( 460 -352 0 ) ( 640 -352 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 -364 272 ) ( 640 -364 0 ) ( 460 -364 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 -364 272 ) ( 460 -364 272 ) ( 460 -352 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 -352 0 ) ( 460 -352 0 ) ( 460 -364 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 51
+{
+( 640 -84 0 ) ( 640 -96 0 ) ( 640 -96 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 460 -96 0 ) ( 460 -84 0 ) ( 460 -84 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 460 -84 272 ) ( 460 -84 0 ) ( 640 -84 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 -96 272 ) ( 640 -96 0 ) ( 460 -96 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 -96 272 ) ( 460 -96 272 ) ( 460 -84 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 -84 0 ) ( 460 -84 0 ) ( 460 -96 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 52
+{
+( 470 -96 0 ) ( 470 -352 0 ) ( 470 -352 224 ) qiotests/shadow_hall/gobo_shadow_screen 0 0 0 0.250000 0.250000 0 0 0
+( 464 -352 0 ) ( 464 -96 0 ) ( 464 -96 224 ) qiotests/shadow_hall/gobo_shadow_screen 0 0 0 0.250000 0.250000 0 0 0
+( 464 -96 224 ) ( 464 -96 0 ) ( 470 -96 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 470 -352 224 ) ( 470 -352 0 ) ( 464 -352 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 470 -352 224 ) ( 464 -352 224 ) ( 464 -96 224 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 470 -96 0 ) ( 464 -96 0 ) ( 464 -352 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 53
+{
+( 640 96 0 ) ( 640 84 0 ) ( 640 84 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 460 84 0 ) ( 460 96 0 ) ( 460 96 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 460 96 272 ) ( 460 96 0 ) ( 640 96 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 84 272 ) ( 640 84 0 ) ( 460 84 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 84 272 ) ( 460 84 272 ) ( 460 96 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 96 0 ) ( 460 96 0 ) ( 460 84 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 54
+{
+( 640 364 0 ) ( 640 352 0 ) ( 640 352 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 460 352 0 ) ( 460 364 0 ) ( 460 364 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 460 364 272 ) ( 460 364 0 ) ( 640 364 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 352 272 ) ( 640 352 0 ) ( 460 352 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 352 272 ) ( 460 352 272 ) ( 460 364 272 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 640 364 0 ) ( 460 364 0 ) ( 460 352 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 55
+{
+( 470 352 0 ) ( 470 96 0 ) ( 470 96 224 ) qiotests/shadow_hall/gobo_shadow_screen 0 0 0 0.250000 0.250000 0 0 0
+( 464 96 0 ) ( 464 352 0 ) ( 464 352 224 ) qiotests/shadow_hall/gobo_shadow_screen 0 0 0 0.250000 0.250000 0 0 0
+( 464 352 224 ) ( 464 352 0 ) ( 470 352 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 470 96 224 ) ( 470 96 0 ) ( 464 96 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 470 96 224 ) ( 464 96 224 ) ( 464 352 224 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+( 470 352 0 ) ( 464 352 0 ) ( 464 96 0 ) qiotests/shadow_hall/cathedral_stone 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 1
+{
+"classname" "func_rotating"
+"model" "models/qiotests/shadow_hall/shadow_gobo_cage.obj"
+"origin" "0 0 156"
+}
+// entity 2
+{
+"classname" "light"
+"origin" "0 0 156"
+"light" "740"
+"_color" "1.0 0.92 0.76"
+}
+// entity 3
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/shadow_hall/sculpted_obelisk.obj"
+"origin" "0 608 16"
+"bRigidBodyPhysicsEnabled" "0"
+}
+// entity 4
+{
+"classname" "light"
+"origin" "-180 460 356"
+"light" "560"
+"radius" "165"
+"target" "spot_red"
+"_color" "1.0 0.16 0.16"
+}
+// entity 5
+{
+"classname" "info_notnull"
+"targetname" "spot_red"
+"origin" "36 636 16"
+}
+// entity 6
+{
+"classname" "light"
+"origin" "180 460 356"
+"light" "560"
+"radius" "165"
+"target" "spot_green"
+"_color" "0.16 1.0 0.22"
+}
+// entity 7
+{
+"classname" "info_notnull"
+"targetname" "spot_green"
+"origin" "-36 636 16"
+}
+// entity 8
+{
+"classname" "light"
+"origin" "0 760 356"
+"light" "560"
+"radius" "165"
+"target" "spot_blue"
+"_color" "0.22 0.42 1.0"
+}
+// entity 9
+{
+"classname" "info_notnull"
+"targetname" "spot_blue"
+"origin" "0 568 16"
+}
+// entity 10
+{
+"classname" "light"
+"targetname" "strobe_crimson"
+"origin" "560 -224 120"
+"light" "440"
+"_color" "1.0 0.24 0.32"
+}
+// entity 11
+{
+"classname" "qio_logic_blinker"
+"target" "strobe_crimson"
+"origin" "580 -224 160"
+"wait_enabled" "700"
+"wait_disabled" "550"
+}
+// entity 12
+{
+"classname" "light"
+"targetname" "strobe_amethyst"
+"origin" "560 224 120"
+"light" "440"
+"_color" "0.55 0.30 1.0"
+}
+// entity 13
+{
+"classname" "qio_logic_blinker"
+"target" "strobe_amethyst"
+"origin" "580 224 160"
+"wait_enabled" "1150"
+"wait_disabled" "450"
+}
+// entity 14
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate1.obj"
+"origin" "-112 -320 32"
+}
+// entity 15
+{
+"classname" "prop_physics"
+"model" "models/props/barrel_c/Barrel_C.obj"
+"origin" "112 -320 32"
+}
+// entity 16
+{
+"classname" "light"
+"origin" "0 -592 240"
+"light" "420"
+"noshadows" "1"
+"_color" "0.65 0.72 0.88"
+}
+// entity 17
+{
+"classname" "info_player_start"
+"origin" "0 -624 44"
+"angle" "90"
+}

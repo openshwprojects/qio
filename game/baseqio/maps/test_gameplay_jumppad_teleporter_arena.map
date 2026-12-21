@@ -1,0 +1,686 @@
+{
+"classname" "worldspawn"
+// brush 0
+{
+( 896 896 -64 ) ( 896 -896 -64 ) ( 896 -896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 -896 -64 ) ( -896 896 -64 ) ( -896 896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 896 0 ) ( -896 896 -64 ) ( 896 896 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 -896 0 ) ( 896 -896 -64 ) ( -896 -896 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 -896 0 ) ( -896 -896 0 ) ( -896 896 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 896 896 -64 ) ( -896 896 -64 ) ( -896 -896 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 1
+{
+( 896 896 640 ) ( 896 -896 640 ) ( 896 -896 704 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -896 -896 640 ) ( -896 896 640 ) ( -896 896 704 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -896 896 704 ) ( -896 896 640 ) ( 896 896 640 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 896 -896 704 ) ( 896 -896 640 ) ( -896 -896 640 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 896 -896 704 ) ( -896 -896 704 ) ( -896 896 704 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 896 896 640 ) ( -896 896 640 ) ( -896 -896 640 ) hipshot_sky/miramar 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 2
+{
+( -832 896 0 ) ( -832 -896 0 ) ( -832 -896 640 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -896 -896 0 ) ( -896 896 0 ) ( -896 896 640 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -896 896 640 ) ( -896 896 0 ) ( -832 896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -832 -896 640 ) ( -832 -896 0 ) ( -896 -896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -832 -896 640 ) ( -896 -896 640 ) ( -896 896 640 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -832 896 0 ) ( -896 896 0 ) ( -896 -896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 3
+{
+( 896 896 0 ) ( 896 -896 0 ) ( 896 -896 640 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 832 -896 0 ) ( 832 896 0 ) ( 832 896 640 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 832 896 640 ) ( 832 896 0 ) ( 896 896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 -896 640 ) ( 896 -896 0 ) ( 832 -896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 -896 640 ) ( 832 -896 640 ) ( 832 896 640 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 896 896 0 ) ( 832 896 0 ) ( 832 -896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 4
+{
+( 832 -832 0 ) ( 832 -896 0 ) ( 832 -896 640 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -832 -896 0 ) ( -832 -832 0 ) ( -832 -832 640 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -832 -832 640 ) ( -832 -832 0 ) ( 832 -832 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 832 -896 640 ) ( 832 -896 0 ) ( -832 -896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 832 -896 640 ) ( -832 -896 640 ) ( -832 -832 640 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 832 -832 0 ) ( -832 -832 0 ) ( -832 -896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 5
+{
+( 832 896 0 ) ( 832 832 0 ) ( 832 832 640 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -832 832 0 ) ( -832 896 0 ) ( -832 896 640 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -832 896 640 ) ( -832 896 0 ) ( 832 896 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 832 832 640 ) ( 832 832 0 ) ( -832 832 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 832 832 640 ) ( -832 832 640 ) ( -832 896 640 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 832 896 0 ) ( -832 896 0 ) ( -832 832 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 6
+{
+( 176 176 184 ) ( 176 -176 184 ) ( 176 -176 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -176 -176 184 ) ( -176 176 184 ) ( -176 176 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -176 176 208 ) ( -176 176 184 ) ( 176 176 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 176 -176 208 ) ( 176 -176 184 ) ( -176 -176 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 176 -176 208 ) ( -176 -176 208 ) ( -176 176 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 176 176 184 ) ( -176 176 184 ) ( -176 -176 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 7
+{
+( -136 -136 0 ) ( -136 -168 0 ) ( -136 -168 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -168 -168 0 ) ( -168 -136 0 ) ( -168 -136 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -168 -136 184 ) ( -168 -136 0 ) ( -136 -136 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -136 -168 184 ) ( -136 -168 0 ) ( -168 -168 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -136 -168 184 ) ( -168 -168 184 ) ( -168 -136 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -136 -136 0 ) ( -168 -136 0 ) ( -168 -168 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 8
+{
+( -136 168 0 ) ( -136 136 0 ) ( -136 136 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -168 136 0 ) ( -168 168 0 ) ( -168 168 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -168 168 184 ) ( -168 168 0 ) ( -136 168 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -136 136 184 ) ( -136 136 0 ) ( -168 136 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -136 136 184 ) ( -168 136 184 ) ( -168 168 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -136 168 0 ) ( -168 168 0 ) ( -168 136 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 9
+{
+( 168 -136 0 ) ( 168 -168 0 ) ( 168 -168 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 136 -168 0 ) ( 136 -136 0 ) ( 136 -136 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 136 -136 184 ) ( 136 -136 0 ) ( 168 -136 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 168 -168 184 ) ( 168 -168 0 ) ( 136 -168 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 168 -168 184 ) ( 136 -168 184 ) ( 136 -136 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 168 -136 0 ) ( 136 -136 0 ) ( 136 -168 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 10
+{
+( 168 168 0 ) ( 168 136 0 ) ( 168 136 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 136 136 0 ) ( 136 168 0 ) ( 136 168 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 136 168 184 ) ( 136 168 0 ) ( 168 168 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 168 136 184 ) ( 168 136 0 ) ( 136 136 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 168 136 184 ) ( 136 136 184 ) ( 136 168 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 168 168 0 ) ( 136 168 0 ) ( 136 136 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 11
+{
+( 832 576 184 ) ( 832 128 184 ) ( 832 128 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 448 128 184 ) ( 448 576 184 ) ( 448 576 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 448 576 208 ) ( 448 576 184 ) ( 832 576 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 832 128 208 ) ( 832 128 184 ) ( 448 128 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 832 128 208 ) ( 448 128 208 ) ( 448 576 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 832 576 184 ) ( 448 576 184 ) ( 448 128 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 12
+{
+( 512 192 0 ) ( 512 144 0 ) ( 512 144 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 464 144 0 ) ( 464 192 0 ) ( 464 192 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 464 192 184 ) ( 464 192 0 ) ( 512 192 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 512 144 184 ) ( 512 144 0 ) ( 464 144 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 512 144 184 ) ( 464 144 184 ) ( 464 192 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 512 192 0 ) ( 464 192 0 ) ( 464 144 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 13
+{
+( 512 560 0 ) ( 512 512 0 ) ( 512 512 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 464 512 0 ) ( 464 560 0 ) ( 464 560 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 464 560 184 ) ( 464 560 0 ) ( 512 560 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 512 512 184 ) ( 512 512 0 ) ( 464 512 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 512 512 184 ) ( 464 512 184 ) ( 464 560 184 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 512 560 0 ) ( 464 560 0 ) ( 464 512 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 14
+{
+( -448 640 216 ) ( -448 128 216 ) ( -448 128 240 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -832 128 216 ) ( -832 640 216 ) ( -832 640 240 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -832 640 240 ) ( -832 640 216 ) ( -448 640 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -448 128 240 ) ( -448 128 216 ) ( -832 128 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -448 128 240 ) ( -832 128 240 ) ( -832 640 240 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -448 640 216 ) ( -832 640 216 ) ( -832 128 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 15
+{
+( -464 192 0 ) ( -464 144 0 ) ( -464 144 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -512 144 0 ) ( -512 192 0 ) ( -512 192 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -512 192 216 ) ( -512 192 0 ) ( -464 192 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -464 144 216 ) ( -464 144 0 ) ( -512 144 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -464 144 216 ) ( -512 144 216 ) ( -512 192 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -464 192 0 ) ( -512 192 0 ) ( -512 144 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 16
+{
+( -464 624 0 ) ( -464 576 0 ) ( -464 576 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -512 576 0 ) ( -512 624 0 ) ( -512 624 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -512 624 216 ) ( -512 624 0 ) ( -464 624 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -464 576 216 ) ( -464 576 0 ) ( -512 576 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -464 576 216 ) ( -512 576 216 ) ( -512 624 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -464 624 0 ) ( -512 624 0 ) ( -512 576 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 17
+{
+( 448 768 360 ) ( 448 480 360 ) ( 448 480 384 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -448 480 360 ) ( -448 768 360 ) ( -448 768 384 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -448 768 384 ) ( -448 768 360 ) ( 448 768 360 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 448 480 384 ) ( 448 480 360 ) ( -448 480 360 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 448 480 384 ) ( -448 480 384 ) ( -448 768 384 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 448 768 360 ) ( -448 768 360 ) ( -448 480 360 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 18
+{
+( 48 -464 0 ) ( 48 -560 0 ) ( 48 -560 12 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( -48 -560 0 ) ( -48 -464 0 ) ( -48 -464 12 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( -48 -464 12 ) ( -48 -464 0 ) ( 48 -464 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( 48 -560 12 ) ( 48 -560 0 ) ( -48 -560 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( 48 -560 12 ) ( -48 -560 12 ) ( -48 -464 12 ) qiotests/gameplay_arena/jumppad_surface 0 0 0 0.375000 0.375000 0 0 0
+( 48 -464 0 ) ( -48 -464 0 ) ( -48 -560 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+}
+// brush 19
+{
+( 624 -240 0 ) ( 624 -336 0 ) ( 624 -336 12 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( 528 -336 0 ) ( 528 -240 0 ) ( 528 -240 12 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( 528 -240 12 ) ( 528 -240 0 ) ( 624 -240 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( 624 -336 12 ) ( 624 -336 0 ) ( 528 -336 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( 624 -336 12 ) ( 528 -336 12 ) ( 528 -240 12 ) qiotests/gameplay_arena/jumppad_surface 0 0 0 0.375000 0.375000 0 0 0
+( 624 -240 0 ) ( 528 -240 0 ) ( 528 -336 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+}
+// brush 20
+{
+( 48 152 208 ) ( 48 56 208 ) ( 48 56 220 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( -48 56 208 ) ( -48 152 208 ) ( -48 152 220 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( -48 152 220 ) ( -48 152 208 ) ( 48 152 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( 48 56 220 ) ( 48 56 208 ) ( -48 56 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( 48 56 220 ) ( -48 56 220 ) ( -48 152 220 ) qiotests/gameplay_arena/jumppad_surface 0 0 0 0.375000 0.375000 0 0 0
+( 48 152 208 ) ( -48 152 208 ) ( -48 56 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+}
+// brush 21
+{
+( -560 -400 0 ) ( -560 -496 0 ) ( -560 -496 12 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( -656 -496 0 ) ( -656 -400 0 ) ( -656 -400 12 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( -656 -400 12 ) ( -656 -400 0 ) ( -560 -400 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( -560 -496 12 ) ( -560 -496 0 ) ( -656 -496 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+( -560 -496 12 ) ( -656 -496 12 ) ( -656 -400 12 ) qiotests/gameplay_arena/jumppad_surface 0 0 0 0.375000 0.375000 0 0 0
+( -560 -400 0 ) ( -656 -400 0 ) ( -656 -496 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.375000 0.375000 0 0 0
+}
+// brush 22
+{
+( 536 -624 0 ) ( 536 -656 0 ) ( 536 -656 128 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 520 -656 0 ) ( 520 -624 0 ) ( 520 -624 128 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 520 -624 128 ) ( 520 -624 0 ) ( 536 -624 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 536 -656 128 ) ( 536 -656 0 ) ( 520 -656 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 536 -656 128 ) ( 520 -656 128 ) ( 520 -624 128 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 536 -624 0 ) ( 520 -624 0 ) ( 520 -656 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 23
+{
+( 632 -624 0 ) ( 632 -656 0 ) ( 632 -656 128 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 616 -656 0 ) ( 616 -624 0 ) ( 616 -624 128 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 616 -624 128 ) ( 616 -624 0 ) ( 632 -624 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 632 -656 128 ) ( 632 -656 0 ) ( 616 -656 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 632 -656 128 ) ( 616 -656 128 ) ( 616 -624 128 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 632 -624 0 ) ( 616 -624 0 ) ( 616 -656 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 24
+{
+( 632 -624 128 ) ( 632 -656 128 ) ( 632 -656 144 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 520 -656 128 ) ( 520 -624 128 ) ( 520 -624 144 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 520 -624 144 ) ( 520 -624 128 ) ( 632 -624 128 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 632 -656 144 ) ( 632 -656 128 ) ( 520 -656 128 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 632 -656 144 ) ( 520 -656 144 ) ( 520 -624 144 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 632 -624 128 ) ( 520 -624 128 ) ( 520 -656 128 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 25
+{
+( 616 -636 0 ) ( 616 -644 0 ) ( 616 -644 128 ) common/caulk 0 0 0 0.500000 0.500000 0 0 0
+( 536 -644 0 ) ( 536 -636 0 ) ( 536 -636 128 ) common/caulk 0 0 0 0.500000 0.500000 0 0 0
+( 536 -636 128 ) ( 536 -636 0 ) ( 616 -636 0 ) qiotests/gameplay_arena/teleporter_portal 0 0 0 0.500000 0.500000 0 0 0
+( 616 -644 128 ) ( 616 -644 0 ) ( 536 -644 0 ) qiotests/gameplay_arena/teleporter_portal 0 0 0 0.500000 0.500000 0 0 0
+( 616 -644 128 ) ( 536 -644 128 ) ( 536 -636 128 ) common/caulk 0 0 0 0.500000 0.500000 0 0 0
+( 616 -636 0 ) ( 536 -636 0 ) ( 536 -644 0 ) common/caulk 0 0 0 0.500000 0.500000 0 0 0
+}
+// brush 26
+{
+( -680 560 240 ) ( -680 528 240 ) ( -680 528 368 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -696 528 240 ) ( -696 560 240 ) ( -696 560 368 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -696 560 368 ) ( -696 560 240 ) ( -680 560 240 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -680 528 368 ) ( -680 528 240 ) ( -696 528 240 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -680 528 368 ) ( -696 528 368 ) ( -696 560 368 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -680 560 240 ) ( -696 560 240 ) ( -696 528 240 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 27
+{
+( -584 560 240 ) ( -584 528 240 ) ( -584 528 368 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -600 528 240 ) ( -600 560 240 ) ( -600 560 368 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -600 560 368 ) ( -600 560 240 ) ( -584 560 240 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -584 528 368 ) ( -584 528 240 ) ( -600 528 240 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -584 528 368 ) ( -600 528 368 ) ( -600 560 368 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -584 560 240 ) ( -600 560 240 ) ( -600 528 240 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 28
+{
+( -584 560 368 ) ( -584 528 368 ) ( -584 528 384 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -696 528 368 ) ( -696 560 368 ) ( -696 560 384 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -696 560 384 ) ( -696 560 368 ) ( -584 560 368 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -584 528 384 ) ( -584 528 368 ) ( -696 528 368 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -584 528 384 ) ( -696 528 384 ) ( -696 560 384 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -584 560 368 ) ( -696 560 368 ) ( -696 528 368 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 29
+{
+( -600 548 240 ) ( -600 540 240 ) ( -600 540 368 ) common/caulk 0 0 0 0.500000 0.500000 0 0 0
+( -680 540 240 ) ( -680 548 240 ) ( -680 548 368 ) common/caulk 0 0 0 0.500000 0.500000 0 0 0
+( -680 548 368 ) ( -680 548 240 ) ( -600 548 240 ) qiotests/gameplay_arena/teleporter_portal 0 0 0 0.500000 0.500000 0 0 0
+( -600 540 368 ) ( -600 540 240 ) ( -680 540 240 ) qiotests/gameplay_arena/teleporter_portal 0 0 0 0.500000 0.500000 0 0 0
+( -600 540 368 ) ( -680 540 368 ) ( -680 548 368 ) common/caulk 0 0 0 0.500000 0.500000 0 0 0
+( -600 548 240 ) ( -680 548 240 ) ( -680 540 240 ) common/caulk 0 0 0 0.500000 0.500000 0 0 0
+}
+// brush 30
+{
+( -240 832 0 ) ( -240 488 0 ) ( -240 488 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -264 488 0 ) ( -264 832 0 ) ( -264 832 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -264 832 192 ) ( -264 832 0 ) ( -240 832 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -240 488 192 ) ( -240 488 0 ) ( -264 488 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -240 488 192 ) ( -264 488 192 ) ( -264 832 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -240 832 0 ) ( -264 832 0 ) ( -264 488 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 31
+{
+( 264 832 0 ) ( 264 488 0 ) ( 264 488 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 240 488 0 ) ( 240 832 0 ) ( 240 832 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 240 832 192 ) ( 240 832 0 ) ( 264 832 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 264 488 192 ) ( 264 488 0 ) ( 240 488 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 264 488 192 ) ( 240 488 192 ) ( 240 832 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 264 832 0 ) ( 240 832 0 ) ( 240 488 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 32
+{
+( 264 832 192 ) ( 264 488 192 ) ( 264 488 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -264 488 192 ) ( -264 832 192 ) ( -264 832 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -264 832 216 ) ( -264 832 192 ) ( 264 832 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 264 488 216 ) ( 264 488 192 ) ( -264 488 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 264 488 216 ) ( -264 488 216 ) ( -264 832 216 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 264 832 192 ) ( -264 832 192 ) ( -264 488 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 33
+{
+( -80 512 0 ) ( -80 488 0 ) ( -80 488 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -240 488 0 ) ( -240 512 0 ) ( -240 512 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -240 512 192 ) ( -240 512 0 ) ( -80 512 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -80 488 192 ) ( -80 488 0 ) ( -240 488 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -80 488 192 ) ( -240 488 192 ) ( -240 512 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -80 512 0 ) ( -240 512 0 ) ( -240 488 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 34
+{
+( 240 512 0 ) ( 240 488 0 ) ( 240 488 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 80 488 0 ) ( 80 512 0 ) ( 80 512 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 80 512 192 ) ( 80 512 0 ) ( 240 512 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 240 488 192 ) ( 240 488 0 ) ( 80 488 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 240 488 192 ) ( 80 488 192 ) ( 80 512 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 240 512 0 ) ( 80 512 0 ) ( 80 488 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 35
+{
+( 80 512 144 ) ( 80 488 144 ) ( 80 488 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -80 488 144 ) ( -80 512 144 ) ( -80 512 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( -80 512 192 ) ( -80 512 144 ) ( 80 512 144 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 80 488 192 ) ( 80 488 144 ) ( -80 488 144 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 80 488 192 ) ( -80 488 192 ) ( -80 512 192 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 80 512 144 ) ( -80 512 144 ) ( -80 488 144 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 36
+{
+( 140 464 0 ) ( 140 432 0 ) ( 140 432 44 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 108 432 0 ) ( 108 464 0 ) ( 108 464 44 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 108 464 44 ) ( 108 464 0 ) ( 140 464 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 140 432 44 ) ( 140 432 0 ) ( 108 432 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 140 432 44 ) ( 108 432 44 ) ( 108 464 44 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 140 464 0 ) ( 108 464 0 ) ( 108 432 0 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 37
+{
+( 664 240 208 ) ( 664 128 208 ) ( 664 128 352 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 640 128 208 ) ( 640 240 208 ) ( 640 240 352 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 640 240 352 ) ( 640 240 208 ) ( 664 240 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 664 128 352 ) ( 664 128 208 ) ( 640 128 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 664 128 352 ) ( 640 128 352 ) ( 640 240 352 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 664 240 208 ) ( 640 240 208 ) ( 640 128 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 38
+{
+( 664 448 208 ) ( 664 336 208 ) ( 664 336 352 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 640 336 208 ) ( 640 448 208 ) ( 640 448 352 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 640 448 352 ) ( 640 448 208 ) ( 664 448 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 664 336 352 ) ( 664 336 208 ) ( 640 336 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 664 336 352 ) ( 640 336 352 ) ( 640 448 352 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 664 448 208 ) ( 640 448 208 ) ( 640 336 208 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 39
+{
+( 832 448 352 ) ( 832 128 352 ) ( 832 128 376 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 640 128 352 ) ( 640 448 352 ) ( 640 448 376 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 640 448 376 ) ( 640 448 352 ) ( 832 448 352 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 832 128 376 ) ( 832 128 352 ) ( 640 128 352 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 832 128 376 ) ( 640 128 376 ) ( 640 448 376 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 832 448 352 ) ( 640 448 352 ) ( 640 128 352 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 1
+{
+"classname" "trigger_push"
+"target" "jp_dest_mezzanine"
+// brush 0
+{
+( 36 -476 12 ) ( 36 -548 12 ) ( 36 -548 44 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -36 -548 12 ) ( -36 -476 12 ) ( -36 -476 44 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -36 -476 44 ) ( -36 -476 12 ) ( 36 -476 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 36 -548 44 ) ( 36 -548 12 ) ( -36 -548 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 36 -548 44 ) ( -36 -548 44 ) ( -36 -476 44 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 36 -476 12 ) ( -36 -476 12 ) ( -36 -548 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+}
+}
+// entity 2
+{
+"classname" "target_position"
+"targetname" "jp_dest_mezzanine"
+"origin" "0 -144 268"
+}
+// entity 3
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/gameplay_arena/aerial_hoop_ns.obj"
+"origin" "0 -330 196"
+"bRigidBodyPhysicsEnabled" "0"
+}
+// entity 4
+{
+"classname" "trigger_push"
+"target" "jp_dest_east_balcony"
+// brush 0
+{
+( 612 -252 12 ) ( 612 -324 12 ) ( 612 -324 44 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 540 -324 12 ) ( 540 -252 12 ) ( 540 -252 44 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 540 -252 44 ) ( 540 -252 12 ) ( 612 -252 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 612 -324 44 ) ( 612 -324 12 ) ( 540 -324 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 612 -324 44 ) ( 540 -324 44 ) ( 540 -252 44 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 612 -252 12 ) ( 540 -252 12 ) ( 540 -324 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+}
+}
+// entity 5
+{
+"classname" "target_position"
+"targetname" "jp_dest_east_balcony"
+"origin" "576 168 268"
+}
+// entity 6
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/gameplay_arena/aerial_hoop_ns.obj"
+"origin" "576 -64 196"
+"bRigidBodyPhysicsEnabled" "0"
+}
+// entity 7
+{
+"classname" "trigger_push"
+"target" "jp_dest_skybridge"
+// brush 0
+{
+( 36 140 220 ) ( 36 68 220 ) ( 36 68 252 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -36 68 220 ) ( -36 140 220 ) ( -36 140 252 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -36 140 252 ) ( -36 140 220 ) ( 36 140 220 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 36 68 252 ) ( 36 68 220 ) ( -36 68 220 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 36 68 252 ) ( -36 68 252 ) ( -36 140 252 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 36 140 220 ) ( -36 140 220 ) ( -36 68 220 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+}
+}
+// entity 8
+{
+"classname" "target_position"
+"targetname" "jp_dest_skybridge"
+"origin" "0 496 456"
+}
+// entity 9
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/gameplay_arena/aerial_hoop_ns.obj"
+"origin" "0 310 390"
+"bRigidBodyPhysicsEnabled" "0"
+}
+// entity 10
+{
+"classname" "trigger_push"
+"target" "jp_dest_west_upper"
+// brush 0
+{
+( -572 -412 12 ) ( -572 -484 12 ) ( -572 -484 44 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -644 -484 12 ) ( -644 -412 12 ) ( -644 -412 44 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -644 -412 44 ) ( -644 -412 12 ) ( -572 -412 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -572 -484 44 ) ( -572 -484 12 ) ( -644 -484 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -572 -484 44 ) ( -644 -484 44 ) ( -644 -412 44 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -572 -412 12 ) ( -644 -412 12 ) ( -644 -484 12 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+}
+}
+// entity 11
+{
+"classname" "target_position"
+"targetname" "jp_dest_west_upper"
+"origin" "-608 160 316"
+}
+// entity 12
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/gameplay_arena/aerial_hoop_ns.obj"
+"origin" "-608 -140 220"
+"bRigidBodyPhysicsEnabled" "0"
+}
+// entity 13
+{
+"classname" "trigger_teleport"
+"target" "tele_dest_skybridge_west"
+// brush 0
+{
+( 608 -626 4 ) ( 608 -654 4 ) ( 608 -654 116 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 544 -654 4 ) ( 544 -626 4 ) ( 544 -626 116 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 544 -626 116 ) ( 544 -626 4 ) ( 608 -626 4 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 608 -654 116 ) ( 608 -654 4 ) ( 544 -654 4 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 608 -654 116 ) ( 544 -654 116 ) ( 544 -626 116 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( 608 -626 4 ) ( 544 -626 4 ) ( 544 -654 4 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+}
+}
+// entity 14
+{
+"classname" "misc_teleporter_dest"
+"targetname" "tele_dest_skybridge_west"
+"origin" "-320 624 340"
+"angle" "0"
+}
+// entity 15
+{
+"classname" "trigger_teleport"
+"target" "tele_dest_mezzanine_hub"
+// brush 0
+{
+( -608 558 244 ) ( -608 530 244 ) ( -608 530 356 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -672 530 244 ) ( -672 558 244 ) ( -672 558 356 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -672 558 356 ) ( -672 558 244 ) ( -608 558 244 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -608 530 356 ) ( -608 530 244 ) ( -672 530 244 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -608 530 356 ) ( -672 530 356 ) ( -672 558 356 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+( -608 558 244 ) ( -672 558 244 ) ( -672 530 244 ) common/trigger 0 0 0 0.125000 0.125000 0 0 0
+}
+}
+// entity 16
+{
+"classname" "misc_teleporter_dest"
+"targetname" "tele_dest_mezzanine_hub"
+"origin" "0 -24 164"
+"angle" "90"
+}
+// entity 17
+{
+"classname" "func_door"
+"targetname" "armory_door_trigger"
+"team" "armory_airlock"
+"angle" "180"
+"lip" "8"
+// brush 0
+{
+( 0 506 0 ) ( 0 494 0 ) ( 0 494 144 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( -80 494 0 ) ( -80 506 0 ) ( -80 506 144 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( -80 506 144 ) ( -80 506 0 ) ( 0 506 0 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 0 494 144 ) ( 0 494 0 ) ( -80 494 0 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 0 494 144 ) ( -80 494 144 ) ( -80 506 144 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 0 506 0 ) ( -80 506 0 ) ( -80 494 0 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+}
+}
+// entity 18
+{
+"classname" "func_door"
+"team" "armory_airlock"
+"angle" "0"
+"lip" "8"
+// brush 0
+{
+( 80 506 0 ) ( 80 494 0 ) ( 80 494 144 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 0 494 0 ) ( 0 506 0 ) ( 0 506 144 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 0 506 144 ) ( 0 506 0 ) ( 80 506 0 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 80 494 144 ) ( 80 494 0 ) ( 0 494 0 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 80 494 144 ) ( 0 494 144 ) ( 0 506 144 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 80 506 0 ) ( 0 506 0 ) ( 0 494 0 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+}
+}
+// entity 19
+{
+"classname" "func_button"
+"target" "armory_beacon_light"
+"angle" "90"
+"lip" "10"
+// brush 0
+{
+( 136 440 44 ) ( 136 424 44 ) ( 136 424 64 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 112 424 44 ) ( 112 440 44 ) ( 112 440 64 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 112 440 64 ) ( 112 440 44 ) ( 136 440 44 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 136 424 64 ) ( 136 424 44 ) ( 112 424 44 ) qiotests/gameplay_arena/console_button 0 0 0 0.250000 0.250000 0 0 0
+( 136 424 64 ) ( 112 424 64 ) ( 112 440 64 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+( 136 440 44 ) ( 112 440 44 ) ( 112 424 44 ) qiotests/gameplay_arena/arena_deck 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 20
+{
+"classname" "light"
+"targetname" "armory_beacon_light"
+"origin" "0 660 156"
+"light" "420"
+"_color" "0.25 1.0 0.65"
+}
+// entity 21
+{
+"classname" "func_door"
+"angle" "-1"
+"lip" "12"
+// brush 0
+{
+( 658 336 208 ) ( 658 240 208 ) ( 658 240 352 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 646 240 208 ) ( 646 336 208 ) ( 646 336 352 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 646 336 352 ) ( 646 336 208 ) ( 658 336 208 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 658 240 352 ) ( 658 240 208 ) ( 646 240 208 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 658 240 352 ) ( 646 240 352 ) ( 646 336 352 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+( 658 336 208 ) ( 646 336 208 ) ( 646 240 208 ) qiotests/gameplay_arena/airlock_door 0 0 0 0.500000 0.500000 0 0 0
+}
+}
+// entity 22
+{
+"classname" "func_door_rotating"
+"model" "models/qiotests/gameplay_arena/swing_gate_render.obj"
+"cmodel" "models/qiotests/gameplay_arena/swing_gate_col.map"
+"origin" "-136 0 2"
+}
+// entity 23
+{
+"classname" "weapon_qio_physGun"
+"origin" "0 624 416"
+}
+// entity 24
+{
+"classname" "weapon_qio_flashlight"
+"origin" "0 680 32"
+}
+// entity 25
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate1.obj"
+"origin" "-96 680 24"
+}
+// entity 26
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate2.obj"
+"origin" "96 680 24"
+}
+// entity 27
+{
+"classname" "prop_physics"
+"model" "models/props/barrel_c/Barrel_C.obj"
+"origin" "0 740 34"
+}
+// entity 28
+{
+"classname" "prop_physics"
+"model" "models/props/barrel_c/Barrel_C.obj"
+"origin" "-96 0 232"
+}
+// entity 29
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate3.obj"
+"origin" "96 0 232"
+}
+// entity 30
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate4.obj"
+"origin" "740 288 232"
+}
+// entity 31
+{
+"classname" "info_player_start"
+"origin" "0 -720 44"
+"angle" "90"
+}
+// entity 32
+{
+"classname" "light"
+"origin" "0 -480 280"
+"light" "750"
+"_color" "1.0 0.85 0.62"
+}
+// entity 33
+{
+"classname" "light"
+"origin" "0 0 460"
+"light" "950"
+"_color" "0.88 0.95 1.0"
+}
+// entity 34
+{
+"classname" "light"
+"origin" "576 240 420"
+"light" "750"
+"_color" "0.82 0.94 1.0"
+}
+// entity 35
+{
+"classname" "light"
+"origin" "-576 240 420"
+"light" "750"
+"_color" "1.0 0.90 0.78"
+}
+// entity 36
+{
+"classname" "light"
+"origin" "0 600 540"
+"light" "850"
+"_color" "0.75 0.92 1.0"
+}
+// entity 37
+{
+"classname" "light"
+"origin" "576 -600 180"
+"light" "450"
+"_color" "0.75 0.45 1.0"
+}

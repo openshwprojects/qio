@@ -1,0 +1,21 @@
+gallery_light_shuttle
+{
+	spawn
+	{
+		wait 200
+		trigger self patrol_loop
+	}
+
+	trigger patrol_loop
+	{
+		gotomarker shuttle_wp_nw 140 wait
+		wait 300
+		gotomarker shuttle_wp_ne 140 wait
+		wait 300
+		gotomarker shuttle_wp_se 140 wait
+		wait 300
+		gotomarker shuttle_wp_sw 140 wait
+		wait 300
+		trigger self patrol_loop
+	}
+}

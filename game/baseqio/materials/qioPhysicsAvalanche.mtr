@@ -1,0 +1,95 @@
+// Qio Stress Test Materials: 120-Boulder Galton Board / Plinko Physics Avalanche
+
+table avalancheBtnTable {{ 0.65, 0.85, 1.0, 0.85, 0.65 }}
+
+textures/qiotests/physics_avalanche/foundry_concrete
+{
+	qer_editorImage textures/qiotests/physics_avalanche/foundry_concrete_d.png
+	colormap textures/qiotests/physics_avalanche/foundry_concrete_d.png
+	bumpmap textures/qiotests/physics_avalanche/foundry_concrete_n.png
+	{
+		stage specularmap
+		map makeRGB(0.22,0.24,0.26)
+		shininess 18
+	}
+}
+
+textures/qiotests/physics_avalanche/chute_liner_steel
+{
+	qer_editorImage textures/qiotests/physics_avalanche/chute_liner_steel_d.png
+	colormap textures/qiotests/physics_avalanche/chute_liner_steel_d.png
+	bumpmap textures/qiotests/physics_avalanche/chute_liner_steel_n.png
+	{
+		stage specularmap
+		map makeRGB(0.42,0.50,0.60)
+		shininess 40
+	}
+}
+
+textures/qiotests/physics_avalanche/floodgate_chevron
+{
+	qer_editorImage textures/qiotests/physics_avalanche/floodgate_chevron_d.png
+	colormap textures/qiotests/physics_avalanche/floodgate_chevron_d.png
+	bumpmap textures/qiotests/physics_avalanche/floodgate_chevron_n.png
+	{
+		stage specularmap
+		map makeRGB(0.48,0.44,0.32)
+		shininess 32
+	}
+}
+
+textures/qiotests/physics_avalanche/boulder_quartz_cyan
+{
+	qer_editorImage textures/qiotests/physics_avalanche/boulder_quartz_cyan_d.png
+	colormap textures/qiotests/physics_avalanche/boulder_quartz_cyan_d.png
+	bumpmap textures/qiotests/physics_avalanche/boulder_rock_n.png
+	{
+		stage specularmap
+		map makeRGB(0.45,0.85,0.95)
+		shininess 48
+	}
+}
+
+textures/qiotests/physics_avalanche/boulder_basalt_amber
+{
+	qer_editorImage textures/qiotests/physics_avalanche/boulder_basalt_amber_d.png
+	colormap textures/qiotests/physics_avalanche/boulder_basalt_amber_d.png
+	bumpmap textures/qiotests/physics_avalanche/boulder_rock_n.png
+	{
+		stage specularmap
+		map makeRGB(0.85,0.65,0.30)
+		shininess 36
+	}
+}
+
+textures/qiotests/physics_avalanche/boulder_iron_crimson
+{
+	qer_editorImage textures/qiotests/physics_avalanche/boulder_iron_crimson_d.png
+	colormap textures/qiotests/physics_avalanche/boulder_iron_crimson_d.png
+	bumpmap textures/qiotests/physics_avalanche/boulder_rock_n.png
+	{
+		stage specularmap
+		map makeRGB(0.80,0.38,0.35)
+		shininess 42
+	}
+}
+
+textures/qiotests/physics_avalanche/console_reload
+{
+	qer_editorImage textures/qiotests/physics_avalanche/console_reload_d.png
+	{
+		stage diffuseMap
+		map textures/qiotests/physics_avalanche/console_reload_d.png
+		rgb avalancheBtnTable[time * 1.1]
+	}
+}
+
+textures/qiotests/physics_avalanche/console_floodgate
+{
+	qer_editorImage textures/qiotests/physics_avalanche/console_floodgate_d.png
+	{
+		stage diffuseMap
+		map textures/qiotests/physics_avalanche/console_floodgate_d.png
+		rgb avalancheBtnTable[time * 0.9]
+	}
+}

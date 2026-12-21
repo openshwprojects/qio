@@ -1,0 +1,648 @@
+{
+"classname" "worldspawn"
+// brush 0
+{
+( 704 704 -64 ) ( 704 -576 -64 ) ( 704 -576 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 -576 -64 ) ( -704 704 -64 ) ( -704 704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 704 0 ) ( -704 704 -64 ) ( 704 704 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -576 0 ) ( 704 -576 -64 ) ( -704 -576 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -576 0 ) ( -704 -576 0 ) ( -704 704 0 ) qiotests/shader_lab/gallery_floor 0 0 0 0.250000 0.250000 0 0 0
+( 704 704 -64 ) ( -704 704 -64 ) ( -704 -576 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 1
+{
+( 704 704 512 ) ( 704 -576 512 ) ( 704 -576 576 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -704 -576 512 ) ( -704 704 512 ) ( -704 704 576 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -704 704 576 ) ( -704 704 512 ) ( 704 704 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 704 -576 576 ) ( 704 -576 512 ) ( -704 -576 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 704 -576 576 ) ( -704 -576 576 ) ( -704 704 576 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 704 704 512 ) ( -704 704 512 ) ( -704 -576 512 ) hipshot_sky/interstellar 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 2
+{
+( -256 448 384 ) ( -256 -320 384 ) ( -256 -320 512 ) hipshot_sky/interstellar 0 0 0 0.125000 0.125000 0 0 0
+( -320 -320 384 ) ( -320 448 384 ) ( -320 448 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -320 448 512 ) ( -320 448 384 ) ( -256 448 384 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 -320 512 ) ( -256 -320 384 ) ( -320 -320 384 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 -320 512 ) ( -320 -320 512 ) ( -320 448 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 448 384 ) ( -320 448 384 ) ( -320 -320 384 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 3
+{
+( 320 448 384 ) ( 320 -320 384 ) ( 320 -320 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 256 -320 384 ) ( 256 448 384 ) ( 256 448 512 ) hipshot_sky/interstellar 0 0 0 0.125000 0.125000 0 0 0
+( 256 448 512 ) ( 256 448 384 ) ( 320 448 384 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 320 -320 512 ) ( 320 -320 384 ) ( 256 -320 384 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 320 -320 512 ) ( 256 -320 512 ) ( 256 448 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 320 448 384 ) ( 256 448 384 ) ( 256 -320 384 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 4
+{
+( 256 -256 384 ) ( 256 -320 384 ) ( 256 -320 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 -320 384 ) ( -256 -256 384 ) ( -256 -256 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 -256 512 ) ( -256 -256 384 ) ( 256 -256 384 ) hipshot_sky/interstellar 0 0 0 0.125000 0.125000 0 0 0
+( 256 -320 512 ) ( 256 -320 384 ) ( -256 -320 384 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 256 -320 512 ) ( -256 -320 512 ) ( -256 -256 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 256 -256 384 ) ( -256 -256 384 ) ( -256 -320 384 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 5
+{
+( 256 448 384 ) ( 256 384 384 ) ( 256 384 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 384 384 ) ( -256 448 384 ) ( -256 448 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 448 512 ) ( -256 448 384 ) ( 256 448 384 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 256 384 512 ) ( 256 384 384 ) ( -256 384 384 ) hipshot_sky/interstellar 0 0 0 0.125000 0.125000 0 0 0
+( 256 384 512 ) ( -256 384 512 ) ( -256 448 512 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 256 448 384 ) ( -256 448 384 ) ( -256 384 384 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 6
+{
+( -256 704 352 ) ( -256 -576 352 ) ( -256 -576 448 ) qiotests/shader_lab/gallery_wall 0 0 0 0.125000 0.125000 0 0 0
+( -704 -576 352 ) ( -704 704 352 ) ( -704 704 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -704 704 448 ) ( -704 704 352 ) ( -256 704 352 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 -576 448 ) ( -256 -576 352 ) ( -704 -576 352 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 -576 448 ) ( -704 -576 448 ) ( -704 704 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 704 352 ) ( -704 704 352 ) ( -704 -576 352 ) qiotests/shader_lab/gallery_wall 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 7
+{
+( 704 704 352 ) ( 704 -576 352 ) ( 704 -576 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 256 -576 352 ) ( 256 704 352 ) ( 256 704 448 ) qiotests/shader_lab/gallery_wall 0 0 0 0.125000 0.125000 0 0 0
+( 256 704 448 ) ( 256 704 352 ) ( 704 704 352 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 704 -576 448 ) ( 704 -576 352 ) ( 256 -576 352 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 704 -576 448 ) ( 256 -576 448 ) ( 256 704 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 704 704 352 ) ( 256 704 352 ) ( 256 -576 352 ) qiotests/shader_lab/gallery_wall 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 8
+{
+( 256 -256 352 ) ( 256 -576 352 ) ( 256 -576 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 -576 352 ) ( -256 -256 352 ) ( -256 -256 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 -256 448 ) ( -256 -256 352 ) ( 256 -256 352 ) qiotests/shader_lab/gallery_wall 0 0 0 0.125000 0.125000 0 0 0
+( 256 -576 448 ) ( 256 -576 352 ) ( -256 -576 352 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 256 -576 448 ) ( -256 -576 448 ) ( -256 -256 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 256 -256 352 ) ( -256 -256 352 ) ( -256 -576 352 ) qiotests/shader_lab/gallery_wall 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 9
+{
+( 256 704 352 ) ( 256 384 352 ) ( 256 384 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 384 352 ) ( -256 704 352 ) ( -256 704 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( -256 704 448 ) ( -256 704 352 ) ( 256 704 352 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 256 384 448 ) ( 256 384 352 ) ( -256 384 352 ) qiotests/shader_lab/gallery_wall 0 0 0 0.125000 0.125000 0 0 0
+( 256 384 448 ) ( -256 384 448 ) ( -256 704 448 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 256 704 352 ) ( -256 704 352 ) ( -256 384 352 ) qiotests/shader_lab/gallery_wall 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 10
+{
+( -640 704 0 ) ( -640 -576 0 ) ( -640 -576 352 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -704 -576 0 ) ( -704 704 0 ) ( -704 704 352 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 704 352 ) ( -704 704 0 ) ( -640 704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -576 352 ) ( -640 -576 0 ) ( -704 -576 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -576 352 ) ( -704 -576 352 ) ( -704 704 352 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 704 0 ) ( -704 704 0 ) ( -704 -576 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 11
+{
+( 704 704 0 ) ( 704 -576 0 ) ( 704 -576 352 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 -576 0 ) ( 640 704 0 ) ( 640 704 352 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 704 352 ) ( 640 704 0 ) ( 704 704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -576 352 ) ( 704 -576 0 ) ( 640 -576 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -576 352 ) ( 640 -576 352 ) ( 640 704 352 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 704 0 ) ( 640 704 0 ) ( 640 -576 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 12
+{
+( 640 -512 0 ) ( 640 -576 0 ) ( 640 -576 352 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -576 0 ) ( -640 -512 0 ) ( -640 -512 352 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 -512 352 ) ( -640 -512 0 ) ( 640 -512 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 -576 352 ) ( 640 -576 0 ) ( -640 -576 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 -576 352 ) ( -640 -576 352 ) ( -640 -512 352 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 -512 0 ) ( -640 -512 0 ) ( -640 -576 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 13
+{
+( 640 704 0 ) ( 640 640 0 ) ( 640 640 352 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 640 0 ) ( -640 704 0 ) ( -640 704 352 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -640 704 352 ) ( -640 704 0 ) ( 640 704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 640 352 ) ( 640 640 0 ) ( -640 640 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 640 352 ) ( -640 640 352 ) ( -640 704 352 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 640 704 0 ) ( -640 704 0 ) ( -640 640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 14
+ {
+  patchDef2
+  {
+   textures/qiotests/shader_lab/circuit_scroll_pulse
+   ( 3 3 0 0 0 ) 
+(
+( ( -384 -256 256 0 0 ) ( -384 64 256 0 2 ) ( -384 384 256 0 4 ) )
+( ( -288 -256 272 1 0 ) ( -288 64 272 1 2 ) ( -288 384 272 1 4 ) )
+( ( -256 -256 352 2 0 ) ( -256 64 352 2 2 ) ( -256 384 352 2 4 ) )
+)
+  }
+ }
+// brush 15
+ {
+  patchDef2
+  {
+   textures/qiotests/shader_lab/circuit_scroll_pulse
+   ( 3 3 0 0 0 ) 
+(
+( ( 256 -256 352 0 0 ) ( 256 64 352 0 2 ) ( 256 384 352 0 4 ) )
+( ( 288 -256 272 1 0 ) ( 288 64 272 1 2 ) ( 288 384 272 1 4 ) )
+( ( 384 -256 256 2 0 ) ( 384 64 256 2 2 ) ( 384 384 256 2 4 ) )
+)
+  }
+ }
+// brush 16
+{
+( -576 -368 0 ) ( -576 -400 0 ) ( -576 -400 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -400 0 ) ( -640 -368 0 ) ( -640 -368 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -368 272 ) ( -640 -368 0 ) ( -576 -368 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 -400 272 ) ( -576 -400 0 ) ( -640 -400 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 -400 272 ) ( -640 -400 272 ) ( -640 -368 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 -368 0 ) ( -640 -368 0 ) ( -640 -400 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 17
+{
+( -576 -72 0 ) ( -576 -104 0 ) ( -576 -104 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -104 0 ) ( -640 -72 0 ) ( -640 -72 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -72 272 ) ( -640 -72 0 ) ( -576 -72 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 -104 272 ) ( -576 -104 0 ) ( -640 -104 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 -104 272 ) ( -640 -104 272 ) ( -640 -72 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 -72 0 ) ( -640 -72 0 ) ( -640 -104 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 18
+{
+( -576 248 0 ) ( -576 216 0 ) ( -576 216 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 216 0 ) ( -640 248 0 ) ( -640 248 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 248 272 ) ( -640 248 0 ) ( -576 248 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 216 272 ) ( -576 216 0 ) ( -640 216 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 216 272 ) ( -640 216 272 ) ( -640 248 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 248 0 ) ( -640 248 0 ) ( -640 216 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 19
+{
+( -576 560 0 ) ( -576 528 0 ) ( -576 528 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 528 0 ) ( -640 560 0 ) ( -640 560 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 560 272 ) ( -640 560 0 ) ( -576 560 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 528 272 ) ( -576 528 0 ) ( -640 528 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 528 272 ) ( -640 528 272 ) ( -640 560 272 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -576 560 0 ) ( -640 560 0 ) ( -640 528 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 20
+{
+( -616 -276 24 ) ( -616 -356 24 ) ( -616 -356 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -356 24 ) ( -640 -276 24 ) ( -640 -276 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -276 184 ) ( -640 -276 24 ) ( -616 -276 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -356 184 ) ( -616 -356 24 ) ( -640 -356 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -356 184 ) ( -640 -356 184 ) ( -640 -276 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -276 24 ) ( -640 -276 24 ) ( -640 -356 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 21
+{
+( -604 -280 32 ) ( -604 -352 32 ) ( -604 -352 176 ) qiotests/shader_lab/hex_normal_only 0 0 0 0.250000 0.250000 0 0 0
+( -616 -352 32 ) ( -616 -280 32 ) ( -616 -280 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -280 176 ) ( -616 -280 32 ) ( -604 -280 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -352 176 ) ( -604 -352 32 ) ( -616 -352 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -352 176 ) ( -616 -352 176 ) ( -616 -280 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -280 32 ) ( -616 -280 32 ) ( -616 -352 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 22
+{
+( -616 -188 24 ) ( -616 -268 24 ) ( -616 -268 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -268 24 ) ( -640 -188 24 ) ( -640 -188 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -188 184 ) ( -640 -188 24 ) ( -616 -188 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -268 184 ) ( -616 -268 24 ) ( -640 -268 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -268 184 ) ( -640 -268 184 ) ( -640 -188 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -188 24 ) ( -640 -188 24 ) ( -640 -268 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 23
+{
+( -604 -192 32 ) ( -604 -264 32 ) ( -604 -264 176 ) qiotests/shader_lab/hex_parallax_relief 0 0 0 0.250000 0.250000 0 0 0
+( -616 -264 32 ) ( -616 -192 32 ) ( -616 -192 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -192 176 ) ( -616 -192 32 ) ( -604 -192 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -264 176 ) ( -604 -264 32 ) ( -616 -264 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -264 176 ) ( -616 -264 176 ) ( -616 -192 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -192 32 ) ( -616 -192 32 ) ( -616 -264 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 24
+{
+( -616 -100 24 ) ( -616 -180 24 ) ( -616 -180 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -180 24 ) ( -640 -100 24 ) ( -640 -100 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -100 184 ) ( -640 -100 24 ) ( -616 -100 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -180 184 ) ( -616 -180 24 ) ( -640 -180 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -180 184 ) ( -640 -180 184 ) ( -640 -100 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -100 24 ) ( -640 -100 24 ) ( -640 -180 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 25
+{
+( -604 -104 32 ) ( -604 -176 32 ) ( -604 -176 176 ) qiotests/shader_lab/hex_combined_addnormals 0 0 0 0.250000 0.250000 0 0 0
+( -616 -176 32 ) ( -616 -104 32 ) ( -616 -104 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -104 176 ) ( -616 -104 32 ) ( -604 -104 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -176 176 ) ( -604 -176 32 ) ( -616 -176 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -176 176 ) ( -616 -176 176 ) ( -616 -104 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -104 32 ) ( -616 -104 32 ) ( -616 -176 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 26
+{
+( -616 36 24 ) ( -616 -44 24 ) ( -616 -44 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 -44 24 ) ( -640 36 24 ) ( -640 36 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 36 184 ) ( -640 36 24 ) ( -616 36 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -44 184 ) ( -616 -44 24 ) ( -640 -44 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 -44 184 ) ( -640 -44 184 ) ( -640 36 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 36 24 ) ( -640 36 24 ) ( -640 -44 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 27
+{
+( -604 32 32 ) ( -604 -40 32 ) ( -604 -40 176 ) qiotests/shader_lab/spec_matte_low 0 0 0 0.250000 0.250000 0 0 0
+( -616 -40 32 ) ( -616 32 32 ) ( -616 32 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 32 176 ) ( -616 32 32 ) ( -604 32 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -40 176 ) ( -604 -40 32 ) ( -616 -40 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 -40 176 ) ( -616 -40 176 ) ( -616 32 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 32 32 ) ( -616 32 32 ) ( -616 -40 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 28
+{
+( -616 124 24 ) ( -616 44 24 ) ( -616 44 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 44 24 ) ( -640 124 24 ) ( -640 124 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 124 184 ) ( -640 124 24 ) ( -616 124 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 44 184 ) ( -616 44 24 ) ( -640 44 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 44 184 ) ( -640 44 184 ) ( -640 124 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 124 24 ) ( -640 124 24 ) ( -640 44 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 29
+{
+( -604 120 32 ) ( -604 48 32 ) ( -604 48 176 ) qiotests/shader_lab/spec_gold_high 0 0 0 0.250000 0.250000 0 0 0
+( -616 48 32 ) ( -616 120 32 ) ( -616 120 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 120 176 ) ( -616 120 32 ) ( -604 120 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 48 176 ) ( -604 48 32 ) ( -616 48 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 48 176 ) ( -616 48 176 ) ( -616 120 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 120 32 ) ( -616 120 32 ) ( -616 48 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 30
+{
+( -616 212 24 ) ( -616 132 24 ) ( -616 132 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 132 24 ) ( -640 212 24 ) ( -640 212 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 212 184 ) ( -640 212 24 ) ( -616 212 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 132 184 ) ( -616 132 24 ) ( -640 132 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 132 184 ) ( -640 132 184 ) ( -640 212 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 212 24 ) ( -640 212 24 ) ( -640 132 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 31
+{
+( -604 208 32 ) ( -604 136 32 ) ( -604 136 176 ) qiotests/shader_lab/spec_dynamic_pulse 0 0 0 0.250000 0.250000 0 0 0
+( -616 136 32 ) ( -616 208 32 ) ( -616 208 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 208 176 ) ( -616 208 32 ) ( -604 208 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 136 176 ) ( -604 136 32 ) ( -616 136 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 136 176 ) ( -616 136 176 ) ( -616 208 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 208 32 ) ( -616 208 32 ) ( -616 136 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 32
+{
+( -616 348 24 ) ( -616 268 24 ) ( -616 268 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 268 24 ) ( -640 348 24 ) ( -640 348 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 348 184 ) ( -640 348 24 ) ( -616 348 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 268 184 ) ( -616 268 24 ) ( -640 268 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 268 184 ) ( -640 268 184 ) ( -640 348 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 348 24 ) ( -640 348 24 ) ( -640 268 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 33
+{
+( -604 344 32 ) ( -604 272 32 ) ( -604 272 176 ) qiotests/shader_lab/circuit_scroll_pulse 0 0 0 0.250000 0.250000 0 0 0
+( -616 272 32 ) ( -616 344 32 ) ( -616 344 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 344 176 ) ( -616 344 32 ) ( -604 344 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 272 176 ) ( -604 272 32 ) ( -616 272 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 272 176 ) ( -616 272 176 ) ( -616 344 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 344 32 ) ( -616 344 32 ) ( -616 272 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 34
+{
+( -616 436 24 ) ( -616 356 24 ) ( -616 356 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 356 24 ) ( -640 436 24 ) ( -640 436 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 436 184 ) ( -640 436 24 ) ( -616 436 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 356 184 ) ( -616 356 24 ) ( -640 356 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 356 184 ) ( -640 356 184 ) ( -640 436 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 436 24 ) ( -640 436 24 ) ( -640 356 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 35
+{
+( -604 432 32 ) ( -604 360 32 ) ( -604 360 176 ) qiotests/shader_lab/circuit_centerscale_rot 0 0 0 0.250000 0.250000 0 0 0
+( -616 360 32 ) ( -616 432 32 ) ( -616 432 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 432 176 ) ( -616 432 32 ) ( -604 432 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 360 176 ) ( -604 360 32 ) ( -616 360 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 360 176 ) ( -616 360 176 ) ( -616 432 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 432 32 ) ( -616 432 32 ) ( -616 360 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 36
+{
+( -616 524 24 ) ( -616 444 24 ) ( -616 444 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 444 24 ) ( -640 524 24 ) ( -640 524 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -640 524 184 ) ( -640 524 24 ) ( -616 524 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 444 184 ) ( -616 444 24 ) ( -640 444 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 444 184 ) ( -640 444 184 ) ( -640 524 184 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 524 24 ) ( -640 524 24 ) ( -640 444 24 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 37
+{
+( -604 520 32 ) ( -604 448 32 ) ( -604 448 176 ) qiotests/shader_lab/triplanar_blendmap 0 0 0 0.250000 0.250000 0 0 0
+( -616 448 32 ) ( -616 520 32 ) ( -616 520 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -616 520 176 ) ( -616 520 32 ) ( -604 520 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 448 176 ) ( -604 448 32 ) ( -616 448 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 448 176 ) ( -616 448 176 ) ( -616 520 176 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( -604 520 32 ) ( -616 520 32 ) ( -616 448 32 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 38
+{
+( 192 592 0 ) ( 192 432 0 ) ( 192 432 16 ) qiotests/shader_lab/gallery_wall 0 0 0 0.500000 0.500000 0 0 0
+( -192 432 0 ) ( -192 592 0 ) ( -192 592 16 ) qiotests/shader_lab/gallery_wall 0 0 0 0.500000 0.500000 0 0 0
+( -192 592 16 ) ( -192 592 0 ) ( 192 592 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.500000 0.500000 0 0 0
+( 192 432 16 ) ( 192 432 0 ) ( -192 432 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.500000 0.500000 0 0 0
+( 192 432 16 ) ( -192 432 16 ) ( -192 592 16 ) qiotests/shader_lab/triplanar_blendmap 0 0 0 0.500000 0.500000 0 0 0
+( 192 592 0 ) ( -192 592 0 ) ( -192 432 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.500000 0.500000 0 0 0
+}
+// brush 39
+{
+( 640 -112 0 ) ( 640 -128 0 ) ( 640 -128 256 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 600 -128 0 ) ( 600 -112 0 ) ( 600 -112 256 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 600 -112 256 ) ( 600 -112 0 ) ( 640 -112 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 -128 256 ) ( 640 -128 0 ) ( 600 -128 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 -128 256 ) ( 600 -128 256 ) ( 600 -112 256 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 -112 0 ) ( 600 -112 0 ) ( 600 -128 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 40
+{
+( 640 256 0 ) ( 640 240 0 ) ( 640 240 256 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 600 240 0 ) ( 600 256 0 ) ( 600 256 256 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 600 256 256 ) ( 600 256 0 ) ( 640 256 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 240 256 ) ( 640 240 0 ) ( 600 240 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 240 256 ) ( 600 240 256 ) ( 600 256 256 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 256 0 ) ( 600 256 0 ) ( 600 240 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 41
+{
+( 640 240 240 ) ( 640 -112 240 ) ( 640 -112 256 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 600 -112 240 ) ( 600 240 240 ) ( 600 240 256 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 600 240 256 ) ( 600 240 240 ) ( 640 240 240 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 -112 256 ) ( 640 -112 240 ) ( 600 -112 240 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 -112 256 ) ( 600 -112 256 ) ( 600 240 256 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 240 240 ) ( 600 240 240 ) ( 600 -112 240 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 42
+{
+( 640 240 0 ) ( 640 -112 0 ) ( 640 -112 16 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 600 -112 0 ) ( 600 240 0 ) ( 600 240 16 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 600 240 16 ) ( 600 240 0 ) ( 640 240 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 -112 16 ) ( 640 -112 0 ) ( 600 -112 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 -112 16 ) ( 600 -112 16 ) ( 600 240 16 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 640 240 0 ) ( 600 240 0 ) ( 600 -112 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 43
+{
+( 624 240 16 ) ( 624 -112 16 ) ( 624 -112 240 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 608 -112 16 ) ( 608 240 16 ) ( 608 240 240 ) common/mirror 0 0 0 0.250000 0.250000 0 0 0
+( 608 240 240 ) ( 608 240 16 ) ( 624 240 16 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 624 -112 240 ) ( 624 -112 16 ) ( 608 -112 16 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 624 -112 240 ) ( 608 -112 240 ) ( 608 240 240 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 624 240 16 ) ( 608 240 16 ) ( 608 -112 16 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 44
+{
+( 336 -272 0 ) ( 336 -304 0 ) ( 336 -304 208 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 304 -304 0 ) ( 304 -272 0 ) ( 304 -272 208 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 304 -272 208 ) ( 304 -272 0 ) ( 336 -272 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 336 -304 208 ) ( 336 -304 0 ) ( 304 -304 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 336 -304 208 ) ( 304 -304 208 ) ( 304 -272 208 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 336 -272 0 ) ( 304 -272 0 ) ( 304 -304 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 45
+{
+( 528 -272 0 ) ( 528 -304 0 ) ( 528 -304 208 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 496 -304 0 ) ( 496 -272 0 ) ( 496 -272 208 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 496 -272 208 ) ( 496 -272 0 ) ( 528 -272 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 528 -304 208 ) ( 528 -304 0 ) ( 496 -304 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 528 -304 208 ) ( 496 -304 208 ) ( 496 -272 208 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 528 -272 0 ) ( 496 -272 0 ) ( 496 -304 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 46
+{
+( 528 -272 192 ) ( 528 -304 192 ) ( 528 -304 224 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 304 -304 192 ) ( 304 -272 192 ) ( 304 -272 224 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 304 -272 224 ) ( 304 -272 192 ) ( 528 -272 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 528 -304 224 ) ( 528 -304 192 ) ( 304 -304 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 528 -304 224 ) ( 304 -304 224 ) ( 304 -272 224 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 528 -272 192 ) ( 304 -272 192 ) ( 304 -304 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 47
+{
+( 496 -284 0 ) ( 496 -292 0 ) ( 496 -292 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 336 -292 0 ) ( 336 -284 0 ) ( 336 -284 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 336 -284 192 ) ( 336 -284 0 ) ( 496 -284 0 ) qiotests/shader_lab/plasma_forcefield 0 0 0 0.250000 0.250000 0 0 0
+( 496 -292 192 ) ( 496 -292 0 ) ( 336 -292 0 ) qiotests/shader_lab/plasma_forcefield 0 0 0 0.250000 0.250000 0 0 0
+( 496 -292 192 ) ( 336 -292 192 ) ( 336 -284 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 496 -284 0 ) ( 336 -284 0 ) ( 336 -292 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 48
+{
+( 364 348 0 ) ( 364 336 0 ) ( 364 336 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 352 336 0 ) ( 352 348 0 ) ( 352 348 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 352 348 192 ) ( 352 348 0 ) ( 364 348 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 364 336 192 ) ( 364 336 0 ) ( 352 336 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 364 336 192 ) ( 352 336 192 ) ( 352 348 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 364 348 0 ) ( 352 348 0 ) ( 352 336 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 49
+{
+( 364 500 0 ) ( 364 488 0 ) ( 364 488 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 352 488 0 ) ( 352 500 0 ) ( 352 500 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 352 500 192 ) ( 352 500 0 ) ( 364 500 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 364 488 192 ) ( 364 488 0 ) ( 352 488 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 364 488 192 ) ( 352 488 192 ) ( 352 500 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 364 500 0 ) ( 352 500 0 ) ( 352 488 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 50
+{
+( 516 348 0 ) ( 516 336 0 ) ( 516 336 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 504 336 0 ) ( 504 348 0 ) ( 504 348 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 504 348 192 ) ( 504 348 0 ) ( 516 348 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 516 336 192 ) ( 516 336 0 ) ( 504 336 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 516 336 192 ) ( 504 336 192 ) ( 504 348 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 516 348 0 ) ( 504 348 0 ) ( 504 336 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 51
+{
+( 516 500 0 ) ( 516 488 0 ) ( 516 488 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 504 488 0 ) ( 504 500 0 ) ( 504 500 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 504 500 192 ) ( 504 500 0 ) ( 516 500 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 516 488 192 ) ( 516 488 0 ) ( 504 488 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 516 488 192 ) ( 504 488 192 ) ( 504 500 192 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+( 516 500 0 ) ( 504 500 0 ) ( 504 488 0 ) qiotests/shader_lab/gallery_wall 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 52
+{
+( 516 500 192 ) ( 516 336 192 ) ( 516 336 204 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 352 336 192 ) ( 352 500 192 ) ( 352 500 204 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 352 500 204 ) ( 352 500 192 ) ( 516 500 192 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 516 336 204 ) ( 516 336 192 ) ( 352 336 192 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 516 336 204 ) ( 352 336 204 ) ( 352 500 204 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 516 500 192 ) ( 352 500 192 ) ( 352 336 192 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 53
+{
+( 360 488 0 ) ( 360 348 0 ) ( 360 348 192 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 354 348 0 ) ( 354 488 0 ) ( 354 488 192 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 354 488 192 ) ( 354 488 0 ) ( 360 488 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 360 348 192 ) ( 360 348 0 ) ( 354 348 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 360 348 192 ) ( 354 348 192 ) ( 354 488 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 360 488 0 ) ( 354 488 0 ) ( 354 348 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 54
+{
+( 514 488 0 ) ( 514 348 0 ) ( 514 348 192 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 508 348 0 ) ( 508 488 0 ) ( 508 488 192 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 508 488 192 ) ( 508 488 0 ) ( 514 488 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 514 348 192 ) ( 514 348 0 ) ( 508 348 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 514 348 192 ) ( 508 348 192 ) ( 508 488 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 514 488 0 ) ( 508 488 0 ) ( 508 348 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 55
+{
+( 504 344 0 ) ( 504 338 0 ) ( 504 338 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 364 338 0 ) ( 364 344 0 ) ( 364 344 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 364 344 192 ) ( 364 344 0 ) ( 504 344 0 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 504 338 192 ) ( 504 338 0 ) ( 364 338 0 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 504 338 192 ) ( 364 338 192 ) ( 364 344 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 504 344 0 ) ( 364 344 0 ) ( 364 338 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 56
+{
+( 504 498 0 ) ( 504 492 0 ) ( 504 492 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 364 492 0 ) ( 364 498 0 ) ( 364 498 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 364 498 192 ) ( 364 498 0 ) ( 504 498 0 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 504 492 192 ) ( 504 492 0 ) ( 364 492 0 ) qiotests/shader_lab/filigree_alphatest 0 0 0 0.250000 0.250000 0 0 0
+( 504 492 192 ) ( 364 492 192 ) ( 364 498 192 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 504 498 0 ) ( 364 498 0 ) ( 364 492 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 1
+{
+"classname" "info_player_start"
+"origin" "0 -416 40"
+"angle" "90"
+}
+// entity 2
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/shader_lab/orb_parallax.obj"
+"origin" "-96 -160 0"
+"bRigidBodyPhysicsEnabled" "0"
+}
+// entity 3
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/shader_lab/orb_dynamic_spec.obj"
+"origin" "96 -160 0"
+"bRigidBodyPhysicsEnabled" "0"
+}
+// entity 4
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/shader_lab/orb_chrome_reflect.obj"
+"origin" "-96 192 0"
+"bRigidBodyPhysicsEnabled" "0"
+}
+// entity 5
+{
+"classname" "ModelEntity"
+"model" "models/qiotests/shader_lab/orb_plasma_holo.obj"
+"origin" "96 192 0"
+"bRigidBodyPhysicsEnabled" "0"
+}
+// entity 6
+{
+"classname" "script_mover"
+"targetname" "gallery_light_shuttle"
+"scriptName" "gallery_light_shuttle"
+"model" "models/qiotests/shader_lab/light_shuttle.obj"
+"origin" "-220 -320 210"
+}
+// entity 7
+{
+"classname" "light"
+"origin" "-220 -320 186"
+"light" "620"
+"_color" "1.0 0.95 0.85"
+"parent" "gallery_light_shuttle"
+}
+// entity 8
+{
+"classname" "path_corner"
+"targetname" "shuttle_wp_sw"
+"origin" "-280 -320 200"
+}
+// entity 9
+{
+"classname" "path_corner"
+"targetname" "shuttle_wp_nw"
+"origin" "-280 420 200"
+}
+// entity 10
+{
+"classname" "path_corner"
+"targetname" "shuttle_wp_ne"
+"origin" "220 420 200"
+}
+// entity 11
+{
+"classname" "path_corner"
+"targetname" "shuttle_wp_se"
+"origin" "220 -240 200"
+}
+// entity 12
+{
+"classname" "light"
+"origin" "-490 -228 140"
+"light" "360"
+"_color" "0.85 0.92 1.0"
+}
+// entity 13
+{
+"classname" "light"
+"origin" "-490 84 140"
+"light" "360"
+"_color" "1.0 0.90 0.72"
+}
+// entity 14
+{
+"classname" "light"
+"origin" "-490 396 140"
+"light" "360"
+"_color" "0.65 0.95 1.0"
+}
+// entity 15
+{
+"classname" "light"
+"origin" "434 418 104"
+"light" "420"
+"_color" "1.0 0.76 0.36"
+}
+// entity 16
+{
+"classname" "light"
+"origin" "420 -120 160"
+"light" "440"
+"_color" "0.55 0.88 1.0"
+}
+// entity 17
+{
+"classname" "light"
+"origin" "0 512 260"
+"light" "480"
+"radius" "160"
+"target" "blendmap_spot_target"
+"_color" "1.0 0.94 0.82"
+}
+// entity 18
+{
+"classname" "info_notnull"
+"targetname" "blendmap_spot_target"
+"origin" "0 512 16"
+}

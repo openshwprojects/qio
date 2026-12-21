@@ -1,0 +1,1135 @@
+// WolfScript avalanche floodgate, hydraulic ram island-waker & 120-boulder hopper reset for test_stress_physics_avalanche
+
+avalanche_floodgate
+{
+	trigger open_gate
+	{
+		gotomarker floodgate_open_wp 240 wait
+	}
+
+	trigger close_gate
+	{
+		gotomarker floodgate_closed_wp 260 wait
+	}
+
+	trigger manual_cycle
+	{
+		wm_announce "Closing Floodgate for 3.5s to Accumulate Hopper Charge..."
+		gotomarker floodgate_closed_wp 260 wait
+		wait 3500
+		wm_announce "Opening Floodgate!"
+		gotomarker floodgate_open_wp 240 wait
+	}
+}
+
+hopper_agitator_ram
+{
+	trigger stroke_wake
+	{
+		gotomarker ram_low_wp 380 wait
+		wait 80
+		gotomarker ram_top_wp 420 wait
+	}
+}
+
+avalanche_controller
+{
+	spawn
+	{
+		wait 650
+		wm_announce "Floodgate Opening - Releasing 120-Boulder Galton Board Avalanche!"
+		trigger avalanche_floodgate open_gate
+	}
+
+	trigger reload_and_drop
+	{
+		wm_announce "Sealing Floodgate & Reloading 120 Boulders into Upper Hopper..."
+		trigger avalanche_floodgate close_gate
+		wait 1500
+		trigger avalanche_body_000 return_to_hopper
+		trigger avalanche_body_001 return_to_hopper
+		trigger avalanche_body_002 return_to_hopper
+		trigger avalanche_body_003 return_to_hopper
+		trigger avalanche_body_004 return_to_hopper
+		trigger avalanche_body_005 return_to_hopper
+		trigger avalanche_body_006 return_to_hopper
+		trigger avalanche_body_007 return_to_hopper
+		trigger avalanche_body_008 return_to_hopper
+		trigger avalanche_body_009 return_to_hopper
+		trigger avalanche_body_010 return_to_hopper
+		trigger avalanche_body_011 return_to_hopper
+		trigger avalanche_body_012 return_to_hopper
+		trigger avalanche_body_013 return_to_hopper
+		trigger avalanche_body_014 return_to_hopper
+		trigger avalanche_body_015 return_to_hopper
+		trigger avalanche_body_016 return_to_hopper
+		trigger avalanche_body_017 return_to_hopper
+		trigger avalanche_body_018 return_to_hopper
+		trigger avalanche_body_019 return_to_hopper
+		trigger avalanche_body_020 return_to_hopper
+		trigger avalanche_body_021 return_to_hopper
+		trigger avalanche_body_022 return_to_hopper
+		trigger avalanche_body_023 return_to_hopper
+		trigger avalanche_body_024 return_to_hopper
+		trigger avalanche_body_025 return_to_hopper
+		trigger avalanche_body_026 return_to_hopper
+		trigger avalanche_body_027 return_to_hopper
+		trigger avalanche_body_028 return_to_hopper
+		trigger avalanche_body_029 return_to_hopper
+		trigger avalanche_body_030 return_to_hopper
+		trigger avalanche_body_031 return_to_hopper
+		trigger avalanche_body_032 return_to_hopper
+		trigger avalanche_body_033 return_to_hopper
+		trigger avalanche_body_034 return_to_hopper
+		trigger avalanche_body_035 return_to_hopper
+		trigger avalanche_body_036 return_to_hopper
+		trigger avalanche_body_037 return_to_hopper
+		trigger avalanche_body_038 return_to_hopper
+		trigger avalanche_body_039 return_to_hopper
+		trigger avalanche_body_040 return_to_hopper
+		trigger avalanche_body_041 return_to_hopper
+		trigger avalanche_body_042 return_to_hopper
+		trigger avalanche_body_043 return_to_hopper
+		trigger avalanche_body_044 return_to_hopper
+		trigger avalanche_body_045 return_to_hopper
+		trigger avalanche_body_046 return_to_hopper
+		trigger avalanche_body_047 return_to_hopper
+		trigger avalanche_body_048 return_to_hopper
+		trigger avalanche_body_049 return_to_hopper
+		trigger avalanche_body_050 return_to_hopper
+		trigger avalanche_body_051 return_to_hopper
+		trigger avalanche_body_052 return_to_hopper
+		trigger avalanche_body_053 return_to_hopper
+		trigger avalanche_body_054 return_to_hopper
+		trigger avalanche_body_055 return_to_hopper
+		trigger avalanche_body_056 return_to_hopper
+		trigger avalanche_body_057 return_to_hopper
+		trigger avalanche_body_058 return_to_hopper
+		trigger avalanche_body_059 return_to_hopper
+		trigger avalanche_body_060 return_to_hopper
+		trigger avalanche_body_061 return_to_hopper
+		trigger avalanche_body_062 return_to_hopper
+		trigger avalanche_body_063 return_to_hopper
+		trigger avalanche_body_064 return_to_hopper
+		trigger avalanche_body_065 return_to_hopper
+		trigger avalanche_body_066 return_to_hopper
+		trigger avalanche_body_067 return_to_hopper
+		trigger avalanche_body_068 return_to_hopper
+		trigger avalanche_body_069 return_to_hopper
+		trigger avalanche_body_070 return_to_hopper
+		trigger avalanche_body_071 return_to_hopper
+		trigger avalanche_body_072 return_to_hopper
+		trigger avalanche_body_073 return_to_hopper
+		trigger avalanche_body_074 return_to_hopper
+		trigger avalanche_body_075 return_to_hopper
+		trigger avalanche_body_076 return_to_hopper
+		trigger avalanche_body_077 return_to_hopper
+		trigger avalanche_body_078 return_to_hopper
+		trigger avalanche_body_079 return_to_hopper
+		trigger avalanche_body_080 return_to_hopper
+		trigger avalanche_body_081 return_to_hopper
+		trigger avalanche_body_082 return_to_hopper
+		trigger avalanche_body_083 return_to_hopper
+		trigger avalanche_body_084 return_to_hopper
+		trigger avalanche_body_085 return_to_hopper
+		trigger avalanche_body_086 return_to_hopper
+		trigger avalanche_body_087 return_to_hopper
+		trigger avalanche_body_088 return_to_hopper
+		trigger avalanche_body_089 return_to_hopper
+		trigger avalanche_body_090 return_to_hopper
+		trigger avalanche_body_091 return_to_hopper
+		trigger avalanche_body_092 return_to_hopper
+		trigger avalanche_body_093 return_to_hopper
+		trigger avalanche_body_094 return_to_hopper
+		trigger avalanche_body_095 return_to_hopper
+		trigger avalanche_body_096 return_to_hopper
+		trigger avalanche_body_097 return_to_hopper
+		trigger avalanche_body_098 return_to_hopper
+		trigger avalanche_body_099 return_to_hopper
+		trigger avalanche_body_100 return_to_hopper
+		trigger avalanche_body_101 return_to_hopper
+		trigger avalanche_body_102 return_to_hopper
+		trigger avalanche_body_103 return_to_hopper
+		trigger avalanche_body_104 return_to_hopper
+		trigger avalanche_body_105 return_to_hopper
+		trigger avalanche_body_106 return_to_hopper
+		trigger avalanche_body_107 return_to_hopper
+		trigger avalanche_body_108 return_to_hopper
+		trigger avalanche_body_109 return_to_hopper
+		trigger avalanche_body_110 return_to_hopper
+		trigger avalanche_body_111 return_to_hopper
+		trigger avalanche_body_112 return_to_hopper
+		trigger avalanche_body_113 return_to_hopper
+		trigger avalanche_body_114 return_to_hopper
+		trigger avalanche_body_115 return_to_hopper
+		trigger avalanche_body_116 return_to_hopper
+		trigger avalanche_body_117 return_to_hopper
+		trigger avalanche_body_118 return_to_hopper
+		trigger avalanche_body_119 return_to_hopper
+		wait 120
+		trigger hopper_agitator_ram stroke_wake
+		wait 1300
+		wm_announce "Hopper Charged - Unleashing 120-Boulder Plinko Avalanche!"
+		trigger avalanche_floodgate open_gate
+	}
+}
+
+avalanche_body_000
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_000
+	}
+}
+
+avalanche_body_001
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_001
+	}
+}
+
+avalanche_body_002
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_002
+	}
+}
+
+avalanche_body_003
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_003
+	}
+}
+
+avalanche_body_004
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_004
+	}
+}
+
+avalanche_body_005
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_005
+	}
+}
+
+avalanche_body_006
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_006
+	}
+}
+
+avalanche_body_007
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_007
+	}
+}
+
+avalanche_body_008
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_008
+	}
+}
+
+avalanche_body_009
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_009
+	}
+}
+
+avalanche_body_010
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_010
+	}
+}
+
+avalanche_body_011
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_011
+	}
+}
+
+avalanche_body_012
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_012
+	}
+}
+
+avalanche_body_013
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_013
+	}
+}
+
+avalanche_body_014
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_014
+	}
+}
+
+avalanche_body_015
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_015
+	}
+}
+
+avalanche_body_016
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_016
+	}
+}
+
+avalanche_body_017
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_017
+	}
+}
+
+avalanche_body_018
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_018
+	}
+}
+
+avalanche_body_019
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_019
+	}
+}
+
+avalanche_body_020
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_020
+	}
+}
+
+avalanche_body_021
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_021
+	}
+}
+
+avalanche_body_022
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_022
+	}
+}
+
+avalanche_body_023
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_023
+	}
+}
+
+avalanche_body_024
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_024
+	}
+}
+
+avalanche_body_025
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_025
+	}
+}
+
+avalanche_body_026
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_026
+	}
+}
+
+avalanche_body_027
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_027
+	}
+}
+
+avalanche_body_028
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_028
+	}
+}
+
+avalanche_body_029
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_029
+	}
+}
+
+avalanche_body_030
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_030
+	}
+}
+
+avalanche_body_031
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_031
+	}
+}
+
+avalanche_body_032
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_032
+	}
+}
+
+avalanche_body_033
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_033
+	}
+}
+
+avalanche_body_034
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_034
+	}
+}
+
+avalanche_body_035
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_035
+	}
+}
+
+avalanche_body_036
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_036
+	}
+}
+
+avalanche_body_037
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_037
+	}
+}
+
+avalanche_body_038
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_038
+	}
+}
+
+avalanche_body_039
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_039
+	}
+}
+
+avalanche_body_040
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_040
+	}
+}
+
+avalanche_body_041
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_041
+	}
+}
+
+avalanche_body_042
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_042
+	}
+}
+
+avalanche_body_043
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_043
+	}
+}
+
+avalanche_body_044
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_044
+	}
+}
+
+avalanche_body_045
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_045
+	}
+}
+
+avalanche_body_046
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_046
+	}
+}
+
+avalanche_body_047
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_047
+	}
+}
+
+avalanche_body_048
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_048
+	}
+}
+
+avalanche_body_049
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_049
+	}
+}
+
+avalanche_body_050
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_050
+	}
+}
+
+avalanche_body_051
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_051
+	}
+}
+
+avalanche_body_052
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_052
+	}
+}
+
+avalanche_body_053
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_053
+	}
+}
+
+avalanche_body_054
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_054
+	}
+}
+
+avalanche_body_055
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_055
+	}
+}
+
+avalanche_body_056
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_056
+	}
+}
+
+avalanche_body_057
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_057
+	}
+}
+
+avalanche_body_058
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_058
+	}
+}
+
+avalanche_body_059
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_059
+	}
+}
+
+avalanche_body_060
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_060
+	}
+}
+
+avalanche_body_061
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_061
+	}
+}
+
+avalanche_body_062
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_062
+	}
+}
+
+avalanche_body_063
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_063
+	}
+}
+
+avalanche_body_064
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_064
+	}
+}
+
+avalanche_body_065
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_065
+	}
+}
+
+avalanche_body_066
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_066
+	}
+}
+
+avalanche_body_067
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_067
+	}
+}
+
+avalanche_body_068
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_068
+	}
+}
+
+avalanche_body_069
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_069
+	}
+}
+
+avalanche_body_070
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_070
+	}
+}
+
+avalanche_body_071
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_071
+	}
+}
+
+avalanche_body_072
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_072
+	}
+}
+
+avalanche_body_073
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_073
+	}
+}
+
+avalanche_body_074
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_074
+	}
+}
+
+avalanche_body_075
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_075
+	}
+}
+
+avalanche_body_076
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_076
+	}
+}
+
+avalanche_body_077
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_077
+	}
+}
+
+avalanche_body_078
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_078
+	}
+}
+
+avalanche_body_079
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_079
+	}
+}
+
+avalanche_body_080
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_080
+	}
+}
+
+avalanche_body_081
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_081
+	}
+}
+
+avalanche_body_082
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_082
+	}
+}
+
+avalanche_body_083
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_083
+	}
+}
+
+avalanche_body_084
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_084
+	}
+}
+
+avalanche_body_085
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_085
+	}
+}
+
+avalanche_body_086
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_086
+	}
+}
+
+avalanche_body_087
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_087
+	}
+}
+
+avalanche_body_088
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_088
+	}
+}
+
+avalanche_body_089
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_089
+	}
+}
+
+avalanche_body_090
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_090
+	}
+}
+
+avalanche_body_091
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_091
+	}
+}
+
+avalanche_body_092
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_092
+	}
+}
+
+avalanche_body_093
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_093
+	}
+}
+
+avalanche_body_094
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_094
+	}
+}
+
+avalanche_body_095
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_095
+	}
+}
+
+avalanche_body_096
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_096
+	}
+}
+
+avalanche_body_097
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_097
+	}
+}
+
+avalanche_body_098
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_098
+	}
+}
+
+avalanche_body_099
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_099
+	}
+}
+
+avalanche_body_100
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_100
+	}
+}
+
+avalanche_body_101
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_101
+	}
+}
+
+avalanche_body_102
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_102
+	}
+}
+
+avalanche_body_103
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_103
+	}
+}
+
+avalanche_body_104
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_104
+	}
+}
+
+avalanche_body_105
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_105
+	}
+}
+
+avalanche_body_106
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_106
+	}
+}
+
+avalanche_body_107
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_107
+	}
+}
+
+avalanche_body_108
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_108
+	}
+}
+
+avalanche_body_109
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_109
+	}
+}
+
+avalanche_body_110
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_110
+	}
+}
+
+avalanche_body_111
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_111
+	}
+}
+
+avalanche_body_112
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_112
+	}
+}
+
+avalanche_body_113
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_113
+	}
+}
+
+avalanche_body_114
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_114
+	}
+}
+
+avalanche_body_115
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_115
+	}
+}
+
+avalanche_body_116
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_116
+	}
+}
+
+avalanche_body_117
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_117
+	}
+}
+
+avalanche_body_118
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_118
+	}
+}
+
+avalanche_body_119
+{
+	trigger return_to_hopper
+	{
+		setPosition hopper_slot_119
+	}
+}

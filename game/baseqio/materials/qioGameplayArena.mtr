@@ -1,0 +1,72 @@
+// Qio Gameplay Jump-Pad & Teleporter Arena Materials
+
+table jpZoomTable {{ 0.85, 0.92, 1.0, 1.08, 1.15, 1.08, 1.0, 0.92 }}
+table jpGlowTable {{ 0.65, 0.80, 1.0, 0.80, 0.65 }}
+
+textures/qiotests/gameplay_arena/arena_deck
+{
+	qer_editorImage textures/qiotests/gameplay_arena/arena_deck_d.png
+	colormap textures/qiotests/gameplay_arena/arena_deck_d.png
+	bumpmap textures/qiotests/gameplay_arena/arena_deck_n.png
+	{
+		stage specularmap
+		map makeRGB(0.32,0.38,0.46)
+		shininess 32
+	}
+}
+
+textures/qiotests/gameplay_arena/airlock_door
+{
+	qer_editorImage textures/qiotests/gameplay_arena/airlock_door_d.png
+	colormap textures/qiotests/gameplay_arena/airlock_door_d.png
+	bumpmap textures/qiotests/gameplay_arena/airlock_door_n.png
+	{
+		stage specularmap
+		map makeRGB(0.45,0.48,0.52)
+		shininess 40
+	}
+}
+
+textures/qiotests/gameplay_arena/jumppad_surface
+{
+	qer_editorImage textures/qiotests/gameplay_arena/jumppad_ring_d.png
+	{
+		stage diffuseMap
+		map textures/qiotests/gameplay_arena/jumppad_ring_d.png
+		centerScale jpZoomTable[time * 1.4], jpZoomTable[time * 1.4]
+		rgb jpGlowTable[time * 1.4]
+	}
+}
+
+textures/qiotests/gameplay_arena/teleporter_portal
+{
+	qer_editorImage textures/qiotests/gameplay_arena/teleporter_vortex_d.png
+	surfaceparm nolightmap
+	surfaceparm nonsolid
+	surfaceparm trans
+	nonsolid
+	noshadows
+	cull none
+	{
+		map textures/qiotests/gameplay_arena/teleporter_vortex_d.png
+		tcMod rotate 55
+		tcMod turb 0 0.06 0 0.5
+		blendFunc GL_ONE GL_ONE
+	}
+	{
+		map textures/qiotests/gameplay_arena/teleporter_vortex_d.png
+		tcMod rotate -35
+		blendFunc GL_ONE GL_ONE
+		rgbGen wave sin 0.55 0.30 0 1.1
+	}
+}
+
+textures/qiotests/gameplay_arena/console_button
+{
+	qer_editorImage textures/qiotests/gameplay_arena/console_button_d.png
+	{
+		stage diffuseMap
+		map textures/qiotests/gameplay_arena/console_button_d.png
+		rgb jpGlowTable[time * 0.9]
+	}
+}

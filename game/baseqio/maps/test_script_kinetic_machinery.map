@@ -1,0 +1,427 @@
+{
+"classname" "worldspawn"
+// brush 0
+{
+( 768 704 -64 ) ( 768 -704 -64 ) ( 768 -704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -768 -704 -64 ) ( -768 704 -64 ) ( -768 704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -768 704 0 ) ( -768 704 -64 ) ( 768 704 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 768 -704 0 ) ( 768 -704 -64 ) ( -768 -704 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 768 -704 0 ) ( -768 -704 0 ) ( -768 704 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 768 704 -64 ) ( -768 704 -64 ) ( -768 -704 -64 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 1
+{
+( 768 704 480 ) ( 768 -704 480 ) ( 768 -704 544 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -768 -704 480 ) ( -768 704 480 ) ( -768 704 544 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -768 704 544 ) ( -768 704 480 ) ( 768 704 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 768 -704 544 ) ( 768 -704 480 ) ( -768 -704 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 768 -704 544 ) ( -768 -704 544 ) ( -768 704 544 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 768 704 480 ) ( -768 704 480 ) ( -768 -704 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 2
+{
+( -704 704 0 ) ( -704 -704 0 ) ( -704 -704 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -768 -704 0 ) ( -768 704 0 ) ( -768 704 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -768 704 480 ) ( -768 704 0 ) ( -704 704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 -704 480 ) ( -704 -704 0 ) ( -768 -704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 -704 480 ) ( -768 -704 480 ) ( -768 704 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 704 0 ) ( -768 704 0 ) ( -768 -704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 3
+{
+( 768 704 0 ) ( 768 -704 0 ) ( 768 -704 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -704 0 ) ( 704 704 0 ) ( 704 704 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 704 704 480 ) ( 704 704 0 ) ( 768 704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 768 -704 480 ) ( 768 -704 0 ) ( 704 -704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 768 -704 480 ) ( 704 -704 480 ) ( 704 704 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 768 704 0 ) ( 704 704 0 ) ( 704 -704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 4
+{
+( 704 -640 0 ) ( 704 -704 0 ) ( 704 -704 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 -704 0 ) ( -704 -640 0 ) ( -704 -640 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 -640 480 ) ( -704 -640 0 ) ( 704 -640 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 704 -704 480 ) ( 704 -704 0 ) ( -704 -704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -704 480 ) ( -704 -704 480 ) ( -704 -640 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 -640 0 ) ( -704 -640 0 ) ( -704 -704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 5
+{
+( 704 704 0 ) ( 704 640 0 ) ( 704 640 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 640 0 ) ( -704 704 0 ) ( -704 704 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( -704 704 480 ) ( -704 704 0 ) ( 704 704 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 640 480 ) ( 704 640 0 ) ( -704 640 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 704 640 480 ) ( -704 640 480 ) ( -704 704 480 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 704 704 0 ) ( -704 704 0 ) ( -704 640 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 6
+{
+( 0 0 20 ) ( 128 0 20 ) ( 0 -128 20 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 184 0 0 ) ( 184 0 128 ) ( 184 128 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 162.107648 162.107648 0 ) ( 162.107648 162.107648 128 ) ( 71.597980 252.617316 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 0 248 0 ) ( 0 248 128 ) ( -128 248 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -162.107648 162.107648 0 ) ( -162.107648 162.107648 128 ) ( -252.617316 71.597980 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -184 0 0 ) ( -184 0 128 ) ( -184 -128 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -98.107648 -98.107648 0 ) ( -98.107648 -98.107648 128 ) ( -7.597980 -188.617316 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 0 -120 0 ) ( 0 -120 128 ) ( 128 -120 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 98.107648 -98.107648 0 ) ( 98.107648 -98.107648 128 ) ( 188.617316 -7.597980 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 7
+{
+( 0 0 32 ) ( 128 0 32 ) ( 0 -128 32 ) qiotests/kinetic_machinery/reactor_coil_cyan 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 20 ) ( 128 0 20 ) ( 0 128 20 ) common/caulk 0 0 0 0.250000 0.250000 0 0 0
+( 96 0 0 ) ( 96 0 128 ) ( 96 128 0 ) qiotests/kinetic_machinery/reactor_coil_cyan 0 0 0 0.250000 0.250000 0 0 0
+( 99.882251 99.882251 0 ) ( 99.882251 99.882251 128 ) ( 9.372583 190.391919 0 ) qiotests/kinetic_machinery/reactor_coil_cyan 0 0 0 0.250000 0.250000 0 0 0
+( 0 160 0 ) ( 0 160 128 ) ( -128 160 0 ) qiotests/kinetic_machinery/reactor_coil_cyan 0 0 0 0.250000 0.250000 0 0 0
+( -99.882251 99.882251 0 ) ( -99.882251 99.882251 128 ) ( -190.391919 9.372583 0 ) qiotests/kinetic_machinery/reactor_coil_cyan 0 0 0 0.250000 0.250000 0 0 0
+( -96 0 0 ) ( -96 0 128 ) ( -96 -128 0 ) qiotests/kinetic_machinery/reactor_coil_cyan 0 0 0 0.250000 0.250000 0 0 0
+( -35.882251 -35.882251 0 ) ( -35.882251 -35.882251 128 ) ( 54.627417 -126.391919 0 ) qiotests/kinetic_machinery/reactor_coil_cyan 0 0 0 0.250000 0.250000 0 0 0
+( 0 -32 0 ) ( 0 -32 128 ) ( 128 -32 0 ) qiotests/kinetic_machinery/reactor_coil_cyan 0 0 0 0.250000 0.250000 0 0 0
+( 35.882251 -35.882251 0 ) ( 35.882251 -35.882251 128 ) ( 126.391919 54.627417 0 ) qiotests/kinetic_machinery/reactor_coil_cyan 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 8
+{
+( 0 0 480 ) ( 128 0 480 ) ( 0 -128 480 ) development/floor01 0 0 0 0.250000 0.250000 0 0 0
+( 0 0 432 ) ( 128 0 432 ) ( 0 128 432 ) qiotests/kinetic_machinery/reactor_coil_cyan 0 0 0 0.250000 0.250000 0 0 0
+( 144 0 0 ) ( 144 0 128 ) ( 144 128 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 133.823376 133.823376 0 ) ( 133.823376 133.823376 128 ) ( 43.313708 224.333044 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 0 208 0 ) ( 0 208 128 ) ( -128 208 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -133.823376 133.823376 0 ) ( -133.823376 133.823376 128 ) ( -224.333044 43.313708 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -144 0 0 ) ( -144 0 128 ) ( -144 -128 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -69.823376 -69.823376 0 ) ( -69.823376 -69.823376 128 ) ( 20.686292 -160.333044 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 0 -80 0 ) ( 0 -80 128 ) ( 128 -80 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 69.823376 -69.823376 0 ) ( 69.823376 -69.823376 128 ) ( 160.333044 20.686292 0 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 9
+{
+( -204 -140 0 ) ( -204 -180 0 ) ( -204 -180 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -244 -180 0 ) ( -244 -140 0 ) ( -244 -140 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -244 -140 480 ) ( -244 -140 0 ) ( -204 -140 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -204 -180 480 ) ( -204 -180 0 ) ( -244 -180 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -204 -180 480 ) ( -244 -180 480 ) ( -244 -140 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -204 -140 0 ) ( -244 -140 0 ) ( -244 -180 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 10
+{
+( -204 308 0 ) ( -204 268 0 ) ( -204 268 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -244 268 0 ) ( -244 308 0 ) ( -244 308 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -244 308 480 ) ( -244 308 0 ) ( -204 308 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -204 268 480 ) ( -204 268 0 ) ( -244 268 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -204 268 480 ) ( -244 268 480 ) ( -244 308 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -204 308 0 ) ( -244 308 0 ) ( -244 268 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 11
+{
+( 244 -140 0 ) ( 244 -180 0 ) ( 244 -180 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 204 -180 0 ) ( 204 -140 0 ) ( 204 -140 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 204 -140 480 ) ( 204 -140 0 ) ( 244 -140 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 244 -180 480 ) ( 244 -180 0 ) ( 204 -180 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 244 -180 480 ) ( 204 -180 480 ) ( 204 -140 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 244 -140 0 ) ( 204 -140 0 ) ( 204 -180 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 12
+{
+( 244 308 0 ) ( 244 268 0 ) ( 244 268 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 204 268 0 ) ( 204 308 0 ) ( 204 308 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 204 308 480 ) ( 204 308 0 ) ( 244 308 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 244 268 480 ) ( 244 268 0 ) ( 204 268 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 244 268 480 ) ( 204 268 480 ) ( 204 308 480 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( 244 308 0 ) ( 204 308 0 ) ( 204 268 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 13
+{
+( -480 640 176 ) ( -480 -320 176 ) ( -480 -320 192 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -704 -320 176 ) ( -704 640 176 ) ( -704 640 192 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -704 640 192 ) ( -704 640 176 ) ( -480 640 176 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -480 -320 192 ) ( -480 -320 176 ) ( -704 -320 176 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -480 -320 192 ) ( -704 -320 192 ) ( -704 640 192 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -480 640 176 ) ( -704 640 176 ) ( -704 -320 176 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 14
+{
+( 480 640 176 ) ( 480 448 176 ) ( 480 448 192 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -480 448 176 ) ( -480 640 176 ) ( -480 640 192 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( -480 640 192 ) ( -480 640 176 ) ( 480 640 176 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 480 448 192 ) ( 480 448 176 ) ( -480 448 176 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 480 448 192 ) ( -480 448 192 ) ( -480 640 192 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 480 640 176 ) ( -480 640 176 ) ( -480 448 176 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 15
+{
+( 704 640 176 ) ( 704 -128 176 ) ( 704 -128 192 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 480 -128 176 ) ( 480 640 176 ) ( 480 640 192 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 480 640 192 ) ( 480 640 176 ) ( 704 640 176 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 704 -128 192 ) ( 704 -128 176 ) ( 480 -128 176 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 704 -128 192 ) ( 480 -128 192 ) ( 480 640 192 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+( 704 640 176 ) ( 480 640 176 ) ( 480 -128 176 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.250000 0.250000 0 0 0
+}
+// brush 16
+{
+( 0 0 0 ) ( 128 0 0 ) ( 0 128 0 ) common/caulk 0 0 0 0.125000 0.125000 0 0 0
+( 0 -128 0 ) ( 0 -128 128 ) ( -128 -128 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.125000 0.125000 0 0 0
+( 512 0 0 ) ( 512 0 128 ) ( 512 -128 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.125000 0.125000 0 0 0
+( 704 0 0 ) ( 704 0 128 ) ( 704 128 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.125000 0.125000 0 0 0
+( 0 -110.063694 201.783439 ) ( 0 2.306939 263.076512 ) ( 128 -110.063694 201.783439 ) qiotests/kinetic_machinery/crane_gantry 0 0 0 0.125000 0.125000 0 0 0
+}
+// brush 17
+{
+( -480 448 192 ) ( -480 -320 192 ) ( -480 -320 232 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -488 -320 192 ) ( -488 448 192 ) ( -488 448 232 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -488 448 232 ) ( -488 448 192 ) ( -480 448 192 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -480 -320 232 ) ( -480 -320 192 ) ( -488 -320 192 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -480 -320 232 ) ( -488 -320 232 ) ( -488 448 232 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -480 448 192 ) ( -488 448 192 ) ( -488 -320 192 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+}
+// brush 18
+{
+( 480 456 192 ) ( 480 448 192 ) ( 480 448 232 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -480 448 192 ) ( -480 456 192 ) ( -480 456 232 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( -480 456 232 ) ( -480 456 192 ) ( 480 456 192 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 480 448 232 ) ( 480 448 192 ) ( -480 448 192 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 480 448 232 ) ( -480 448 232 ) ( -480 456 232 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 480 456 192 ) ( -480 456 192 ) ( -480 448 192 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+}
+// brush 19
+{
+( 488 448 192 ) ( 488 -128 192 ) ( 488 -128 232 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 480 -128 192 ) ( 480 448 192 ) ( 480 448 232 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 480 448 232 ) ( 480 448 192 ) ( 488 448 192 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 488 -128 232 ) ( 488 -128 192 ) ( 480 -128 192 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 488 -128 232 ) ( 480 -128 232 ) ( 480 448 232 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+( 488 448 192 ) ( 480 448 192 ) ( 480 -128 192 ) glass/blueglass 0 0 0 0.500000 0.500000 0 0 0
+}
+// brush 20
+{
+( -464 -376 0 ) ( -464 -408 0 ) ( -464 -408 44 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -488 -408 0 ) ( -488 -376 0 ) ( -488 -376 44 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -488 -376 44 ) ( -488 -376 0 ) ( -464 -376 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -464 -408 44 ) ( -464 -408 0 ) ( -488 -408 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -464 -408 44 ) ( -488 -408 44 ) ( -488 -376 44 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -464 -376 0 ) ( -488 -376 0 ) ( -488 -408 0 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 1
+{
+"classname" "func_rotating"
+"model" "models/qiotests/kinetic_machinery/double_helix_column.obj"
+"origin" "0 64 48"
+}
+// entity 2
+{
+"classname" "func_rotating"
+"y_axis" "1"
+"model" "models/qiotests/kinetic_machinery/gyro_gimbal_ring.obj"
+"origin" "0 64 216"
+}
+// entity 3
+{
+"classname" "script_mover"
+"targetname" "reactor_piston"
+"scriptName" "reactor_piston"
+"model" "models/qiotests/kinetic_machinery/reactor_piston_collar.obj"
+"origin" "0 64 64"
+}
+// entity 4
+{
+"classname" "light"
+"origin" "0 64 64"
+"light" "460"
+"_color" "0.20 0.90 1.0"
+"parent" "reactor_piston"
+}
+// entity 5
+{
+"classname" "path_corner"
+"targetname" "piston_low_wp"
+"origin" "0 64 64"
+}
+// entity 6
+{
+"classname" "path_corner"
+"targetname" "piston_high_wp"
+"origin" "0 64 376"
+}
+// entity 7
+{
+"classname" "script_mover"
+"targetname" "catwalk_lift"
+"scriptName" "catwalk_lift"
+"model" "models/qiotests/kinetic_machinery/catwalk_lift_platform.obj"
+"cmodel" "models/qiotests/kinetic_machinery/catwalk_lift_platform.map"
+"origin" "-576 -392 8"
+}
+// entity 8
+{
+"classname" "path_corner"
+"targetname" "lift_bottom_marker"
+"origin" "-576 -392 8"
+}
+// entity 9
+{
+"classname" "path_corner"
+"targetname" "lift_top_marker"
+"origin" "-576 -392 184"
+}
+// entity 10
+{
+"classname" "func_button"
+"target" "trig_call_lift"
+"angle" "180"
+"lip" "8"
+// brush 0
+{
+( -480 -380 44 ) ( -480 -404 44 ) ( -480 -404 64 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -496 -404 44 ) ( -496 -380 44 ) ( -496 -380 64 ) qiotests/kinetic_machinery/dispatch_console 0 0 0 0.250000 0.250000 0 0 0
+( -496 -380 64 ) ( -496 -380 44 ) ( -480 -380 44 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -480 -404 64 ) ( -480 -404 44 ) ( -496 -404 44 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -480 -404 64 ) ( -496 -404 64 ) ( -496 -380 64 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -480 -380 44 ) ( -496 -380 44 ) ( -496 -404 44 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 11
+{
+"classname" "func_button"
+"target" "trig_call_lift"
+"angle" "0"
+"lip" "8"
+// brush 0
+{
+( -688 -276 224 ) ( -688 -300 224 ) ( -688 -300 248 ) qiotests/kinetic_machinery/dispatch_console 0 0 0 0.250000 0.250000 0 0 0
+( -704 -300 224 ) ( -704 -276 224 ) ( -704 -276 248 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -704 -276 248 ) ( -704 -276 224 ) ( -688 -276 224 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -688 -300 248 ) ( -688 -300 224 ) ( -704 -300 224 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -688 -300 248 ) ( -704 -300 248 ) ( -704 -276 248 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+( -688 -276 224 ) ( -704 -276 224 ) ( -704 -300 224 ) qiotests/kinetic_machinery/factory_steel 0 0 0 0.250000 0.250000 0 0 0
+}
+}
+// entity 12
+{
+"classname" "target_script_trigger"
+"targetname" "trig_call_lift"
+"scriptname" "catwalk_lift"
+"target" "cycle_lift"
+"origin" "-576 -392 96"
+}
+// entity 13
+{
+"classname" "script_mover"
+"targetname" "cargo_shuttle"
+"scriptName" "cargo_shuttle"
+"model" "models/qiotests/kinetic_machinery/patrol_cargo_shuttle.obj"
+"cmodel" "models/qiotests/kinetic_machinery/patrol_cargo_shuttle.map"
+"origin" "-360 -320 356"
+}
+// entity 14
+{
+"classname" "light"
+"origin" "-360 -320 324"
+"light" "620"
+"_color" "1.0 0.86 0.55"
+"parent" "cargo_shuttle"
+}
+// entity 15
+{
+"classname" "path_corner"
+"targetname" "rail_wp_sw"
+"origin" "-360 -320 356"
+}
+// entity 16
+{
+"classname" "path_corner"
+"targetname" "rail_wp_nw"
+"origin" "-360 360 356"
+}
+// entity 17
+{
+"classname" "path_corner"
+"targetname" "rail_wp_ne"
+"origin" "360 360 356"
+}
+// entity 18
+{
+"classname" "path_corner"
+"targetname" "rail_wp_se"
+"origin" "360 -320 356"
+}
+// entity 19
+{
+"classname" "light"
+"targetname" "reactor_status_light"
+"scriptName" "reactor_status_light"
+"origin" "0 64 220"
+"light" "540"
+"_color" "0.25 0.90 1.0"
+}
+// entity 20
+{
+"classname" "func_rotating"
+"model" "models/qiotests/kinetic_machinery/turbine_rotor.obj"
+"origin" "0 64 424"
+}
+// entity 21
+{
+"classname" "func_rotating"
+"y_axis" "1"
+"model" "models/qiotests/kinetic_machinery/turbine_rotor.obj"
+"origin" "-320 624 312"
+}
+// entity 22
+{
+"classname" "func_rotating"
+"y_axis" "1"
+"model" "models/qiotests/kinetic_machinery/turbine_rotor.obj"
+"origin" "320 624 312"
+}
+// entity 23
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate1.obj"
+"origin" "-280 -380 32"
+}
+// entity 24
+{
+"classname" "prop_physics"
+"model" "models/props/crates/crate2.obj"
+"origin" "-240 -380 32"
+}
+// entity 25
+{
+"classname" "prop_physics"
+"model" "models/props/barrel_c/Barrel_C.obj"
+"origin" "280 -380 32"
+}
+// entity 26
+{
+"classname" "info_player_start"
+"origin" "0 -496 44"
+"angle" "90"
+}
+// entity 27
+{
+"classname" "light"
+"origin" "-560 120 340"
+"light" "550"
+"_color" "0.75 0.88 1.0"
+}
+// entity 28
+{
+"classname" "light"
+"origin" "560 120 340"
+"light" "550"
+"_color" "0.75 0.88 1.0"
+}
+// entity 29
+{
+"classname" "light"
+"origin" "0 -460 320"
+"light" "580"
+"_color" "1.0 0.94 0.84"
+}
+// entity 30
+{
+"classname" "light"
+"origin" "0 540 340"
+"light" "550"
+"_color" "0.65 0.92 1.0"
+}

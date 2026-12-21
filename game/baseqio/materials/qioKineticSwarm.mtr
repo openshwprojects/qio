@@ -1,0 +1,83 @@
+// Qio Stress Test Materials: Kinetic Crystal Swarm Amphitheater
+
+table swarmGlowTable {{ 0.68, 0.84, 1.0, 0.84, 0.68 }}
+
+textures/qiotests/kinetic_swarm/obsidian_amphitheater
+{
+	qer_editorImage textures/qiotests/kinetic_swarm/obsidian_amphitheater_d.png
+	colormap textures/qiotests/kinetic_swarm/obsidian_amphitheater_d.png
+	bumpmap textures/qiotests/kinetic_swarm/obsidian_amphitheater_n.png
+	{
+		stage specularmap
+		map makeRGB(0.32,0.40,0.48)
+		shininess 36
+	}
+}
+
+textures/qiotests/kinetic_swarm/harmonic_trim
+{
+	qer_editorImage textures/qiotests/kinetic_swarm/harmonic_trim_d.png
+	colormap textures/qiotests/kinetic_swarm/harmonic_trim_d.png
+	bumpmap textures/qiotests/kinetic_swarm/harmonic_trim_n.png
+	{
+		stage specularmap
+		map makeRGB(0.55,0.48,0.32)
+		shininess 44
+	}
+}
+
+textures/qiotests/kinetic_swarm/harmonic_console
+{
+	qer_editorImage textures/qiotests/kinetic_swarm/harmonic_console_d.png
+	{
+		stage diffuseMap
+		map textures/qiotests/kinetic_swarm/harmonic_console_d.png
+		rgb swarmGlowTable[time * 1.1]
+	}
+}
+
+textures/qiotests/kinetic_swarm/swarm_crystal_cyan
+{
+	qer_editorImage textures/qiotests/kinetic_swarm/swarm_crystal_cyan_d.png
+	colormap textures/qiotests/kinetic_swarm/swarm_crystal_cyan_d.png
+	bumpmap textures/qiotests/kinetic_swarm/swarm_crystal_n.png
+	{
+		stage specularmap
+		map makeRGB(0.45,0.90,1.00)
+		shininess 56
+	}
+}
+
+textures/qiotests/kinetic_swarm/swarm_crystal_magenta
+{
+	qer_editorImage textures/qiotests/kinetic_swarm/swarm_crystal_magenta_d.png
+	colormap textures/qiotests/kinetic_swarm/swarm_crystal_magenta_d.png
+	bumpmap textures/qiotests/kinetic_swarm/swarm_crystal_n.png
+	{
+		stage specularmap
+		map makeRGB(0.95,0.45,0.92)
+		shininess 56
+	}
+}
+
+textures/qiotests/kinetic_swarm/swarm_crystal_gold
+{
+	qer_editorImage textures/qiotests/kinetic_swarm/swarm_crystal_gold_d.png
+	colormap textures/qiotests/kinetic_swarm/swarm_crystal_gold_d.png
+	bumpmap textures/qiotests/kinetic_swarm/swarm_crystal_n.png
+	{
+		stage specularmap
+		map makeRGB(1.00,0.82,0.38)
+		shininess 56
+	}
+}
+
+textures/qiotests/kinetic_swarm/chrome_obelisk_mirror
+{
+	qer_editorImage cubemaps/hipshot/grimmnight/grimmnight_px.png
+	{
+		stage reflectionMap
+		cubeMap cubemaps/hipshot/grimmnight/grimmnight
+		texgen reflect
+	}
+}

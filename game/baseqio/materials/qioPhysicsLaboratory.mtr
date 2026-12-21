@@ -1,0 +1,61 @@
+// Qio Physics Pendulum Gauntlet Materials
+
+textures/qiotests/physics_lab/chamber_grid_slate
+{
+	qer_editorImage textures/qiotests/physics_lab/chamber_grid_slate_d.png
+	colormap textures/qiotests/physics_lab/chamber_grid_slate_d.png
+	bumpmap textures/qiotests/physics_lab/chamber_grid_slate_n.png
+	{
+		stage specularmap
+		map makeRGB(0.28,0.32,0.38)
+		shininess 24
+	}
+}
+
+textures/qiotests/physics_lab/chamber_grid_orange
+{
+	qer_editorImage textures/qiotests/physics_lab/chamber_grid_orange_d.png
+	colormap textures/qiotests/physics_lab/chamber_grid_orange_d.png
+	bumpmap textures/qiotests/physics_lab/chamber_grid_orange_n.png
+	{
+		stage specularmap
+		map makeRGB(0.45,0.32,0.18)
+		shininess 28
+	}
+}
+
+textures/qiotests/physics_lab/hazard_chevron
+{
+	qer_editorImage textures/qiotests/physics_lab/hazard_chevron_d.png
+	colormap textures/qiotests/physics_lab/hazard_chevron_d.png
+	bumpmap textures/qiotests/physics_lab/hazard_chevron_n.png
+	{
+		stage specularmap
+		map makeRGB(0.55,0.50,0.35)
+		shininess 40
+	}
+}
+
+textures/qiotests/physics_lab/bridge_plank
+{
+	qer_editorImage textures/qiotests/physics_lab/bridge_plank_d.png
+	colormap textures/qiotests/physics_lab/bridge_plank_d.png
+	bumpmap textures/qiotests/physics_lab/bridge_plank_n.png
+	{
+		stage specularmap
+		map makeRGB(0.25,0.22,0.18)
+		shininess 16
+	}
+}
+
+textures/qiotests/physics_lab/domino_monolith
+{
+	qer_editorImage textures/qiotests/physics_lab/domino_monolith_d.png
+	colormap textures/qiotests/physics_lab/domino_monolith_d.png
+	bumpmap textures/qiotests/physics_lab/domino_monolith_n.png
+	{
+		stage specularmap
+		map makeRGB(0.65,0.72,0.80)
+		shininess 64
+	}
+}
