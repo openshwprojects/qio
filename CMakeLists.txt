@@ -576,6 +576,7 @@ SET ( MODELLOADERFILEFORMATS
 	${MOUNT_DIR}/fileformats/md5r_file_format.h
 	${MOUNT_DIR}/fileformats/mdc_file_format.h
 	${MOUNT_DIR}/fileformats/mdm_file_format.h
+	${MOUNT_DIR}/fileformats/mdr_file_format.h
 	${MOUNT_DIR}/fileformats/mds_file_format.h
 	${MOUNT_DIR}/fileformats/mdx_file_format.h
 	${MOUNT_DIR}/fileformats/skab_file_format.h
@@ -641,6 +642,9 @@ SET ( MODELLOADER_SKELETALMODELLOADERS
 	${MOUNT_DIR}/modelLoader/skelAnimMD5.h
 	${MOUNT_DIR}/modelLoader/skelModelImpl.cpp
 	${MOUNT_DIR}/modelLoader/skelModelImpl.h
+	${MOUNT_DIR}/modelLoader/skelModelMDR.cpp
+	${MOUNT_DIR}/modelLoader/skelModelMDS.cpp
+	${MOUNT_DIR}/modelLoader/skelModelXModel.cpp
 )
 
 SET ( MODELLOADER_SOURCES

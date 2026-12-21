@@ -141,6 +141,11 @@ u32 model_c::getNumSurfaces() const {
 		return kfModel->getNumSurfaces();
 	} else if(type == MOD_Q3PLAYERMODEL) {
 		return q3PlayerModel->getNumTotalSurfaces();
+	} else if(type == MOD_TIKI) {
+		if(tiki->getSkelModel())
+			return tiki->getSkelModel()->getNumSurfs();
+		if(tiki->getAnimKFModel(0))
+			return tiki->getAnimKFModel(0)->getNumSurfaces();
 	}
 	return 0;
 }
@@ -167,7 +172,7 @@ bool model_c::hasAnim(const char *animName) const {
 		return declModel->hasAnim(animName);
 	}
 	if(type == MOD_TIKI) {
-		return declModel->getAnimIndexForAnimAlias(animName) >= 0;
+		return tiki->findAnim(animName) >= 0;
 	}
 	return 0;	
 }
@@ -320,6 +325,10 @@ int model_c::findBone(const char *boneName) const {
 		return this->skelModel->getLocalBoneIndexForBoneName(boneName);
 	} else if(type == MOD_TIKI) {
 		return this->tiki->getBoneNumForName(boneName);
+	} else if(type == MOD_KEYFRAMED) {
+		return this->kfModel->getTagIndexForName(boneName);
+	} else if(type == MOD_Q3PLAYERMODEL) {
+		return this->q3PlayerModel->getTagNumForName(boneName);
 	} else {
 		// TODO?
 		return -1;

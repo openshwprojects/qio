@@ -353,6 +353,10 @@ public:
 		if(skelModel) {
 			return skelModel->getLocalBoneIndexForBoneName(boneName);
 		}
+		const kfModelAPI_i *kf0 = getAnimKFModel(0);
+		if(kf0) {
+			return kf0->getTagIndexForName(boneName);
+		}
 		return -1;
 	}
 	virtual void applyMaterialRemapsTo(class modelPostProcessFuncs_i *out) const {
@@ -365,8 +369,9 @@ public:
 				// (only for FAKK?)
 				str tmp;
 				if(g_ms) {
-					if(skelModel && g_ms->isMaterialOrImagePresent(m)==false) {
-						tmp = skelModel->getName();
+					const char *refModelName = skelModel ? skelModel->getName() : (getAnimKFModel(0) ? getAnimKFModel(0)->getName() : 0);
+					if(refModelName && refModelName[0] && g_ms->isMaterialOrImagePresent(m)==false) {
+						tmp = refModelName;
 						tmp.toDir();
 						tmp.append(m);
 						if(g_ms->isMaterialOrImagePresent(tmp)) {

@@ -57,5 +57,6 @@ bool MOD_CreateModelFromMDLPPScript(const char *fname, staticModelCreatorAPI_i *
 // keyFramedModelIMPL.cpp
 class kfModelImpl_c *KF_LoadKeyFramedModel(const char *fname);
 class kfModelAPI_i *KF_LoadKeyFramedModelAPI(const char *fname);
+bool MOD_LoadStaticTAN(const char *fname, staticModelCreatorAPI_i *out);
 
 #endif // __MODELLOADERLOCAL_H__

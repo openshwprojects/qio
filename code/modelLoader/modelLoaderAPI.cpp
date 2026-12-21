@@ -146,6 +146,9 @@ public:
 		// 3ds, only for static models right now
 		if(!_stricmp(ext,"3ds"))
 			return true;
+		// FAKK2 .tan static frame-0 mesh (for collision / OBJ export)
+		if(!_stricmp(ext,"tan"))
+			return true;
 		return false;
 	}
 	virtual bool loadStaticModelFile(const char *fileNameWithExtraCommands, class staticModelCreatorAPI_i *out)  {
@@ -211,6 +214,8 @@ public:
 			error = MOD_LoadLWO(fname,out);
 		} else if(!_stricmp(ext,"3ds")) {
 			error = MOD_Load3DS(fname,out);
+		} else if(!_stricmp(ext,"tan")) {
+			error = MOD_LoadStaticTAN(fname,out);
 		} else if(!_stricmp(ext,"mdl")) {
 			hl2MDLReader_c r;
 			if(r.beginReading(fname) == false) {
@@ -304,6 +309,9 @@ public:
 		// MoHAA
 		if(!_stricmp(ext,"skd"))
 			return true;
+		// Raven MDR (Star Trek: Elite Force / MD4 RDM5)
+		if(!_stricmp(ext,"mdr"))
+			return true;
 		return false;
 	}
 	virtual class skelModelAPI_i *loadSkelModelFile(const char *fname) {
@@ -357,6 +365,11 @@ public:
 				delete skelModel;
 				return 0;
 			}
+		} else if(tmp.hasExt("mdr")) {
+			if(skelModel->loadMDR(fname)) {
+				delete skelModel;
+				return 0;
+			}
 		} else {
 			delete skelModel;
 			return 0;
@@ -392,6 +405,8 @@ public:
 			return true;
 		if(!_stricmp(ext,"skc"))
 			return true;
+		if(!_stricmp(ext,"mdr"))
+			return true;
 		return false;
 	}
 	virtual class skelAnimAPI_i *loadSkelAnimFile(const char *fname) {
@@ -422,6 +437,13 @@ public:
 				return 0;
 			}
 			ret = mdxAnim;
+		} else if(!_stricmp(ext,"mdr")) {
+			skelAnimGeneric_c *mdrAnim = new skelAnimGeneric_c;
+			if(mdrAnim->loadMDRAnim(fname)) {
+				delete mdrAnim;
+				return 0;
+			}
+			ret = mdrAnim;
 		} else if(!_stricmp(ext,"smd")) {
 			skelAnimGeneric_c *smdAnim = new skelAnimGeneric_c;
 			if(smdAnim->loadSMDAnim(fname)) {
@@ -591,10 +613,12 @@ void ConvertToMD5Mesh_f() {
 static aCmd_c convertToMD5Anim("convertToMD5Anim",ConvertToMD5Anim_f);
 static aCmd_c convertPSAToMD5Anim("convertPSAToMD5Anim",ConvertToMD5Anim_f);
 static aCmd_c convertMDSToMD5Anim("convertMDSToMD5Anim",ConvertToMD5Anim_f);
+static aCmd_c convertMDRToMD5Anim("convertMDRToMD5Anim",ConvertToMD5Anim_f);
 
 static aCmd_c convertToMD5Mesh("convertToMD5Mesh",ConvertToMD5Mesh_f);
 static aCmd_c convertPSKToMD5Mesh("convertPSKToMD5Mesh",ConvertToMD5Mesh_f);
 static aCmd_c convertMDSToMD5Mesh("convertMDSToMD5Mesh",ConvertToMD5Mesh_f);
+static aCmd_c convertMDRToMD5Mesh("convertMDRToMD5Mesh",ConvertToMD5Mesh_f);
 
 
 void ShareAPIs(iFaceMgrAPI_i *iFMA) {

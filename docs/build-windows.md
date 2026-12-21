@@ -95,9 +95,23 @@ QIO and QIO's own assets keep priority. All share `run_with_external_data.bat`.
 | Launcher | Data folder | Example |
 | --- | --- | --- |
 | `run_with_q3_data.bat` | `W:/GAMES/Q3/Quake III Arena (Complete)/baseq3` | `+devmap q3dm6` |
+| `run_with_ef_data.bat` | `W:/GAMES/Star Trek Elite Force/BaseEF` | `+devmap 20kdm2 +mdrTest` |
+| `run_with_rtcw_data.bat` | `W:/GAMES/RTCW/Main` | `+devmap mp_beach +mdsTest` |
+| `run_with_fakk2_data.bat` | `W:/GAMES/Heavy Metal - FAKK2/fakk` | `+devmap 20kdm2 +tanTest` |
 | `run_with_moh_data.bat` | `W:/GAMES/MOHAA/main` (extract `MOHAA.rar` first) | `+devmap dm/mohdm1` |
 | `run_with_cod1_data.bat` | `W:/GAMES/Call of Duty/Call of Duty/Main` | `+devmap mp/mp_carentan` |
 | `run_with_cod2_data.bat` | `W:/GAMES/Call of Duty 2/main` | assets only |
+
+Star Trek: Voyager - Elite Force `.mdr` (`RDM5` v2, both compressed `ofsFrames < 0`
+and raw uncompressed `ofsFrames >= 0`) models load natively as weighted skeletal
+meshes and animations (including companion `*_default.skin` material resolution
+and `$player` 3-part fallback for `lower.mdr`/`upper.mdr`); verify with `mdrTest [filter]`.
+Return to Castle Wolfenstein `.mds` (`MDSW` v4) models preserve full bone/tag
+hierarchies (`tag_head`, `wolfAnim.cfg` animations, and `*_default.skin` material
+resolution); verify with `mdsTest [filter]`. Heavy Metal: F.A.K.K. 2 `.tan` (v2)
+keyframed models decode per-frame `scale` + `offset` vertices, 16-bit spherical
+normals, surface materials, per-frame tags, and static frame-0 collision meshes;
+verify with `tanTest [filter]`.
 
 Call of Duty 2 archives use the `.iwd` extension, which the filesystem mounts
 like `.pk3`. Its `.d3dbsp` maps are not supported by the map loader.

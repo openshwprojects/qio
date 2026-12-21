@@ -40,6 +40,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/kfModelAPI.h>
 #include <api/q3PlayerModelDeclAPI.h>
 #include <api/vfsAPI.h>
+#include <api/modelLoaderDLLAPI.h>
 #include <api/tikiAPI.h>
 #include <shared/autoCvar.h>
 #include <shared/boneOrQP.h>
@@ -433,8 +434,15 @@ void rEntityImpl_c::setAnim(const char *animName, int newFlags) {
 		return;
 	}
 	class modelDeclAPI_i *dm = this->model->getDeclModelAPI();
-	if(dm == 0)
+	if(dm == 0) {
+		if(animName && animName[0] && g_modelLoader && g_modelLoader->isSkelAnimFile(animName)) {
+			const skelAnimAPI_i *rawAnim = RF_RegisterAnimation_GetAPI(animName);
+			if(rawAnim) {
+				this->setAnim(rawAnim, newFlags);
+			}
+		}
 		return;
+	}
 	int animIndex = dm->getAnimIndexForAnimAlias(animName);
 	if(animIndex < 0)
 		return;

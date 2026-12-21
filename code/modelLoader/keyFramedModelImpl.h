@@ -180,6 +180,9 @@ public:
 	// FAKK2 tan
 	bool loadTAN(const char *fname);
 	bool loadTAN(const byte *buf, const u32 fileLen, const char *fname);
+	// Raven MDR (baked keyframed representation for Q3 3-part $player assembly)
+	bool loadMDR(const char *fname);
+	bool loadMDR(const byte *buf, const u32 fileLen, const char *fname);
 };
 
 kfModelImpl_c *KF_LoadKeyFramedModel(const char *fname);

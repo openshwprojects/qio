@@ -30,6 +30,12 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/coreAPI.h>
 #include <api/vfsAPI.h>
 #include <api/materialSystemAPI.h>
+#include <api/staticModelCreatorAPI.h>
+#include "modelLoaderLocal.h"
+#include <shared/autoCmd.h>
+#include <float.h>
+#include <math.h>
+#include <string.h>
 
 const char *kfSurf_c::getSurfName() const {
 	return name;
@@ -89,12 +95,25 @@ void kfSurf_c::instance(void *outXYZ, u32 outStride, u32 from, u32 to, float ler
 	const kfVert_c *toVert = toFrame.verts.getArray();
 	for(u32 i = 0; i < numVerts; i++,toVert++, fromVert++) {
 		((vec3_c*)p)->lerpResult(fromVert->xyz,toVert->xyz, lerp);
+		vec3_c *outN = (vec3_c*)(p + 12);
+		outN->lerpResult(fromVert->normal, toVert->normal, lerp);
+		if(outN->lenSQ() > 1e-12f) {
+			outN->normalize();
+		}
 		p += outStride;
 	}
 }
 
 bool kfModelImpl_c::load(const char *fname) {
+	if(fname == 0 || fname[0] == 0) {
+		return true;
+	}
+	this->fname = fname;
 	const char *ext = G_strgetExt(fname);
+	if(ext == 0) {
+		g_core->RedWarning("kfModelImpl_c::load: %s has no extension\n",fname);
+		return true;
+	}
 	if(!_stricmp(ext,"md3")) {
 		return loadMD3(fname);
 	} else if(!_stricmp(ext,"mdc")) {
@@ -103,6 +122,8 @@ bool kfModelImpl_c::load(const char *fname) {
 		return loadMD2(fname);
 	} else if(!_stricmp(ext,"tan")) {
 		return loadTAN(fname);
+	} else if(!_stricmp(ext,"mdr")) {
+		return loadMDR(fname);
 	} else {
 		g_core->RedWarning("kfModelImpl_c::load: %s has unknown extension\n",fname);
 	}
@@ -408,63 +429,219 @@ bool kfModelImpl_c::loadTAN(const char *fname) {
 	g_vfs->FS_FreeFile(buf);
 	return res;
 }
-bool kfModelImpl_c::loadTAN(const byte *buf, const u32 fileLen, const char *fname) {
-	const tanHeader_s *h = (const tanHeader_s *) buf;
-	if(h->ident != TAN_IDENT) {
-		g_core->RedWarning("kfModel_c::loadTAN: %s has bad ident %i, should be \"TAN \"\n",fname,h->ident);
-		return true; // error
+static void TAN_CopyBoundedString(char *dst, u32 dstCap, const char *src, u32 srcMax) {
+	u32 len = 0;
+	while(len < srcMax && len + 1 < dstCap && src[len] != 0) {
+		dst[len] = src[len];
+		len++;
 	}
+	dst[len] = 0;
+}
+
+bool kfModelImpl_c::loadTAN(const byte *buf, const u32 fileLen, const char *fname) {
+	if(buf == 0 || fileLen < sizeof(tanHeader_s)) {
+		g_core->RedWarning("kfModel_c::loadTAN: %s is too small (%u bytes)\n", fname, fileLen);
+		return true;
+	}
+	const tanHeader_s *h = (const tanHeader_s *)buf;
+	if(h->ident != TAN_IDENT) {
+		g_core->RedWarning("kfModel_c::loadTAN: %s has bad ident %i, should be \"TAN \"\n", fname, h->ident);
+		return true;
+	}
+	if(h->version != TAN_VERSION) {
+		g_core->RedWarning("kfModel_c::loadTAN: %s has bad version %i, should be %i\n", fname, h->version, TAN_VERSION);
+		return true;
+	}
+	if(h->ofsEnd < (int)sizeof(tanHeader_s) || (u32)h->ofsEnd > fileLen) {
+		g_core->RedWarning("kfModel_c::loadTAN: %s has invalid ofsEnd %i (fileLen %u)\n", fname, h->ofsEnd, fileLen);
+		return true;
+	}
+	const u32 endBytes = (u32)h->ofsEnd;
+	if(h->numFrames < 1 || h->numFrames > 65536) {
+		g_core->RedWarning("kfModel_c::loadTAN: %s has invalid numFrames %i\n", fname, h->numFrames);
+		return true;
+	}
+	if(h->numSurfaces < 0 || h->numSurfaces > 128) {
+		g_core->RedWarning("kfModel_c::loadTAN: %s has invalid numSurfaces %i\n", fname, h->numSurfaces);
+		return true;
+	}
+	if(h->numTags < 0 || h->numTags > TAN_MAX_TAGS) {
+		g_core->RedWarning("kfModel_c::loadTAN: %s has invalid numTags %i (max %i)\n", fname, h->numTags, TAN_MAX_TAGS);
+		return true;
+	}
+	if(h->ofsFrames < (int)sizeof(tanHeader_s) ||
+		(u32)h->ofsFrames > endBytes ||
+		(u32)h->numFrames > (endBytes - (u32)h->ofsFrames) / (u32)sizeof(tanFrame_s)) {
+		g_core->RedWarning("kfModel_c::loadTAN: %s frames table out of bounds\n", fname);
+		return true;
+	}
+
+	this->fname = fname;
 	frames.resize(h->numFrames);
-	this->frameTime = h->totaltime / h->numFrames;
 	kfFrame_c *of = frames.getArray();
-	for(u32 i = 0; i < h->numFrames; i++, of++) {
-		const tanFrame_s *f = h->pFrame(i);
-		of->name = va("tan_frame_%i",i); // f->name;
-		of->bounds.fromTwoPoints(f->bounds[0],f->bounds[1]);
+	for(int i = 0; i < h->numFrames; i++, of++) {
+		const tanFrame_s *f = h->pFrame((u32)i);
+		of->name = va("tan_frame_%i", i);
+		of->bounds.fromTwoPoints(f->bounds[0], f->bounds[1]);
 		of->localOrigin = f->offset;
 		of->scale = f->scale;
 		of->radius = f->radius;
-		//of->bounds.translate(of->localOrigin);
-	//	of->bounds.scaleBB(f->scale);
 	}
+
+	if(_finite(h->totaltime) && h->totaltime > 1e-5f) {
+		this->frameTime = h->totaltime / (float)h->numFrames;
+	} else {
+		const tanFrame_s *f0 = h->pFrame(0);
+		if(_finite(f0->frametime) && f0->frametime > 1e-5f) {
+			this->frameTime = f0->frametime;
+		} else {
+			this->frameTime = 0.05f;
+		}
+	}
+
+	if(h->numSurfaces > 0 && (h->ofsSurfaces < (int)sizeof(tanHeader_s) || (u32)h->ofsSurfaces >= endBytes)) {
+		g_core->RedWarning("kfModel_c::loadTAN: %s ofsSurfaces %i out of bounds\n", fname, h->ofsSurfaces);
+		frames.clear();
+		return true;
+	}
+
 	surfs.resize(h->numSurfaces);
-	kfSurf_c *sf = surfs.getArray();
-	for(u32 i = 0; i < surfs.size(); i++, sf++) {
-		const tanSurface_s *is = h->pSurf(i);
-		//if(is->ident != MD3_SURF_IDENT)
-		u32 numIndices = is->numTriangles*3;
-		u16 *indices = sf->indices.initU16(numIndices);
+	u32 surfOfs = (u32)h->ofsSurfaces;
+	for(int i = 0; i < h->numSurfaces; i++) {
+		if(surfOfs > endBytes || endBytes - surfOfs < sizeof(tanSurface_s)) {
+			g_core->RedWarning("kfModel_c::loadTAN: %s surface %i header out of bounds\n", fname, i);
+			surfs.clear();
+			frames.clear();
+			return true;
+		}
+		const tanSurface_s *is = (const tanSurface_s *)(buf + surfOfs);
+		if(is->ofsEnd < (int)sizeof(tanSurface_s) || (u32)is->ofsEnd > endBytes - surfOfs) {
+			g_core->RedWarning("kfModel_c::loadTAN: %s surface %i ofsEnd %i out of bounds\n", fname, i, is->ofsEnd);
+			surfs.clear();
+			frames.clear();
+			return true;
+		}
+		const u32 surfSize = (u32)is->ofsEnd;
+		if(is->numFrames != h->numFrames) {
+			g_core->RedWarning("kfModel_c::loadTAN: %s surface %i numFrames %i != header numFrames %i\n",
+				fname, i, is->numFrames, h->numFrames);
+			surfs.clear();
+			frames.clear();
+			return true;
+		}
+		if(is->numVerts < 0 || is->numVerts > 65535 || is->numTriangles < 0 || is->numTriangles > 131072) {
+			g_core->RedWarning("kfModel_c::loadTAN: %s surface %i invalid counts (%i verts, %i tris)\n",
+				fname, i, is->numVerts, is->numTriangles);
+			surfs.clear();
+			frames.clear();
+			return true;
+		}
+		u32 numIndices = (u32)(is->numTriangles * 3);
+		if(numIndices > 0) {
+			if(is->ofsTriangles < (int)sizeof(tanSurface_s) ||
+				(u32)is->ofsTriangles > surfSize ||
+				numIndices > (surfSize - (u32)is->ofsTriangles) / (u32)sizeof(u32)) {
+				g_core->RedWarning("kfModel_c::loadTAN: %s surface %i triangles out of bounds\n", fname, i);
+				surfs.clear();
+				frames.clear();
+				return true;
+			}
+		}
+		if(is->numVerts > 0) {
+			if(is->ofsSt < (int)sizeof(tanSurface_s) ||
+				(u32)is->ofsSt > surfSize ||
+				(u32)is->numVerts > (surfSize - (u32)is->ofsSt) / (u32)sizeof(tanSt_s)) {
+				g_core->RedWarning("kfModel_c::loadTAN: %s surface %i texcoords out of bounds\n", fname, i);
+				surfs.clear();
+				frames.clear();
+				return true;
+			}
+			u32 totalXyzNormals = (u32)is->numVerts * (u32)h->numFrames;
+			if(is->ofsXyzNormals < (int)sizeof(tanSurface_s) ||
+				(u32)is->ofsXyzNormals > surfSize ||
+				totalXyzNormals > (surfSize - (u32)is->ofsXyzNormals) / (u32)sizeof(tanXyzNormal_s)) {
+				g_core->RedWarning("kfModel_c::loadTAN: %s surface %i xyzNormals out of bounds\n", fname, i);
+				surfs.clear();
+				frames.clear();
+				return true;
+			}
+		}
+
+		kfSurf_c &sf = surfs[i];
+		char surfName[65];
+		TAN_CopyBoundedString(surfName, sizeof(surfName), is->name, 64);
+		sf.name = surfName;
+		sf.matName = surfName;
+
+		u16 *indices = sf.indices.initU16(numIndices);
 		const u32 *firstIndex = is->getFirstIndex();
 		for(u32 j = 0; j < numIndices; j++) {
-			indices[j] = firstIndex[j];
+			if(firstIndex[j] >= (u32)is->numVerts) {
+				g_core->RedWarning("kfModel_c::loadTAN: %s surface %i index %u >= numVerts %i\n",
+					fname, i, firstIndex[j], is->numVerts);
+				surfs.clear();
+				frames.clear();
+				return true;
+			}
+			indices[j] = (u16)firstIndex[j];
 		}
-		sf->texCoords.resize(is->numVerts);
-		vec2_c *tc = sf->texCoords.getArray();
-		for(u32 j = 0; j < is->numVerts; j++, tc++) {
-			const tanSt_s *st = is->getSt(j);
+
+		sf.texCoords.resize(is->numVerts);
+		vec2_c *tc = sf.texCoords.getArray();
+		for(int j = 0; j < is->numVerts; j++, tc++) {
+			const tanSt_s *st = is->getSt((u32)j);
 			tc->x = st->st[0];
 			tc->y = st->st[1];
 		}
-		sf->xyzFrames.resize(h->numFrames);
-		kfSurfFrame_c *f = sf->xyzFrames.getArray();
+
+		sf.xyzFrames.resize(h->numFrames);
+		kfSurfFrame_c *f = sf.xyzFrames.getArray();
 		const tanXyzNormal_s *xyzNormal = is->getXYZNormal(0);
-		for(u32 j = 0; j < h->numFrames; j++, f++) {
+		for(int j = 0; j < h->numFrames; j++, f++) {
 			f->verts.resize(is->numVerts);
 			const kfFrame_c &kf = frames[j];
 			kfVert_c *v = f->verts.getArray();
-			for(u32 k = 0; k < is->numVerts; k++, v++) {
-				v->xyz = xyzNormal->getPos();
-				v->xyz.scaleXYZ(kf.scale*64.f);
-				v->xyz += kf.localOrigin;
-				xyzNormal++;
+			for(int k = 0; k < is->numVerts; k++, v++, xyzNormal++) {
+				vec3_c rawPos = xyzNormal->getRawPos();
+				v->xyz.set(
+					rawPos.x * kf.scale.x + kf.localOrigin.x,
+					rawPos.y * kf.scale.y + kf.localOrigin.y,
+					rawPos.z * kf.scale.z + kf.localOrigin.z);
+				v->normal = xyzNormal->getNormal();
 			}
 		}
-		sf->name = is->name;
-	}
-	// load tags
-	for(u32 i = 0; i < h->numFrames; i++) {
-		for(u32 j = 0; j < h->numTags; j++) {
 
+		surfOfs += surfSize;
+	}
+
+	// Load per-tag name + per-frame tanTagData_s orientation blocks
+	tagNames.resize(h->numTags);
+	tagFrames.resize(h->numFrames);
+	for(int fIdx = 0; fIdx < h->numFrames; fIdx++) {
+		tagFrames[fIdx].tags.resize(h->numTags);
+	}
+	u32 tagBlockBytes = (u32)sizeof(tanTag_s) + (u32)h->numFrames * (u32)sizeof(tanTagData_s);
+	for(int tIdx = 0; tIdx < h->numTags; tIdx++) {
+		int tagOfs = h->ofsTags[tIdx];
+		if(tagOfs < (int)sizeof(tanHeader_s) ||
+			(u32)tagOfs > endBytes ||
+			tagBlockBytes > endBytes - (u32)tagOfs) {
+			g_core->RedWarning("kfModel_c::loadTAN: %s tag %i offset %i out of bounds\n", fname, tIdx, tagOfs);
+			surfs.clear();
+			frames.clear();
+			tagNames.clear();
+			tagFrames.clear();
+			return true;
+		}
+		const tanTag_s *tg = h->pTag((u32)tIdx);
+		char tagName[65];
+		TAN_CopyBoundedString(tagName, sizeof(tagName), tg->name, 64);
+		tagNames[tIdx] = tagName;
+		for(int fIdx = 0; fIdx < h->numFrames; fIdx++) {
+			const tanTagData_s *td = h->pTagData((u32)tIdx, (u32)fIdx);
+			tagOr_c &outTag = tagFrames[fIdx].tags[tIdx];
+			outTag.pos = td->origin;
+			outTag.axis = td->axis;
 		}
 	}
 	return false; // no error
@@ -498,3 +675,219 @@ kfModelAPI_i *KF_LoadKeyFramedModelAPI(const char *fname) {
 //	return false;
 //}
 
+bool MOD_LoadStaticTAN(const char *fname, staticModelCreatorAPI_i *out) {
+	if(out == 0) {
+		return true;
+	}
+	kfModelImpl_c kf;
+	if(kf.loadTAN(fname)) {
+		return true;
+	}
+	if(kf.frames.size() == 0) {
+		return true;
+	}
+	if(out->hasPerSurfaceFunctionsImplemented()) {
+		out->setNumSurfs(kf.surfs.size());
+		for(u32 i = 0; i < kf.surfs.size(); i++) {
+			const kfSurf_c &sf = kf.surfs[i];
+			const kfSurfFrame_c &f0 = sf.xyzFrames[0];
+			out->resizeSurfaceVerts(i, sf.texCoords.size());
+			for(u32 j = 0; j < sf.texCoords.size(); j++) {
+				out->setSurfaceVert(i, j, f0.verts[j].xyz, sf.texCoords[j]);
+			}
+			const u16 *idx16 = sf.indices.getU16Ptr();
+			arraySTD_c<u32> idx32;
+			idx32.resize(sf.indices.getNumIndices());
+			for(u32 k = 0; k < idx32.size(); k++) {
+				idx32[k] = idx16[k];
+			}
+			out->setSurfaceIndicesU32(i, idx32.size(), idx32.getArray());
+			out->setSurfaceMaterial(i, sf.matName);
+		}
+	} else {
+		for(u32 i = 0; i < kf.surfs.size(); i++) {
+			const kfSurf_c &sf = kf.surfs[i];
+			const kfSurfFrame_c &f0 = sf.xyzFrames[0];
+			const u16 *idx16 = sf.indices.getU16Ptr();
+			u32 numTris = sf.indices.getNumIndices() / 3;
+			for(u32 t = 0; t < numTris; t++) {
+				u16 i0 = idx16[t * 3 + 0];
+				u16 i1 = idx16[t * 3 + 1];
+				u16 i2 = idx16[t * 3 + 2];
+				simpleVert_s v0, v1, v2;
+				v0.xyz = f0.verts[i0].xyz;
+				v0.tc = sf.texCoords[i0];
+				v1.xyz = f0.verts[i1].xyz;
+				v1.tc = sf.texCoords[i1];
+				v2.xyz = f0.verts[i2].xyz;
+				v2.tc = sf.texCoords[i2];
+				out->addTriangle(sf.matName, v0, v1, v2);
+			}
+			out->setSurfaceMaterial(i, sf.matName);
+		}
+	}
+	out->recalcBoundingBoxes();
+	return false;
+}
+
+static bool TAN_RunSyntheticV2SelfTest() {
+	const u32 numFrames = 2;
+	const u32 numVerts = 3;
+	const u32 numTris = 1;
+	const u32 numTags = 1;
+
+	u32 ofsFrames = (u32)sizeof(tanHeader_s);
+	u32 ofsSurfaces = ofsFrames + numFrames * (u32)sizeof(tanFrame_s);
+	u32 surfOfsTris = (u32)sizeof(tanSurface_s);
+	u32 surfOfsSt = surfOfsTris + numTris * 3 * (u32)sizeof(u32);
+	u32 surfOfsXyz = surfOfsSt + numVerts * (u32)sizeof(tanSt_s);
+	u32 surfSize = surfOfsXyz + numFrames * numVerts * (u32)sizeof(tanXyzNormal_s);
+	u32 ofsTag0 = ofsSurfaces + surfSize;
+	u32 totalBytes = ofsTag0 + (u32)sizeof(tanTag_s) + numFrames * (u32)sizeof(tanTagData_s);
+
+	arraySTD_c<byte> buf;
+	buf.resize(totalBytes);
+	memset(buf.getArray(), 0, totalBytes);
+
+	tanHeader_s *h = (tanHeader_s *)buf.getArray();
+	h->ident = TAN_IDENT;
+	h->version = TAN_VERSION;
+	strcpy(h->name, "models/fakk/synthetic_sword.tan");
+	h->numFrames = (int)numFrames;
+	h->numTags = (int)numTags;
+	h->numSurfaces = 1;
+	h->totaltime = 0.2f;
+	h->ofsFrames = (int)ofsFrames;
+	h->ofsSurfaces = (int)ofsSurfaces;
+	h->ofsTags[0] = (int)ofsTag0;
+	h->ofsEnd = (int)totalBytes;
+
+	tanFrame_s *frames = (tanFrame_s *)(buf.getArray() + ofsFrames);
+	frames[0].bounds[0][0] = 0.f; frames[0].bounds[0][1] = 10.f; frames[0].bounds[0][2] = 15.f;
+	frames[0].bounds[1][0] = 10.f; frames[0].bounds[1][1] = 30.f; frames[0].bounds[1][2] = 15.f;
+	frames[0].scale[0] = 0.25f; frames[0].scale[1] = 0.5f; frames[0].scale[2] = 1.0f;
+	frames[0].offset[0] = -10.f; frames[0].offset[1] = -20.f; frames[0].offset[2] = 5.f;
+	frames[0].radius = 25.f;
+	frames[0].frametime = 0.1f;
+
+	frames[1] = frames[0];
+	frames[1].offset[0] = -6.f; frames[1].offset[1] = -18.f; frames[1].offset[2] = 9.f;
+
+	tanSurface_s *sf = (tanSurface_s *)(buf.getArray() + ofsSurfaces);
+	sf->ident = TAN_IDENT;
+	strcpy(sf->name, "models/fakk/sword_blade");
+	sf->numFrames = (int)numFrames;
+	sf->numVerts = (int)numVerts;
+	sf->numTriangles = (int)numTris;
+	sf->ofsTriangles = (int)surfOfsTris;
+	sf->ofsSt = (int)surfOfsSt;
+	sf->ofsXyzNormals = (int)surfOfsXyz;
+	sf->ofsEnd = (int)surfSize;
+
+	u32 *tris = (u32 *)((byte *)sf + surfOfsTris);
+	tris[0] = 0; tris[1] = 1; tris[2] = 2;
+
+	tanSt_s *sts = (tanSt_s *)((byte *)sf + surfOfsSt);
+	sts[0].st[0] = 0.f; sts[0].st[1] = 0.f;
+	sts[1].st[0] = 1.f; sts[1].st[1] = 0.f;
+	sts[2].st[0] = 0.f; sts[2].st[1] = 1.f;
+
+	tanXyzNormal_s *verts = (tanXyzNormal_s *)((byte *)sf + surfOfsXyz);
+	const unsigned short rawCoords[3][3] = {
+		{ 40, 60, 10 },
+		{ 80, 60, 10 },
+		{ 40, 100, 10 }
+	};
+	for(u32 f = 0; f < numFrames; f++) {
+		for(u32 v = 0; v < numVerts; v++) {
+			tanXyzNormal_s &dst = verts[f * numVerts + v];
+			dst.xyz[0] = rawCoords[v][0];
+			dst.xyz[1] = rawCoords[v][1];
+			dst.xyz[2] = rawCoords[v][2];
+			dst.normal = 0; // lng=0, lat=0 -> (0, 0, +1)
+		}
+	}
+
+	tanTag_s *tag0 = (tanTag_s *)(buf.getArray() + ofsTag0);
+	strcpy(tag0->name, "tag_weapon");
+	tanTagData_s *tagData = (tanTagData_s *)(buf.getArray() + ofsTag0 + sizeof(tanTag_s));
+	tagData[0].origin[0] = 1.f; tagData[0].origin[1] = 2.f; tagData[0].origin[2] = 3.f;
+	tagData[0].axis[0][0] = 1.f; tagData[0].axis[1][1] = 1.f; tagData[0].axis[2][2] = 1.f;
+	tagData[1].origin[0] = 7.f; tagData[1].origin[1] = 8.f; tagData[1].origin[2] = 9.f;
+	tagData[1].axis[0][1] = 1.f; tagData[1].axis[1][0] = -1.f; tagData[1].axis[2][2] = 1.f;
+
+	kfModelImpl_c model;
+	if(model.loadTAN(buf.getArray(), buf.size(), "synthetic_sword.tan")) {
+		return true;
+	}
+	if(model.getNumFrames() != 2 || model.getNumSurfaces() != 1 || model.getNumTags() != 1) {
+		return true;
+	}
+	if(fabsf(model.getFrameTime() - 0.1f) > 1e-5f) {
+		return true;
+	}
+	if(_stricmp(model.getSurfAPI(0)->getMatName(), "models/fakk/sword_blade") != 0) {
+		return true;
+	}
+	const kfVert_c &v0f0 = model.surfs[0].xyzFrames[0].verts[0];
+	const kfVert_c &v0f1 = model.surfs[0].xyzFrames[1].verts[0];
+	if(v0f0.xyz.dist(vec3_c(0.f, 10.f, 15.f)) > 1e-3f ||
+		v0f0.normal.dist(vec3_c(0.f, 0.f, 1.f)) > 1e-3f ||
+		v0f1.xyz.dist(vec3_c(4.f, 12.f, 19.f)) > 1e-3f) {
+		return true;
+	}
+	if(model.getTagIndexForName("tag_weapon") != 0) {
+		return true;
+	}
+	const tagOr_c *t0 = model.getTagOrientation("tag_weapon", 0);
+	const tagOr_c *t1 = model.getTagOrientation("tag_weapon", 1);
+	if(t0 == 0 || t1 == 0 ||
+		t0->pos.dist(vec3_c(1.f, 2.f, 3.f)) > 1e-4f ||
+		t1->pos.dist(vec3_c(7.f, 8.f, 9.f)) > 1e-4f) {
+		return true;
+	}
+
+	// Verify negative version check rejects bad version cleanly
+	h->version = 1;
+	kfModelImpl_c badVerModel;
+	if(!badVerModel.loadTAN(buf.getArray(), buf.size(), "bad_version.tan")) {
+		return true;
+	}
+	return false;
+}
+
+static void TAN_TestModels_f() {
+	const char *filter = (g_core->Argc() >= 2) ? g_core->Argv(1) : 0;
+	bool selfErr = TAN_RunSyntheticV2SelfTest();
+	if(selfErr) {
+		g_core->RedWarning("tanTest: synthetic TAN v2 self-test FAILED\n");
+	} else {
+		g_core->Print("tanTest: synthetic TAN v2 self-test PASS (scale+offset xyz, lat/lng normals, matName, per-frame tags)\n");
+	}
+
+	int numFiles = 0;
+	char **names = g_vfs->FS_ListFiles("models", ".tan", &numFiles);
+	u32 okCount = 0;
+	u32 failCount = 0;
+	for(int i = 0; i < numFiles; i++) {
+		str fullPath = "models/";
+		fullPath.append(names[i]);
+		if(filter && filter[0] && strstr(fullPath.c_str(), filter) == 0) {
+			continue;
+		}
+		kfModelImpl_c kf;
+		if(kf.loadTAN(fullPath.c_str())) {
+			g_core->RedWarning("tanTest: FAILED %s\n", fullPath.c_str());
+			failCount++;
+		} else {
+			okCount++;
+		}
+	}
+	if(names) {
+		g_vfs->FS_FreeFileList(names);
+	}
+	g_core->Print("tanTest: selfTest=%s, VFS .tan files loaded=%u, failed=%u (total found=%i)\n",
+		selfErr ? "FAIL" : "PASS", okCount, failCount, numFiles);
+}
+
+static aCmd_c tan_testModelsCmd("tanTest", TAN_TestModels_f);

@@ -36,11 +36,11 @@ MDS file format (Wolfenstein Skeletal Format)
 #define MDS_IDENT           ( ( 'W' << 24 ) + ( 'S' << 16 ) + ( 'D' << 8 ) + 'M' )
 #define MDS_VERSION         4
 // These are internal RTCW engine limits.
-//#define MDS_MAX_VERTS       6000
-//#define MDS_MAX_TRIANGLES   8192
-//#define MDS_MAX_BONES       128
-//#define MDS_MAX_SURFACES    32
-//#define MDS_MAX_TAGS        128
+#define MDS_MAX_VERTS       6000
+#define MDS_MAX_TRIANGLES   8192
+#define MDS_MAX_BONES       128
+#define MDS_MAX_SURFACES    32
+#define MDS_MAX_TAGS        128
 
 #define MDS_TRANSLATION_SCALE   ( 1.0 / 64 )
 #define MDS_ROTATION_SCALE   ( 360.0 / 65536.0 )
@@ -190,10 +190,13 @@ struct mdsHeader_t {
 		return sf;
 	}
 	const mdsBoneInfo_t *pBone(u32 boneNum) const {
-		return (const mdsBoneInfo_t *)(((byte*)this)+this->ofsBones+boneNum*sizeof(mdsBoneInfo_t));
+		return (const mdsBoneInfo_t *)(((const byte*)this)+this->ofsBones+boneNum*sizeof(mdsBoneInfo_t));
 	}
 	const mdsFrame_t *pFrame(u32 frameNum) const {
-		return (const mdsFrame_t *)(((byte*)this)+this->ofsFrames+frameNum*(sizeof(mdsFrame_t)+this->numBones*sizeof(mdsBoneFrameCompressed_t)));
+		return (const mdsFrame_t *)(((const byte*)this)+this->ofsFrames+frameNum*(sizeof(mdsFrame_t)+this->numBones*sizeof(mdsBoneFrameCompressed_t)));
+	}
+	const mdsTag_t *pTag(u32 tagNum) const {
+		return (const mdsTag_t *)(((const byte*)this)+this->ofsTags+tagNum*sizeof(mdsTag_t));
 	}
 };
 

@@ -81,6 +81,18 @@ public:
 		w = 1;
 	}
 	// returns the conjugated quaterion
+	void normalize() {
+		float lenSq = x * x + y * y + z * z + w * w;
+		if(lenSq > 1e-12f) {
+			float invLen = 1.0f / sqrtf(lenSq);
+			x *= invLen;
+			y *= invLen;
+			z *= invLen;
+			w *= invLen;
+		} else {
+			identity();
+		}
+	}
 	quat_c getInverse() const {
 		quat_c ret;
 		ret.x = -x;

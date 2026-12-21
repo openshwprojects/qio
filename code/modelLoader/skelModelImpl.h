@@ -33,6 +33,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 class skelSurfIMPL_c : public skelSurfaceAPI_i {
 friend class skelModelIMPL_c;
+friend void SK_ApplyDefaultSkinMaterials(const char *modelFileName, arraySTD_c<skelSurfIMPL_c> &surfs);
+friend void SK_PrecalcSurfaceTBN(arraySTD_c<skelSurfIMPL_c> &surfs, const boneOrArray_c &baseFrameABS, bool keepExistingLocalNormals);
 	str matName;
 	str surfName;
 	arraySTD_c<skelWeight_s> weights;
@@ -202,6 +204,9 @@ public:
 	bool loadSKB(const char *fname);
 	// MoHAA
 	bool loadSKD(const char *fname);
+	// Raven MDR v2 ("RDM5", compressed and raw bone frames)
+	bool loadMDR(const char *fname);
+	bool loadMDR(const byte *fileData, u32 fileLen, const char *fname);
 	// Call of Duty / Call of Duty 2 ("xmodel/<name>", no extension)
 	bool loadXModel(const char *fname);
 	void recalcEdges();

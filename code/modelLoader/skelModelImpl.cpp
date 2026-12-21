@@ -22,6 +22,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
 #include "skelModelImpl.h"
+#include "skelAnimImpl.h"
+#include <shared/autoCmd.h>
 #include <api/coreAPI.h>
 #include <api/vfsAPI.h>
 #include <shared/parser.h>
@@ -268,8 +270,8 @@ void skelModelIMPL_c::recalcEdges() {
 	}
 }
 
-void CalcTriangleTN(const vec3_c &v0xyz, const vec3_c &v1xyz, const vec3_c &v2xyz, 
-					const vec2_c &v0tc, const vec2_c &v1tc, const vec2_c &v2tc, vec3_c &normal, vec3_c &tangent) {	
+void CalcTriangleTN(const vec3_c &v0xyz, const vec3_c &v1xyz, const vec3_c &v2xyz,
+					const vec2_c &v0tc, const vec2_c &v1tc, const vec2_c &v2tc, vec3_c &normal, vec3_c &tangent) {
 	// normal part
 	vec3_c edge0 = v2xyz - v0xyz;
 	vec3_c edge1 = v1xyz - v0xyz;
@@ -278,11 +280,213 @@ void CalcTriangleTN(const vec3_c &v0xyz, const vec3_c &v1xyz, const vec3_c &v2xy
 	vec2_c st0 = v2tc - v0tc;
 	vec2_c st1 = v1tc - v0tc;
 
-	float coef = 1.f / (st0.getX() * st1.getY() - st1.getX() * st0.getY());
+	float denom = (st0.getX() * st1.getY() - st1.getX() * st0.getY());
+	if(fabsf(denom) < 1e-8f) {
+		tangent = edge0;
+		if(tangent.lenSQ() > 1e-12f) {
+			tangent.normalize();
+		} else {
+			tangent.set(1.f, 0.f, 0.f);
+		}
+		return;
+	}
+	float coef = 1.f / denom;
 
 	tangent.setX(coef * ((edge0.getX() * st1.getY())  + (edge1.getX() * -st0.getY())));
 	tangent.setY(coef * ((edge0.getY() * st1.getY())  + (edge1.getY() * -st0.getY())));
 	tangent.setZ(coef * ((edge0.getZ() * st1.getY())  + (edge1.getZ() * -st0.getY())));
+}
+
+static void SK_TrimSkinToken(const char *begin, const char *end, str &out) {
+	while(begin < end && (*begin == ' ' || *begin == '\t' || *begin == '\r' || *begin == '\n')) {
+		begin++;
+	}
+	while(end > begin && (end[-1] == ' ' || end[-1] == '\t' || end[-1] == '\r' || end[-1] == '\n')) {
+		end--;
+	}
+	if(end - begin >= 2 && *begin == '"' && end[-1] == '"') {
+		begin++;
+		end--;
+	}
+	out.setFromTo(begin, end);
+}
+
+static bool SK_ParseSkinFileText(const char *skinPath, arraySTD_c<str> &outSurfNames, arraySTD_c<str> &outMatNames) {
+	byte *raw = 0;
+	u32 len = g_vfs->FS_ReadFile(skinPath, (void **)&raw);
+	if(raw == 0) {
+		return false;
+	}
+	const char *cur = (const char *)raw;
+	const char *eof = cur + len;
+	while(cur < eof) {
+		const char *lineEnd = cur;
+		while(lineEnd < eof && *lineEnd != '\n') {
+			lineEnd++;
+		}
+		const char *effEnd = lineEnd;
+		for(const char *p = cur; p + 1 < lineEnd; p++) {
+			if(p[0] == '/' && p[1] == '/') {
+				effEnd = p;
+				break;
+			}
+		}
+		const char *comma = 0;
+		for(const char *p = cur; p < effEnd; p++) {
+			if(*p == ',') {
+				comma = p;
+				break;
+			}
+		}
+		if(comma != 0) {
+			str surfName, matName;
+			SK_TrimSkinToken(cur, comma, surfName);
+			SK_TrimSkinToken(comma + 1, effEnd, matName);
+			if(surfName.length() > 0 &&
+				_strnicmp(surfName.c_str(), "tag_", 4) != 0 &&
+				_strnicmp(surfName.c_str(), "md3_", 4) != 0) {
+				if(matName.length() == 0 || !_stricmp(matName.c_str(), "*off")) {
+					matName = "textures/common/caulk";
+				}
+				outSurfNames.push_back(surfName);
+				outMatNames.push_back(matName);
+			}
+		}
+		cur = (lineEnd < eof) ? (lineEnd + 1) : eof;
+	}
+	g_vfs->FS_FreeFile(raw);
+	return outSurfNames.size() > 0;
+}
+
+bool SK_ParseSkinSurfaceMap(const char *modelFileName, arraySTD_c<str> &outSurfNames, arraySTD_c<str> &outMatNames) {
+	outSurfNames.clear();
+	outMatNames.clear();
+	if(modelFileName == 0 || modelFileName[0] == 0 || g_vfs == 0) {
+		return false;
+	}
+	str stemSkin = modelFileName;
+	stemSkin.stripExtension();
+	stemSkin.append("_default.skin");
+	if(SK_ParseSkinFileText(stemSkin.c_str(), outSurfNames, outMatNames)) {
+		return true;
+	}
+	str dirSkin = modelFileName;
+	dirSkin.toDir();
+	dirSkin.append("default.skin");
+	if(SK_ParseSkinFileText(dirSkin.c_str(), outSurfNames, outMatNames)) {
+		return true;
+	}
+	return false;
+}
+
+void SK_ApplyDefaultSkinMaterials(const char *modelFileName, arraySTD_c<skelSurfIMPL_c> &surfs) {
+	bool needSkin = false;
+	for(u32 i = 0; i < surfs.size(); i++) {
+		if(surfs[i].matName.length() == 0) {
+			needSkin = true;
+			break;
+		}
+	}
+	if(!needSkin) {
+		return;
+	}
+	arraySTD_c<str> skinSurfs, skinMats;
+	SK_ParseSkinSurfaceMap(modelFileName, skinSurfs, skinMats);
+	for(u32 i = 0; i < surfs.size(); i++) {
+		skelSurfIMPL_c &sf = surfs[i];
+		if(sf.matName.length() != 0) {
+			continue;
+		}
+		for(u32 j = 0; j < skinSurfs.size(); j++) {
+			if(!_stricmp(skinSurfs[j].c_str(), sf.surfName.c_str())) {
+				sf.matName = skinMats[j];
+				break;
+			}
+		}
+		if(sf.matName.length() == 0) {
+			sf.matName = sf.surfName;
+		}
+	}
+}
+
+void SK_PrecalcSurfaceTBN(arraySTD_c<skelSurfIMPL_c> &surfs, const boneOrArray_c &baseFrameABS, bool keepExistingLocalNormals) {
+	if(baseFrameABS.size() == 0) {
+		return;
+	}
+	boneOrArray_c inv = baseFrameABS.getInversed();
+	for(u32 i = 0; i < surfs.size(); i++) {
+		skelSurfIMPL_c &sf = surfs[i];
+		if(sf.verts.size() == 0) {
+			continue;
+		}
+		arraySTD_c<vec3_c> positions;
+		arraySTD_c<vec3_c> accumNormals;
+		positions.resize(sf.verts.size());
+		accumNormals.resize(sf.verts.size());
+		for(u32 j = 0; j < sf.verts.size(); j++) {
+			skelVert_s &v = sf.verts[j];
+			if(!keepExistingLocalNormals) {
+				v.n.zero();
+			}
+			v.t.zero();
+			positions[j].zero();
+			accumNormals[j].zero();
+			for(u32 k = 0; k < v.numWeights; k++) {
+				const skelWeight_s &w = sf.weights[v.firstWeight + k];
+				if(w.boneIndex >= 0 && (u32)w.boneIndex < baseFrameABS.size()) {
+					vec3_c p;
+					baseFrameABS[w.boneIndex].mat.transformPoint(w.ofs, p);
+					positions[j] += p * w.weight;
+				}
+			}
+		}
+		for(u32 j = 0; j + 2 < sf.indices.size(); j += 3) {
+			u32 i0 = sf.indices[j + 0];
+			u32 i1 = sf.indices[j + 1];
+			u32 i2 = sf.indices[j + 2];
+			if(i0 >= sf.verts.size() || i1 >= sf.verts.size() || i2 >= sf.verts.size()) {
+				continue;
+			}
+			vec3_c triN, triT;
+			CalcTriangleTN(positions[i0], positions[i1], positions[i2],
+				sf.verts[i0].tc, sf.verts[i1].tc, sf.verts[i2].tc, triN, triT);
+			accumNormals[i0] += triN;
+			accumNormals[i1] += triN;
+			accumNormals[i2] += triN;
+			sf.verts[i0].t += triT;
+			sf.verts[i1].t += triT;
+			sf.verts[i2].t += triT;
+		}
+		for(u32 j = 0; j < sf.verts.size(); j++) {
+			skelVert_s &v = sf.verts[j];
+			int firstBone = (v.numWeights > 0) ? sf.weights[v.firstWeight].boneIndex : -1;
+			if(v.t.lenSQ() > 1e-12f) {
+				v.t.normalize();
+			} else {
+				v.t.set(1.f, 0.f, 0.f);
+			}
+			if(firstBone >= 0 && (u32)firstBone < inv.size()) {
+				inv[firstBone].mat.transformNormal(v.t);
+				if(v.t.lenSQ() > 1e-12f) {
+					v.t.normalize();
+				}
+			}
+			if(!keepExistingLocalNormals || v.n.lenSQ() < 1e-6f) {
+				v.n = accumNormals[j];
+				if(v.n.lenSQ() > 1e-12f) {
+					v.n.normalize();
+				} else {
+					v.n.set(0.f, 0.f, 1.f);
+				}
+				if(firstBone >= 0 && (u32)firstBone < inv.size()) {
+					inv[firstBone].mat.transformNormal(v.n);
+				}
+			}
+			if(v.n.lenSQ() > 1e-12f) {
+				v.n.normalize();
+			}
+		}
+	}
 }
 skelSurfIMPL_c *skelModelIMPL_c::registerSurface(const char *matName) {
 	for(u32 i = 0; i < surfs.size(); i++) {
@@ -1132,136 +1336,6 @@ bool skelModelIMPL_c::loadSKD(const char *fname) {
 	g_vfs->FS_FreeFile(fileData);
 
 	return false;
-}
-bool skelModelIMPL_c::loadMDS(const char *fname) {
-	this->name = fname;
-
-	byte *fileData;
-	// load raw file data from disk
-	u32 fileLen = g_vfs->FS_ReadFile(fname,(void**)&fileData);
-	if(fileData == 0) {
-		return true; // cannot open file
-	}
-	const mdsHeader_t *h = (const mdsHeader_t *)fileData;
-	if(h->ident != MDS_IDENT) {
-		g_core->RedWarning("MDS file %s header has bad ident\n",fname);
-		g_vfs->FS_FreeFile(fileData);
-		return true;
-	}
-	if(h->version != MDS_VERSION) {
-		g_core->RedWarning("MDS file %s has bad version %i, should be %i\n",fname,h->version,MDS_VERSION);
-		g_vfs->FS_FreeFile(fileData);
-		return true;
-	}
-
-	this->surfs.resize(h->numSurfaces);
-	skelSurfIMPL_c *s = this->surfs.getArray();
-	for(u32 i = 0; i < h->numSurfaces; i++, s++) {
-		const mdsSurface_t *sf = h->pSurface(i);
-
-		s->surfName = sf->name;
-		s->matName = sf->shader;
-
-		s->indices.resize(sf->numTriangles*3);
-		for(u32 j = 0; j < sf->numTriangles; j++) {
-			const mdsTriangle_t *tri = sf->pTri(j);
-			s->indices[j*3+0] = tri->indexes[0];
-			s->indices[j*3+1] = tri->indexes[1];
-			s->indices[j*3+2] = tri->indexes[2];
-		}
-
-		const mdsVertex_t *iv = sf->pFirstVert();
-		s->verts.resize(sf->numVerts);
-		skelVert_s *v = s->verts.getArray();
-		for(u32 j = 0; j < sf->numVerts; j++, v++) {
-			v->n = iv->normal;
-			v->tc = iv->texCoords;
-			v->numWeights = (iv->numWeights);
-			v->firstWeight = s->weights.size();
-			s->weights.resize(v->firstWeight + v->numWeights);
-			skelWeight_s *w = &s->weights[v->firstWeight];
-			for(u32 k = 0; k < iv->numWeights; k++, w++) {
-				const mdsWeight_t *wi = iv->pWeight(k);
-				w->boneIndex = wi->boneIndex;
-				w->ofs = wi->offset;
-				w->weight = wi->boneWeight;
-			}
-			iv = iv->pNextVert();
-		}
-	}
-
-	this->bones.resize(h->numBones);
-	boneOr_s *bfb = this->baseFrameABS.getArray();
-	boneDef_s *b = this->bones.getArray();
-	for(u32 i = 0; i < h->numBones; i++, b++) {
-		const mdsBoneInfo_t *bi = h->pBone(i);
-
-		b->nameIndex = SK_RegisterString(bi->name);
-		b->parentIndex = bi->parent;
-	}
-
-	u32 baseFrameNum = 0;
-
-	const mdsFrame_t *f = h->pFrame(baseFrameNum);
-	// step 1 - build ABS frameBones
-	baseFrameABS.resize(h->numBones);
-	boneOr_s *bor = baseFrameABS.getArray();
-	for(u32 j = 0; j < h->numBones; j++, bor++) {
-		const mdsBoneFrameCompressed_t *bi = f->pBone(j);
-		const mdsBoneInfo_t *bd = h->pBone(j);
-
-		vec3_c offsetAngles = bi->getOfsAngles();
-
-		matrix_c matRot;
-		matRot.fromAngles(offsetAngles);
-		vec3_c point(bd->parentDist,0,0);
-
-		matRot.transformPoint(point);
-
-		vec3_c parentOrigin;
-		if(bd->parent == -1) {
-			parentOrigin = f->parentOffset;
-		} else {
-			parentOrigin = baseFrameABS[bd->parent].mat.getOrigin();
-		}
-		point += parentOrigin;
-
-		vec3_c angles = bi->getAngles();
-
-		// we cant just use matrix_c::fromAngles
-		// because the order of rotations in mds
-		// is slightly different.
-		// (pitch-yaw-roll vs roll-pitch-yaw)
-
-		matrix_c rollMatrix;
-		rollMatrix.setupXRotation(angles[ROLL]);
-
-		matrix_c yawMatrix;
-		yawMatrix.setupZRotation(angles[YAW]);
-
-		matrix_c pitchMatrix;
-		pitchMatrix.setupYRotation(angles[PITCH]);
-
-		matrix_c rotMatrix = yawMatrix * pitchMatrix * rollMatrix;
-
-		rotMatrix.inverse();
-
-		bor->boneName = bones[j].nameIndex;
-
-		// copy rotation
-		bor->mat = rotMatrix;
-
-		// and just set matrix origin fields
-		bor->mat.setOrigin(point);			
-		
-		///g_core->Print("ABS : Vec %i - parent %i - %f %f %f\n",j,bones[j].parentIndex,point[0],point[1],point[2]);
-
-	}
-	g_vfs->FS_FreeFile(fileData);
-
-	// hack?
-	bones.clear();
-	return false; // no error
 }
 bool skelModelIMPL_c::loadMDM(const char *fname) {
 	this->name = fname;

@@ -24,6 +24,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 // rf_skin.cpp - used to remap model materials without modifying their binary files
 #include "rf_skin.h"
 #include <api/materialSystemAPI.h>
+#include <api/vfsAPI.h>
 #include <shared/parser.h>
 #include <shared/hashTableTemplate.h>
 
@@ -55,19 +56,62 @@ void rSkinRemap_c::addSurfSkin(const char *sfName, const char *matName) {
 	sf.surfName = sfName;
 	sf.matName = matName;
 }
+static void RF_TrimSkinToken(const char *begin, const char *end, str &out) {
+	while(begin < end && (*begin == ' ' || *begin == '\t' || *begin == '\r' || *begin == '\n')) {
+		begin++;
+	}
+	while(end > begin && (end[-1] == ' ' || end[-1] == '\t' || end[-1] == '\r' || end[-1] == '\n')) {
+		end--;
+	}
+	if(end - begin >= 2 && *begin == '"' && end[-1] == '"') {
+		begin++;
+		end--;
+	}
+	out.setFromTo(begin, end);
+}
 bool rSkinRemap_c::fromSkinFile(const char *fname) {
-	parser_c p;
-	if(p.openFile(fname)) {
+	byte *raw = 0;
+	u32 len = g_vfs->FS_ReadFile(fname, (void **)&raw);
+	if(raw == 0) {
 		return true; // error
 	}
-	while(p.atEOF() == false) {
-		str tok = p.getD3Token();
-		if(!strnicmp(tok,"tag_",4)) {
-			continue;
+	const char *cur = (const char *)raw;
+	const char *eof = cur + len;
+	while(cur < eof) {
+		const char *lineEnd = cur;
+		while(lineEnd < eof && *lineEnd != '\n') {
+			lineEnd++;
 		}
-		str mat = p.getD3Token();
-		addSurfSkin(tok,mat);
+		const char *effEnd = lineEnd;
+		for(const char *p = cur; p + 1 < lineEnd; p++) {
+			if(p[0] == '/' && p[1] == '/') {
+				effEnd = p;
+				break;
+			}
+		}
+		const char *comma = 0;
+		for(const char *p = cur; p < effEnd; p++) {
+			if(*p == ',') {
+				comma = p;
+				break;
+			}
+		}
+		if(comma != 0) {
+			str surfName, matName;
+			RF_TrimSkinToken(cur, comma, surfName);
+			RF_TrimSkinToken(comma + 1, effEnd, matName);
+			if(surfName.length() > 0 &&
+				_strnicmp(surfName.c_str(), "tag_", 4) != 0 &&
+				_strnicmp(surfName.c_str(), "md3_", 4) != 0) {
+				if(matName.length() == 0 || !_stricmp(matName.c_str(), "*off")) {
+					matName = "textures/common/caulk";
+				}
+				addSurfSkin(surfName, matName);
+			}
+		}
+		cur = (lineEnd < eof) ? (lineEnd + 1) : eof;
 	}
+	g_vfs->FS_FreeFile(raw);
 	this->type = SKIN_MATLIST;
 	return false; // no error
 }

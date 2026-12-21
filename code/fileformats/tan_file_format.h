@@ -4,7 +4,7 @@ Copyright (C) 2016 V.
 
 This file is part of Qio source code.
 
-Qio source code is free software; you can redistribute it 
+Qio source code is free software; you can redistribute it
 and/or modify it under the terms of the GNU General Public License
 as published by the Free Software Foundation; either version 2
 of the License, or (at your option) any later version.
@@ -41,6 +41,15 @@ struct tanXyzNormal_s {
 		ret.z = float(xyz[2]) * TAN_XYZ_SCALE;
 		return ret;
 	}
+	inline vec3_c getRawPos() const {
+		return vec3_c(float(xyz[0]), float(xyz[1]), float(xyz[2]));
+	}
+	inline vec3_c getNormal() const {
+		const byte *nb = (const byte *)&normal;
+		float lng = nb[0] * (2.0f * (float)M_PI) / 255.0f;
+		float lat = nb[1] * (2.0f * (float)M_PI) / 255.0f;
+		return vec3_c(cosf(lat) * sinf(lng), sinf(lat) * sinf(lng), cosf(lng));
+	}
 };
 
 struct tanSt_s {
@@ -48,34 +57,33 @@ struct tanSt_s {
 };
 
 struct tanFrame_s {
-   vec3_t      bounds[2];
-   vec3_t      scale; // multiply by this ( ADDED FOR FAKK )
-   vec3_t      offset; // and add this
-   vec3_t      delta;
-   float       radius;
-   float       frametime; // ( ADDED FOR FAKK )
-   //	char		name[16]; // it was here in md3, but is not present in tan
+	vec3_t      bounds[2];
+	vec3_t      scale; // multiply by this ( ADDED FOR FAKK )
+	vec3_t      offset; // and add this
+	vec3_t      delta;
+	float       radius;
+	float       frametime; // ( ADDED FOR FAKK )
+	// char     name[16]; // it was here in md3, but is not present in tan
 };
 
 struct tanSurface_s {
-   int      ident;            //
+	int      ident;
 
-   char     name[64];  // polyset name
+	char     name[64];  // polyset name
 
-   int      numFrames;        // all surfaces in a model should have the same
-   int      numVerts;
-   int      minLod; // added for FAKK
+	int      numFrames; // all surfaces in a model should have the same
+	int      numVerts;
+	int      minLod;    // added for FAKK
 
-   int      numTriangles;
-   int      ofsTriangles;
+	int      numTriangles;
+	int      ofsTriangles;
 
-   int      ofsCollapseMap;   // numVerts * int // added for FAKK
+	int      ofsCollapseMap; // numVerts * int // added for FAKK
 
-   int      ofsSt;            // texture coords are common for all frames
-   int      ofsXyzNormals;    // numVerts * numFrames
+	int      ofsSt;          // texture coords are common for all frames
+	int      ofsXyzNormals;  // numVerts * numFrames
 
-   int      ofsEnd;           // next surface follows
-
+	int      ofsEnd;         // next surface follows
 
 	const u32 *getFirstIndex() const {
 		return (const u32*)(((const byte*)this)+ofsTriangles);
@@ -89,32 +97,31 @@ struct tanSurface_s {
 };
 
 struct tanTagData_s {
-   vec3_t      origin;
-   vec3_t      axis[3];
+	vec3_t      origin;
+	vec3_t      axis[3];
 };
 
 struct tanTag_s {
-   char     name[64];  // tag name
+	char     name[64];  // tag name
 };
 
 struct tanHeader_s {
-   int      ident;
-   int      version;
+	int      ident;
+	int      version;
 
-   char     name[64];  // model name
+	char     name[64];  // model name
 
-   int      numFrames;
-   int      numTags;
-   int      numSurfaces;
-   float    totaltime;
-   vec3_t   totaldelta;
+	int      numFrames;
+	int      numTags;
+	int      numSurfaces;
+	float    totaltime;
+	vec3_t   totaldelta;
 
-   int      ofsFrames;        // offset for first frame
-   int      ofsSurfaces;      // first surface, others follow
-   int      ofsTags[TAN_MAX_TAGS]; // tikiTag_t + numFrames * tikiTagData_t
+	int      ofsFrames;        // offset for first frame
+	int      ofsSurfaces;      // first surface, others follow
+	int      ofsTags[TAN_MAX_TAGS]; // tanTag_s + numFrames * tanTagData_s
 
-   int      ofsEnd;           // end of file
-
+	int      ofsEnd;           // end of file
 
 	const tanFrame_s *pFrame(u32 frameIndex) const {
 		return (((const tanFrame_s*)(((const byte*)this)+ofsFrames))+frameIndex);
@@ -126,6 +133,12 @@ struct tanHeader_s {
 			surfIndex--;
 		}
 		return sf;
+	}
+	const tanTag_s *pTag(u32 tagIndex) const {
+		return (const tanTag_s*)(((const byte*)this)+ofsTags[tagIndex]);
+	}
+	const tanTagData_s *pTagData(u32 tagIndex, u32 frameIndex) const {
+		return ((const tanTagData_s*)(((const byte*)this)+ofsTags[tagIndex]+sizeof(tanTag_s)))+frameIndex;
 	}
 };
 

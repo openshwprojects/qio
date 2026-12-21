@@ -43,14 +43,15 @@ modelLoader
  - usefull .mdpp (MoDelPreProcess) "scripts" system used to scale/rotate model after loading
  - Doom3 .md5mesh / .md5anim support
  - Wolfenstein Enemy Territory .mdm / .mdx support (skeletal models)
- - RTCW .mds support (skeletal models)
+ - RTCW .mds support (skeletal models & animations, bone tags, wolfAnim.cfg, *_default.skin)
+ - Raven .mdr support (Star Trek: Elite Force RDM5 v2 compressed & raw uncompressed skeletal models, animations, *_default.skin, and $player fallback)
  - RTCW .mdc support (compressed md3)
  - .LWO static models support
  - .3DS static models support
  - Quake3 .md3 and Quake2 .md2 keyframed meshes support
  - Source Engine .smd support (with animation)
  - unfinished Half Life2 .mdl loader (without animations)
- - FAKK .tan support (similiar to md3)
+ - FAKK2 .tan v2 support (keyframed meshes with spherical normals, per-frame tags, and static collision)
  - FAKK .skb/.ska support (skeletal models)
  - basic MoHAA .skd loader (without animation)
  

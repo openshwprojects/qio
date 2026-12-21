@@ -121,17 +121,38 @@ bool q3PlayerModelDecl_c::loadQ3PlayerDecl() {
 	legsModelPath = "models/players/";
 	legsModelPath.append(this->name);
 	legsModelPath.append("/lower.md3");
-	legsModel = g_modelLoader->loadKeyFramedModelFile(legsModelPath);
+	if(g_vfs->FS_FileExists(legsModelPath)) {
+		legsModel = g_modelLoader->loadKeyFramedModelFile(legsModelPath);
+	} else {
+		legsModelPath.setExtension("mdr");
+		if(g_vfs->FS_FileExists(legsModelPath)) {
+			legsModel = g_modelLoader->loadKeyFramedModelFile(legsModelPath);
+		}
+	}
 
 	torsoModelPath = "models/players/";
 	torsoModelPath.append(this->name);
 	torsoModelPath.append("/upper.md3");
-	torsoModel = g_modelLoader->loadKeyFramedModelFile(torsoModelPath);
+	if(g_vfs->FS_FileExists(torsoModelPath)) {
+		torsoModel = g_modelLoader->loadKeyFramedModelFile(torsoModelPath);
+	} else {
+		torsoModelPath.setExtension("mdr");
+		if(g_vfs->FS_FileExists(torsoModelPath)) {
+			torsoModel = g_modelLoader->loadKeyFramedModelFile(torsoModelPath);
+		}
+	}
 
 	headModelPath = "models/players/";
 	headModelPath.append(this->name);
 	headModelPath.append("/head.md3");
-	headModel = g_modelLoader->loadKeyFramedModelFile(headModelPath);
+	if(g_vfs->FS_FileExists(headModelPath)) {
+		headModel = g_modelLoader->loadKeyFramedModelFile(headModelPath);
+	} else {
+		headModelPath.setExtension("mdr");
+		if(g_vfs->FS_FileExists(headModelPath)) {
+			headModel = g_modelLoader->loadKeyFramedModelFile(headModelPath);
+		}
+	}
 
 	str configFilePath = "models/players/";
 	configFilePath.append(this->name);

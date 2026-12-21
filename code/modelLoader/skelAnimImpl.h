@@ -151,6 +151,8 @@ public:
 	virtual ~skelAnimGeneric_c();
 	bool loadMDXAnim(const char *fname);
 	bool loadMDSAnim(const char *fname);
+	bool loadMDRAnim(const char *fname);
+	bool loadMDRAnim(const byte *fileData, u32 fileLen, const char *fname);
 	bool loadSMDAnim(const char *fname);
 	bool loadSKAAnim(const char *fname);
 	bool loadPSKAnim(const char *fname);

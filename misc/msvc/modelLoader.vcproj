@@ -374,6 +374,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\code\modelLoader\skelModelMDR.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\modelLoader\skelModelMDS.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\modelLoader\skelModelXModel.cpp"
 				>
 			</File>
@@ -475,6 +483,10 @@
 			</File>
 			<File
 				RelativePath="..\..\code\fileformats\mdm_file_format.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\fileformats\mdr_file_format.h"
 				>
 			</File>
 			<File
