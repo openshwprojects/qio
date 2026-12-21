@@ -1,1324 +1,1473 @@
 /*
 ============================================================================
-Copyright (C) 2012 V.
+Copyright (C) 2012-2026 Qio Project
 
 This file is part of Qio source code.
-
-Qio source code is free software; you can redistribute it 
-and/or modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation; either version 2
-of the License, or (at your option) any later version.
-
-Qio source code is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-
-See the GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software Foundation,
-Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA,
-or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
-// backEndDX9API.cpp - DirectX9 renderer backend
-#include <shared/str.h>
+// backEndDX9API.cpp - DirectX 9 renderer backend on unified backEndShared architecture
+#include "dx9_local.h"
+#include "dx9_shader.h"
+
+#include "../backEndShared/rbUniformData.h"
+#include "../backEndShared/rbSharedState.h"
+#include "../backEndShared/rbStageEvaluator.h"
+#include "../backEndShared/rbProceduralMesh.h"
+#include "../backEndShared/rbImageUtils.h"
+#include "../backEndShared/rbD3DCompiler.h"
+
 #include <api/iFaceMgrAPI.h>
 #include <api/vfsAPI.h>
 #include <api/cvarAPI.h>
 #include <api/coreAPI.h>
 #include <api/inputSystemAPI.h>
-#include <api/sysEventCasterAPI.h>
-#include <api/rbAPI.h>
-#include <api/textureAPI.h>
-#include <api/mtrStageAPI.h>
-#include <api/mtrAPI.h>
 #include <api/sdlSharedAPI.h>
 #include <api/rbAPI.h>
+#include <api/rAPI.h>
+#include <api/materialSystemAPI.h>
+#include <api/imgAPI.h>
+#include <api/textureAPI.h>
 #include <api/cubeMapAPI.h>
+#include <api/mtrAPI.h>
+#include <api/mtrStageAPI.h>
+#include <api/rLightAPI.h>
+#include <api/occlusionQueryAPI.h>
 
-#include <shared/r2dVert.h>
-#include <math/matrix.h>
-#include <math/axis.h>
-#include <math/plane.h>
 #include <renderer/rVertexBuffer.h>
 #include <renderer/rIndexBuffer.h>
 #include <renderer/rPointBuffer.h>
-#include <materialSystem/mat_public.h> // alphaFunc_e etc
-#include <api/rLightAPI.h>
+#include <shared/r2dVert.h>
+#include <shared/textureWrapMode.h>
+#include <shared/startupProfile.h>
 
-#include <shared/cullType.h>
-#include <shared/autoCvar.h>
-#include <shared/fColor4.h>
+#pragma comment(lib, "d3d9.lib")
 
-#include "dx9_local.h"
-#include "dx9_shader.h"
-
-#ifdef USE_LOCAL_HEADERS
-#	include "SDL.h"
-#else
-#	include <SDL.h>
-#endif
-
-
-#pragma comment (lib, "d3d9.lib")
-#pragma comment (lib, "d3dx9.lib")
-
-const DWORD R2DVERT_FVF = D3DFVF_XYZ | D3DFVF_TEX2;
-const DWORD RVERT_FVF = D3DFVF_XYZ | D3DFVF_NORMAL | D3DFVF_DIFFUSE | D3DFVF_TEX2;
-// shadow volume vertices dont need anything else
-const DWORD RSHADOWVOLUMEVERT_FVF = D3DFVF_XYZ;
-
-// interface manager (import)
-class iFaceMgrAPI_i *g_iFaceMan = 0;
-// imports
+iFaceMgrAPI_i *g_iFaceMan = 0;
 vfsAPI_s *g_vfs = 0;
 cvarsAPI_s *g_cvars = 0;
 coreAPI_s *g_core = 0;
-inputSystemAPI_i * g_inputSystem = 0;
-//sysEventCasterAPI_c *g_sysEventCaster = 0;
+inputSystemAPI_i *g_inputSystem = 0;
 sdlSharedAPI_i *g_sharedSDLAPI = 0;
 rbAPI_i *rb = 0;
+materialSystemAPI_i *g_ms = 0;
+rAPI_i *rf = 0;
+imgAPI_i *g_img = 0;
 
-static aCvar_c rb_printMemcpyVertexArrayBottleneck("rb_printMemcpyVertexArrayBottleneck","0");
-static aCvar_c rb_showTris("rb_showTris","0");
-static aCvar_c rb_gpuTexGens("rb_gpuTexGens","1");
-// always use HLSL shaders, even if they are not needed for any material effects
-static aCvar_c dx9_alwaysUseHLSLShaders("dx9_alwaysUseHLSLShaders","1");
-
-// I need them in dx9_shader.cpp
 IDirect3D9 *pD3D = 0;
 IDirect3DDevice9 *pDev = 0;
 
-// these are the vertex declarations for HLSL shaders ONLY
-D3DVERTEXELEMENT9 dx_rVertexDecl[] =
-{
-    {0,  0, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0},
-    {0, 12, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_NORMAL,   0},
-	{0, 24, D3DDECLTYPE_D3DCOLOR, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_COLOR,   0},
-    {0, 28, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0},
-    {0, 36, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 1},
-    D3DDECL_END()
+// Full 68-byte rVert_c vertex declaration (with RGBA UBYTE4N color + tangent + binormal)
+static const D3DVERTEXELEMENT9 g_dx9Vert3DDecl[] = {
+	{ 0,  0, D3DDECLTYPE_FLOAT3,  D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 },
+	{ 0, 12, D3DDECLTYPE_FLOAT3,  D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_NORMAL,   0 },
+	{ 0, 24, D3DDECLTYPE_UBYTE4N, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_COLOR,    0 },
+	{ 0, 28, D3DDECLTYPE_FLOAT2,  D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0 },
+	{ 0, 36, D3DDECLTYPE_FLOAT2,  D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 1 },
+	{ 0, 44, D3DDECLTYPE_FLOAT3,  D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TANGENT,  0 },
+	{ 0, 56, D3DDECLTYPE_FLOAT3,  D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_BINORMAL, 0 },
+	D3DDECL_END()
 };
-struct texState_s {
-	//bool enabledTexture2D;
-	//bool texCoordArrayEnabled;
-	//u32 index;
-	matrixExt_c mat;
 
-	texState_s() {
-		//enabledTexture2D = false;
-		///texCoordArrayEnabled = false;
-		///index = 0;
+// 20-byte r2dVert_s vertex declaration
+static const D3DVERTEXELEMENT9 g_dx9Vert2DDecl[] = {
+	{ 0,  0, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 },
+	{ 0, 12, D3DDECLTYPE_FLOAT2, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_TEXCOORD, 0 },
+	D3DDECL_END()
+};
+
+// 16-byte hashVec3_c shadow volume vertex declaration
+static const D3DVERTEXELEMENT9 g_dx9VertShadowDecl[] = {
+	{ 0,  0, D3DDECLTYPE_FLOAT3, D3DDECLMETHOD_DEFAULT, D3DDECLUSAGE_POSITION, 0 },
+	D3DDECL_END()
+};
+
+struct dx9RenderTarget_s {
+	IDirect3DTexture9 *colorTex;
+	IDirect3DSurface9 *colorSurf;
+	IDirect3DSurface9 *depthSurf;
+	D3DFORMAT colorFmt;
+	u32 w, h;
+
+	dx9RenderTarget_s() : colorTex(0), colorSurf(0), depthSurf(0), colorFmt(D3DFMT_A8R8G8B8), w(0), h(0) {}
+	~dx9RenderTarget_s() { destroy(); }
+
+	void destroy() {
+		if (depthSurf) { depthSurf->Release(); depthSurf = 0; }
+		if (colorSurf) { colorSurf->Release(); colorSurf = 0; }
+		if (colorTex)  { colorTex->Release();  colorTex = 0;  }
+		w = h = 0;
+	}
+
+	bool ensureCreated(u32 newW, u32 newH, D3DFORMAT fmt, bool needDepthStencil) {
+		if (colorTex && colorSurf && w == newW && h == newH && colorFmt == fmt) {
+			return false;
+		}
+		destroy();
+		if (pDev == 0 || newW == 0 || newH == 0) {
+			return true;
+		}
+		HRESULT hr = pDev->CreateTexture(newW, newH, 1, D3DUSAGE_RENDERTARGET, fmt, D3DPOOL_DEFAULT, &colorTex, 0);
+		if (FAILED(hr) || colorTex == 0) {
+			return true;
+		}
+		hr = colorTex->GetSurfaceLevel(0, &colorSurf);
+		if (FAILED(hr) || colorSurf == 0) {
+			destroy();
+			return true;
+		}
+		if (needDepthStencil) {
+			hr = pDev->CreateDepthStencilSurface(newW, newH, D3DFMT_D24S8, D3DMULTISAMPLE_NONE, 0, TRUE, &depthSurf, 0);
+			if (FAILED(hr) || depthSurf == 0) {
+				destroy();
+				return true;
+			}
+		}
+		colorFmt = fmt;
+		w = newW;
+		h = newH;
+		return false;
 	}
 };
-#define MAX_TEXTURE_SLOTS 4
-class rbDX9_c : public rbAPI_i {
-	// DirectX9 window
-	HWND hWnd;
-	int dxWidth, dxHeight;
-	// surface material and lightmap
-	mtrAPI_i *lastMat;
-	textureAPI_i *lastLightmap;
-	// vertex declaration - only for HLSL shaders
-	IDirect3DVertexDeclaration9 *rVertDecl;
-	bool usingWorldSpace;
-	bool bDrawingShadowVolumes;
-	texState_s texStates[MAX_TEXTURE_SLOTS]; 
-	bool bHasVertexColors;
-	// cgame time for shader effects (texmods, deforms)
-	float timeNowSeconds;
-	bool bIsMirror;
-	u32 portalDepth;
-	bool bRendererMirrorThisFrame;
-	bool bClipPlaneEnabled;
-	plane_c clipPlane;
-	// matrices
-	D3DXMATRIX dxView, dxWorld, dxProj;
-	// queried on startup
-	D3DCAPS9 devCaps;
-	// per-surface color
-	fcolor4_c lastSurfaceColor;
 
-	matrix_c viewMatrix;
-	matrix_c entityMatrix;
-	matrix_c entityMatrixInverse;
-	axis_c viewAxis; // viewer's camera axis
-	vec3_c camOriginWorldSpace;
-	vec3_c camOriginEntitySpace;
+static DWORD DX9_MapBlendMode(u16 bm) {
+	switch (bm) {
+		case BM_ZERO:                return D3DBLEND_ZERO;
+		case BM_ONE:                 return D3DBLEND_ONE;
+		case BM_ONE_MINUS_SRC_COLOR: return D3DBLEND_INVSRCCOLOR;
+		case BM_ONE_MINUS_DST_COLOR: return D3DBLEND_INVDESTCOLOR;
+		case BM_ONE_MINUS_SRC_ALPHA: return D3DBLEND_INVSRCALPHA;
+		case BM_ONE_MINUS_DST_ALPHA: return D3DBLEND_INVDESTALPHA;
+		case BM_DST_COLOR:           return D3DBLEND_DESTCOLOR;
+		case BM_DST_ALPHA:           return D3DBLEND_DESTALPHA;
+		case BM_SRC_COLOR:           return D3DBLEND_SRCCOLOR;
+		case BM_SRC_ALPHA:           return D3DBLEND_SRCALPHA;
+		case BM_SRC_ALPHA_SATURATE:  return D3DBLEND_SRCALPHASAT;
+		default:                     return D3DBLEND_ONE;
+	}
+}
+
+class rbDX9_c;
+
+class dx9OcclusionQuery_c : public occlusionQueryAPI_i {
+	IDirect3DQuery9 *query;
+	rbDX9_c *owner;
+	bool waiting;
+	mutable u32 lastResult;
+public:
+	dx9OcclusionQuery_c(rbDX9_c *inOwner);
+	virtual ~dx9OcclusionQuery_c();
+	bool initQuery();
+	virtual bool isResultAvailable() const;
+	virtual u32 getNumSamplesPassed() const;
+	virtual void assignSphereQuery(const vec3_c &center, float radius);
+	virtual u32 getPreviousResult() const { return lastResult; }
+	virtual u32 waitForLatestResult() const;
+};
+
+class rbDX9_c : public rbAPI_i {
+	friend class dx9OcclusionQuery_c;
+
+	rbSharedState_c st;
+	HWND hWnd;
+	u32 winWidth, winHeight;
+	bool backendInitialized;
+	bool inScene;
+	bool bDrawingShadowVolumes;
+	bool stencilTestEnabled;
+	D3DCAPS9 devCaps;
+	str gpuInfoString;
+
+	IDirect3DVertexDeclaration9 *vert3DDecl;
+	IDirect3DVertexDeclaration9 *vert2DDecl;
+	IDirect3DVertexDeclaration9 *vertShadowDecl;
+	IDirect3DTexture9 *whiteTex;
+
+	IDirect3DSurface9 *mainBackBuffer;
+	IDirect3DSurface9 *mainDepthStencil;
+
+	dx9RenderTarget_s sunShadowRT[3];
+	dx9RenderTarget_s spotShadowRT;
+	dx9RenderTarget_s pointShadowRT[6];
+	dx9RenderTarget_s screenRT;
+	dx9RenderTarget_s screenRT2;
+	dx9RenderTarget_s quarterRT;
+
+	rVertexBuffer_c stageVerts;
+	rVertexBuffer_c deformVerts;
+	rIndexBuffer_c deformIndices;
+	rVertexBuffer_c procVerts;
+	rIndexBuffer_c procIndices;
+	arraySTD_c<rVert_c> procLines;
+
 public:
 	rbDX9_c() {
 		hWnd = 0;
-		lastMat = 0;
-		lastLightmap = 0;
-		rVertDecl = 0;
-		bClipPlaneEnabled = false;
-		bHasVertexColors = false;
-		bRendererMirrorThisFrame = false;
-		timeNowSeconds = 0.f;
-		bIsMirror = false;
+		winWidth = 640;
+		winHeight = 480;
+		backendInitialized = false;
+		inScene = false;
+		bDrawingShadowVolumes = false;
+		stencilTestEnabled = false;
+		vert3DDecl = 0;
+		vert2DDecl = 0;
+		vertShadowDecl = 0;
+		whiteTex = 0;
+		mainBackBuffer = 0;
+		mainDepthStencil = 0;
 	}
+
 	virtual backEndType_e getType() const {
 		return BET_DX9;
 	}
-	bool isHLSLSupportAvaible() const {
-		return true; // TODO
+	virtual const char *getBackendInfoStr() const {
+		return gpuInfoString.c_str();
 	}
-	// returns true if "texgen environment" q3 shader effect can be done on GPU
+	virtual u32 getWinWidth() const {
+		return winWidth;
+	}
+	virtual u32 getWinHeight() const {
+		return winHeight;
+	}
 	virtual bool gpuTexGensSupported() const {
-		if(rb_gpuTexGens.getInt() == 0)
-			return false;
-		if(isHLSLSupportAvaible() == false)
-			return false;
-		return true;
+		return rb_gpuTexGens.getInt() != 0;
 	}
-	void initDX9State() {
-		if(pDev == 0) {
-			g_core->RedWarning("rbDX9_c::initDX9State: pDev is NULL\n");
-			return;
-		}
-		pDev->SetRenderState(D3DRS_ZENABLE, true);
-		pDev->SetRenderState(D3DRS_AMBIENT,RGB(255,255,255));
-		pDev->SetRenderState(D3DRS_LIGHTING,false);
-		pDev->SetRenderState(D3DRS_CULLMODE,D3DCULL_NONE);
-		pDev->SetRenderState(D3DRS_ZFUNC,D3DCMP_LESSEQUAL); // less or EQUAL - for multistage materials
-
-		pDev->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_ANISOTROPIC); 
-		pDev->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_ANISOTROPIC); 
-		pDev->SetSamplerState(0, D3DSAMP_MIPFILTER, D3DTEXF_ANISOTROPIC);                
-		pDev->SetSamplerState(1, D3DSAMP_MAGFILTER, D3DTEXF_ANISOTROPIC); 
-		pDev->SetSamplerState(1, D3DSAMP_MINFILTER, D3DTEXF_ANISOTROPIC); 
-		pDev->SetSamplerState(1, D3DSAMP_MIPFILTER, D3DTEXF_ANISOTROPIC); 
-		
-		//pDev->SetRenderState( D3DRS_STENCILREF,       0 );
-		//pDev->SetRenderState( D3DRS_STENCILMASK,       0 );
-		//pDev->SetRenderState( D3DRS_STENCILWRITEMASK, 0xffffffff );
-		//pDev->SetRenderState( D3DRS_CCW_STENCILFUNC,  D3DCMP_ALWAYS );
-		//pDev->SetRenderState( D3DRS_CCW_STENCILZFAIL,  D3DSTENCILOP_KEEP );
-		//pDev->SetRenderState( D3DRS_CCW_STENCILFAIL,  D3DSTENCILOP_KEEP );
-		//pDev->SetRenderState( D3DRS_CCW_STENCILPASS,  D3DSTENCILOP_DECR );
+	virtual bool areTangentsNeededForMaterial(const mtrAPI_i *mat) const {
+		return RB_AreTangentsNeededForMaterial(mat);
 	}
 
-	virtual void setMaterial(class mtrAPI_i *mat, class textureAPI_i *lightmap, class textureAPI_i *deluxemap) {
-		lastMat = mat;
-		lastLightmap = lightmap;
-	}
-	virtual void unbindMaterial() {
-		lastMat = 0;
-		disableLightmap();
-		disableBlendFunc();
-		turnOffTextureMatrices();
-	}
-	virtual void setColor4(const float *rgba) {
-		lastSurfaceColor.fromColor4f(rgba);
-	}
-	virtual void setBindVertexColors(bool bBindVertexColors) {
-		bHasVertexColors = bBindVertexColors;
-	}
-	virtual void draw2D(const struct r2dVert_s *verts, u32 numVerts, const u16 *indices, u32 numIndices) {
-		disableLightmap();
-
-		pDev->SetFVF(R2DVERT_FVF);
-		setCull(CT_FRONT_SIDED);
-
-		setBlendFunc(BM_SRC_ALPHA,BM_ONE_MINUS_SRC_ALPHA);
-
-		if(lastMat) {
-			const mtrStageAPI_i *s = lastMat->getStage(0);
-			IDirect3DTexture9 *texDX9 = (IDirect3DTexture9 *)s->getTexture()->getInternalHandleV();
-			pDev->SetTexture(0,texDX9);
-			pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST,0,numVerts,numIndices/3,indices,D3DFMT_INDEX16,
-				verts,sizeof(r2dVert_s));
-		} else {
-			pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST,0,numVerts,numIndices/3,indices,D3DFMT_INDEX16,
-				verts,sizeof(r2dVert_s));
+	bool createWhiteTexture() {
+		if (whiteTex) return false;
+		HRESULT hr = pDev->CreateTexture(1, 1, 1, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &whiteTex, 0);
+		if (FAILED(hr) || whiteTex == 0) return true;
+		D3DLOCKED_RECT lr;
+		if (SUCCEEDED(whiteTex->LockRect(0, &lr, 0, 0))) {
+			*((DWORD *)lr.pBits) = 0xFFFFFFFFu;
+			whiteTex->UnlockRect(0);
 		}
-	}
-	void setLightmap(IDirect3DTexture9 *lightmapDX9) {
-		pDev->SetTexture(1,lightmapDX9);
-
-		pDev->SetTextureStageState( 0, D3DTSS_COLOROP,   D3DTOP_MODULATE );
-		pDev->SetTextureStageState( 0, D3DTSS_COLORARG1, D3DTA_TEXTURE );
-		pDev->SetTextureStageState( 0, D3DTSS_COLORARG2, D3DTA_TEXTURE );
-		pDev->SetTextureStageState( 0, D3DTSS_ALPHAOP,   D3DTOP_SELECTARG2 );
-		pDev->SetTextureStageState( 0, D3DTSS_ALPHAARG2, D3DTA_TEXTURE );
-		pDev->SetTextureStageState( 0, D3DTSS_TEXCOORDINDEX, 0);
-
-		//pDev->SetTextureStageState( 1, D3DTSS_COLOROP,   D3DTOP_MODULATE4X );
-		pDev->SetTextureStageState( 1, D3DTSS_COLOROP,   D3DTOP_MODULATE );
-		//pDev->SetTextureStageState( 1, D3DTSS_COLOROP,   D3DTOP_ADDSIGNED );
-		pDev->SetTextureStageState( 1, D3DTSS_COLORARG1, D3DTA_TEXTURE );
-		pDev->SetTextureStageState( 1, D3DTSS_COLORARG2, D3DTA_CURRENT );
-		pDev->SetTextureStageState( 1, D3DTSS_ALPHAOP,   D3DTOP_SELECTARG1 );
-		pDev->SetTextureStageState( 1, D3DTSS_ALPHAARG1, D3DTA_CURRENT );
-		pDev->SetTextureStageState( 1, D3DTSS_TEXCOORDINDEX, 1);
-
-		pDev->SetTextureStageState( 2, D3DTSS_COLOROP,   D3DTOP_DISABLE );
-		pDev->SetTextureStageState( 2, D3DTSS_ALPHAOP,   D3DTOP_DISABLE );
-	}
-	void disableLightmap() {
-		pDev->SetTexture(1,0);
-		pDev->SetTextureStageState( 0, D3DTSS_TEXCOORDINDEX, 0);
-	}
-	//
-	// alphaFunc changes
-	//
-	alphaFunc_e prevAlphaFunc;
-	void setAlphaFunc(alphaFunc_e newAlphaFunc) {
-		if(prevAlphaFunc == newAlphaFunc) {
-			return; // no change
-		}
-		if(newAlphaFunc == AF_NONE) {
-			pDev->SetRenderState( D3DRS_ALPHATESTENABLE, false );			
-		} else if(newAlphaFunc == AF_GT0) {
-			pDev->SetRenderState( D3DRS_ALPHAREF, 0x00000000 );
-			pDev->SetRenderState( D3DRS_ALPHATESTENABLE, true );
-			pDev->SetRenderState( D3DRS_ALPHAFUNC, D3DCMP_GREATER );	
-		} else if(newAlphaFunc == AF_GE128) {
-			pDev->SetRenderState( D3DRS_ALPHAREF, 0x00000080 );
-			pDev->SetRenderState( D3DRS_ALPHATESTENABLE, true );
-			pDev->SetRenderState( D3DRS_ALPHAFUNC, D3DCMP_GREATER );	
-		} else if(newAlphaFunc == AF_LT128) {
-			pDev->SetRenderState( D3DRS_ALPHAREF, 0x00000080 );
-			pDev->SetRenderState( D3DRS_ALPHATESTENABLE, true );
-			pDev->SetRenderState( D3DRS_ALPHAFUNC, D3DCMP_LESSEQUAL );			
-		}
-		prevAlphaFunc = newAlphaFunc;
-	}
-	void turnOffAlphaFunc() {
-		setAlphaFunc(AF_NONE);
-	}
-	int blendModeEnumToDX9Blend(int in) {
-		static int blendTable [] = {
-			0, // BM_NOT_SET
-			D3DBLEND_ZERO, // 0
-			D3DBLEND_ONE, // 1
-			D3DBLEND_INVSRCCOLOR, // 2
-			D3DBLEND_INVDESTCOLOR, // 3
-			D3DBLEND_INVSRCALPHA, // 4
-			D3DBLEND_INVDESTALPHA, // 5 
-			D3DBLEND_DESTCOLOR, // 6
-			D3DBLEND_DESTALPHA, // 7 
-			D3DBLEND_SRCCOLOR, //8 
-			D3DBLEND_SRCALPHA, // 9
-			D3DBLEND_ZERO//GL_SRC_ALPHA_SATURATE,
-		};
-		return blendTable[in];
-	}
-	short blendSrc;
-	short blendDst;
-	void setBlendFunc( short src, short dst ) {
-		if( blendSrc != src || blendDst != dst ) {
-			blendSrc = src;
-			blendDst = dst;
-			if(src == BM_NOT_SET && dst == BM_NOT_SET) {
-				pDev->SetRenderState(D3DRS_ALPHABLENDENABLE, false);
-				//pDev->SetRenderState(D3DRS_ZENABLE, true);
-			} else {
-				pDev->SetRenderState(D3DRS_ALPHABLENDENABLE, true);
-				//pDev->SetRenderState(D3DRS_SEPARATEALPHABLENDENABLE, false);
-				//pDev->SetRenderState(D3DRS_ZENABLE, false);
-				pDev->SetRenderState(D3DRS_SRCBLEND, blendModeEnumToDX9Blend(src));
-				pDev->SetRenderState(D3DRS_DESTBLEND, blendModeEnumToDX9Blend(dst));
-			}
-		}
-	}
-	void disableBlendFunc() {
-		setBlendFunc(BM_NOT_SET,BM_NOT_SET);
-	}	
-	// D3DRS_STENCILENABLE state
-	void setDX9StencilTest(bool bEnable) {
-		pDev->SetRenderState(D3DRS_STENCILENABLE,bEnable);
-	}
-	// glDepthMask equivalent
-	// disable/enable writing to depth buffer
-	void setDX9DepthMask(bool bEnable) {
-		pDev->SetRenderState(D3DRS_ZWRITEENABLE,bEnable);
-	}
-	// GL_CULL
-	cullType_e prevCullType;
-	void setCull(cullType_e cullType) {
-		if(prevCullType == cullType) {
-			return;
-		}
-		prevCullType = cullType;
-		if(cullType == CT_TWO_SIDED) {
-			pDev->SetRenderState(D3DRS_CULLMODE,D3DCULL_NONE);
-		} else {
-			//if(isMirror) {
-			if(portalDepth % 2 == 1) {
-				// swap CT_FRONT with CT_BACK for mirror views
-				if(cullType == CT_BACK_SIDED) {
-					pDev->SetRenderState(D3DRS_CULLMODE,D3DCULL_CCW);
-				} else {
-					pDev->SetRenderState(D3DRS_CULLMODE,D3DCULL_CW);
-				}
-			} else {
-				if(cullType == CT_BACK_SIDED) {
-					pDev->SetRenderState(D3DRS_CULLMODE,D3DCULL_CW);
-				} else {
-					pDev->SetRenderState(D3DRS_CULLMODE,D3DCULL_CCW);
-				}
-			}
-		}
-	}
-	// texture matrices
-	void turnOffTextureMatrices() {
-		for(u32 i = 0; i < MAX_TEXTURE_SLOTS; i++) {
-			setTextureMatrixIdentity(i);
-		}
-	}
-	void setTextureMatrixCustom(u32 slot, const matrix_c &mat) {
-		texState_s *ts = &this->texStates[slot];
-		if(ts->mat.set(mat) == false)
-			return; // no change
-
-//		this->selectTex(slot);
-		// FIXME: this is not correct! 
-		pDev->SetTransform( D3DTRANSFORMSTATETYPE(D3DTS_TEXTURE0+slot), (D3DMATRIX*)&mat );
-		pDev->SetTextureStageState( 0, D3DTSS_TEXTURETRANSFORMFLAGS, 
-                                 D3DTTFF_COUNT2 );
-	}
-	void setTextureMatrixIdentity(u32 slot) {
-		texState_s *ts = &this->texStates[slot];
-		if(ts->mat.isIdentity())
-			return; // no change
-		ts->mat.setIdentity();
-
-	//	this->selectTex(slot);
-		D3DXMATRIX matTrans;
-		D3DXMatrixIdentity(&matTrans);
-		pDev->SetTransform( D3DTRANSFORMSTATETYPE(D3DTS_TEXTURE0+slot), &matTrans );
-	}
-	const rLightAPI_i *curLight;
-	bool bDrawOnlyOnDepthBuffer;
-	bool bDrawingSky;
-	virtual void setCurLight(const class rLightAPI_i *light) {
-		this->curLight = light;
-	}
-	virtual void setBDrawOnlyOnDepthBuffer(bool bNewDrawOnlyOnDepthBuffer) {
-		bDrawOnlyOnDepthBuffer = bNewDrawOnlyOnDepthBuffer;
-	}	
-	virtual void beginDrawingSky() {
-		bDrawingSky = true;
-	}
-	virtual void endDrawingSky() {
-		bDrawingSky = false;
-	}
-	inline void drawIndexedTrimeshInternal(const class rVertexBuffer_c &verts, const class rIndexBuffer_c &indices) {
-		if(verts.getInternalHandleVoid() && indices.getInternalHandleVoid()) {
-			pDev->SetIndices((IDirect3DIndexBuffer9 *)indices.getInternalHandleVoid());
-			pDev->SetStreamSource(0,(IDirect3DVertexBuffer9*)verts.getInternalHandleVoid(),0,sizeof(rVert_c));
-			pDev->DrawIndexedPrimitive(D3DPT_TRIANGLELIST,0,0,verts.size(),0,indices.getNumIndices()/3);
-		} else {
-			pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST,0,verts.size(),indices.getNumIndices()/3,
-				indices.getArray(),
-				indices.getDX9IndexType(),verts.getArray(),sizeof(rVert_c));
-		}
-	}
-	inline void drawIndexedTrimesh(const class rVertexBuffer_c &verts, const class rIndexBuffer_c &indices) {
-		drawIndexedTrimeshInternal(verts,indices);
-		// show triangle outlines (classic "r_showTris" effect; only for debuging)
-		if(rb_showTris.getInt()) {
-			pDev->SetRenderState(D3DRS_FILLMODE,D3DFILL_WIREFRAME);
-			if(rb_showTris.getInt()==1) {
-				pDev->SetRenderState(D3DRS_ZENABLE,false);
-			}
-			disableLightmap();
-			disableBlendFunc();
-			turnOffTextureMatrices();
-			pDev->SetTexture(0,0);
-			drawIndexedTrimeshInternal(verts,indices);
-			pDev->SetRenderState(D3DRS_FILLMODE,D3DFILL_SOLID);
-			if(rb_showTris.getInt()==1) {
-				pDev->SetRenderState(D3DRS_ZENABLE,true);
-			}
-		}
-	}
-	hlslShader_c *boundShader;
-	bool bindHLSLShader(hlslShader_c *newShader, const mtrStageAPI_i *stage) {
-		if(newShader == 0) {
-			boundShader = 0;
-			return true; // error
-		}
-		if(newShader->isValid() == false) {
-			boundShader = 0;
-			return true; // error
-		}
-		// ensure that IDirect3DVertexDeclaration9 is initialized
-		// (it's needed only for rendering with HLSL shaders)
-		initRVertDecl();
-		if(rVertDecl == 0) {
-			boundShader = 0;
-			return true; // somehow vertex decl creation failed
-		}
-		// set vertex declation
-		pDev->SetVertexDeclaration(rVertDecl);
-		// select technique handle
-		//D3DXHANDLE hTechnique = newShader->effect->GetTechniqueByName("SimpleTexturing");
-		D3DXHANDLE hTechnique = newShader->effect->GetTechnique(0);
-		newShader->effect->SetTechnique(hTechnique);
-		// set view origin (in entity space)
-		newShader->effect->SetValue("viewOrigin", camOriginEntitySpace, sizeof(vec3_c));
-		// set final matrix, which we will use in shader to transform vertices
-		D3DXMATRIX worldViewProjectionMatrix;
-		worldViewProjectionMatrix = dxWorld * dxView * dxProj;
-		newShader->effect->SetMatrix("worldViewProjectionMatrix", &worldViewProjectionMatrix);
-		// set colorMap and lightMap textures
-		if(stage) {
-			IDirect3DTexture9 *colorMapDX9 = (IDirect3DTexture9 *)stage->getTexture(this->timeNowSeconds)->getInternalHandleV();
-			newShader->effect->SetTexture("colorMapTexture", colorMapDX9);
-		} else {
-			newShader->effect->SetTexture("colorMapTexture", 0);
-		}
-		if(lastLightmap) {
-			IDirect3DTexture9 *lightMapDX9 = (IDirect3DTexture9 *)lastLightmap->getInternalHandleV();
-			newShader->effect->SetTexture("lightMapTexture", lightMapDX9);
-		} else {
-			newShader->effect->SetTexture("lightMapTexture", 0);
-		}
-		if(stage) {
-			cubeMapAPI_i *cubeMap = stage->getCubeMap();
-			if(cubeMap) {
-				IDirect3DCubeTexture9 *cubeMapDX9 = (IDirect3DCubeTexture9 *)cubeMap->getInternalHandleV();
-				newShader->effect->SetTexture("cubeMapTexture",cubeMapDX9);
-			} else {
-
-			}
-		}
-		if(bClipPlaneEnabled) {
-			newShader->effect->SetBool("bHasClipPlane",true);
-			newShader->effect->SetValue("clipPlaneNormal", clipPlane.norm, sizeof(vec3_c));
-			newShader->effect->SetFloat("clipPlaneDist", clipPlane.dist);
-		} else {
-			newShader->effect->SetBool("bHasClipPlane",false);
-		}
-		newShader->effect->SetValue("materialColor",lastSurfaceColor.toPointer(),sizeof(lastSurfaceColor));
-		// if we're drawing a lighting pass, send light paramters to shader
-		if(curLight) {
-			const vec3_c &xyz = curLight->getOrigin();
-			if(usingWorldSpace) {
-				newShader->effect->SetValue("lightOrigin", xyz, sizeof(vec3_c));
-			} else {
-				matrix_c entityMatrixInv = entityMatrix.getInversed();
-				vec3_c xyzLocal;
-				entityMatrixInv.transformPoint(xyz,xyzLocal);
-				newShader->effect->SetValue("lightOrigin", xyzLocal, sizeof(vec3_c));
-			}
-			newShader->effect->SetFloat("lightRadius", curLight->getRadius());
-		}
-		boundShader = newShader;
-		// shader is now setup and ready for drawing...
 		return false;
 	}
-	rVertexBuffer_c stageVerts;		
-	void drawStageFixedFunctionPipeline(const class rVertexBuffer_c &verts, const class rIndexBuffer_c &indices, const class mtrStageAPI_i *s) {
-		enum stageType_e stageType = s->getStageType();
-		IDirect3DTexture9 *texDX9 = (IDirect3DTexture9 *)s->getTexture()->getInternalHandleV();
-		// draw without HLSL shader (fixed function pipeline)
-		pDev->SetTextureStageState( 0, D3DTSS_TEXCOORDINDEX, 0);
-		pDev->SetTextureStageState( 0, D3DTSS_COLOROP,   D3DTOP_MODULATE );
-		if(stageType == ST_COLORMAP_LIGHTMAPPED) {
-			// draw multitextured surface with
-			// - colormap at slot 0
-			// - lightmap at slot 1
-			// bind colormap (from material stage)
-			pDev->SetTexture(0,texDX9);
-			// bind lightmap (only for BSP planar surfaces and bezier patches)
-			if(lastLightmap) {
-				setLightmap((IDirect3DTexture9 *)lastLightmap->getInternalHandleV());
-			} else {
-				disableLightmap();
-			}
-		} else if(stageType == ST_LIGHTMAP) {
-			// bind lightmap to FIRST texture slot
-			if(lastLightmap) {
-				pDev->SetTexture(0,(IDirect3DTexture9 *)lastLightmap->getInternalHandleV());
-			} else {
-				pDev->SetTexture(0,0);
-			}
-			// disable second slot lightmap
-			disableLightmap();
 
-#if 1
-			pDev->SetTextureStageState( 0, D3DTSS_COLOROP,   D3DTOP_PREMODULATE );
-#else
-			pDev->SetTextureStageState( 0, D3DTSS_COLOROP,   D3DTOP_SELECTARG1 );
-#endif
-			// make first texture slot use second slot coordinates (lightmap coords)
-			pDev->SetTextureStageState( 0, D3DTSS_TEXCOORDINDEX, 1);
-			//// bind lightmap (only for BSP planar surfaces and bezier patches)
-			//if(lastLightmap) {
-			//	setLightmap((IDirect3DTexture9 *)lastLightmap->getInternalHandleV());
-			//} else {
-			//	disableLightmap();
-			//}
-		} else {
-			// draw colormap only
-			pDev->SetTexture(0,texDX9);
-			disableLightmap();
-		}
-		// use given vertex buffer (with VBOs created) if we dont have to do any material calculations on CPU
-		const rVertexBuffer_c *selectedVertexBuffer = &verts;
-
-		// see if we have to modify current vertex array on CPU
-		// TODO: do deforms and texgens in HLSL shader
-		if(s->hasTexGen() && (this->gpuTexGensSupported()==false)) {
-			// copy vertices data (first big CPU bottleneck)
-			// (but only if we havent done this already)
-			if(selectedVertexBuffer == &verts) {
-				stageVerts = verts;
-				selectedVertexBuffer = &stageVerts;
-				if(rb_printMemcpyVertexArrayBottleneck.getInt()) {
-					g_core->Print("RB_DX9: Copying %i vertices to draw material %s\n",verts.size(),lastMat->getName());
-				}
-			}
-			// apply texgen effect (new texcoords)
-			if(s->getTexGen() == TCG_ENVIRONMENT) {
-				if(indices.getNumIndices() < verts.size()) {
-					// if there are more vertices than indexes, we're sure that some of verts are unreferenced,
-					// so we dont have to calculate texcoords for EVERY ONE of them
-					stageVerts.calcEnvironmentTexCoordsForReferencedVertices(indices,this->camOriginEntitySpace);
-				} else {
-					stageVerts.calcEnvironmentTexCoords(this->camOriginEntitySpace);
-				}
-			}
-		}
-		drawIndexedTrimesh(*selectedVertexBuffer,indices);
-	}	
-	void drawStageWithHLSLShader(const class rVertexBuffer_c &verts, const class rIndexBuffer_c &indices, const class mtrStageAPI_i *s) {
-		if(verts.getInternalHandleVoid() && indices.getInternalHandleVoid()) {
-			pDev->SetIndices((IDirect3DIndexBuffer9 *)indices.getInternalHandleVoid());
-			pDev->SetStreamSource(0,(IDirect3DVertexBuffer9*)verts.getInternalHandleVoid(),0,sizeof(rVert_c));
-		}
-		u32 numDX9EffectPasses;
-		boundShader->effect->Begin(&numDX9EffectPasses,0);
-		for(u32 i = 0; i < numDX9EffectPasses; i++) {
-			boundShader->effect->BeginPass(i);
-			if(verts.getInternalHandleVoid() && indices.getInternalHandleVoid()) {
-				pDev->DrawIndexedPrimitive(D3DPT_TRIANGLELIST,0,0,verts.size(),0,indices.getNumIndices()/3);
-			} else {
-				pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST,0,verts.size(),indices.getNumIndices()/3,
-					indices.getArray(),
-					indices.getDX9IndexType(),verts.getArray(),sizeof(rVert_c));
-			}
-			boundShader->effect->EndPass();
-		}
-		boundShader->effect->End();
-	}
-	void setDepthRange(float min, float max) {
-		D3DVIEWPORT9 v;
-		pDev->GetViewport(&v);
-		v.MinZ = min;
-		v.MaxZ = max;
-		pDev->SetViewport(&v);
-	}
-	void drawDepthPassElements(const class rVertexBuffer_c &verts, const class rIndexBuffer_c &indices) {
-		turnOffAlphaFunc();
-		if(bRendererMirrorThisFrame) {
-			if(lastMat->isMirrorMaterial()) {
-				pDev->SetRenderState(D3DRS_COLORWRITEENABLE,0);
-				bindHLSLShader(0,0);
-			} else {
-				// non-mirrored view should never be blended with mirror view,
-				// so draw all non-mirrored surfaces in draw color
-				pDev->SetRenderState(D3DRS_COLORWRITEENABLE,
-					D3DCOLORWRITEENABLE_ALPHA | D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_GREEN | D3DCOLORWRITEENABLE_RED);				
-				hlslShader_c *blackFillShader = DX9_RegisterShader("blackFill",0);
-				bindHLSLShader(blackFillShader,0);
-			}
-		} else {
-			// set the color mask
-			pDev->SetRenderState(D3DRS_COLORWRITEENABLE,0);
-			bindHLSLShader(0,0);
-		}
-		setDX9DepthMask(true);
-		if(boundShader) {
-			drawStageWithHLSLShader(verts,indices,0);
-		} else {
-			drawIndexedTrimesh(verts,indices);
-		}
-	}
-	virtual void drawElements(const class rVertexBuffer_c &verts, const class rIndexBuffer_c &indices) {
-		pDev->SetFVF(RVERT_FVF);
-
-		stopDrawingShadowVolumes();		
-
-		if(lastMat) {
-			setCull(lastMat->getCullType());
-		} else {
-			setCull(CT_FRONT_SIDED);
-		}
-
-		if(bDrawOnlyOnDepthBuffer) {
-			drawDepthPassElements(verts,indices);
-			return;
-		}
-		// set the color mask
-		pDev->SetRenderState(D3DRS_COLORWRITEENABLE,
-			D3DCOLORWRITEENABLE_ALPHA | D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_GREEN | D3DCOLORWRITEENABLE_RED);
-
-		// adjust the depth range for sky
-		if(bDrawingSky) {
-			this->setDepthRange(1,1);
-		} else {
-			this->setDepthRange(0,1);
-		}
-
-		if(lastMat) {
-			u32 numStages = lastMat->getNumStages();
-			for(u32 i = 0; i < numStages; i++) {
-				const mtrStageAPI_i *s = lastMat->getStage(i);
-				enum stageType_e stageType = s->getStageType();
-				IDirect3DTexture9 *texDX9 = (IDirect3DTexture9 *)s->getTexture()->getInternalHandleV();
-				
-				// set alphafunc (for grates, etc)
-				setAlphaFunc(s->getAlphaFunc());
-				// set blendfunc (for particles, etc)
-				if(curLight) {
-					// light interactions are appended with addictive blending
-					setBlendFunc(BM_ONE,BM_ONE);
-				} else {
-					const blendDef_s &bd = s->getBlendDef();
-					setBlendFunc(bd.src,bd.dst);
-				}
-				if(curLight == 0) {
-					if(s->getDepthWrite()==false) {
-						setDX9DepthMask(false);
-					} else {
-						setDX9DepthMask(true);
-					}
-				}
-
-				if(s->hasTexMods()) {
-					matrix_c mat;
-					s->applyTexMods(mat,this->timeNowSeconds,0);
-					this->setTextureMatrixCustom(0,mat);
-				} else {
-					this->setTextureMatrixIdentity(0);
-				}	
-
-				// select the shader
-
-				// true if we have an effect that's faster on GPU path (eg. "texgen environment")
-				bool bShouldUseGPU = false;
-				// true if we have an effect that must be calculated on CPU
-				bool bMustUseCPU = false;
-				hlslShader_c *selectedShader = 0;
-				hlslPermutationFlags_s shaderDef;
-				if(stageType == ST_COLORMAP_LIGHTMAPPED) {
-					if(lastLightmap) {
-						shaderDef.hasLightmap = true;
-					}
-				}
-				if(stageType == ST_LIGHTMAP) {
-					shaderDef.onlyLightmap = true;
-					shaderDef.hasLightmap = true;
-				}
-				if(s->hasTexGen()) {
-					// genericShader.fx can do "texgen enviromental" effect on GPU
-					shaderDef.hasTexGenEnvironment = true;
-					if(this->gpuTexGensSupported()) {
-						bShouldUseGPU = true;
-					} else {
-						bMustUseCPU = true;
-					}
-				}
-				bool bindVertexColors = false;
-				if(bHasVertexColors) {
-					if(lastLightmap == 0) {
-						// if we have vertex colors but dont have lightmap
-						bindVertexColors = true; // use vertex colors
-					}
-				}
-				if(bindVertexColors) {
-					pDev->SetRenderState(D3DRS_COLORVERTEX,true);
-					pDev->SetRenderState(D3DRS_DIFFUSEMATERIALSOURCE, D3DMCS_COLOR1);
-					shaderDef.hasVertexColors = true;
-				} else {
-					pDev->SetRenderState(D3DRS_COLORVERTEX,false);
-				}
-				if(lastSurfaceColor.isFullBright() == false) {
-					shaderDef.hasMaterialColor = true;
-				}
-				if(stageType == ST_CUBEMAP_SKYBOX) {
-					selectedShader = DX9_RegisterShader("skyboxCubeMap",&shaderDef);
-				} else if(curLight) {
-					selectedShader = DX9_RegisterShader("perPixelLighting",&shaderDef);
-				} else {
-					if(
-						dx9_alwaysUseHLSLShaders.getInt()
-						||
-						(bMustUseCPU == false && bShouldUseGPU == true)
-						) {
-						selectedShader = DX9_RegisterShader("genericShader",&shaderDef);
-					}
-				}
-				// bind the selected shader (NULL or valid)
-				bindHLSLShader(selectedShader,s); // bindHLSLShader call will set this->boundShader pointer
-
-
-				if(boundShader == 0) {
-					drawStageFixedFunctionPipeline(verts,indices,s);
-				} else {
-					drawStageWithHLSLShader(verts,indices,s);
-				}
-			}
-		}
-	}	
-	virtual void drawElementsWithSingleTexture(const class rVertexBuffer_c &verts, const class rIndexBuffer_c &indices, class textureAPI_i *tex) {
-
-	}	
-	void startDrawingShadowVolumes() {
-		if(bDrawingShadowVolumes == true)
-			return;
-		unbindMaterial();
-		pDev->Clear(0, 0, D3DCLEAR_STENCIL, 0, 1, 0); // clear the stencil buffer before drawing new light
-		pDev->SetRenderState(D3DRS_ZFUNC,D3DCMP_LESS); // We change the z-testing function to LESS, to avoid little bugs in shadow
-		pDev->SetRenderState(D3DRS_COLORWRITEENABLE,0);
-		pDev->SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS); // always draw to stencil buffer
-		pDev->SetRenderState(D3DRS_STENCILREF, 0);
-		pDev->SetRenderState(D3DRS_STENCILMASK, 0);
-		setDX9DepthMask(false);
-		setDX9StencilTest(true);
-
-		bDrawingShadowVolumes = true;
-	}
-	void stopDrawingShadowVolumes() {
-		if(bDrawingShadowVolumes == false)
-			return;
-
-		// We draw our lighting now that we created the shadows area in the stencil buffer
-		pDev->SetRenderState(D3DRS_ZFUNC,D3DCMP_LESSEQUAL); // we put it again to LESS or EQUAL (or else you will get some z-fighting)
-		setCull(CT_FRONT_SIDED); // we draw the front face
-		pDev->SetRenderState(D3DRS_COLORWRITEENABLE,
-			D3DCOLORWRITEENABLE_ALPHA | D3DCOLORWRITEENABLE_BLUE | D3DCOLORWRITEENABLE_GREEN | D3DCOLORWRITEENABLE_RED);
-
-		pDev->SetRenderState( D3DRS_STENCILREF, 0 );
-		pDev->SetRenderState( D3DRS_STENCILMASK, 0xffffffff );
-		pDev->SetRenderState( D3DRS_STENCILWRITEMASK, 0xffffffff );
-		pDev->SetRenderState( D3DRS_STENCILPASS, D3DSTENCILOP_KEEP );
-		pDev->SetRenderState( D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP );
-		pDev->SetRenderState( D3DRS_STENCILFAIL, D3DSTENCILOP_KEEP );
-		pDev->SetRenderState( D3DRS_STENCILFUNC, D3DCMP_EQUAL );
-
-		bDrawingShadowVolumes = false;
-	}
-	virtual void drawIndexedShadowVolume(const class rPointBuffer_c *points, const class rIndexBuffer_c *indices) {
-		if(points == 0) {
-			return;
-		}
-		if(indices == 0) {
-			return;
-		}
-		if(indices->getNumIndices() == 0) {
-			return;
-		}
-		if(points->size() == 0) {
-			return;
-		}
-		startDrawingShadowVolumes();
-
-		pDev->SetFVF(RSHADOWVOLUMEVERT_FVF);
-
-		// TODO: incr/decr when a depth test fail
-		// the current code causes problems when a viewer eye is inside shadow volume
-
-		setCull(CT_FRONT_SIDED);
-
-		pDev->SetRenderState( D3DRS_STENCILZFAIL, D3DSTENCILOP_INCR );
-
-		pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST,0,points->size(),indices->getNumIndices()/3,indices->getArray(),indices->getDX9IndexType(),
-			points->getArray(),sizeof(hashVec3_c)); // draw the shadow volume
-
-		setCull(CT_BACK_SIDED);
-
-		pDev->SetRenderState( D3DRS_STENCILZFAIL, D3DSTENCILOP_DECR );
-
-		pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST,0,points->size(),indices->getNumIndices()/3,indices->getArray(),indices->getDX9IndexType(),
-			points->getArray(),sizeof(hashVec3_c)); // draw the shadow volume
-	}
-	virtual void beginFrame() {
-		pDev->Clear(0, 0, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0, 1, 0);
-		pDev->BeginScene();
-	}
-	virtual void endFrame() {
-		bRendererMirrorThisFrame = false;
-		pDev->EndScene();
-		//g_sharedSDLAPI->endFrame();
-		pDev->Present(0, 0, 0, 0);
-	}
-	virtual void clearDepthBuffer() {
-		pDev->Clear(0, 0, D3DCLEAR_ZBUFFER, 0, 1, 0);
-	}
-	virtual void setup2DView() {
-		setDX9StencilTest(false);
-		setDX9DepthMask(true);
-		disablePortalClipPlane();
-		setIsMirror(false);
-
+	void applyViewport(u32 w, u32 h, float minZ, float maxZ) {
+		if (pDev == 0) return;
 		D3DVIEWPORT9 vp;
 		vp.X = 0;
 		vp.Y = 0;
-		vp.Width = dxWidth;
-		vp.Height = dxHeight;
-		vp.MinZ = 0.f;
-		vp.MaxZ = 1.f;
+		vp.Width = w ? w : 1;
+		vp.Height = h ? h : 1;
+		vp.MinZ = minZ;
+		vp.MaxZ = maxZ;
 		pDev->SetViewport(&vp);
-		D3DXMATRIX ortho;
-		//D3DXMatrixOrthoRH(&ortho,win_width,win_height,0,1);
-		D3DXMatrixOrthoOffCenterLH(&ortho,0,dxWidth,dxHeight,0,0,1);
-		pDev->SetTransform(D3DTS_PROJECTION,&ortho);
+	}
 
-		D3DXMATRIX id;
-		D3DXMatrixIdentity(&id);
-		pDev->SetTransform(D3DTS_WORLD,&id);
-		pDev->SetTransform(D3DTS_VIEW,&id);
+	void applyCull(cullType_e ct) {
+		// In OpenGL, CCW is front face (CT_FRONT_SIDED culls CCW, CT_BACK_SIDED culls CW).
+		// In D3D9, D3DCULL_CCW culls counter-clockwise and D3DCULL_CW culls clockwise!
+		if (ct == CT_TWO_SIDED) {
+			pDev->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+		} else if (ct == CT_BACK_SIDED) {
+			pDev->SetRenderState(D3DRS_CULLMODE, D3DCULL_CW);
+		} else {
+			pDev->SetRenderState(D3DRS_CULLMODE, D3DCULL_CCW);
+		}
 	}
-	virtual void setup3DView(const class vec3_c &newCamPos, const class axis_c &newCamAxis) {
-		camOriginWorldSpace = newCamPos;
-		viewAxis = newCamAxis;
 
-		// transform by the camera placement and view axis
-		viewMatrix.invFromAxisAndVector(newCamAxis,newCamPos);
-		// convert to gl coord system
-		viewMatrix.toGL();
+	void applyBlend(const blendDef_s &bd) {
+		if (bd.isNonZero()) {
+			pDev->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+			pDev->SetRenderState(D3DRS_SRCBLEND, DX9_MapBlendMode(bd.src));
+			pDev->SetRenderState(D3DRS_DESTBLEND, DX9_MapBlendMode(bd.dst));
+		} else {
+			pDev->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+		}
+	}
 
-		dxView = *(const D3DMATRIX *)&viewMatrix;
-		pDev->SetTransform(D3DTS_VIEW, (const D3DMATRIX *)&viewMatrix);
+	void applyColorMask(const bool mask[4]) {
+		DWORD flags = 0;
+		if (mask[0]) flags |= D3DCOLORWRITEENABLE_RED;
+		if (mask[1]) flags |= D3DCOLORWRITEENABLE_GREEN;
+		if (mask[2]) flags |= D3DCOLORWRITEENABLE_BLUE;
+		if (mask[3]) flags |= D3DCOLORWRITEENABLE_ALPHA;
+		pDev->SetRenderState(D3DRS_COLORWRITEENABLE, flags);
+	}
 
-		setupWorldSpace();
+	void applyPolygonOffset(float factor, float units) {
+		float slopeBias = factor * 0.0001f;
+		float constBias = units * 0.00001f;
+		pDev->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, *((DWORD *)&slopeBias));
+		pDev->SetRenderState(D3DRS_DEPTHBIAS, *((DWORD *)&constBias));
 	}
-	virtual void setupProjection3D(const struct projDef_s *pd) {
-		matrix_c proj;
-		proj.setupProjection(pd->fovX,pd->fovY,pd->zNear,pd->zFar);
 
-		dxProj = *(const D3DMATRIX *)&proj;
-		pDev->SetTransform(D3DTS_PROJECTION, (const D3DMATRIX *)&proj);
+	void bindTextureSlot(u32 slot, textureAPI_i *tex, bool useFallbackWhite) {
+		IDirect3DTexture9 *d3dTex = tex ? (IDirect3DTexture9 *)tex->getInternalHandleV() : 0;
+		if (d3dTex == 0 && useFallbackWhite) {
+			d3dTex = whiteTex;
+		}
+		pDev->SetTexture(slot, d3dTex);
+		if (d3dTex) {
+			DWORD addr = D3DTADDRESS_WRAP;
+			if (tex && (tex->getWrapMode() == TWM_CLAMP || tex->getWrapMode() == TWM_CLAMP_TO_EDGE)) {
+				addr = D3DTADDRESS_CLAMP;
+			}
+			pDev->SetSamplerState(slot, D3DSAMP_ADDRESSU, addr);
+			pDev->SetSamplerState(slot, D3DSAMP_ADDRESSV, addr);
+			pDev->SetSamplerState(slot, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+			pDev->SetSamplerState(slot, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+			pDev->SetSamplerState(slot, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+		}
 	}
-	virtual void drawCapsuleZ(const float *xyz, float h, float w) {
+
+	void bindShadowSlot(u32 slot, IDirect3DTexture9 *shadowTex) {
+		pDev->SetTexture(slot, shadowTex ? shadowTex : whiteTex);
+		pDev->SetSamplerState(slot, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		pDev->SetSamplerState(slot, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		pDev->SetSamplerState(slot, D3DSAMP_MINFILTER, D3DTEXF_POINT);
+		pDev->SetSamplerState(slot, D3DSAMP_MAGFILTER, D3DTEXF_POINT);
+		pDev->SetSamplerState(slot, D3DSAMP_MIPFILTER, D3DTEXF_NONE);
 	}
-	virtual void drawBoxHalfSizes(const float *halfSizes) {
+
+	bool bindStageAndShader(const rbEvaluatedStage_s &desc) {
+		dx9Shader_c *sh = DX9_RegisterShader(desc.perm);
+		if (sh == 0 || !sh->isValid()) {
+			return true;
+		}
+		if (desc.disableStencilTest && stencilTestEnabled) {
+			pDev->SetRenderState(D3DRS_STENCILENABLE, FALSE);
+			stencilTestEnabled = false;
+		}
+
+		applyViewport(st.viewPortWidth, st.viewPortHeight, desc.minDepth, desc.maxDepth);
+		applyCull(desc.cullType);
+		applyBlend(desc.blend);
+		applyColorMask(desc.colorMask);
+		applyPolygonOffset(desc.polygonOffsetFactor, desc.polygonOffsetUnits);
+		pDev->SetRenderState(D3DRS_ZWRITEENABLE, desc.depthWrite ? TRUE : FALSE);
+
+		bindTextureSlot(RB_TEXSLOT_COLORMAP, desc.textures[RB_TEXSLOT_COLORMAP], true);
+		bindTextureSlot(RB_TEXSLOT_LIGHTMAP, desc.textures[RB_TEXSLOT_LIGHTMAP], false);
+		bindTextureSlot(RB_TEXSLOT_BUMPMAP, desc.textures[RB_TEXSLOT_BUMPMAP], false);
+		bindTextureSlot(RB_TEXSLOT_HEIGHTMAP, desc.textures[RB_TEXSLOT_HEIGHTMAP], false);
+		bindTextureSlot(RB_TEXSLOT_DELUXEMAP, desc.textures[RB_TEXSLOT_DELUXEMAP], false);
+		bindTextureSlot(RB_TEXSLOT_SPECULARMAP, desc.textures[RB_TEXSLOT_SPECULARMAP], false);
+
+		IDirect3DCubeTexture9 *cubeD9 = desc.cubeMap ? (IDirect3DCubeTexture9 *)desc.cubeMap->getInternalHandleV() : 0;
+		pDev->SetTexture(RB_TEXSLOT_CUBEMAP, cubeD9);
+		if (cubeD9) {
+			pDev->SetSamplerState(RB_TEXSLOT_CUBEMAP, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+			pDev->SetSamplerState(RB_TEXSLOT_CUBEMAP, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+			pDev->SetSamplerState(RB_TEXSLOT_CUBEMAP, D3DSAMP_ADDRESSW, D3DTADDRESS_CLAMP);
+			pDev->SetSamplerState(RB_TEXSLOT_CUBEMAP, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+			pDev->SetSamplerState(RB_TEXSLOT_CUBEMAP, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+			pDev->SetSamplerState(RB_TEXSLOT_CUBEMAP, D3DSAMP_MIPFILTER, D3DTEXF_LINEAR);
+		}
+
+		if (st.curLight && st.r_shadows == 2) {
+			if (st.curLight->isSpotLight()) {
+				bindShadowSlot(RB_TEXSLOT_SHADOW0, spotShadowRT.colorTex);
+			} else {
+				for (u32 s = 0; s < 6; s++) {
+					bindShadowSlot(RB_TEXSLOT_SHADOW0 + s, pointShadowRT[s].colorTex);
+				}
+			}
+		} else if (st.bHasSunLight && st.r_shadows == 2) {
+			for (u32 l = 0; l < 3; l++) {
+				bindShadowSlot(RB_TEXSLOT_SHADOW0 + l, sunShadowRT[l].colorTex);
+			}
+		}
+
+		pDev->SetVertexShader(sh->vs);
+		pDev->SetPixelShader(sh->ps);
+		pDev->SetVertexShaderConstantF(0, (const float *)&desc.uniforms, RB_UNIFORM_DX9_FLOAT4_COUNT);
+		pDev->SetPixelShaderConstantF(0, (const float *)&desc.uniforms, RB_UNIFORM_DX9_FLOAT4_COUNT);
+		return false;
 	}
-	virtual void drawLineFromTo(const float *from, const float *to, const float *colorRGB, float lineWidth) {
+
+	void drawIndexed3DBuffers(const rVertexBuffer_c &verts, const rIndexBuffer_c &indices) {
+		if (rb_ignoreDrawCalls3D.getInt() || verts.size() == 0 || indices.getNumIndices() == 0) {
+			return;
+		}
+		pDev->SetVertexDeclaration(vert3DDecl);
+		IDirect3DVertexBuffer9 *gpuVB = (IDirect3DVertexBuffer9 *)verts.getInternalHandleVoid();
+		IDirect3DIndexBuffer9 *gpuIB = (IDirect3DIndexBuffer9 *)indices.getInternalHandleVoid();
+
+		if (gpuVB && gpuIB) {
+			pDev->SetStreamSource(0, gpuVB, 0, sizeof(rVert_c));
+			pDev->SetIndices(gpuIB);
+			pDev->DrawIndexedPrimitive(D3DPT_TRIANGLELIST, 0, 0, verts.size(), 0, indices.getNumTriangles());
+			st.counters.c_gpuIndexBuffers++;
+			st.counters.c_totalVertsVBO += verts.size();
+			st.counters.c_totalTrisVBO += indices.getNumTriangles();
+		} else {
+			pDev->SetStreamSource(0, 0, 0, 0);
+			pDev->SetIndices(0);
+			pDev->DrawIndexedPrimitiveUP(
+				D3DPT_TRIANGLELIST,
+				0,
+				verts.size(),
+				indices.getNumTriangles(),
+				indices.getArray(),
+				indices.getDX9IndexType(),
+				verts.getArray(),
+				sizeof(rVert_c));
+			st.counters.c_cpuIndexBuffers++;
+		}
+		st.counters.c_totalVerts += verts.size();
+		st.counters.c_totalTris += indices.getNumTriangles();
 	}
-	virtual void drawBBLines(const class aabb &bb) {
+
+	void drawLineVertices(const rVert_c *lineVerts, u32 numVerts, const float *rgba) {
+		if (pDev == 0 || lineVerts == 0 || numVerts < 2) return;
+		rbEvaluatedStage_s desc;
+		RB_EvaluateSimple3DDraw(st, 0, RB_SHADER_GENERIC, desc);
+		if (rgba) {
+			desc.uniforms.materialColor[0] = rgba[0];
+			desc.uniforms.materialColor[1] = rgba[1];
+			desc.uniforms.materialColor[2] = rgba[2];
+			desc.uniforms.materialColor[3] = 1.f;
+		}
+		if (bindStageAndShader(desc)) return;
+		pDev->SetVertexDeclaration(vert3DDecl);
+		pDev->SetStreamSource(0, 0, 0, 0);
+		pDev->SetIndices(0);
+		pDev->DrawPrimitiveUP(D3DPT_LINELIST, numVerts / 2, lineVerts, sizeof(rVert_c));
+	}
+
+	void stopDrawingShadowVolumes() {
+		if (!bDrawingShadowVolumes) return;
+		pDev->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
+		pDev->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+		applyCull(CT_FRONT_SIDED);
+		bool allColor[4] = { true, true, true, true };
+		applyColorMask(allColor);
+		pDev->SetRenderState(D3DRS_TWOSIDEDSTENCILMODE, FALSE);
+		pDev->SetRenderState(D3DRS_STENCILFAIL, D3DSTENCILOP_KEEP);
+		pDev->SetRenderState(D3DRS_STENCILZFAIL, D3DSTENCILOP_KEEP);
+		pDev->SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
+		pDev->SetRenderState(D3DRS_STENCILFUNC, D3DCMP_EQUAL);
+		pDev->SetRenderState(D3DRS_STENCILREF, 0);
+		pDev->SetRenderState(D3DRS_STENCILMASK, 0xFF);
+		pDev->SetRenderState(D3DRS_STENCILWRITEMASK, 0xFF);
+		bDrawingShadowVolumes = false;
+	}
+
+	bool shouldUseScreenRT() const {
+		return rb_forceBlur.getInt() != 0 || rb_forceBloom.getInt() != 0;
+	}
+
+	void bindActiveMainTarget() {
+		if (shouldUseScreenRT() && !screenRT.ensureCreated(winWidth, winHeight, D3DFMT_A8R8G8B8, true)) {
+			pDev->SetRenderTarget(0, screenRT.colorSurf);
+			pDev->SetDepthStencilSurface(screenRT.depthSurf);
+		} else {
+			pDev->SetRenderTarget(0, mainBackBuffer);
+			pDev->SetDepthStencilSurface(mainDepthStencil);
+		}
+	}
+
+	float getActiveShadowMapSize() const {
+		if (st.curLight) {
+			if (st.curLight->isSpotLight() && spotShadowRT.w) return (float)spotShadowRT.w;
+			if (!st.curLight->isSpotLight() && pointShadowRT[0].w) return (float)pointShadowRT[0].w;
+			return (float)st.curShadowMapW;
+		}
+		if (st.bHasSunLight && sunShadowRT[0].w) return (float)sunShadowRT[0].w;
+		return 1024.f;
+	}
+
+	// ---- rbAPI_i implementation ----
+	virtual void setMaterial(mtrAPI_i *mat, textureAPI_i *lightmap, textureAPI_i *deluxemap) {
+		st.setMaterial(mat, lightmap, deluxemap, rb_ignoreLightmaps.getInt() != 0);
+	}
+	virtual void unbindMaterial() {
+		st.unbindMaterialState();
+		if (pDev) {
+			pDev->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+			applyPolygonOffset(0.f, 0.f);
+		}
+	}
+	virtual void setColor4(const float *rgba) {
+		st.setColor4(rgba);
+	}
+	virtual void setBindVertexColors(bool bBindVertexColors) {
+		st.bHasVertexColors = bBindVertexColors;
+		st.bindVertexColors = bBindVertexColors;
+	}
+	virtual void setCurrentDrawCallSort(drawCallSort_e sort) {
+		st.curDrawCallSort = sort;
+	}
+	virtual void setRShadows(int newRShadows) {
+		st.r_shadows = newRShadows;
+	}
+	virtual void setSunShadowBounds(const aabb bounds[]) {
+		memcpy(st.sunShadowBounds, bounds, sizeof(st.sunShadowBounds));
+	}
+	virtual void setCurLightShadowMapSize(int newW, int newH) {
+		st.curShadowMapW = (u32)(newW > 0 ? newW : 512);
+		st.curShadowMapH = (u32)(newH > 0 ? newH : 512);
+	}
+	virtual void setSunParms(bool bHasSunLight, const vec3_c &sunColor, const vec3_c &sunDirection, const aabb &newSunBounds) {
+		st.bHasSunLight = bHasSunLight;
+		st.sunColor = sunColor;
+		st.sunDirection = sunDirection;
+		st.sunLightBounds = newSunBounds;
+	}
+	virtual void setForcedMaterialMapFrame(int animMapFrame) {
+		st.forcedMaterialFrameNum = animMapFrame;
 	}
 	virtual void setRenderTimeSeconds(float newCurTime) {
-		this->timeNowSeconds = newCurTime;
+		st.timeNowSeconds = newCurTime;
 	}
 	virtual void setIsMirror(bool newBIsMirror) {
-		if(newBIsMirror == this->bIsMirror)
+		st.setIsMirror(newBIsMirror);
+	}
+	virtual void setPortalDepth(u32 portalDepth) {
+		st.portalDepth = portalDepth;
+	}
+	virtual void setPortalClipPlane(const plane_c &pl, bool bEnabled) {
+		st.setPortalClipPlane(pl, bEnabled);
+	}
+	virtual void beginDrawingSky() {
+		st.bDrawingSky = true;
+	}
+	virtual void endDrawingSky() {
+		st.bDrawingSky = false;
+	}
+	virtual void setBlendMap(textureAPI_i *t) {
+		st.lastBlendMap = t;
+	}
+	virtual void setBlendMapBounds(const aabb &bb) {
+		st.blendMapBounds = bb;
+	}
+	virtual void setBDrawEditorImageStages(bool newBDraw) {
+		st.bDrawEditorImageStages = newBDraw;
+	}
+	virtual void setBSkipStaticEnvCubeMapStages(bool newBSkip) {
+		st.bSkipStaticEnvCubeMapStages = newBSkip;
+	}
+	virtual void setBDrawOnlyOnDepthBuffer(bool bNew) {
+		st.bDrawOnlyOnDepthBuffer = bNew;
+	}
+	virtual void setAdditiveBlending() {
+		if (pDev) {
+			blendDef_s bd;
+			bd.src = BM_ONE;
+			bd.dst = BM_ONE;
+			applyBlend(bd);
+		}
+	}
+	virtual void setViewPort(u32 newWidth, u32 newHeight) {
+		st.setViewPortSize(newWidth, newHeight);
+		applyViewport(st.viewPortWidth, st.viewPortHeight, 0.f, 1.f);
+	}
+
+	virtual void setCurLight(const rLightAPI_i *light) {
+		if (st.curLight == light) return;
+		st.curLight = light;
+		if (pDev) {
+			pDev->Clear(0, 0, D3DCLEAR_STENCIL, 0, 1.f, 0);
+		}
+	}
+
+	virtual void setBDrawingSunShadowMapPass(bool bNewDrawingSunShadowMapPass, int newSunShadowMapLOD) {
+		if (pDev == 0) return;
+		if (st.bDrawingSunShadowMapPass == bNewDrawingSunShadowMapPass && st.shadowMapLOD == newSunShadowMapLOD) {
 			return;
-		if(this->bIsMirror == true) 
-			bRendererMirrorThisFrame = true;
-		this->bIsMirror = newBIsMirror;
-		// force cullType reset, because mirror views
-		// must have CT_BACK with CT_FRONT swapped
-		this->prevCullType = CT_NOT_SET;
-	}
-	virtual void setPortalDepth(u32 nPortalDepth) {
-		portalDepth = nPortalDepth;
-	}
-	virtual void setPortalClipPlane(const class plane_c &pl, bool bEnabled) {
-		plane_c plInversed = pl.getOpposite();
-		pDev->SetClipPlane(0,plInversed.norm);
-		// store plane equation for HLSL shaders
-		this->clipPlane = plInversed;
-		// set D3D render state for fixed pipeline rendering
-		if(bEnabled) {
-			pDev->SetRenderState(D3DRS_CLIPPLANEENABLE,true);
-			bClipPlaneEnabled = true;
+		}
+		if (bNewDrawingSunShadowMapPass) {
+			u32 smSize = 1024;
+			if (rb_forceSunShadowMapSize.getInt() > 0) {
+				smSize = (u32)rb_forceSunShadowMapSize.getInt();
+			}
+			int lod = (newSunShadowMapLOD < 0) ? 0 : ((newSunShadowMapLOD > 2) ? 2 : newSunShadowMapLOD);
+			if (!sunShadowRT[lod].ensureCreated(smSize, smSize, D3DFMT_R32F, true)) {
+				for (u32 s = 0; s < 3; s++) pDev->SetTexture(RB_TEXSLOT_SHADOW0 + s, 0);
+				pDev->SetRenderTarget(0, sunShadowRT[lod].colorSurf);
+				pDev->SetDepthStencilSurface(sunShadowRT[lod].depthSurf);
+				applyViewport(smSize, smSize, 0.f, 1.f);
+				bool allMask[4] = { true, true, true, true };
+				applyColorMask(allMask);
+				pDev->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+				pDev->Clear(0, 0, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xFFFFFFFFu, 1.f, 0);
+			}
+			st.beginSunShadowPass(lod, smSize);
 		} else {
-			pDev->SetRenderState(D3DRS_CLIPPLANEENABLE,false);
-			bClipPlaneEnabled = false;
+			bindActiveMainTarget();
+			st.restoreCameraAfterShadowPass(winWidth, winHeight);
+			applyViewport(winWidth, winHeight, 0.f, 1.f);
 		}
 	}
-	virtual void disablePortalClipPlane() {
-		pDev->SetRenderState(D3DRS_CLIPPLANEENABLE,false);
-		bClipPlaneEnabled = false;
+
+	virtual void setCurrentDrawCallCubeMapSide(int iCubeSide) {
+		if (pDev == 0 || iCubeSide == st.curCubeMapSide) return;
+		if (iCubeSide == -1) {
+			bindActiveMainTarget();
+			st.restoreCameraAfterShadowPass(winWidth, winHeight);
+			applyViewport(winWidth, winHeight, 0.f, 1.f);
+			return;
+		}
+		for (u32 s = 0; s < 6; s++) pDev->SetTexture(RB_TEXSLOT_SHADOW0 + s, 0);
+		dx9RenderTarget_s *target = (st.curLight && st.curLight->isSpotLight()) ? &spotShadowRT : &pointShadowRT[iCubeSide];
+		if (!target->ensureCreated(st.curShadowMapW, st.curShadowMapH, D3DFMT_R32F, true)) {
+			pDev->SetRenderTarget(0, target->colorSurf);
+			pDev->SetDepthStencilSurface(target->depthSurf);
+			applyViewport(st.curShadowMapW, st.curShadowMapH, 0.f, 1.f);
+			bool allMask[4] = { true, true, true, true };
+			applyColorMask(allMask);
+			pDev->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+			pDev->Clear(0, 0, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER, 0xFFFFFFFFu, 1.f, 0);
+		}
+		st.beginPointOrSpotShadowPass(iCubeSide);
 	}
-	// used while drawing world surfaces and particles
+
+	virtual void beginFrame() {
+		if (pDev == 0) return;
+		bindActiveMainTarget();
+		applyViewport(winWidth, winHeight, 0.f, 1.f);
+		bool allMask[4] = { true, true, true, true };
+		applyColorMask(allMask);
+		pDev->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+		pDev->Clear(0, 0, D3DCLEAR_TARGET | D3DCLEAR_ZBUFFER | D3DCLEAR_STENCIL, D3DCOLOR_ARGB(0, 0, 0, 0), 1.f, 0);
+		if (SUCCEEDED(pDev->BeginScene())) {
+			inScene = true;
+		}
+		st.beginFrame(g_ms);
+	}
+
+	virtual void endFrame() {
+		if (pDev == 0) return;
+		stopDrawingShadowVolumes();
+		if (inScene) {
+			pDev->EndScene();
+			inScene = false;
+		}
+		pDev->Present(0, 0, 0, 0);
+		g_sharedSDLAPI->endFrame();
+
+		if (rb_printFrameTriCounts.getInt() && g_core) {
+			g_core->Print("%i input tris / %i total tris (%i in IBOs)\n", st.counters.c_inputTris, st.counters.c_totalTris, st.counters.c_totalTrisVBO);
+		}
+		if (rb_printFrameVertCounts.getInt() && g_core) {
+			g_core->Print("%i input verts / %i total verts (%i in VBOs)\n", st.counters.c_inputVerts, st.counters.c_totalVerts, st.counters.c_totalVertsVBO);
+		}
+		st.endFrameReset();
+	}
+
+	virtual void clearDepthBuffer() {
+		if (pDev == 0) return;
+		pDev->SetRenderState(D3DRS_ZWRITEENABLE, TRUE);
+		pDev->Clear(0, 0, D3DCLEAR_ZBUFFER, 0, 1.f, 0);
+	}
+
+	void drawPostProcessQuad(IDirect3DTexture9 *src0, IDirect3DTexture9 *src1, s32 postMode, u32 targetW, u32 targetH) {
+		rbShaderPermutation_s perm;
+		perm.shaderType = RB_SHADER_2D;
+		perm.postProcessMode = postMode;
+		dx9Shader_c *sh = DX9_RegisterShader(perm);
+		if (sh == 0 || !sh->isValid()) return;
+
+		rbUniformBuffer_s u;
+		u.clear();
+		RB_FillCommonUniforms(st, u);
+		applyViewport(targetW, targetH, 0.f, 1.f);
+		pDev->SetRenderState(D3DRS_ZENABLE, FALSE);
+		pDev->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+		pDev->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+		applyCull(CT_TWO_SIDED);
+
+		pDev->SetTexture(0, src0);
+		pDev->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+		pDev->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+		pDev->SetSamplerState(0, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+		pDev->SetSamplerState(0, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+		pDev->SetTexture(1, src1);
+		if (src1) {
+			pDev->SetSamplerState(1, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+			pDev->SetSamplerState(1, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+			pDev->SetSamplerState(1, D3DSAMP_MINFILTER, D3DTEXF_LINEAR);
+			pDev->SetSamplerState(1, D3DSAMP_MAGFILTER, D3DTEXF_LINEAR);
+		}
+
+		pDev->SetVertexShader(sh->vs);
+		pDev->SetPixelShader(sh->ps);
+		pDev->SetVertexShaderConstantF(0, (const float *)&u, RB_UNIFORM_DX9_FLOAT4_COUNT);
+		pDev->SetPixelShaderConstantF(0, (const float *)&u, RB_UNIFORM_DX9_FLOAT4_COUNT);
+
+		r2dVert_s quad[4];
+		u16 idx[6];
+		RB_BuildFullScreenQuad2D((float)winWidth, (float)winHeight, false, quad, idx);
+		pDev->SetVertexDeclaration(vert2DDecl);
+		pDev->SetStreamSource(0, 0, 0, 0);
+		pDev->SetIndices(0);
+		pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, 4, 2, idx, D3DFMT_INDEX16, quad, sizeof(r2dVert_s));
+		pDev->SetTexture(1, 0);
+	}
+
+	virtual void setup2DView() {
+		if (pDev == 0) return;
+		stopDrawingShadowVolumes();
+		pDev->SetRenderState(D3DRS_STENCILENABLE, FALSE);
+		stencilTestEnabled = false;
+		st.setup2DView(winWidth, winHeight);
+
+		if (shouldUseScreenRT() && screenRT.colorTex) {
+			screenRT2.ensureCreated(winWidth, winHeight, D3DFMT_A8R8G8B8, false);
+			if (rb_forceBloom.getInt() == 0) {
+				pDev->SetRenderTarget(0, screenRT2.colorSurf);
+				pDev->SetDepthStencilSurface(0);
+				drawPostProcessQuad(screenRT.colorTex, 0, RBPOST_BLUR_H, winWidth, winHeight);
+
+				pDev->SetRenderTarget(0, mainBackBuffer);
+				pDev->SetDepthStencilSurface(mainDepthStencil);
+				drawPostProcessQuad(screenRT2.colorTex, 0, RBPOST_BLUR_V, winWidth, winHeight);
+			} else {
+				quarterRT.ensureCreated(winWidth > 4 ? winWidth / 4 : 1, winHeight > 4 ? winHeight / 4 : 1, D3DFMT_A8R8G8B8, false);
+				pDev->StretchRect(screenRT.colorSurf, 0, quarterRT.colorSurf, 0, D3DTEXF_LINEAR);
+
+				pDev->SetRenderTarget(0, screenRT2.colorSurf);
+				pDev->SetDepthStencilSurface(0);
+				drawPostProcessQuad(screenRT.colorTex, quarterRT.colorTex, RBPOST_BLOOM, winWidth, winHeight);
+
+				pDev->SetRenderTarget(0, screenRT.colorSurf);
+				drawPostProcessQuad(screenRT2.colorTex, 0, RBPOST_BLUR_H, winWidth, winHeight);
+
+				pDev->SetRenderTarget(0, mainBackBuffer);
+				pDev->SetDepthStencilSurface(mainDepthStencil);
+				drawPostProcessQuad(screenRT.colorTex, 0, RBPOST_BLUR_V, winWidth, winHeight);
+			}
+		}
+
+		applyViewport(winWidth, winHeight, 0.f, 1.f);
+		pDev->SetRenderState(D3DRS_ZENABLE, FALSE);
+		applyPolygonOffset(0.f, 0.f);
+		applyCull(CT_TWO_SIDED);
+	}
+
+	virtual void setup3DView(const vec3_c &newCamPos, const axis_c &camAxis) {
+		st.setup3DView(newCamPos, camAxis);
+		if (pDev) {
+			pDev->SetRenderState(D3DRS_ZENABLE, TRUE);
+			pDev->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+		}
+	}
+	virtual void setupProjection3D(const projDef_s *pd) {
+		st.setupProjection3D(pd);
+	}
 	virtual void setupWorldSpace() {
-		entityMatrix.identity();
-
-		dxWorld = *(const D3DMATRIX *)&entityMatrix;
-		pDev->SetTransform(D3DTS_WORLD, (const D3DMATRIX *)&entityMatrix);
-
-		camOriginEntitySpace = this->camOriginWorldSpace;
-
-		usingWorldSpace = true;
+		st.setupWorldSpace();
 	}
-	// used while drawing entities
-	virtual void setupEntitySpace(const class axis_c &axis, const class vec3_c &origin) {
-		entityMatrix.fromAxisAndOrigin(axis,origin);
-		entityMatrixInverse = entityMatrix.getInversed();
-
-		entityMatrixInverse.transformPoint(camOriginWorldSpace,camOriginEntitySpace);
-
-		dxWorld = *(const D3DMATRIX *)&entityMatrix;
-		pDev->SetTransform(D3DTS_WORLD, (const D3DMATRIX *)&entityMatrix);
-		
-		usingWorldSpace = false;
+	virtual void setupEntitySpace(const axis_c &axis, const vec3_c &origin) {
+		st.setupEntitySpace(axis, origin);
 	}
-	// same as above but with angles instead of axis
-	virtual void setupEntitySpace2(const class vec3_c &angles, const class vec3_c &origin) {
-		axis_c ax;
-		ax.fromAngles(angles);
-		setupEntitySpace(ax,origin);
+	virtual void setupEntitySpace2(const vec3_c &angles, const vec3_c &origin) {
+		st.setupEntitySpace2(angles, origin);
 	}
 
-	virtual u32 getWinWidth() const  {
-		return dxWidth;
-	}
-	virtual u32 getWinHeight() const  {
-		return dxHeight;
-	}
+	virtual void draw2D(const r2dVert_s *verts, u32 numVerts, const u16 *indices, u32 numIndices) {
+		if (pDev == 0 || verts == 0 || indices == 0 || numVerts == 0 || numIndices < 3) return;
+		stopDrawingShadowVolumes();
 
-	virtual void uploadTextureRGBA(class textureAPI_i *out, const byte *data, u32 w, u32 h) {
-		IDirect3DTexture9 *tex = 0;
-		HRESULT hr = pDev->CreateTexture(w,h,0,D3DUSAGE_AUTOGENMIPMAP,D3DFMT_A8R8G8B8,D3DPOOL_MANAGED,&tex,0);
-		if (FAILED(hr)) {
-			out->setInternalHandleV(0);
-			printf("rbDX9_c::uploadTexture: pDev->CreateTexture failed\n");
-			return;
+		u32 numStages = (st.lastMat && st.lastMat->getNumStages() > 0) ? st.lastMat->getNumStages() : 1;
+		pDev->SetVertexDeclaration(vert2DDecl);
+		pDev->SetStreamSource(0, 0, 0, 0);
+		pDev->SetIndices(0);
+
+		for (u32 i = 0; i < numStages; i++) {
+			rbEvaluatedStage_s desc;
+			RB_Evaluate2DStage(st, i, desc);
+			if (desc.skipStage) continue;
+			if (bindStageAndShader(desc)) continue;
+			pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, numVerts, numIndices / 3, indices, D3DFMT_INDEX16, verts, sizeof(r2dVert_s));
 		}
-		D3DLOCKED_RECT rect;
-		hr = tex->LockRect(0, &rect, 0, 0);
-		if (FAILED(hr)) {
-			out->setInternalHandleV(0);
-			printf("rbDX9_c::uploadTexture: tex->LockRect failed\n");
-			return;
+	}
+
+	void drawWireframeOverlay(const rVertexBuffer_c &verts, const rIndexBuffer_c &indices, bool noDepth) {
+		bool savedStencil = stencilTestEnabled;
+		if (savedStencil) pDev->SetRenderState(D3DRS_STENCILENABLE, FALSE);
+
+		rbEvaluatedStage_s desc;
+		RB_EvaluateSimple3DDraw(st, 0, RB_SHADER_GENERIC, desc);
+		desc.uniforms.materialColor[0] = 1.f;
+		desc.uniforms.materialColor[1] = 1.f;
+		desc.uniforms.materialColor[2] = 1.f;
+		desc.uniforms.materialColor[3] = 1.f;
+		if (noDepth) {
+			desc.minDepth = 0.f;
+			desc.maxDepth = 0.f;
 		}
-#if 0
-		memcpy(rect.pBits,pic,w*h*4);
-#else
-		byte *outDXData = (byte*)rect.pBits;
-		for(u32 i = 0; i < w; i++) {
-			for(u32 j = 0; j < h; j++) {
-				const byte *inPixel = data + (i * h + j)*4;
-				byte *outPixel = outDXData + (i * h + j)*4;
-#if 1
-				outPixel[0] = inPixel[2];
-				outPixel[1] = inPixel[1];
-				outPixel[2] = inPixel[0];
-				outPixel[3] = inPixel[3];
-#else
-				outPixel[0] = inPixel[3];
-				outPixel[1] = inPixel[0];
-				outPixel[2] = inPixel[1];
-				outPixel[3] = inPixel[2];
-#endif
+		if (!bindStageAndShader(desc)) {
+			pDev->SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
+			drawIndexed3DBuffers(verts, indices);
+			pDev->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
+		}
+		applyViewport(st.viewPortWidth, st.viewPortHeight, 0.f, 1.f);
+		if (savedStencil) pDev->SetRenderState(D3DRS_STENCILENABLE, TRUE);
+	}
+
+	virtual void drawElements(const rVertexBuffer_c &verts, const rIndexBuffer_c &indices) {
+		if (pDev == 0 || verts.size() == 0 || indices.getNumIndices() == 0) return;
+
+		const rVertexBuffer_c *useVerts = &verts;
+		const rIndexBuffer_c *useIndices = &indices;
+		if (RB_ApplyMaterialDeforms(st, verts, indices, deformVerts, deformIndices)) {
+			useVerts = &deformVerts;
+			useIndices = &deformIndices;
+		}
+
+		st.counters.c_materialDrawCalls++;
+		st.counters.c_inputVerts += useVerts->size();
+		st.counters.c_inputTris += useIndices->getNumTriangles();
+
+		stopDrawingShadowVolumes();
+
+		if (st.bDrawOnlyOnDepthBuffer) {
+			rbEvaluatedStage_s depthDesc;
+			RB_EvaluateDepthPassDraw(st, *useVerts, depthDesc);
+			if (depthDesc.skipStage) return;
+			if (st.bDrawingSunShadowMapPass || st.curCubeMapSide >= 0) {
+				// Signal depthPass.hlsl to output linear z/w into R32F color target
+				depthDesc.colorMask[0] = depthDesc.colorMask[1] = depthDesc.colorMask[2] = depthDesc.colorMask[3] = true;
+				depthDesc.uniforms.materialColor[3] = 1.f;
 			}
-		}
-#endif
-		hr = tex->UnlockRect(0);
-		if (FAILED(hr)) {
-			out->setInternalHandleV(0);
-			printf("rbDX9_c::uploadTexture: tex->UnlockRect(0) failed\n");
+			if (!bindStageAndShader(depthDesc)) {
+				drawIndexed3DBuffers(*useVerts, *useIndices);
+			}
 			return;
 		}
+
+		bool bForceWireframe = false;
+		const u32 numStages = (st.lastMat && st.lastMat->getNumStages() > 0) ? st.lastMat->getNumStages() : 1;
+		const float activeSMSize = getActiveShadowMapSize();
+
+		for (u32 i = 0; i < numStages; i++) {
+			rbEvaluatedStage_s desc;
+			RB_Evaluate3DStage(st, rf, i, gpuTexGensSupported(), activeSMSize, *useVerts, *useIndices, stageVerts, desc);
+			if (desc.forceWireframeOverlay) bForceWireframe = true;
+			if (desc.skipStage) continue;
+			if (bindStageAndShader(desc)) continue;
+			drawIndexed3DBuffers(*desc.selectedVerts, *useIndices);
+			if (rb_showNormalColors.getInt()) break;
+		}
+
+		if (bForceWireframe) {
+			drawWireframeOverlay(*useVerts, *useIndices, true);
+		} else if (rb_showTris.getInt()) {
+			drawWireframeOverlay(*useVerts, *useIndices, rb_showTris.getInt() == 1);
+		}
+		if (rb_showNormals.getInt()) {
+			RB_BuildNormalDebugLines(*useVerts, 10.f, procLines);
+			float white[3] = { 1.f, 1.f, 1.f };
+			drawLineVertices(procLines.getArray(), procLines.size(), white);
+		}
+	}
+
+	virtual void drawElements_wireframe(const rVertexBuffer_c &verts, const rIndexBuffer_c &indices) {
+		if (pDev == 0 || verts.size() == 0 || indices.getNumIndices() == 0) return;
+		drawWireframeOverlay(verts, indices, false);
+	}
+
+	virtual void drawElementsWithSingleTexture(const rVertexBuffer_c &verts, const rIndexBuffer_c &indices, textureAPI_i *tex) {
+		if (pDev == 0 || tex == 0 || verts.size() == 0 || indices.getNumIndices() == 0) return;
+		stopDrawingShadowVolumes();
+		rbEvaluatedStage_s desc;
+		RB_EvaluateSimple3DDraw(st, tex, RB_SHADER_GENERIC, desc);
+		if (!bindStageAndShader(desc)) {
+			drawIndexed3DBuffers(verts, indices);
+		}
+	}
+
+	virtual void drawIndexedShadowVolume(const rPointBuffer_c *points, const rIndexBuffer_c *indices) {
+		if (pDev == 0 || points == 0 || indices == 0 || points->size() == 0 || indices->getNumIndices() == 0) return;
+
+		rbShaderPermutation_s perm;
+		perm.shaderType = RB_SHADER_DEPTH_PASS;
+		dx9Shader_c *sh = DX9_RegisterShader(perm);
+		if (sh == 0 || !sh->isValid()) return;
+
+		rbUniformBuffer_s u;
+		u.clear();
+		RB_FillCommonUniforms(st, u);
+		u.materialColor[0] = 1.f;
+		u.materialColor[1] = 1.f;
+		u.materialColor[2] = 0.f;
+		u.materialColor[3] = 0.5f;
+
+		pDev->SetVertexShader(sh->vs);
+		pDev->SetPixelShader(sh->ps);
+		pDev->SetVertexShaderConstantF(0, (const float *)&u, RB_UNIFORM_DX9_FLOAT4_COUNT);
+		pDev->SetPixelShaderConstantF(0, (const float *)&u, RB_UNIFORM_DX9_FLOAT4_COUNT);
+		pDev->SetVertexDeclaration(vertShadowDecl);
+		pDev->SetStreamSource(0, 0, 0, 0);
+		pDev->SetIndices(0);
+
+		if (rb_showShadowVolumes.getInt()) {
+			blendDef_s bd; bd.src = BM_ONE; bd.dst = BM_ONE;
+			applyBlend(bd);
+			bool allColor[4] = { true, true, true, true };
+			applyColorMask(allColor);
+			pDev->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+			pDev->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+			applyCull(CT_FRONT_SIDED);
+			if (rb_showShadowVolumes.getInt() == 2) pDev->SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
+			pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, points->size(), indices->getNumTriangles(),
+				indices->getArray(), indices->getDX9IndexType(), points->getArray(), sizeof(hashVec3_c));
+			pDev->SetRenderState(D3DRS_FILLMODE, D3DFILL_SOLID);
+			return;
+		}
+
+		if (!bDrawingShadowVolumes) {
+			bool noColor[4] = { false, false, false, false };
+			applyColorMask(noColor);
+			pDev->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+			pDev->SetRenderState(D3DRS_ZWRITEENABLE, FALSE);
+			pDev->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESS);
+			pDev->SetRenderState(D3DRS_STENCILENABLE, TRUE);
+			pDev->SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);
+			pDev->SetRenderState(D3DRS_STENCILREF, 0);
+			pDev->SetRenderState(D3DRS_STENCILMASK, 0xFF);
+			pDev->SetRenderState(D3DRS_STENCILWRITEMASK, 0xFF);
+			stencilTestEnabled = true;
+			bDrawingShadowVolumes = true;
+		}
+
+		// Two-pass depth-fail shadow volume matching gl_main.cpp
+		applyCull(CT_BACK_SIDED);
+		pDev->SetRenderState(D3DRS_STENCILFAIL, D3DSTENCILOP_KEEP);
+		pDev->SetRenderState(D3DRS_STENCILZFAIL, D3DSTENCILOP_INCR);
+		pDev->SetRenderState(D3DRS_STENCILPASS, D3DSTENCILOP_KEEP);
+		pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, points->size(), indices->getNumTriangles(),
+			indices->getArray(), indices->getDX9IndexType(), points->getArray(), sizeof(hashVec3_c));
+
+		applyCull(CT_FRONT_SIDED);
+		pDev->SetRenderState(D3DRS_STENCILZFAIL, D3DSTENCILOP_DECR);
+		pDev->DrawIndexedPrimitiveUP(D3DPT_TRIANGLELIST, 0, points->size(), indices->getNumTriangles(),
+			indices->getArray(), indices->getDX9IndexType(), points->getArray(), sizeof(hashVec3_c));
+	}
+
+	virtual void drawCapsuleZ(const float *xyz, float h, float w) {
+		RB_BuildCapsuleZMesh(xyz, h, w, procVerts, procIndices);
+		rbEvaluatedStage_s desc;
+		RB_EvaluateSimple3DDraw(st, 0, RB_SHADER_GENERIC, desc);
+		if (!bindStageAndShader(desc)) {
+			drawIndexed3DBuffers(procVerts, procIndices);
+		}
+	}
+	virtual void drawBoxHalfSizes(const float *halfSizes) {
+		RB_BuildBoxMesh(halfSizes, procVerts, procIndices);
+		rbEvaluatedStage_s desc;
+		RB_EvaluateSimple3DDraw(st, 0, RB_SHADER_GENERIC, desc);
+		if (!bindStageAndShader(desc)) {
+			drawIndexed3DBuffers(procVerts, procIndices);
+		}
+	}
+	virtual void drawLineFromTo(const float *from, const float *to, const float *colorRGB, float lineWidth) {
+		procLines.resize(2);
+		procLines[0].xyz.set(from[0], from[1], from[2]);
+		procLines[0].setRGBA(255, 255, 255, 255);
+		procLines[1].xyz.set(to[0], to[1], to[2]);
+		procLines[1].setRGBA(255, 255, 255, 255);
+		drawLineVertices(procLines.getArray(), 2, colorRGB);
+	}
+	virtual void drawBBLines(const aabb &bb) {
+		RB_BuildAABBLines(bb, procLines);
+		drawLineVertices(procLines.getArray(), procLines.size(), 0);
+	}
+	virtual void drawWinding(const vec3_c *p, u32 numPoints, u32 stride) {
+		RB_BuildWindingMesh(p, 0, numPoints, stride, 0, procVerts, procIndices);
+		rbEvaluatedStage_s desc;
+		RB_EvaluateSimple3DDraw(st, 0, RB_SHADER_GENERIC, desc);
+		if (!bindStageAndShader(desc)) {
+			drawIndexed3DBuffers(procVerts, procIndices);
+		}
+	}
+	virtual void drawWindingTextured(const vec3_c *p, const vec2_c *tc, u32 numPoints, u32 stride) {
+		RB_BuildWindingMesh(p, tc, numPoints, stride, sizeof(vec2_c), procVerts, procIndices);
+		drawElements(procVerts, procIndices);
+	}
+
+	virtual occlusionQueryAPI_i *allocOcclusionQuery() {
+		if (pDev == 0) return 0;
+		dx9OcclusionQuery_c *q = new dx9OcclusionQuery_c(this);
+		if (q->initQuery()) {
+			delete q;
+			return 0;
+		}
+		return q;
+	}
+
+	virtual byte *getScreenShotRGB(u32 *w, u32 *h) const {
+		if (pDev == 0) return 0;
+		IDirect3DSurface9 *rt = 0;
+		if (FAILED(pDev->GetRenderTarget(0, &rt)) || rt == 0) {
+			return 0;
+		}
+		D3DSURFACE_DESC desc;
+		rt->GetDesc(&desc);
+		IDirect3DSurface9 *sysSurf = 0;
+		HRESULT hr = pDev->CreateOffscreenPlainSurface(desc.Width, desc.Height, desc.Format, D3DPOOL_SYSTEMMEM, &sysSurf, 0);
+		if (FAILED(hr) || sysSurf == 0) {
+			rt->Release();
+			return 0;
+		}
+		hr = pDev->GetRenderTargetData(rt, sysSurf);
+		rt->Release();
+		if (FAILED(hr)) {
+			sysSurf->Release();
+			return 0;
+		}
+		D3DLOCKED_RECT lr;
+		if (FAILED(sysSurf->LockRect(&lr, 0, D3DLOCK_READONLY))) {
+			sysSurf->Release();
+			return 0;
+		}
+		const u32 outW = (st.viewPortWidth <= desc.Width) ? st.viewPortWidth : desc.Width;
+		const u32 outH = (st.viewPortHeight <= desc.Height) ? st.viewPortHeight : desc.Height;
+		byte *rgb = RB_AllocBottomUpRGBFromTopDown32((const byte *)lr.pBits, (u32)lr.Pitch, outW, outH, true);
+		sysSurf->UnlockRect();
+		sysSurf->Release();
+		if (w) *w = outW;
+		if (h) *h = outH;
+		return rgb;
+	}
+	virtual void freeScreenShotData(byte *b) {
+		delete[] b;
+	}
+
+	virtual void uploadTextureRGBA(textureAPI_i *out, const byte *data, u32 w, u32 h) {
+		if (out == 0) return;
 		out->setWidth(w);
 		out->setHeight(h);
-		out->setInternalHandleV(tex);
-	}
-	virtual void uploadLightmap(class textureAPI_i *out, const byte *data, u32 w, u32 h, bool rgba) {
+		if (pDev == 0 || data == 0 || w == 0 || h == 0) {
+			out->setInternalHandleV(0);
+			return;
+		}
+		if (out->getInternalHandleV()) {
+			freeTextureData(out);
+		}
+		arraySTD_c<byte> mipBytes;
+		arraySTD_c<rbMipLevel_s> mipDescs;
+		RB_BuildMipChainRGBA(data, w, h, mipBytes, mipDescs, true);
+
 		IDirect3DTexture9 *tex = 0;
-		// lightmaps dont have alpha channel
-		HRESULT hr = pDev->CreateTexture(w,h,0,D3DUSAGE_AUTOGENMIPMAP,D3DFMT_X8R8G8B8,D3DPOOL_MANAGED,&tex,0);
-		if (FAILED(hr)) {
+		HRESULT hr = pDev->CreateTexture(w, h, mipDescs.size(), 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &tex, 0);
+		if (FAILED(hr) || tex == 0) {
+			if (g_core) g_core->RedWarning("rbDX9_c::uploadTextureRGBA: CreateTexture(%ux%u) failed\n", w, h);
 			out->setInternalHandleV(0);
-			printf("rbDX9_c::uploadLightmap: pDev->CreateTexture failed\n");
 			return;
 		}
-		D3DLOCKED_RECT rect;
-		hr = tex->LockRect(0, &rect, 0, 0);
-		if (FAILED(hr)) {
-			out->setInternalHandleV(0);
-			printf("rbDX9_c::uploadLightmap: tex->LockRect failed\n");
-			return;
-		}
-		byte *outPicData = (byte*)rect.pBits;
-		const byte *inPixel = data;
-		byte *outPixel = outPicData;
-		for(u32 i = 0; i < w*h; i++) {
-			outPixel[0] = inPixel[2];
-			outPixel[1] = inPixel[1];
-			outPixel[2] = inPixel[0];
-			outPixel[3] = 255;
-			outPixel += 4;
-			inPixel += 3;
-		}
-		hr = tex->UnlockRect(0);
-		if (FAILED(hr)) {
-			out->setInternalHandleV(0);
-			printf("rbDX9_c::uploadLightmap: tex->UnlockRect(0) failed\n");
-			return;
-		}
-		out->setWidth(w);
-		out->setHeight(h);
-		out->setInternalHandleV(tex);
-	}
-	virtual void freeTextureData(class textureAPI_i *tex) {
-		IDirect3DTexture9 *texD9 = (IDirect3DTexture9 *)tex->getInternalHandleV();
-		if(texD9 == 0)
-			return;
-		texD9->Release();
-		tex->setInternalHandleV(0);
-	}
-	virtual bool uploadCubeMap(class cubeMapAPI_i *out, const imageData_s *in) {
-		u32 cubeMapSize = in[0].w;
-		u32 numPixels = cubeMapSize * cubeMapSize;
-		IDirect3DCubeTexture9 *tex;
-		HRESULT hr = pDev->CreateCubeTexture(cubeMapSize, 0, 0, 
-			D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &tex, 0);
-		if(FAILED(hr)) {
-			g_core->RedWarning("rbDX9_c::uploadCubeMap: CreateCubeTexture failed\n");
-			return true;
-		}	
-		
-		for(u32 i = 0; i < 6; i++) {
-			LPDIRECT3DSURFACE9 face;
-			hr = tex->GetCubeMapSurface(_D3DCUBEMAP_FACES(D3DCUBEMAP_FACE_POSITIVE_X+i), 0, &face);
-			if(FAILED(hr)) {
-				g_core->RedWarning("rbDX9_c::uploadCubeMap: GetCubeMapSurface failed\n");
-				continue;
-			}	
-			D3DLOCKED_RECT rect;
-			hr = face->LockRect(&rect, 0, 0);
-			if (FAILED(hr)) {
-				g_core->RedWarning("rbDX9_c::uploadCubeMap: LockRect failed for face %i\n",i);
-				continue;
-			}
-			const byte *pic = in[i].pic;
-			byte *p = (byte*)rect.pBits;
-			for(u32 j = 0; j < numPixels; j++) {
-				p[0] = pic[2];
-				p[1] = pic[1];
-				p[2] = pic[0];
-				p[3] = pic[3];
-				p += 4;
-				pic += 4;
-			}
-			hr = face->UnlockRect();
-			if (FAILED(hr)) {
-				g_core->RedWarning("rbDX9_c::uploadCubeMap: UnlockRect failed for face %i\n",i);
-				continue;
+		for (u32 level = 0; level < mipDescs.size(); level++) {
+			const rbMipLevel_s &m = mipDescs[level];
+			D3DLOCKED_RECT lr;
+			if (SUCCEEDED(tex->LockRect(level, &lr, 0, 0))) {
+				RB_CopyRowsRGBA(mipBytes.getArray() + m.byteOffset, m.width, m.height, (byte *)lr.pBits, (u32)lr.Pitch, false);
+				tex->UnlockRect(level);
 			}
 		}
 		out->setInternalHandleV(tex);
-		return false;
 	}
-	virtual void freeCubeMap(class cubeMapAPI_i *cm) {
-		IDirect3DCubeTexture9 *cubemap = (IDirect3DCubeTexture9 *)cm->getInternalHandleV();
-		if(cubemap == 0)
+
+	virtual void uploadLightmap(textureAPI_i *out, const byte *data, u32 w, u32 h, bool rgba) {
+		if (rgba) {
+			uploadTextureRGBA(out, data, w, h);
 			return;
-		cubemap->Release();
-		cm->setInternalHandleV(0);
-	}
-	bool initRVertDecl() {
-		if(rVertDecl)
-			return false;
-		HRESULT hr = pDev->CreateVertexDeclaration(dx_rVertexDecl, &rVertDecl);
-		if (FAILED(hr)) {
-			g_core->RedWarning("refApiDX9_c::initRVertDecl: pDev->CreateVertexDeclaration failed\n");
-			return true;
 		}
+		arraySTD_c<byte> tmpRGBA;
+		tmpRGBA.resize(w * h * 4);
+		RB_ConvertRGBToRGBA(data, tmpRGBA.getArray(), w * h);
+		uploadTextureRGBA(out, tmpRGBA.getArray(), w, h);
+	}
+
+	virtual void freeTextureData(textureAPI_i *tex) {
+		if (tex == 0) return;
+		IDirect3DTexture9 *d9 = (IDirect3DTexture9 *)tex->getInternalHandleV();
+		if (d9) {
+			d9->Release();
+			tex->setInternalHandleV(0);
+		}
+	}
+
+	virtual bool readTextureDataRGBA(textureAPI_i *tex, byte *out) {
+		if (tex == 0 || out == 0) return true;
+		IDirect3DTexture9 *d9 = (IDirect3DTexture9 *)tex->getInternalHandleV();
+		if (d9 == 0) return true;
+		D3DLOCKED_RECT lr;
+		if (FAILED(d9->LockRect(0, &lr, 0, D3DLOCK_READONLY))) return true;
+		RB_ReadRowsToRGBA((const byte *)lr.pBits, (u32)lr.Pitch, tex->getWidth(), tex->getHeight(), out, true);
+		d9->UnlockRect(0);
 		return false;
 	}
 
-	// vertex buffers (VBOs)
-	virtual bool createVBO(class rVertexBuffer_c *ptr) {
+	virtual bool setTextureDataRGBA(textureAPI_i *tex, byte *in) {
+		if (tex == 0 || in == 0) return true;
+		uploadTextureRGBA(tex, in, tex->getWidth(), tex->getHeight());
+		return tex->getInternalHandleV() == 0;
+	}
+
+	virtual bool uploadCubeMap(cubeMapAPI_i *out, const imageData_s *in) {
+		if (out == 0 || in == 0 || pDev == 0) return true;
+		if (out->getInternalHandleV()) {
+			freeCubeMap(out);
+		}
+		const u32 edge = in[0].w;
+		if (edge == 0) return true;
+		const u32 mipCount = RB_CalcMipLevelCount(edge, edge);
+		IDirect3DCubeTexture9 *cube = 0;
+		HRESULT hr = pDev->CreateCubeTexture(edge, mipCount, 0, D3DFMT_A8R8G8B8, D3DPOOL_MANAGED, &cube, 0);
+		if (FAILED(hr) || cube == 0) {
+			if (g_core) g_core->RedWarning("rbDX9_c::uploadCubeMap: CreateCubeTexture failed\n");
+			return true;
+		}
+		arraySTD_c<byte> mipBytes;
+		arraySTD_c<rbMipLevel_s> mipDescs;
+		for (u32 face = 0; face < 6; face++) {
+			RB_BuildMipChainRGBA(in[face].pic, in[face].w, in[face].h, mipBytes, mipDescs, true);
+			for (u32 level = 0; level < mipDescs.size() && level < mipCount; level++) {
+				IDirect3DSurface9 *surf = 0;
+				if (SUCCEEDED(cube->GetCubeMapSurface((D3DCUBEMAP_FACES)(D3DCUBEMAP_FACE_POSITIVE_X + face), level, &surf)) && surf) {
+					D3DLOCKED_RECT lr;
+					if (SUCCEEDED(surf->LockRect(&lr, 0, 0))) {
+						const rbMipLevel_s &m = mipDescs[level];
+						RB_CopyRowsRGBA(mipBytes.getArray() + m.byteOffset, m.width, m.height, (byte *)lr.pBits, (u32)lr.Pitch, false);
+						surf->UnlockRect();
+					}
+					surf->Release();
+				}
+			}
+		}
+		out->setInternalHandleV(cube);
+		return false;
+	}
+
+	virtual void freeCubeMap(cubeMapAPI_i *cm) {
+		if (cm == 0) return;
+		IDirect3DCubeTexture9 *cube = (IDirect3DCubeTexture9 *)cm->getInternalHandleV();
+		if (cube) {
+			cube->Release();
+			cm->setInternalHandleV(0);
+		}
+	}
+
+	virtual bool createVBO(rVertexBuffer_c *ptr) {
+		if (ptr == 0 || pDev == 0) return true;
+		if (ptr->getInternalHandleVoid()) {
+			destroyVBO(ptr);
+		}
+		const u32 bytes = ptr->getSizeInBytes();
+		if (bytes == 0) return false;
 		IDirect3DVertexBuffer9 *vbo = 0;
-		HRESULT createResult = pDev->CreateVertexBuffer(ptr->getSizeInBytes(), D3DUSAGE_WRITEONLY, RVERT_FVF, D3DPOOL_MANAGED, &vbo, NULL);
-		if (FAILED(createResult)) {
-			g_core->RedWarning("refApiDX9_c::createVBO: pDev->CreateVertexBuffer failed\n");
+		HRESULT hr = pDev->CreateVertexBuffer(bytes, D3DUSAGE_WRITEONLY, 0, D3DPOOL_MANAGED, &vbo, 0);
+		if (FAILED(hr) || vbo == 0) return true;
+		void *dst = 0;
+		if (FAILED(vbo->Lock(0, 0, &dst, 0))) {
+			vbo->Release();
 			return true;
 		}
-		void *bufData;
-		HRESULT lockResult = vbo->Lock(0,0,&bufData,0);
-		if (FAILED(lockResult)) {
-			g_core->RedWarning("refApiDX9_c::createVBO: vbo->Lock failed\n");
-			return true; 
-		}
-		memcpy(bufData,ptr->getArray(),ptr->getSizeInBytes());
-		HRESULT unlockResult = vbo->Unlock();
-		if (FAILED(unlockResult)) {
-			g_core->RedWarning("refApiDX9_c::createVBO: vbo->Unlock() failed\n");
-			return true;
-		}
-		ptr->setInternalHandleVoid((void*)vbo);
+		memcpy(dst, ptr->getArray(), bytes);
+		vbo->Unlock();
+		ptr->setInternalHandleVoid(vbo);
 		return false;
 	}
-	virtual bool destroyVBO(class rVertexBuffer_c *ptr) {
-		if(ptr->getInternalHandleVoid() == 0)
-			return true;
+
+	virtual bool destroyVBO(rVertexBuffer_c *ptr) {
+		if (ptr == 0 || ptr->getInternalHandleVoid() == 0) return false;
 		IDirect3DVertexBuffer9 *vbo = (IDirect3DVertexBuffer9 *)ptr->getInternalHandleVoid();
 		vbo->Release();
 		ptr->setInternalHandleVoid(0);
 		return false;
 	}
 
-	// index buffers (IBOs)
-	virtual bool createIBO(class rIndexBuffer_c *ptr) {	
+	virtual bool createIBO(rIndexBuffer_c *ptr) {
+		if (ptr == 0 || pDev == 0) return true;
+		if (ptr->getInternalHandleVoid()) {
+			destroyIBO(ptr);
+		}
+		const u32 bytes = ptr->getSizeInBytes();
+		if (bytes == 0) return false;
 		IDirect3DIndexBuffer9 *ibo = 0;
-		u32 iboSizeInBytes = ptr->getSizeInBytes();
-		if(iboSizeInBytes == 0) {
-			return true; // pDev->CreateIndexBuffer would fail for 0 bytes
-		}
-		HRESULT createResult = pDev->CreateIndexBuffer(iboSizeInBytes, D3DUSAGE_WRITEONLY, ptr->getDX9IndexType(), D3DPOOL_MANAGED, &ibo, NULL);
-		if (FAILED(createResult)) {
-			g_core->RedWarning("refApiDX9_c::createIBO: pDev->CreateIndexBuffer failed\n");
+		HRESULT hr = pDev->CreateIndexBuffer(bytes, D3DUSAGE_WRITEONLY, ptr->getDX9IndexType(), D3DPOOL_MANAGED, &ibo, 0);
+		if (FAILED(hr) || ibo == 0) return true;
+		void *dst = 0;
+		if (FAILED(ibo->Lock(0, 0, &dst, 0))) {
+			ibo->Release();
 			return true;
 		}
-		void *bufData;
-		HRESULT lockResult = ibo->Lock(0,0,&bufData,0);
-		if (FAILED(lockResult)) {
-			g_core->RedWarning("refApiDX9_c::createIBO: ibo->Lock failed\n");
-			return true;
-		}
-		memcpy(bufData,ptr->getArray(),iboSizeInBytes);
-		HRESULT unlockResult = ibo->Unlock();
-		if (FAILED(unlockResult)) {
-			g_core->RedWarning("refApiDX9_c::createIBO: ibo->Unlock() failed\n");
-			return true;
-		}
+		memcpy(dst, ptr->getArray(), bytes);
+		ibo->Unlock();
 		ptr->setInternalHandleVoid(ibo);
 		return false;
 	}
-	virtual bool destroyIBO(class rIndexBuffer_c *ibo) {
-		if(ibo->getInternalHandleVoid() == 0)
-			return false;
-		IDirect3DIndexBuffer9 *ib = (IDirect3DIndexBuffer9 *)ibo->getInternalHandleVoid();
-		ib->Release();
-		ibo->setInternalHandleVoid(0);
+
+	virtual bool destroyIBO(rIndexBuffer_c *ptr) {
+		if (ptr == 0 || ptr->getInternalHandleVoid() == 0) return false;
+		IDirect3DIndexBuffer9 *ibo = (IDirect3DIndexBuffer9 *)ptr->getInternalHandleVoid();
+		ibo->Release();
+		ptr->setInternalHandleVoid(0);
 		return false;
 	}
 
 	virtual void init(bool bCreateWindow) {
-		// cvars
-		AUTOCVAR_RegisterAutoCvars();
-		if(bCreateWindow) {
-			// init SDL window
-			g_sharedSDLAPI->init();
-		}
-
-		// hack to get HWND (that wasnt needed for GL!)
-		// I hope it won't cause any bugs
-		hWnd = GetActiveWindow();
-
-		ShowWindow(hWnd, 5);
-
-		// create Dx9 device
-		pD3D = Direct3DCreate9(D3D_SDK_VERSION);
-		if(pD3D == 0) {
-			g_core->RedWarning("rbDX9_c::initDX9State: Direct3DCreate9 failed\n");
-			// TODO: return error code
+		QIO_PROFILE_SCOPE("DX9.Init", g_core->Milliseconds);
+		if (backendInitialized) {
 			return;
 		}
+		AUTOCVAR_RegisterAutoCvars();
+
+		if (bCreateWindow) {
+			g_sharedSDLAPI->init();
+		}
+		winWidth = g_sharedSDLAPI->getWinWidth();
+		winHeight = g_sharedSDLAPI->getWinHeigth();
+		hWnd = (HWND)g_sharedSDLAPI->getWindowHandle();
+		if (hWnd == 0) {
+			hWnd = GetActiveWindow();
+		}
+
+		pD3D = Direct3DCreate9(D3D_SDK_VERSION);
+		if (pD3D == 0) {
+			g_core->Error(ERR_FATAL, "rbDX9_c::init: Direct3DCreate9 failed");
+			return;
+		}
+
+		D3DADAPTER_IDENTIFIER9 adapterId;
+		ZeroMemory(&adapterId, sizeof(adapterId));
+		pD3D->GetAdapterIdentifier(D3DADAPTER_DEFAULT, 0, &adapterId);
 
 		D3DPRESENT_PARAMETERS d3dpp;
 		ZeroMemory(&d3dpp, sizeof(d3dpp));
 		d3dpp.SwapEffect = D3DSWAPEFFECT_DISCARD;
-		d3dpp.Windowed = true;
-		d3dpp.BackBufferFormat = D3DFMT_X8R8G8B8;
-		d3dpp.BackBufferFormat = D3DFMT_X8R8G8B8;
-		// this turns off V-sync (60 fps limit)
+		d3dpp.Windowed = TRUE;
+		d3dpp.BackBufferFormat = D3DFMT_UNKNOWN;
+		d3dpp.BackBufferWidth = winWidth ? winWidth : 640;
+		d3dpp.BackBufferHeight = winHeight ? winHeight : 480;
 		d3dpp.PresentationInterval = D3DPRESENT_INTERVAL_IMMEDIATE;
-
-		dxWidth = d3dpp.BackBufferWidth = g_sharedSDLAPI->getWinWidth(); // CreateDevice will crash if its set to 0 while Windowed is set to true
-		dxHeight = d3dpp.BackBufferHeight = g_sharedSDLAPI->getWinHeigth();
-
-		// add z buffer for depth tests
-		d3dpp.EnableAutoDepthStencil = true;
-		//d3dpp.AutoDepthStencilFormat = D3DFMT_D16;
+		d3dpp.EnableAutoDepthStencil = TRUE;
 		d3dpp.AutoDepthStencilFormat = D3DFMT_D24S8;
-		d3dpp.Flags = D3DPRESENTFLAG_DISCARD_DEPTHSTENCIL;
+		d3dpp.hDeviceWindow = hWnd;
 
-		pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, hWnd, 
-			D3DCREATE_HARDWARE_VERTEXPROCESSING, &d3dpp, &pDev);
-		if(pDev == 0) {
-			g_core->RedWarning("rbDX9_c::initDX9State: pD3D->CreateDevice failed\n");
-			// TODO: return error code
+		const char *devModeLabel = "HAL";
+		HRESULT hr = pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, hWnd, D3DCREATE_HARDWARE_VERTEXPROCESSING, &d3dpp, &pDev);
+		if (FAILED(hr) || pDev == 0) {
+			hr = pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, hWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING, &d3dpp, &pDev);
+		}
+		if (FAILED(hr) || pDev == 0) {
+			// Official Microsoft D3D9On12 + WARP CPU rasterizer fallback when no hardware WDDM adapter is present (e.g. headless CI)
+			struct qioD3D9On12Args_s {
+				BOOL Enable9On12;
+				IUnknown *pD3D12Device;
+				IUnknown *ppD3D12Queues[2];
+				UINT NumQueues;
+				UINT NodeMask;
+			};
+			typedef HRESULT (WINAPI *pfnCreateDXGIFactory1_t)(REFIID, void **);
+			typedef HRESULT (WINAPI *pfnD3D12CreateDevice_t)(IUnknown *, int, REFIID, void **);
+			typedef IDirect3D9 *(WINAPI *pfnDirect3DCreate9On12_t)(UINT, qioD3D9On12Args_s *, UINT);
+
+			// IDXGIFactory4 {1bc6ea02-ef36-464f-bf0c-21ca39e5168a}, vtable slot 27 = EnumWarpAdapter
+			static const GUID iidDXGIFactory4 = { 0x1bc6ea02, 0xef36, 0x464f, { 0xbf, 0x0c, 0x21, 0xca, 0x39, 0xe5, 0x16, 0x8a } };
+			static const GUID iidIDXGIAdapter = { 0x2411e7e1, 0x12ac, 0x4ccf, { 0xbd, 0x14, 0x97, 0x98, 0xe8, 0x53, 0x4d, 0xc0 } };
+			static const GUID iidD3D12Device  = { 0x189819f1, 0x1db6, 0x4b57, { 0xbe, 0x54, 0x18, 0x21, 0x33, 0x9b, 0x85, 0xf7 } };
+
+			HMODULE hDXGI = LoadLibraryA("dxgi.dll");
+			HMODULE hD3D12 = LoadLibraryA("d3d12.dll");
+			HMODULE hD3D9Mod = GetModuleHandleA("d3d9.dll");
+			pfnCreateDXGIFactory1_t pCreateFactory1 = hDXGI ? (pfnCreateDXGIFactory1_t)GetProcAddress(hDXGI, "CreateDXGIFactory1") : 0;
+			pfnD3D12CreateDevice_t pD3D12Create = hD3D12 ? (pfnD3D12CreateDevice_t)GetProcAddress(hD3D12, "D3D12CreateDevice") : 0;
+			pfnDirect3DCreate9On12_t pCreate9On12 = hD3D9Mod ? (pfnDirect3DCreate9On12_t)GetProcAddress(hD3D9Mod, "Direct3DCreate9On12") : 0;
+
+			IUnknown *warpD3D12Dev = 0;
+			if (pCreateFactory1 && pD3D12Create) {
+				IUnknown *factory4 = 0;
+				if (SUCCEEDED(pCreateFactory1(iidDXGIFactory4, (void **)&factory4)) && factory4) {
+					typedef HRESULT (STDMETHODCALLTYPE *pfnEnumWarpAdapter_t)(IUnknown *, REFIID, void **);
+					void **vtbl = *(void ***)factory4;
+					pfnEnumWarpAdapter_t pEnumWarp = (pfnEnumWarpAdapter_t)vtbl[27];
+					IUnknown *warpAdapter = 0;
+					if (SUCCEEDED(pEnumWarp(factory4, iidIDXGIAdapter, (void **)&warpAdapter)) && warpAdapter) {
+						// D3D_FEATURE_LEVEL_11_0 = 0xb000
+						pD3D12Create(warpAdapter, 0xb000, iidD3D12Device, (void **)&warpD3D12Dev);
+						warpAdapter->Release();
+					}
+					factory4->Release();
+				}
+			}
+
+			if (pCreate9On12) {
+				qioD3D9On12Args_s args;
+				ZeroMemory(&args, sizeof(args));
+				args.Enable9On12 = TRUE;
+				args.pD3D12Device = warpD3D12Dev;
+				IDirect3D9 *pD3D9On12 = pCreate9On12(D3D_SDK_VERSION, &args, 1);
+				if (warpD3D12Dev) {
+					warpD3D12Dev->Release();
+					warpD3D12Dev = 0;
+				}
+				if (pD3D9On12) {
+					HRESULT hr912 = pD3D9On12->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, hWnd, D3DCREATE_HARDWARE_VERTEXPROCESSING, &d3dpp, &pDev);
+					if (FAILED(hr912) || pDev == 0) {
+						hr912 = pD3D9On12->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_HAL, hWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING, &d3dpp, &pDev);
+					}
+					if (SUCCEEDED(hr912) && pDev != 0) {
+						pD3D->Release();
+						pD3D = pD3D9On12;
+						pD3D->GetAdapterIdentifier(D3DADAPTER_DEFAULT, 0, &adapterId);
+						hr = hr912;
+						devModeLabel = "D3D9On12-WARP";
+					} else {
+						pD3D9On12->Release();
+					}
+				}
+			} else if (warpD3D12Dev) {
+				warpD3D12Dev->Release();
+			}
+		}
+		if (FAILED(hr) || pDev == 0) {
+			// Standard Microsoft D3DDEVTYPE_REF reference rasterizer fallback (d3dref9.dll)
+			hr = pD3D->CreateDevice(D3DADAPTER_DEFAULT, D3DDEVTYPE_REF, hWnd, D3DCREATE_SOFTWARE_VERTEXPROCESSING, &d3dpp, &pDev);
+			if (SUCCEEDED(hr) && pDev != 0) {
+				devModeLabel = "REF";
+			}
+		}
+		if (FAILED(hr) || pDev == 0) {
+			g_core->Error(ERR_FATAL, "rbDX9_c::init: IDirect3D9::CreateDevice failed (0x%08x)", (unsigned int)hr);
 			return;
 		}
 
-		// get caps
-		ZeroMemory( &devCaps, sizeof(devCaps) );
-		HRESULT getCapsResult = pDev->GetDeviceCaps(&devCaps);
-		if(FAILED(getCapsResult)) {
-			g_core->RedWarning("rbDX9_c::init: pDev->GetDeviceCaps FAILED\n");
-		} else {
+		ZeroMemory(&devCaps, sizeof(devCaps));
+		pDev->GetDeviceCaps(&devCaps);
 
-		}
-		ShowWindow(hWnd,SW_SHOW);
-		SetForegroundWindow(hWnd);
-		SetFocus(hWnd);
+		pDev->GetRenderTarget(0, &mainBackBuffer);
+		pDev->GetDepthStencilSurface(&mainDepthStencil);
 
-		curLight = 0;
-		bDrawOnlyOnDepthBuffer = false;
-		rVertDecl = 0;
-		bDrawingShadowVolumes = false;
-		prevCullType = CT_NOT_SET;
-		boundShader = 0;
-		bHasVertexColors = false;
-		bDrawingSky = false;
-		 
-		initDX9State();
+		pDev->CreateVertexDeclaration(g_dx9Vert3DDecl, &vert3DDecl);
+		pDev->CreateVertexDeclaration(g_dx9Vert2DDecl, &vert2DDecl);
+		pDev->CreateVertexDeclaration(g_dx9VertShadowDecl, &vertShadowDecl);
+		createWhiteTexture();
 
-		if(g_inputSystem == 0) {
-			g_core->RedWarning("rbDX9_c::initDX9State: g_inputSystem is NULL\n");
-		} else {
-			// This depends on SDL_INIT_VIDEO, hence having it here
-			g_inputSystem->IN_Init();
-		}
+		st.initDefaults(RB_CLIP_D3D9, winWidth, winHeight);
+
+		pDev->SetRenderState(D3DRS_ZENABLE, TRUE);
+		pDev->SetRenderState(D3DRS_ZFUNC, D3DCMP_LESSEQUAL);
+		pDev->SetRenderState(D3DRS_LIGHTING, FALSE);
+		pDev->SetRenderState(D3DRS_CULLMODE, D3DCULL_NONE);
+
+		gpuInfoString = "Direct3D 9 (SM 3.0, ";
+		gpuInfoString.append(devModeLabel);
+		gpuInfoString.append(")\nAdapter: ");
+		gpuInfoString.append(adapterId.Description);
+		gpuInfoString.append("\nDriver: ");
+		gpuInfoString.append(adapterId.Driver);
+		gpuInfoString.append("\n");
+		g_core->Print("DX9_RENDERER [%s]: %s (%s)\n", devModeLabel, adapterId.Description, adapterId.Driver);
+
+		backendInitialized = true;
 	}
+
 	virtual void shutdown(bool destroyWindow) {
+		if (!backendInitialized) {
+			return;
+		}
 		AUTOCVAR_UnregisterAutoCvars();
-
-		lastMat = 0;
-		lastLightmap = 0;
-
-		if(pDev) {
-			pDev->Release();
-			pDev = 0;
-		}
-		if(pD3D) {
-			pD3D->Release();
-			pD3D = 0;
-		}
-		if(rVertDecl) {
-			rVertDecl->Release();
-			rVertDecl = 0;
-		}	
 		DX9_ShutdownHLSLShaders();
+
+		for (u32 i = 0; i < 3; i++) sunShadowRT[i].destroy();
+		spotShadowRT.destroy();
+		for (u32 i = 0; i < 6; i++) pointShadowRT[i].destroy();
+		screenRT.destroy();
+		screenRT2.destroy();
+		quarterRT.destroy();
+
+		if (whiteTex) { whiteTex->Release(); whiteTex = 0; }
+		if (vert3DDecl) { vert3DDecl->Release(); vert3DDecl = 0; }
+		if (vert2DDecl) { vert2DDecl->Release(); vert2DDecl = 0; }
+		if (vertShadowDecl) { vertShadowDecl->Release(); vertShadowDecl = 0; }
+		if (mainDepthStencil) { mainDepthStencil->Release(); mainDepthStencil = 0; }
+		if (mainBackBuffer) { mainBackBuffer->Release(); mainBackBuffer = 0; }
+		if (pDev) { pDev->Release(); pDev = 0; }
+		if (pD3D) { pD3D->Release(); pD3D = 0; }
 		hWnd = 0;
-		if(destroyWindow) {
+
+		if (destroyWindow && g_sharedSDLAPI) {
 			g_sharedSDLAPI->shutdown();
 		}
+		backendInitialized = false;
 	}
 };
 
+dx9OcclusionQuery_c::dx9OcclusionQuery_c(rbDX9_c *inOwner) : query(0), owner(inOwner), waiting(false), lastResult(0xffffffffu) {}
+dx9OcclusionQuery_c::~dx9OcclusionQuery_c() {
+	if (query) {
+		query->Release();
+		query = 0;
+	}
+}
+bool dx9OcclusionQuery_c::initQuery() {
+	if (pDev == 0) return true;
+	HRESULT hr = pDev->CreateQuery(D3DQUERYTYPE_OCCLUSION, &query);
+	return FAILED(hr) || query == 0;
+}
+void dx9OcclusionQuery_c::assignSphereQuery(const vec3_c &center, float radius) {
+	if (query == 0 || owner == 0 || pDev == 0) return;
+	owner->stopDrawingShadowVolumes();
+	rVertexBuffer_c sphereVB;
+	rIndexBuffer_c sphereIB;
+	RB_BuildSphereMesh(center, radius, 12, 12, sphereVB, sphereIB);
+
+	rbEvaluatedStage_s desc;
+	RB_EvaluateSimple3DDraw(owner->st, 0, RB_SHADER_DEPTH_PASS, desc);
+	desc.colorMask[0] = desc.colorMask[1] = desc.colorMask[2] = desc.colorMask[3] = false;
+	desc.depthWrite = false;
+	desc.cullType = CT_TWO_SIDED;
+	if (owner->bindStageAndShader(desc)) return;
+
+	query->Issue(D3DISSUE_BEGIN);
+	owner->drawIndexed3DBuffers(sphereVB, sphereIB);
+	query->Issue(D3DISSUE_END);
+	waiting = true;
+}
+bool dx9OcclusionQuery_c::isResultAvailable() const {
+	if (!waiting || query == 0) return true;
+	DWORD pixels = 0;
+	HRESULT hr = query->GetData(&pixels, sizeof(DWORD), 0);
+	if (hr == S_OK) {
+		lastResult = (u32)pixels;
+		return true;
+	}
+	return false;
+}
+u32 dx9OcclusionQuery_c::getNumSamplesPassed() const {
+	if (!waiting || query == 0) return lastResult;
+	DWORD pixels = 0;
+	if (query->GetData(&pixels, sizeof(DWORD), D3DGETDATA_FLUSH) == S_OK) {
+		lastResult = (u32)pixels;
+	}
+	return lastResult;
+}
+u32 dx9OcclusionQuery_c::waitForLatestResult() const {
+	if (!waiting || query == 0) return lastResult;
+	DWORD pixels = 0;
+	while (query->GetData(&pixels, sizeof(DWORD), D3DGETDATA_FLUSH) == S_FALSE) {
+		Sleep(0);
+	}
+	lastResult = (u32)pixels;
+	return lastResult;
+}
 
 static rbDX9_c g_staticDX9Backend;
 
 void ShareAPIs(iFaceMgrAPI_i *iFMA) {
 	g_iFaceMan = iFMA;
 
-	// exports
-	g_iFaceMan->registerInterface((iFaceBase_i *)(void*)&g_staticDX9Backend,RENDERER_BACKEND_API_IDENTSTR);
+	g_iFaceMan->registerInterface((iFaceBase_i *)(void *)&g_staticDX9Backend, RENDERER_BACKEND_API_IDENTSTR);
 
-	// imports
-	g_iFaceMan->registerIFaceUser(&g_vfs,VFS_API_IDENTSTR);
-	g_iFaceMan->registerIFaceUser(&g_cvars,CVARS_API_IDENTSTR);
-	g_iFaceMan->registerIFaceUser(&g_core,CORE_API_IDENTSTR);
-	g_iFaceMan->registerIFaceUser(&g_inputSystem,INPUT_SYSTEM_API_IDENTSTR);
-	//g_iFaceMan->registerIFaceUser(&g_sysEventCaster,SYSEVENTCASTER_API_IDENTSTR);
-	g_iFaceMan->registerIFaceUser(&g_sharedSDLAPI,SHARED_SDL_API_IDENTSTRING);
-	g_iFaceMan->registerIFaceUser(&rb,RENDERER_BACKEND_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_vfs, VFS_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_cvars, CVARS_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_core, CORE_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_inputSystem, INPUT_SYSTEM_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_sharedSDLAPI, SHARED_SDL_API_IDENTSTRING);
+	g_iFaceMan->registerIFaceUser(&rb, RENDERER_BACKEND_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_ms, MATERIALSYSTEM_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&rf, RENDERER_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_img, IMG_API_IDENTSTR);
 }
 
 qioModule_e IFM_GetCurModule() {
 	return QMD_REF_BACKEND_DX9;
 }
-

@@ -22,14 +22,19 @@ renderer
  - Doom3/Quake4 .proc support with portal rendering system
  - ET:QW .procb support (without portals)
  - direct .map files loading (both Q3 and Doom3 versions)
- - openGL backend totally separated from frontend
- - experimental dynamic lighting with stencil shadows / shadow mapping
- - experimental DirectX 9 and 10 backends
+ - frontend totally separated from renderer backends via rbAPI_i + DRY backEndShared architecture
+ - seven modular renderer backends selectable via r_backEnd:
+   * OpenGL (backendGL: GL / OpenGL, GLSL shaders in baseqio/glsl/)
+   * DirectX 9 (backendDX9: DX9 / D3D9, unified SM 3.0 HLSL shaders, zero D3DX dependency)
+   * DirectX 10 (backendDX10: DX10 / D3D10, unified SM 4.0 HLSL shaders, zero D3DX10 dependency)
+   * DirectX 11 (backendDX11: DX11 / D3D11, unified SM 5.0 / 4.0 HLSL shaders)
+   * Vulkan (backendVulkan: Vulkan / Vulcan / VK, SPIR-V 1.0 shaders in baseqio/spirv/, self-contained dynamic loader)
+   * Metal (backendMetal: Metal / MTL, Apple MSL shaders in baseqio/metal/, native macOS Metal driver + Windows MSL-validating RHI execution bridge)
+   * Null (backendNULL: NULL / None, headless renderer backend)
+ - realtime per-pixel dynamic lighting with stencil shadow volumes (rf_shadows 1) and directional/spot/6-side point shadow mapping (rf_shadows 2)
+ - normal/bump mapping, height/relief raycast parallax mapping, BSP deluxemapping, specular mapping, cubemap skyboxes & reflections, 4-channel terrain blendmaps, hardware occlusion queries, Gaussian blur & bloom post-processing, and cross-backend TGA screenshots
  - VBO/IBO based (several times faster than Q3 renderer)
  - deltaRefEntities system
- - GLSL shaders support in backendGL
- - HLSL shaders support in backendDX9 (DirectX9 .fx files)
- - (not yet finished) per pixel realtime lighting rendering mode
 
 modelLoader
  - written from scratch in C++

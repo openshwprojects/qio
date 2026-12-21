@@ -8,24 +8,54 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-vs2008.ps1
 ```
 
 Close Qio before building: Windows locks the executable and loaded DLLs.
-The script builds the Release OpenGL/Bullet runtime using the original project
-files and writes `game/qio.exe` and the modules in `game/system`. Its generated
-solution and build log are under `build/vs2008`. Use `-Vs2008Root` for a custom
-Visual Studio installation or `-Configuration Debug` for a debug build.
+The script builds the 23-project Release runtime (including all seven renderer
+backends and Bullet physics) using the Visual Studio 2008 project files and
+writes `game/qio.exe` and the modules in `game/system`. Its generated solution
+and build log are under `build/vs2008`. Use `-Vs2008Root` for a custom Visual
+Studio installation or `-Configuration Debug` for a debug build.
 
-The original full solution also includes the editor, DirectX 9/10 backends,
-and ODE module. These require additional legacy dependencies (MFC, the DirectX
-SDK, and ODE libraries) and are excluded by the runtime build script.
+Only the optional MFC Radiant editor (`editor`) and legacy ODE physics module
+(`gphysics_ode`) are excluded by `scripts/build-vs2008.ps1`. None of the
+DirectX or Vulkan backends require the legacy June 2010 DirectX SDK or an
+external Vulkan SDK: DirectX 9/10/11 compile against the Windows SDK v7.1
+headers and `D3DCompiler_47.dll` at runtime, and Vulkan loads `vulkan-1.dll`
+dynamically via `code/renderer/backEndVulkan/vk_loader.cpp`.
 
-Launch a bundled arena map:
+## Renderer backends (`r_backEnd`)
+
+All non-GL graphics backends share the DRY backend core in
+`code/renderer/backEndShared/` (`rbUniformData`, `rbSharedState`,
+`rbStageEvaluator`, `rbProceduralMesh`, `rbImageUtils`, `rbD3DCompiler`).
+Select a backend at launch with `+set r_backEnd <alias>`:
+
+| Backend module | `r_backEnd` aliases | Shaders | Notes |
+| --- | --- | --- | --- |
+| `backendGL` | `GL`, `OpenGL` | `game/baseqio/glsl/` | OpenGL + GLSL backend (default) |
+| `backendDX9` | `DX9`, `D3D9` | `game/baseqio/hlsl/unified/` (SM 3.0) | Zero `D3DX9` dependency |
+| `backendDX10` | `DX10`, `D3D10` | `game/baseqio/hlsl/unified/` (SM 4.0) | Zero `D3DX10` / Effects dependency |
+| `backendDX11` | `DX11`, `D3D11` | `game/baseqio/hlsl/unified/` (SM 5.0 / 4.0) | Feature Level 11.0 with 10.x fallback |
+| `backendVulkan` | `Vulkan`, `Vulcan`, `VK` | `game/baseqio/spirv/*.spv` (SPIR-V 1.0) | Regenerate `.spv` via `python scripts/generate_vulkan_spirv.py` |
+| `backendMetal` | `Metal`, `MTL` | `game/baseqio/metal/*.metal` (Apple MSL) | Native `MTLDevice` on macOS (`mtl_device_apple.mm`); MSL-validating D3D11 RHI bridge on Windows (`mtl_device_win32.cpp`) |
+| `backendNULL` | `NULL`, `None` | None | Headless no-op renderer backend |
+
+Launch a bundled arena map on any backend (for example `GL`, `DX10`, `DX11`,
+`Vulkan` / `Vulcan`, or `Metal`):
 
 ```powershell
 Push-Location game
 try {
-    .\qio.exe +set r_fullscreen 0 +set r_backEnd GL +set com_hunkMegs 256 +set logfile 2 +devmap 20kdm2
+    .\qio.exe +set r_fullscreen 0 +set r_backEnd DX11 +set com_hunkMegs 256 +set logfile 2 +devmap 20kdm2
 } finally {
     Pop-Location
 }
+```
+
+Use the `screenshot [name]` console command on any graphics backend to write a
+24-bit `.tga` capture to `baseqio/screenshots/`. Run the automated cross-backend
+unit, shader, DLL, and live rendering regression suite with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/tests/test-renderer-backends.ps1
 ```
 
 Startup diagnostics are written to `game/baseqio/qconsole.log`.

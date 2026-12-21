@@ -40,6 +40,36 @@ int CL_ScaledMilliseconds(void) {
 	return Sys_Milliseconds()*com_timescale->value;
 }
 
+static str CL_ResolveBackEndModuleName(const char *rawName) {
+	if (rawName == 0 || rawName[0] == 0) {
+		return "backendGL";
+	}
+	if (!stricmp(rawName, "GL") || !stricmp(rawName, "OpenGL")) {
+		return "backendGL";
+	}
+	if (!stricmp(rawName, "DX9") || !stricmp(rawName, "D3D9")) {
+		return "backendDX9";
+	}
+	if (!stricmp(rawName, "DX10") || !stricmp(rawName, "D3D10")) {
+		return "backendDX10";
+	}
+	if (!stricmp(rawName, "DX11") || !stricmp(rawName, "D3D11")) {
+		return "backendDX11";
+	}
+	if (!stricmp(rawName, "Vulkan") || !stricmp(rawName, "Vulcan") || !stricmp(rawName, "VK")) {
+		return "backendVulkan";
+	}
+	if (!stricmp(rawName, "Metal") || !stricmp(rawName, "MTL")) {
+		return "backendMetal";
+	}
+	if (!stricmp(rawName, "NULL") || !stricmp(rawName, "None")) {
+		return "backendNULL";
+	}
+	str backEndModuleName = "backend";
+	backEndModuleName.append(rawName);
+	return backEndModuleName;
+}
+
 /*
 ============
 CL_InitRef
@@ -52,11 +82,10 @@ void CL_InitRef() {
 	if ( cl_rendererBackEndDLL ) {
 		Com_Error (ERR_FATAL, "Renderer BackEnd DLL already loaded!" );
 	}
-	str backEndModuleName = "backend";
-	backEndModuleName.append(cl_r_backEnd == 0 ? "gl" : cl_r_backEnd->string);
+	str backEndModuleName = CL_ResolveBackEndModuleName(cl_r_backEnd ? cl_r_backEnd->string : "GL");
 	QIO_PROFILE_CALL("CL_LoadRendererBackEndDLL", Sys_Milliseconds, cl_rendererBackEndDLL = g_moduleMgr->load(backEndModuleName));
 	if ( !cl_rendererBackEndDLL ) {
-		g_core->RedWarning("Failed to initialize renderer backend \"%s\"\n",cl_r_backEnd->string);
+		g_core->RedWarning("Failed to initialize renderer backend \"%s\"\n", cl_r_backEnd ? cl_r_backEnd->string : "GL");
 		g_core->Print("Trying to load GL backend instead...\n");
 		cl_rendererBackEndDLL = g_moduleMgr->load("backendGL");
 		if ( !cl_rendererBackEndDLL ) {

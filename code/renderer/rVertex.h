@@ -66,6 +66,7 @@ public:
 		xyz.set(nPX,nPY,nPZ);
 		normal.set(nNX,nNY,nNZ);
 		tc.set(nTCS,nTCT);
+		memset(color,0xff,sizeof(color));
 	}
 	void setXYZ(const float *f) {
 		xyz[0] = f[0];

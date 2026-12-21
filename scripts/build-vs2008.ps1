@@ -1,10 +1,10 @@
 <#
 .SYNOPSIS
-Build the Qio OpenGL/Bullet runtime using the original Visual Studio 2008 projects.
+Build the Qio multi-backend runtime (GL, DX9, DX10, DX11, Vulkan, Metal, NULL) and Bullet physics using the Visual Studio 2008 projects.
 .DESCRIPTION
-Requires Visual C++ 2008 and its Windows SDK. Builds game/qio.exe and the runtime
+Requires Visual C++ 2008 and Windows SDK v7.1. Builds game/qio.exe and the runtime
 DLLs in game/system. Close Qio before building so those files can be replaced.
-The editor, DirectX renderers, and ODE module are excluded. The original solution
+Only the optional MFC editor and ODE physics module are excluded. The original solution
 is unchanged; the generated solution, command file, and logs go in build/vs2008.
 .EXAMPLE
 powershell -ExecutionPolicy Bypass -File scripts/build-vs2008.ps1
@@ -57,7 +57,7 @@ foreach ($commandPath in @($repoRoot, $Vs2008Root)) {
     }
 }
 
-$excludedNames = @('editor', 'backendDX9', 'backendDX10', 'gphysics_ode')
+$excludedNames = @('editor', 'gphysics_ode')
 $excludedGuids = @{}
 $solutionLines = Get-Content -LiteralPath $sourceSolution
 $projectPattern = '^(Project\("[^"]+"\) = "([^"]+)", ")([^"]+)(", "({[^}]+})")$'

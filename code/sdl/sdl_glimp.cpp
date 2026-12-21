@@ -24,8 +24,10 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #ifdef USE_LOCAL_HEADERS
 #	include "SDL.h"
+#	include "SDL_syswm.h"
 #else
 #	include <SDL.h>
+#	include <SDL_syswm.h>
 #endif
 
 #ifdef SMP
@@ -47,7 +49,14 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <shared/startupProfile.h>
 #include <api/cvarAPI.h>
 #include <api/inputSystemAPI.h>
+#include <api/rbAPI.h>
 #include "sdl_icon.h"
+
+rbAPI_i *rb = 0;
+
+static bool GLimp_IsOpenGLBackEnd() {
+	return (rb == 0 || rb->getType() == BET_GL);
+}
 
 /* Just hack it for now. */
 #ifdef MACOS_X
@@ -219,7 +228,7 @@ static void GLimp_DetectAvailableModes(void)
 	int numModes;
 	int i;
 
-	modes = SDL_ListModes( videoInfo->vfmt, SDL_OPENGL | SDL_FULLSCREEN );
+	modes = SDL_ListModes( videoInfo->vfmt, (GLimp_IsOpenGLBackEnd() ? SDL_OPENGL : 0) | SDL_FULLSCREEN );
 
 	if( !modes )
 	{
@@ -331,7 +340,8 @@ static int GLimp_SetMode(int mode, bool fullscreen, bool noborder)
 	int i = 0;
 	SDL_Surface *vidscreen = NULL;
 
-	g_core->Print( "Initializing OpenGL display\n");
+	const bool useOpenGL = GLimp_IsOpenGLBackEnd();
+	g_core->Print( useOpenGL ? "Initializing OpenGL display\n" : "Initializing SDL display window\n" );
 
 
 	if( videoInfo == NULL )
@@ -391,7 +401,7 @@ static int GLimp_SetMode(int mode, bool fullscreen, bool noborder)
 	}
 	g_core->Print( " %d %d\n", glConfig.vidWidth, glConfig.vidHeight);
 
-	Uint32 flags = SDL_OPENGL;
+	Uint32 flags = useOpenGL ? SDL_OPENGL : SDL_SWSURFACE;
 	if ( r_allowResize->integer )
 		flags |= SDL_RESIZABLE;
 
@@ -406,6 +416,24 @@ static int GLimp_SetMode(int mode, bool fullscreen, bool noborder)
 			flags |= SDL_NOFRAME;
 
 		glConfig.isFullscreen = false;
+	}
+
+	if (!useOpenGL)
+	{
+		SDL_WM_SetCaption(CLIENT_WINDOW_TITLE, CLIENT_WINDOW_MIN_TITLE);
+		SDL_ShowCursor(0);
+		vidscreen = SDL_SetVideoMode(glConfig.vidWidth, glConfig.vidHeight, 32, flags);
+		if (!vidscreen)
+		{
+			g_core->Print("SDL_SetVideoMode failed: %s\n", SDL_GetError());
+			return RSERR_INVALID_MODE;
+		}
+		glConfig.colorBits = 32;
+		glConfig.depthBits = 24;
+		glConfig.stencilBits = 8;
+		GLimp_DetectAvailableModes();
+		screen = vidscreen;
+		return RSERR_OK;
 	}
 
 	colorbits = 32; // r_colorbits->value;
@@ -667,6 +695,13 @@ void GLimp_Init()
 
 	//Dushan - we need this little sucker
 	Sys_GLimpInit();
+#ifdef _WIN32
+	if (!GLimp_IsOpenGLBackEnd()) {
+		// Non-OpenGL backends (DX9/DX10/DX11/Vulkan/Metal) require a standard Win32 HWND (windib),
+		// not SDL 1.2's legacy DirectDraw 5 ("directx") video driver.
+		_putenv("SDL_VIDEODRIVER=windib");
+	}
+#endif
 
 	// Create the window and set up the context
 	if(GLimp_StartDriverAndSetMode(r_mode->integer, r_fullscreen->integer, /*r_noborder->integer*/0))
@@ -728,7 +763,10 @@ void GLimp_EndFrame()
 	// don't flip if drawing to front buffer
 	//if ( stricmp( r_drawBuffer->string, "GL_FRONT" ) != 0 )
 	//{
+	if (GLimp_IsOpenGLBackEnd())
+	{
 		SDL_GL_SwapBuffers();
+	}
 	//}
 
 	if( r_fullscreen->modified )
@@ -787,6 +825,19 @@ public:
 	virtual void shutdown() {
 		GLimp_Shutdown();
 	}
+	virtual void *getWindowHandle() const {
+		SDL_SysWMinfo wmInfo;
+		memset(&wmInfo, 0, sizeof(wmInfo));
+		SDL_VERSION(&wmInfo.version);
+		if (SDL_GetWMInfo(&wmInfo) > 0) {
+#if defined(_WIN32)
+			return (void*)wmInfo.window;
+#elif defined(SDL_VIDEO_DRIVER_X11)
+			return (void*)(size_t)wmInfo.info.x11.window;
+#endif
+		}
+		return 0;
+	}
 };
 static sdlSharedIMPL_c sharedSDLImpl;
 sdlSharedAPI_i *g_sharedSDLAPI = &sharedSDLImpl;
@@ -794,4 +845,5 @@ sdlSharedAPI_i *g_sharedSDLAPI = &sharedSDLImpl;
 #include <api/iFaceMgrAPI.h>
 void SDLShared_InitSharedSDLAPI() {
 	g_iFaceMan->registerInterface((iFaceBase_i *)(void*)g_sharedSDLAPI,SHARED_SDL_API_IDENTSTRING);
+	g_iFaceMan->registerIFaceUser(&rb,RENDERER_BACKEND_API_IDENTSTR);
 }

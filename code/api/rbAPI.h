@@ -36,7 +36,10 @@ enum backEndType_e {
 	BET_GL,
 	BET_NULL,
 	BET_DX9,
-	BET_DX10
+	BET_DX10,
+	BET_DX11,
+	BET_VULKAN,
+	BET_METAL
 };
 
 struct imageData_s {

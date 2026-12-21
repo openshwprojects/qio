@@ -39,6 +39,7 @@ public:
 	virtual void endFrame() = 0;
 	virtual void init() = 0;
 	virtual void shutdown() = 0;
+	virtual void *getWindowHandle() const { return 0; }
 };
 
 extern sdlSharedAPI_i *g_sharedSDLAPI;

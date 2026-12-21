@@ -382,7 +382,10 @@ void Sys_Error( const char *error, ... )
 	// A dedicated server started with "viewlog 0" has no window. Showing the
 	// console or an error dialog and waiting for input would hang automated
 	// runs, so record the error in the opt-in trace and exit with failure.
-	if ( com_dedicated && com_dedicated->integer && com_viewlog && !com_viewlog->integer ) {
+	if ( com_viewlog && !com_viewlog->integer ) {
+		if ( !com_dedicated || !com_dedicated->integer ) {
+			CL_Shutdown( va( "Client fatal crashed: %s", string ), true, true );
+		}
 		QioProfileWrite( "log", Sys_Milliseconds(), 0, va( "Sys_Error: %s", string ) );
 		Sys_Exit( 3 );
 	}

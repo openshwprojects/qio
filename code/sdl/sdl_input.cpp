@@ -973,9 +973,16 @@ static void IN_ProcessEvents()
 IN_Frame
 ===============
 */
+#include <api/rbAPI.h>
+
 void IN_Frame()
 {
 	bool loading;
+
+	if( !SDL_WasInit( SDL_INIT_VIDEO ) )
+	{
+		return;
+	}
 
 	IN_JoyMove( );
 	IN_ProcessEvents( );
@@ -1034,6 +1041,11 @@ void IN_Init()
 
 	if( !SDL_WasInit( SDL_INIT_VIDEO ) )
 	{
+		if( rb && rb->getType() == BET_NULL )
+		{
+			mouseAvailable = false;
+			return;
+		}
 		Com_Error( ERR_FATAL, "IN_Init called before SDL_Init( SDL_INIT_VIDEO )" );
 		return;
 	}
@@ -1078,6 +1090,11 @@ IN_Shutdown
 */
 void IN_Shutdown()
 {
+	if( !SDL_WasInit( SDL_INIT_VIDEO ) )
+	{
+		mouseAvailable = false;
+		return;
+	}
 	IN_DeactivateMouse( );
 	mouseAvailable = false;
 

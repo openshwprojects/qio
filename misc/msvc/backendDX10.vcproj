@@ -23,24 +23,9 @@
 			CharacterSet="2"
 			>
 			<Tool
-				Name="VCPreBuildEventTool"
-			/>
-			<Tool
-				Name="VCCustomBuildTool"
-			/>
-			<Tool
-				Name="VCXMLDataGeneratorTool"
-			/>
-			<Tool
-				Name="VCWebServiceProxyGeneratorTool"
-			/>
-			<Tool
-				Name="VCMIDLTool"
-			/>
-			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="0"
-				AdditionalIncludeDirectories="..\..\code\;..\..\code\external\SDL12\include;&quot;C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Include&quot;"
+				AdditionalIncludeDirectories="..\..\code\;..\..\code\external\SDL12\include;&quot;C:\Program Files\Microsoft SDKs\Windows\v7.1\Include&quot;"
 				PreprocessorDefinitions="_CRT_SECURE_NO_WARNINGS"
 				MinimalRebuild="true"
 				BasicRuntimeChecks="3"
@@ -49,43 +34,13 @@
 				DebugInformationFormat="4"
 			/>
 			<Tool
-				Name="VCManagedResourceCompilerTool"
-			/>
-			<Tool
-				Name="VCResourceCompilerTool"
-			/>
-			<Tool
-				Name="VCPreLinkEventTool"
-			/>
-			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="SDLmain.lib SDL.lib"
+				AdditionalDependencies="d3d10.lib dxgi.lib user32.lib"
 				OutputFile="..\..\game\system\backendDX10x86.dll"
-				AdditionalLibraryDirectories="..\..\code\external\SDL12\libs\win32;&quot;C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Lib\x86&quot;"
+				AdditionalLibraryDirectories="&quot;C:\Program Files\Microsoft SDKs\Windows\v7.1\Lib&quot;"
 				ModuleDefinitionFile="backendDX10.def"
 				GenerateDebugInformation="true"
 				TargetMachine="1"
-			/>
-			<Tool
-				Name="VCALinkTool"
-			/>
-			<Tool
-				Name="VCManifestTool"
-			/>
-			<Tool
-				Name="VCXDCMakeTool"
-			/>
-			<Tool
-				Name="VCBscMakeTool"
-			/>
-			<Tool
-				Name="VCFxCopTool"
-			/>
-			<Tool
-				Name="VCAppVerifierTool"
-			/>
-			<Tool
-				Name="VCPostBuildEventTool"
 			/>
 		</Configuration>
 		<Configuration
@@ -97,25 +52,10 @@
 			WholeProgramOptimization="1"
 			>
 			<Tool
-				Name="VCPreBuildEventTool"
-			/>
-			<Tool
-				Name="VCCustomBuildTool"
-			/>
-			<Tool
-				Name="VCXMLDataGeneratorTool"
-			/>
-			<Tool
-				Name="VCWebServiceProxyGeneratorTool"
-			/>
-			<Tool
-				Name="VCMIDLTool"
-			/>
-			<Tool
 				Name="VCCLCompilerTool"
 				Optimization="2"
 				EnableIntrinsicFunctions="true"
-				AdditionalIncludeDirectories="..\..\code\;..\..\code\external\SDL12\include;&quot;C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Include&quot;"
+				AdditionalIncludeDirectories="..\..\code\;..\..\code\external\SDL12\include;&quot;C:\Program Files\Microsoft SDKs\Windows\v7.1\Include&quot;"
 				PreprocessorDefinitions="_CRT_SECURE_NO_WARNINGS"
 				RuntimeLibrary="2"
 				EnableFunctionLevelLinking="true"
@@ -123,45 +63,15 @@
 				DebugInformationFormat="3"
 			/>
 			<Tool
-				Name="VCManagedResourceCompilerTool"
-			/>
-			<Tool
-				Name="VCResourceCompilerTool"
-			/>
-			<Tool
-				Name="VCPreLinkEventTool"
-			/>
-			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="SDLmain.lib SDL.lib"
+				AdditionalDependencies="d3d10.lib dxgi.lib user32.lib"
 				OutputFile="..\..\game\system\backendDX10x86.dll"
-				AdditionalLibraryDirectories="..\..\code\external\SDL12\libs\win32;&quot;C:\Program Files (x86)\Microsoft DirectX SDK (June 2010)\Lib\x86&quot;"
+				AdditionalLibraryDirectories="&quot;C:\Program Files\Microsoft SDKs\Windows\v7.1\Lib&quot;"
 				ModuleDefinitionFile="backendDX10.def"
 				GenerateDebugInformation="true"
 				OptimizeReferences="2"
 				EnableCOMDATFolding="2"
 				TargetMachine="1"
-			/>
-			<Tool
-				Name="VCALinkTool"
-			/>
-			<Tool
-				Name="VCManifestTool"
-			/>
-			<Tool
-				Name="VCXDCMakeTool"
-			/>
-			<Tool
-				Name="VCBscMakeTool"
-			/>
-			<Tool
-				Name="VCFxCopTool"
-			/>
-			<Tool
-				Name="VCAppVerifierTool"
-			/>
-			<Tool
-				Name="VCPostBuildEventTool"
 			/>
 		</Configuration>
 	</Configurations>
@@ -174,7 +84,73 @@
 			UniqueIdentifier="{4FC737F1-C7A5-4376-A066-2A32D752A2FF}"
 			>
 			<File
-				RelativePath="..\..\code\renderer\backendDX10\backendDX10API.cpp"
+				RelativePath="..\..\code\renderer\backEndDX10\backEndDX10API.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndDX10\dx10_shader.cpp"
+				>
+			</File>
+		</Filter>
+		<Filter
+			Name="Header Files"
+			Filter="h;hpp;hxx;hm;inl;inc;xsd"
+			UniqueIdentifier="{93995380-89BD-4b04-88EB-625FBE52EBFB}"
+			>
+			<File
+				RelativePath="..\..\code\renderer\backEndDX10\dx10_local.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndDX10\dx10_shader.h"
+				>
+			</File>
+		</Filter>
+		<Filter
+			Name="backEndShared"
+			>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbD3DCompiler.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbD3DCompiler.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbImageUtils.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbImageUtils.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbProceduralMesh.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbProceduralMesh.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbSharedState.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbSharedState.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbStageEvaluator.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbStageEvaluator.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\backEndShared\rbUniformData.h"
 				>
 			</File>
 		</Filter>
@@ -182,11 +158,27 @@
 			Name="shared"
 			>
 			<File
+				RelativePath="..\..\code\shared\ast_input.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\shared\ast_input.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\shared\autoCvar.cpp"
 				>
 			</File>
 			<File
 				RelativePath="..\..\code\shared\autoCvar.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\shared\calcTBN.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\shared\calcTBN.h"
 				>
 			</File>
 			<File
@@ -198,6 +190,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\code\renderer\rVertexBuffer.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\rVertexBuffer.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\shared\str.cpp"
 				>
 			</File>
@@ -205,32 +205,12 @@
 				RelativePath="..\..\code\shared\str.h"
 				>
 			</File>
-		</Filter>
-		<Filter
-			Name="shaders"
-			>
 			<File
-				RelativePath="..\..\game\baseqio\hlsl\dx10\default.fx"
+				RelativePath="..\..\code\math\vec3.cpp"
 				>
 			</File>
 			<File
-				RelativePath="..\..\game\baseqio\hlsl\dx10\default_2d.fx"
-				>
-			</File>
-			<File
-				RelativePath="..\..\game\baseqio\hlsl\dx10\depthPass.fx"
-				>
-			</File>
-			<File
-				RelativePath="..\..\game\baseqio\hlsl\dx10\lighting.fx"
-				>
-			</File>
-			<File
-				RelativePath="..\..\game\baseqio\hlsl\dx10\showNormalColors.fx"
-				>
-			</File>
-			<File
-				RelativePath="..\..\game\baseqio\hlsl\dx10\whiteShader.fx"
+				RelativePath="..\..\code\math\vec3.h"
 				>
 			</File>
 		</Filter>

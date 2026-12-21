@@ -21,26 +21,29 @@ Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA,
 or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
-// backEndNULLAPI.cpp
+// backEndNULLAPI.cpp - headless no-op renderer backend
 #include <api/iFaceMgrAPI.h>
 #include <api/vfsAPI.h>
 #include <api/cvarAPI.h>
 #include <api/coreAPI.h>
 #include <api/inputSystemAPI.h>
 #include <api/rbAPI.h>
+#include <api/textureAPI.h>
+#include <api/cubeMapAPI.h>
 
-// interface manager (import)
 class iFaceMgrAPI_i *g_iFaceMan = 0;
-// imports
 vfsAPI_s *g_vfs = 0;
 cvarsAPI_s *g_cvars = 0;
 coreAPI_s *g_core = 0;
-inputSystemAPI_i * g_inputSystem = 0;
+inputSystemAPI_i *g_inputSystem = 0;
 
 class rbNULL_c : public rbAPI_i {
 public:
 	virtual backEndType_e getType() const {
 		return BET_NULL;
+	}
+	virtual const char *getBackendInfoStr() const {
+		return "NULL Renderer Backend (Headless)";
 	}
 	virtual void setMaterial(class mtrAPI_i *mat, class textureAPI_i *lightmap, class textureAPI_i *deluxemap) {
 	}
@@ -53,16 +56,14 @@ public:
 	virtual void draw2D(const struct r2dVert_s *verts, u32 numVerts, const u16 *indices, u32 numIndices) {
 	}
 	virtual void drawElements(const class rVertexBuffer_c &verts, const class rIndexBuffer_c &indices) {
-	}	
+	}
 	virtual void drawElementsWithSingleTexture(const class rVertexBuffer_c &verts, const class rIndexBuffer_c &indices, class textureAPI_i *tex) {
-
 	}
 	virtual void beginFrame() {
 	}
 	virtual void endFrame() {
 	}
 	virtual void clearDepthBuffer() {
-
 	}
 	virtual void setup2DView() {
 	}
@@ -78,31 +79,48 @@ public:
 	}
 	virtual void drawBBLines(const class aabb &bb) {
 	}
-	// used while drawing world surfaces and particles
 	virtual void setupWorldSpace() {
 	}
-	// used while drawing entities
 	virtual void setupEntitySpace(const class axis_c &axis, const class vec3_c &origin) {
 	}
-	// same as above but with angles instead of axis
 	virtual void setupEntitySpace2(const class vec3_c &angles, const class vec3_c &origin) {
 	}
 
-	virtual u32 getWinWidth() const  {
-		return 1;
+	virtual u32 getWinWidth() const {
+		return 640;
 	}
-	virtual u32 getWinHeight() const  {
-		return 1;
+	virtual u32 getWinHeight() const {
+		return 480;
 	}
 
 	virtual void uploadTextureRGBA(class textureAPI_i *out, const byte *data, u32 w, u32 h) {
+		if (out) {
+			out->setWidth(w);
+			out->setHeight(h);
+			out->setInternalHandleV((data && w && h) ? (void *)1 : 0);
+		}
 	}
 	virtual void uploadLightmap(class textureAPI_i *out, const byte *data, u32 w, u32 h, bool rgba) {
+		(void)rgba;
+		uploadTextureRGBA(out, data, w, h);
 	}
 	virtual void freeTextureData(class textureAPI_i *tex) {
+		if (tex) {
+			tex->setInternalHandleV(0);
+		}
+	}
+	virtual bool uploadCubeMap(class cubeMapAPI_i *out, const imageData_s *in) {
+		if (out) {
+			out->setInternalHandleV(in ? (void *)1 : 0);
+		}
+		return false;
+	}
+	virtual void freeCubeMap(class cubeMapAPI_i *cm) {
+		if (cm) {
+			cm->setInternalHandleV(0);
+		}
 	}
 
-	// vertex buffers (VBOs)
 	virtual bool createVBO(class rVertexBuffer_c *vbo) {
 		return false;
 	}
@@ -110,7 +128,6 @@ public:
 		return false;
 	}
 
-	// index buffers (IBOs)
 	virtual bool createIBO(class rIndexBuffer_c *ibo) {
 		return false;
 	}
@@ -124,23 +141,19 @@ public:
 	}
 };
 
-
 static rbNULL_c g_staticNULLBackend;
 
 void ShareAPIs(iFaceMgrAPI_i *iFMA) {
 	g_iFaceMan = iFMA;
 
-	// exports
-	g_iFaceMan->registerInterface((iFaceBase_i *)(void*)&g_staticNULLBackend,RENDERER_BACKEND_API_IDENTSTR);
+	g_iFaceMan->registerInterface((iFaceBase_i *)(void *)&g_staticNULLBackend, RENDERER_BACKEND_API_IDENTSTR);
 
-	// imports
-	g_iFaceMan->registerIFaceUser(&g_vfs,VFS_API_IDENTSTR);
-	g_iFaceMan->registerIFaceUser(&g_cvars,CVARS_API_IDENTSTR);
-	g_iFaceMan->registerIFaceUser(&g_core,CORE_API_IDENTSTR);
-	g_iFaceMan->registerIFaceUser(&g_inputSystem,INPUT_SYSTEM_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_vfs, VFS_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_cvars, CVARS_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_core, CORE_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_inputSystem, INPUT_SYSTEM_API_IDENTSTR);
 }
 
 qioModule_e IFM_GetCurModule() {
 	return QMD_REF_BACKEND_NULL;
 }
-

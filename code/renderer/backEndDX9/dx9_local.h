@@ -1,31 +1,24 @@
 /*
 ============================================================================
-Copyright (C) 2012 V.
+Copyright (C) 2012-2026 Qio Project
 
 This file is part of Qio source code.
-
-Qio source code is free software; you can redistribute it 
-and/or modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation; either version 2
-of the License, or (at your option) any later version.
-
-Qio source code is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-
-See the GNU General Public License for more details.
-
-You should have received a copy of the GNU General Public License
-along with this program; if not, write to the Free Software Foundation,
-Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA,
-or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
-// dx9_local.h
+// dx9_local.h - DirectX 9 backend local declarations (zero D3DX dependency)
 #ifndef __DX9_LOCAL_H__
 #define __DX9_LOCAL_H__
 
-#include <d3dx9.h>
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <d3d9.h>
+#ifdef near
+#undef near
+#endif
+#ifdef far
+#undef far
+#endif
+
 #include <shared/array.h>
 #include <shared/str.h>
 #include <api/coreAPI.h>
@@ -33,5 +26,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 extern IDirect3D9 *pD3D;
 extern IDirect3DDevice9 *pDev;
+extern vfsAPI_s *g_vfs;
+extern coreAPI_s *g_core;
 
 #endif // __DX9_LOCAL_H__

@@ -65,6 +65,41 @@ float rf_curTimeSeconds;
 
 static aCvar_c rf_forceZFar("rf_forceZFar","-1");
 
+static bool rf_pendingScreenShot = false;
+static str rf_pendingScreenShotName;
+
+static void RF_ScreenShot_f() {
+	rf_pendingScreenShot = true;
+	if (g_core->Argc() > 1) {
+		rf_pendingScreenShotName = g_core->Argv(1);
+	} else {
+		rf_pendingScreenShotName = "qio_shot";
+	}
+}
+static aCmd_c rf_screenShotCmd("screenshot", RF_ScreenShot_f);
+
+static void RF_FlushPendingScreenShot() {
+	if (!rf_pendingScreenShot) {
+		return;
+	}
+	rf_pendingScreenShot = false;
+	if (rb == 0 || g_img == 0) {
+		return;
+	}
+	u32 w = 0, h = 0;
+	byte *pic = rb->getScreenShotRGB(&w, &h);
+	if (pic == 0 || w == 0 || h == 0) {
+		g_core->RedWarning("RF_FlushPendingScreenShot: backend returned NULL image\n");
+		return;
+	}
+	str outPath = "screenshots/";
+	outPath.append(rf_pendingScreenShotName.length() ? rf_pendingScreenShotName.c_str() : "qio_shot");
+	outPath.setExtension("tga");
+	g_img->writeTGA(outPath.c_str(), pic, w, h, 3);
+	rb->freeScreenShotData(pic);
+	g_core->Print("Wrote %s (%ux%u)\n", outPath.c_str(), w, h);
+}
+
 class rAPIImpl_c : public rAPI_i {
 	moduleAPI_i *materialSystemDLL;
 	bool initialized;
@@ -185,6 +220,7 @@ public:
 	virtual void endFrame() {
 		setup2DView();
 		r_2dCmds.executeCommands();
+		RF_FlushPendingScreenShot();
 		rb->endFrame();
 	}
 	// misc functions

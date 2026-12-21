@@ -47,6 +47,9 @@ enum qioModule_e {
 	QMD_RECASTNAVIGATION,
 	QMD_GUI,
 	QMD_TIKI,
+	QMD_REF_BACKEND_DX11,
+	QMD_REF_BACKEND_VULKAN,
+	QMD_REF_BACKEND_METAL,
 };
 
 inline bool QM_IsServerSide(qioModule_e m) {

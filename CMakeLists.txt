@@ -32,10 +32,14 @@ SET( CMAKE_SHARED_LIBRARY_LINK_CXX_FLAGS "" ) # Need this to get rid of -rdynami
 IF( WIN32 )
 #Dushan // only on Windows platform
 #option( BUILD_DX12_RENDERER   "Build DirectX 12 renderer"                      OFF )
-#option( BUILD_DX11_RENDERER   "Build DirectX 11 renderer"                      OFF )
+OPTION( BUILD_DX11_RENDERER   "Build DirectX 11 renderer"                      ON )
 OPTION( BUILD_DX10_RENDERER   "Build DirectX 10 renderer"                      ON )
 OPTION( BUILD_DX9_RENDERER    "Build DirectX 9 renderer"                       ON )
 ENDIF ( WIN32 )
+OPTION( BUILD_VULKAN_RENDERER "Build Vulkan renderer"                           ON )
+IF( APPLE OR WIN32 )
+OPTION( BUILD_METAL_RENDERER  "Build Metal renderer"                            ON )
+ENDIF()
 OPTION( BUILD_GL_RENDERER     "Build new renderer library"                     ON )
 OPTION( BUILD_NULL_RENDERER   "Build null renderer library"                    ON )
 OPTION( BUILD_RENDERER        "Build renderer library"                         ON )
@@ -204,9 +208,49 @@ SET( IMAGELIB_HEADERS
 # Start of the list for DirectX 10 Build Files #
 ################################################
 
-SET( DIRECTX10LIB_SOURCES
-	${MOUNT_DIR}/renderer/backEndDX10/backendDX10API.cpp
+SET( DIRECTX10LIB_HEADERS
+	${MOUNT_DIR}/renderer/backEndDX10/dx10_local.h
+	${MOUNT_DIR}/renderer/backEndDX10/dx10_shader.h
 )
+
+SET( DIRECTX10LIB_SOURCES
+	${MOUNT_DIR}/renderer/backEndDX10/backEndDX10API.cpp
+	${MOUNT_DIR}/renderer/backEndDX10/dx10_shader.cpp
+)
+
+SET( DIRECTX11LIB_HEADERS
+	${MOUNT_DIR}/renderer/backEndDX11/dx11_local.h
+	${MOUNT_DIR}/renderer/backEndDX11/dx11_shader.h
+)
+
+SET( DIRECTX11LIB_SOURCES
+	${MOUNT_DIR}/renderer/backEndDX11/backEndDX11API.cpp
+	${MOUNT_DIR}/renderer/backEndDX11/dx11_shader.cpp
+)
+
+SET( VULKANLIB_HEADERS
+	${MOUNT_DIR}/renderer/backEndVulkan/vk_loader.h
+)
+
+SET( VULKANLIB_SOURCES
+	${MOUNT_DIR}/renderer/backEndVulkan/backEndVulkanAPI.cpp
+	${MOUNT_DIR}/renderer/backEndVulkan/vk_loader.cpp
+)
+
+SET( METALLIB_HEADERS
+	${MOUNT_DIR}/renderer/backEndMetal/mtl_rhi.h
+	${MOUNT_DIR}/renderer/backEndMetal/mtl_msl_validator.h
+)
+
+SET( METALLIB_SOURCES
+	${MOUNT_DIR}/renderer/backEndMetal/backEndMetalAPI.cpp
+	${MOUNT_DIR}/renderer/backEndMetal/mtl_msl_validator.cpp
+)
+IF( APPLE )
+	LIST( APPEND METALLIB_SOURCES ${MOUNT_DIR}/renderer/backEndMetal/mtl_device_apple.mm )
+ELSEIF( WIN32 )
+	LIST( APPEND METALLIB_SOURCES ${MOUNT_DIR}/renderer/backEndMetal/mtl_device_win32.cpp )
+ENDIF()
 
 SET( DIRECTXANDNULLRENDERER_SHARED_HEADERS
 	${MOUNT_DIR}/shared/autoCvar.h
@@ -232,17 +276,14 @@ SET( NULLRENDERER_SOURCES
 # Start of the list for DirectX 9 Build Files #
 ###############################################
 
-SET( DIRECTX9LIB_HEADERS 
-	${MOUNT_DIR}/renderer/backEndDX9/dx9_local.h
-	${MOUNT_DIR}/renderer/backEndDX9/dx9_shader.h
-)
-
-SET( DIRECTX9LIB_SOURCES
-	${MOUNT_DIR}/renderer/backEndDX9/backendDX9API.cpp
-	${MOUNT_DIR}/renderer/backEndDX9/dx9_shader.cpp
-)
-
-SET( DIRECTX9LIB_SHARED_HEADERS
+SET( BACKENDSHARED_HEADERS
+	${MOUNT_DIR}/renderer/backEndShared/rbUniformData.h
+	${MOUNT_DIR}/renderer/backEndShared/rbImageUtils.h
+	${MOUNT_DIR}/renderer/backEndShared/rbProceduralMesh.h
+	${MOUNT_DIR}/renderer/backEndShared/rbSharedState.h
+	${MOUNT_DIR}/renderer/backEndShared/rbStageEvaluator.h
+	${MOUNT_DIR}/renderer/backEndShared/rbD3DCompiler.h
+	${MOUNT_DIR}/shared/ast_input.h
 	${MOUNT_DIR}/shared/autoCvar.h
 	${MOUNT_DIR}/shared/calcTBN.h
 	${MOUNT_DIR}/math/matrix.h
@@ -250,13 +291,33 @@ SET( DIRECTX9LIB_SHARED_HEADERS
 	${MOUNT_DIR}/renderer/rVertexBuffer.h
 )
 
-SET( DIRECTX9LIB_SHARED_SOURCES
+SET( BACKENDSHARED_SOURCES
+	${MOUNT_DIR}/renderer/backEndShared/rbImageUtils.cpp
+	${MOUNT_DIR}/renderer/backEndShared/rbProceduralMesh.cpp
+	${MOUNT_DIR}/renderer/backEndShared/rbSharedState.cpp
+	${MOUNT_DIR}/renderer/backEndShared/rbStageEvaluator.cpp
+	${MOUNT_DIR}/renderer/backEndShared/rbD3DCompiler.cpp
+	${MOUNT_DIR}/shared/ast_input.cpp
 	${MOUNT_DIR}/shared/autoCvar.cpp
 	${MOUNT_DIR}/shared/calcTBN.cpp
 	${MOUNT_DIR}/math/matrix.cpp
 	${MOUNT_DIR}/shared/str.cpp
 	${MOUNT_DIR}/renderer/rVertexBuffer.cpp
 )
+
+SET( DIRECTX9LIB_HEADERS 
+	${MOUNT_DIR}/renderer/backEndDX9/dx9_local.h
+	${MOUNT_DIR}/renderer/backEndDX9/dx9_shader.h
+)
+
+SET( DIRECTX9LIB_SOURCES
+	${MOUNT_DIR}/renderer/backEndDX9/backEndDX9API.cpp
+	${MOUNT_DIR}/renderer/backEndDX9/dx9_shader.cpp
+)
+
+SET( DIRECTX9LIB_SHARED_HEADERS ${BACKENDSHARED_HEADERS} )
+
+SET( DIRECTX9LIB_SHARED_SOURCES ${BACKENDSHARED_SOURCES} )
 
 SET ( RENDERERGL_APIS_HEADERS
 	${MOUNT_DIR}/api/tableListAPI.h
@@ -1765,9 +1826,6 @@ ENDIF()
 
 IF( WIN32 )
 	IF( BUILD_DX9_RENDERER )
-		# This section finds and provides REQUIRED dependencies to DirectX9 target
-		FIND_PACKAGE( DirectX REQUIRED )
-
 		# Dushan - This is how Visual Studio directories (or filters) are generated
 		SOURCE_GROUP( Shared\ Files\\Header\ Files                         FILES ${DIRECTX9LIB_SHARED_HEADERS} )
 		SOURCE_GROUP( Shared\ Files\\Source\ Files                         FILES ${DIRECTX9LIB_SHARED_SOURCES} )
@@ -1785,13 +1843,13 @@ IF( WIN32 )
 			${DIRECTX9LIB_SHARED_HEADERS}
 			${DIRECTX9LIB_SHARED_SOURCES}
 		)
-		TARGET_INCLUDE_DIRECTORIES( backendDX9 PRIVATE "${MOUNT_DIR}" "${DXSDK_INCLUDE_DIR}" "${LIB_DIR}/SDL12/include" )
+		TARGET_INCLUDE_DIRECTORIES( backendDX9 PRIVATE "${MOUNT_DIR}" "${LIB_DIR}/SDL12/include" )
 		SET_TARGET_PROPERTIES( backendDX9 PROPERTIES LINK_FLAGS "/DEF:\"${REF_DIR}/backendDX9.def" OUTPUT_NAME "backendDX9${BUILD_ARCH}" PREFIX "" )
 		SET_TARGET_PROPERTIES( backendDX9 PROPERTIES
 			COMPILE_PDB_NAME "backendDX9"
 			COMPILE_PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
 		)
-		TARGET_LINK_LIBRARIES( backendDX9 LINK_PRIVATE ${DXSDK_D3DX9_LIBRARY} ${DXSDK_D3D9_LIBRARY} SDL )
+		TARGET_LINK_LIBRARIES( backendDX9 LINK_PRIVATE d3d9.lib user32.lib )
 		SET_TARGET_PROPERTIES( backendDX9 PROPERTIES
 			RUNTIME_OUTPUT_DIRECTORY_DEBUG   ${CMAKE_SOURCE_DIR}/game/system
 			RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_SOURCE_DIR}/game/system
@@ -1799,33 +1857,129 @@ IF( WIN32 )
 	ENDIF()
 
 	IF( BUILD_DX10_RENDERER )
-		# This section finds and provides REQUIRED dependencies to backendDX10 target
-		FIND_PACKAGE( DirectX REQUIRED )
-		
 		# Dushan - This is how Visual Studio directories (or filters) are generated
-		SOURCE_GROUP( Shared\ Files\\Header\ Files                         FILES ${DIRECTXANDNULLRENDERER_SHARED_HEADERS} )
-		SOURCE_GROUP( Shared\ Files\\Source\ Files                         FILES ${DIRECTXANDNULLRENDERER_SHARED_SOURCES} )
+		SOURCE_GROUP( Shared\ Files\\Header\ Files                         FILES ${BACKENDSHARED_HEADERS} )
+		SOURCE_GROUP( Shared\ Files\\Source\ Files                         FILES ${BACKENDSHARED_SOURCES} )
+		SOURCE_GROUP( Math\ Files\\Header\ Files                           FILES ${MATHLIST_HEADERS} )
+		SOURCE_GROUP( Math\ Files\\Source\ Files                           FILES ${MATHLIST_SOURCES} )
+		SOURCE_GROUP( Header\ Files                                        FILES ${DIRECTX10LIB_HEADERS} )
 		SOURCE_GROUP( Source\ Files                                        FILES ${DIRECTX10LIB_SOURCES} )
 
 		ADD_LIBRARY( backendDX10
 			SHARED 
+			${MATHLIST_SOURCES}
+			${MATHLIST_HEADERS}
 			${DIRECTX10LIB_SOURCES}
-			${DIRECTXANDNULLRENDERER_SHARED_HEADERS}
-			${DIRECTXANDNULLRENDERER_SHARED_SOURCES}
+			${DIRECTX10LIB_HEADERS}
+			${BACKENDSHARED_HEADERS}
+			${BACKENDSHARED_SOURCES}
 		)
-		TARGET_INCLUDE_DIRECTORIES( backendDX10 PRIVATE ${MOUNT_DIR} ${DXSDK_INCLUDE_DIR} ${LIB_DIR}/SDL12/include )
+		TARGET_INCLUDE_DIRECTORIES( backendDX10 PRIVATE "${MOUNT_DIR}" "${LIB_DIR}/SDL12/include" )
 		SET_TARGET_PROPERTIES( backendDX10 PROPERTIES LINK_FLAGS "/DEF:\"${REF_DIR}/backendDX10.def" OUTPUT_NAME "backendDX10${BUILD_ARCH}" PREFIX "" )
 		SET_TARGET_PROPERTIES( backendDX10 PROPERTIES
 			COMPILE_PDB_NAME "backendDX10"
 			COMPILE_PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
 		)
-		TARGET_LINK_LIBRARIES( backendDX10 LINK_PRIVATE ${DXSDK_D3DX10_LIBRARY} ${DXSDK_D3D10_LIBRARY} SDL )
+		TARGET_LINK_LIBRARIES( backendDX10 LINK_PRIVATE d3d10.lib dxgi.lib user32.lib )
 		SET_TARGET_PROPERTIES( backendDX10 PROPERTIES
 			RUNTIME_OUTPUT_DIRECTORY_DEBUG   ${CMAKE_SOURCE_DIR}/game/system
 			RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_SOURCE_DIR}/game/system
 		)
 	ENDIF()
+
+	IF( BUILD_DX11_RENDERER )
+		SOURCE_GROUP( Shared\ Files\\Header\ Files                         FILES ${BACKENDSHARED_HEADERS} )
+		SOURCE_GROUP( Shared\ Files\\Source\ Files                         FILES ${BACKENDSHARED_SOURCES} )
+		SOURCE_GROUP( Math\ Files\\Header\ Files                           FILES ${MATHLIST_HEADERS} )
+		SOURCE_GROUP( Math\ Files\\Source\ Files                           FILES ${MATHLIST_SOURCES} )
+		SOURCE_GROUP( Header\ Files                                        FILES ${DIRECTX11LIB_HEADERS} )
+		SOURCE_GROUP( Source\ Files                                        FILES ${DIRECTX11LIB_SOURCES} )
+
+		ADD_LIBRARY( backendDX11
+			SHARED
+			${MATHLIST_SOURCES}
+			${MATHLIST_HEADERS}
+			${DIRECTX11LIB_SOURCES}
+			${DIRECTX11LIB_HEADERS}
+			${BACKENDSHARED_HEADERS}
+			${BACKENDSHARED_SOURCES}
+		)
+		TARGET_INCLUDE_DIRECTORIES( backendDX11 PRIVATE "${MOUNT_DIR}" "${LIB_DIR}/SDL12/include" )
+		SET_TARGET_PROPERTIES( backendDX11 PROPERTIES LINK_FLAGS "/DEF:\"${REF_DIR}/backendDX11.def" OUTPUT_NAME "backendDX11${BUILD_ARCH}" PREFIX "" )
+		SET_TARGET_PROPERTIES( backendDX11 PROPERTIES
+			COMPILE_PDB_NAME "backendDX11"
+			COMPILE_PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+		)
+		TARGET_LINK_LIBRARIES( backendDX11 LINK_PRIVATE d3d11.lib dxgi.lib user32.lib )
+		SET_TARGET_PROPERTIES( backendDX11 PROPERTIES
+			RUNTIME_OUTPUT_DIRECTORY_DEBUG   ${CMAKE_SOURCE_DIR}/game/system
+			RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_SOURCE_DIR}/game/system
+		)
+	ENDIF()
 ENDIF() ## WIN32
+
+IF( BUILD_VULKAN_RENDERER )
+	IF( WIN32 )
+		SOURCE_GROUP( Shared\ Files\\Header\ Files                         FILES ${BACKENDSHARED_HEADERS} )
+		SOURCE_GROUP( Shared\ Files\\Source\ Files                         FILES ${BACKENDSHARED_SOURCES} )
+		SOURCE_GROUP( Math\ Files\\Header\ Files                           FILES ${MATHLIST_HEADERS} )
+		SOURCE_GROUP( Math\ Files\\Source\ Files                           FILES ${MATHLIST_SOURCES} )
+		SOURCE_GROUP( Header\ Files                                        FILES ${VULKANLIB_HEADERS} )
+		SOURCE_GROUP( Source\ Files                                        FILES ${VULKANLIB_SOURCES} )
+	ENDIF()
+
+	ADD_LIBRARY( backendVulkan
+		SHARED
+		${MATHLIST_SOURCES}
+		${MATHLIST_HEADERS}
+		${VULKANLIB_SOURCES}
+		${VULKANLIB_HEADERS}
+		${BACKENDSHARED_HEADERS}
+		${BACKENDSHARED_SOURCES}
+	)
+	TARGET_INCLUDE_DIRECTORIES( backendVulkan PRIVATE "${MOUNT_DIR}" "${LIB_DIR}/SDL12/include" )
+	IF( WIN32 )
+		SET_TARGET_PROPERTIES( backendVulkan PROPERTIES LINK_FLAGS "/DEF:\"${REF_DIR}/backendVulkan.def" OUTPUT_NAME "backendVulkan${BUILD_ARCH}" PREFIX "" )
+		SET_TARGET_PROPERTIES( backendVulkan PROPERTIES
+			COMPILE_PDB_NAME "backendVulkan"
+			COMPILE_PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+		)
+		TARGET_LINK_LIBRARIES( backendVulkan LINK_PRIVATE user32.lib )
+	ELSE()
+		SET_TARGET_PROPERTIES( backendVulkan PROPERTIES OUTPUT_NAME "backendVulkan${BUILD_ARCH}" PREFIX "" )
+		TARGET_LINK_LIBRARIES( backendVulkan LINK_PRIVATE ${CMAKE_DL_LIBS} )
+	ENDIF()
+	SET_TARGET_PROPERTIES( backendVulkan PROPERTIES
+		RUNTIME_OUTPUT_DIRECTORY_DEBUG   ${CMAKE_SOURCE_DIR}/game/system
+		RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_SOURCE_DIR}/game/system
+	)
+ENDIF()
+
+IF( BUILD_METAL_RENDERER AND (APPLE OR WIN32) )
+	ADD_LIBRARY( backendMetal
+		SHARED
+		${METALLIB_HEADERS}
+		${METALLIB_SOURCES}
+		${BACKENDSHARED_HEADERS}
+		${BACKENDSHARED_SOURCES}
+	)
+	TARGET_INCLUDE_DIRECTORIES( backendMetal PRIVATE "${MOUNT_DIR}" "${LIB_DIR}/SDL12/include" )
+	IF( APPLE )
+		SET_TARGET_PROPERTIES( backendMetal PROPERTIES OUTPUT_NAME "backendMetal${BUILD_ARCH}" PREFIX "" )
+		TARGET_LINK_LIBRARIES( backendMetal LINK_PRIVATE "-framework Metal" "-framework QuartzCore" "-framework Cocoa" )
+	ELSEIF( WIN32 )
+		SET_TARGET_PROPERTIES( backendMetal PROPERTIES LINK_FLAGS "/DEF:\"${REF_DIR}/backendMetal.def" OUTPUT_NAME "backendMetal${BUILD_ARCH}" PREFIX "" )
+		SET_TARGET_PROPERTIES( backendMetal PROPERTIES
+			COMPILE_PDB_NAME "backendMetal"
+			COMPILE_PDB_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+		)
+		TARGET_LINK_LIBRARIES( backendMetal LINK_PRIVATE d3d11.lib dxgi.lib user32.lib )
+	ENDIF()
+	SET_TARGET_PROPERTIES( backendMetal PROPERTIES
+		RUNTIME_OUTPUT_DIRECTORY_DEBUG   ${CMAKE_SOURCE_DIR}/game/system
+		RUNTIME_OUTPUT_DIRECTORY_RELEASE ${CMAKE_SOURCE_DIR}/game/system
+	)
+ENDIF()
 
 IF( BUILD_NULL_RENDERER )
 	IF( WIN32 )
