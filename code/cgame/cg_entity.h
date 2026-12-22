@@ -55,6 +55,7 @@ class cgEntity_c {
 	// 
 	//	FUNCTIONS CALLED EVERY FRAME
 	//
+	void syncLightProperties(const vec3_c &lightOrigin);
 	void updateEntityEmitter();
 	void onEntityOrientationChange();
 	void interpolateEntityOrientation();

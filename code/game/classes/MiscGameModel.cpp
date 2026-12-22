@@ -30,12 +30,14 @@ DEFINE_CLASS(MiscGameModel, "ModelEntity");
 DEFINE_CLASS_ALIAS(MiscGameModel, misc_gamemodel);
 
 MiscGameModel::MiscGameModel() {
+	numFrames = 0;
 }
 
 void MiscGameModel::setKeyValue(const char *key, const char *value) {
 	g_core->Print("MiscGameModel::setKeyValue: key %s, value %s\n",key,value);
 	if(!stricmp(key,"frames")) {
-		numFrames = atoi(value);
+		int parsed = atoi(value);
+		numFrames = (parsed > 0) ? (u32)parsed : 0;
 	} else if(!stricmp(key,"physics")) {
 		if(atoi(value)) {
 			bUseRModelToCreateDynamicCVXShape = true;
@@ -52,8 +54,12 @@ void MiscGameModel::setKeyValue(const char *key, const char *value) {
 }
 
 void MiscGameModel::runFrame() {
-	this->myEdict->s->animIndex++;
-	this->myEdict->s->animIndex %= numFrames;
+	if(numFrames > 1) {
+		this->myEdict->s->animIndex++;
+		this->myEdict->s->animIndex %= numFrames;
+	} else {
+		this->myEdict->s->animIndex = 0;
+	}
 
 	ModelEntity::runFrame();
 }

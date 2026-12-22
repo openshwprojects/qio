@@ -566,6 +566,7 @@
 "targetname" "armory_beacon_light"
 "origin" "0 660 156"
 "light" "420"
+"noshadows" "1"
 "_color" "0.25 1.0 0.65"
 }
 // entity 21
@@ -648,6 +649,7 @@
 "origin" "0 -480 280"
 "light" "750"
 "_color" "1.0 0.85 0.62"
+"noshadows" "1"
 }
 // entity 33
 {
@@ -662,6 +664,7 @@
 "origin" "576 240 420"
 "light" "750"
 "_color" "0.82 0.94 1.0"
+"noshadows" "1"
 }
 // entity 35
 {
@@ -669,6 +672,7 @@
 "origin" "-576 240 420"
 "light" "750"
 "_color" "1.0 0.90 0.78"
+"noshadows" "1"
 }
 // entity 36
 {
@@ -683,4 +687,5 @@
 "origin" "576 -600 180"
 "light" "450"
 "_color" "0.75 0.45 1.0"
+"noshadows" "1"
 }

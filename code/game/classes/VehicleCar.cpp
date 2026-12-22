@@ -58,6 +58,14 @@ void VehicleCar::destroyPhysicsVehicle() {
 	g_physWorld->removeVehicle(physVehicle);
 	physVehicle = 0;
 }
+void VehicleCar::detachPlayer(class Player *pl) {
+	if(pl == driver) {
+		driver = 0;
+		if(physVehicle) {
+			physVehicle->setSteering(0.f, 0.f);
+		}
+	}
+}
 bool VehicleCar::doUse(class Player *activator) {
 	if(driver) {
 		return true; // cannot pickup entity

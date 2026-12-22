@@ -47,11 +47,7 @@ public:
 
 	void steerUCmd(const struct userCmd_s *ucmd);
 
-	void detachPlayer(class Player *pl) {
-		if(pl == driver) {
-			driver = 0;
-		}
-	}
+	void detachPlayer(class Player *pl);
 	virtual bool doUse(class Player *activator);
 	virtual void runPhysicsObject();
 };

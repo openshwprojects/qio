@@ -57,6 +57,7 @@ DEFINE_CLASS_ALIAS(BaseEntity, script_multiplayer);
 
 // used to debug setting BaseEntity keyValues
 static aCvar_c g_baseEntity_debugSetKeyValue("g_baseEntity_debugSetKeyValue","0");
+static aCvar_c g_wolfScript_verbose("g_wolfScript_verbose","0");
 
 
 class wsEntityScriptInstance_c {
@@ -121,11 +122,15 @@ public:
 					scriptName = ent->getScriptName();
 				}
 				p = txt.getToken(labelName,p);
-				g_core->Print("Triggering %s - %s\n",scriptName.c_str(),labelName.c_str());
+				if(g_wolfScript_verbose.getInt()) {
+					g_core->Print("Triggering %s - %s\n",scriptName.c_str(),labelName.c_str());
+				}
 				G_WolfScript_StartScript(scriptName,labelName);
 			} else if(!_stricmp(key,"gotomarker")) {
 				const char *savedP = p;
-				g_core->Print("Executing gotomarker %s\n",p);
+				if(g_wolfScript_verbose.getInt()) {
+					g_core->Print("Executing gotomarker %s\n",p);
+				}
 				str targetName, speedStr, waitFlag;
 				p = txt.getToken(targetName,p);
 				p = txt.getToken(speedStr,p);

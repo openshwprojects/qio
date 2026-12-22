@@ -94,8 +94,8 @@ btVehicle_c::btVehicle_c() {
 	m_carChassis = 0;
 	m_vehicleRayCaster = 0;
 	m_wheelShape = 0;
-	curEngineForce = 500.f;
-	curSteerRot = 0.1f;
+	curEngineForce = 0.f;
+	curSteerRot = 0.f;
 }
 btVehicle_c::~btVehicle_c() {
 	destroyVehicle();
@@ -108,9 +108,16 @@ void btVehicle_c::getMatrix(matrix_c &out) {
 	out.scaleOriginXYZ(BULLET_TO_QIO);
 }
 void btVehicle_c::setOrigin(const class vec3_c &newPos) {
+	if(m_carChassis == 0)
+		return;
 	btTransform newTrans = m_carChassis->getWorldTransform();
 	newTrans.setOrigin((btVector3(newPos*QIO_TO_BULLET)));
 	m_carChassis->setWorldTransform(newTrans);
+	if(m_carChassis->getMotionState()) {
+		m_carChassis->getMotionState()->setWorldTransform(newTrans);
+	}
+	m_carChassis->setLinearVelocity(btVector3(0,0,0));
+	m_carChassis->setAngularVelocity(btVector3(0,0,0));
 }
 void btVehicle_c::init(class bulletPhysicsWorld_c *pWorld, const vec3_c &pos, const vec3_c &angles, class cMod_i *cmodel) {
 	btCompoundShape *compound = new btCompoundShape();
@@ -239,12 +246,13 @@ void btVehicle_c::runFrame() {
 	for(u32 i = 0; i < 4; i++) {
 		m_vehicle->updateWheelTransform(i,true);
 	}
+	const btScalar idleBrake = (btFabs(this->curEngineForce) < 0.01f) ? 10.f : 0.f;
 	int wheelIndex = 2;
 	m_vehicle->applyEngineForce(this->curEngineForce,wheelIndex);
-	//m_vehicle->setBrake(gBreakingForce,wheelIndex);
+	m_vehicle->setBrake(idleBrake,wheelIndex);
 	wheelIndex = 3;
 	m_vehicle->applyEngineForce(this->curEngineForce,wheelIndex);
-	//m_vehicle->setBrake(gBreakingForce,wheelIndex);
+	m_vehicle->setBrake(idleBrake,wheelIndex);
 
 	wheelIndex = 0;
 	m_vehicle->setSteeringValue(this->curSteerRot,wheelIndex);

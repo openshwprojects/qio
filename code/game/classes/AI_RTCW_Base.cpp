@@ -23,7 +23,9 @@ or simply visit <http://www.gnu.org/licenses/>.
 */
 // AI_RTCW_Base.cpp
 #include "AI_RTCW_Base.h"
+#include "../g_local.h"
 #include <api/serverAPI.h>
+#include <api/vfsAPI.h>
 
 DEFINE_CLASS(AI_RTCW_Base, "ModelEntity");
  
@@ -45,6 +47,21 @@ void AI_RTCW_Base::setSkin(const char *skinName) {
 	str headPath = "models/players/";
 	headPath.append(modelName);
 	headPath.append("/head.mdc");
+	if(g_vfs && !g_vfs->FS_FileExists(headPath)) {
+		str altHead = "models/players/";
+		altHead.append(modelName);
+		altHead.append("/head.md3");
+		if(g_vfs->FS_FileExists(altHead)) {
+			headPath = altHead;
+		} else {
+			altHead = "models/players/";
+			altHead.append(modelName);
+			altHead.append("/head2.mdc");
+			if(g_vfs->FS_FileExists(altHead)) {
+				headPath = altHead;
+			}
+		}
+	}
 	setRenderModel(modelPath);
 	// old test to play all anims
 	//setAnimation(modelPath);
@@ -72,6 +89,8 @@ void AI_RTCW_Base::setSkin(const char *skinName) {
 	if(skin) {
 		skin++; // skip /
 		setRenderModelSkin(skin);
+	} else {
+		setRenderModelSkin("default");
 	}
 }
 void AI_RTCW_Base::setKeyValue(const char *key, const char *value) {

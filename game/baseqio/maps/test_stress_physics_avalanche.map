@@ -2410,63 +2410,78 @@
 // entity 276
 {
 "classname" "light"
+"origin" "0 176 520"
+"light" "640"
+"_color" "0.92 0.96 1.00"
+}
+// entity 277
+{
+"classname" "light"
 "origin" "-220 176 700"
 "light" "560"
 "_color" "0.65 0.92 1.00"
+"noshadows" "1"
 }
-// entity 277
+// entity 278
 {
 "classname" "light"
 "origin" "220 176 700"
 "light" "560"
 "_color" "1.00 0.84 0.55"
-}
-// entity 278
-{
-"classname" "light"
-"origin" "-240 176 380"
-"light" "540"
-"_color" "0.75 0.90 1.00"
+"noshadows" "1"
 }
 // entity 279
 {
 "classname" "light"
-"origin" "240 176 380"
+"origin" "-240 176 340"
 "light" "540"
-"_color" "1.00 0.78 0.58"
+"_color" "0.75 0.90 1.00"
+"noshadows" "1"
 }
 // entity 280
+{
+"classname" "light"
+"origin" "240 176 340"
+"light" "540"
+"_color" "1.00 0.78 0.58"
+"noshadows" "1"
+}
+// entity 281
 {
 "classname" "light"
 "origin" "0 176 140"
 "light" "520"
 "_color" "0.85 0.95 1.00"
+"noshadows" "1"
 }
-// entity 281
+// entity 282
 {
 "classname" "light"
 "origin" "0 -240 320"
 "light" "720"
 "_color" "1.00 0.96 0.88"
 }
-// entity 282
+// entity 283
 {
 "classname" "light"
 "origin" "-420 -260 320"
 "light" "560"
 "_color" "0.72 0.88 1.00"
+"noshadows" "1"
 }
-// entity 283
+// entity 284
 {
 "classname" "light"
 "origin" "420 -260 320"
 "light" "560"
 "_color" "0.72 0.88 1.00"
+"noshadows" "1"
 }
-// entity 284
+// entity 285
 {
 "classname" "light"
 "origin" "-160 16 700"
 "light" "580"
 "_color" "0.92 0.96 1.00"
+"noshadows" "1"
 }

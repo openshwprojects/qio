@@ -402,6 +402,7 @@
 "classname" "light"
 "origin" "-560 120 340"
 "light" "550"
+"noshadows" "1"
 "_color" "0.75 0.88 1.0"
 }
 // entity 28
@@ -409,6 +410,7 @@
 "classname" "light"
 "origin" "560 120 340"
 "light" "550"
+"noshadows" "1"
 "_color" "0.75 0.88 1.0"
 }
 // entity 29
@@ -416,6 +418,7 @@
 "classname" "light"
 "origin" "0 -460 320"
 "light" "580"
+"noshadows" "1"
 "_color" "1.0 0.94 0.84"
 }
 // entity 30
@@ -423,5 +426,6 @@
 "classname" "light"
 "origin" "0 540 340"
 "light" "550"
+"noshadows" "1"
 "_color" "0.65 0.92 1.0"
 }

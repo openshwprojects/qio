@@ -45,6 +45,9 @@ void skelAnimController_c::getSingleLoopAnimLerpValuesForTime(singleAnimLerp_s &
 	}
 	u32 timeMS = time * 1000;
 	u32 stepMS = anim->getFrameTime() * 1000;
+	if(stepMS == 0) {
+		stepMS = 1;
+	}
 	timeMS %= (stepMS*anim->getNumFrames());
 	u32 cur = 0;
 	u32 next = stepMS;

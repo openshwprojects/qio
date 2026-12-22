@@ -585,6 +585,7 @@
 "origin" "-1120 -160 520"
 "light" "1550"
 "_color" "1.0 0.97 0.90"
+"noshadows" "1"
 }
 // entity 32
 {
@@ -592,6 +593,7 @@
 "origin" "-1120 1120 520"
 "light" "1550"
 "_color" "1.0 0.97 0.90"
+"noshadows" "1"
 }
 // entity 33
 {
@@ -599,6 +601,7 @@
 "origin" "1120 -160 520"
 "light" "1550"
 "_color" "1.0 0.97 0.90"
+"noshadows" "1"
 }
 // entity 34
 {
@@ -606,6 +609,7 @@
 "origin" "1120 1120 520"
 "light" "1550"
 "_color" "1.0 0.97 0.90"
+"noshadows" "1"
 }
 // entity 35
 {
@@ -613,4 +617,5 @@
 "origin" "0 2400 520"
 "light" "1550"
 "_color" "1.0 0.97 0.90"
+"noshadows" "1"
 }

@@ -25,6 +25,9 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "QioSpawner.h"
 #include "../g_local.h"
 #include <api/coreAPI.h>
+#include <shared/autoCvar.h>
+
+static aCvar_c g_spawner_verbose("g_spawner_verbose", "0");
 
 DEFINE_CLASS(QioSpawner, "BaseEntity");
 DEFINE_CLASS_ALIAS(QioSpawner, qio_spawner);
@@ -53,7 +56,9 @@ void QioSpawner::runFrame() {
 		intervalToWait = interval;
 		if(random) {
 			intervalToWait += rand()%random;
-			g_core->Print("Interval to wait: %i\n",intervalToWait);
+			if(g_spawner_verbose.getInt()) {
+				g_core->Print("Interval to wait: %i\n",intervalToWait);
+			}
 		}
 	}
 }

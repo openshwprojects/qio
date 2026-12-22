@@ -817,6 +817,7 @@
 "origin" "-180 -420 260"
 "light" "700"
 "_color" "1.0 0.92 0.80"
+"noshadows" "1"
 }
 // entity 75
 {
@@ -824,6 +825,7 @@
 "origin" "560 360 310"
 "light" "750"
 "_color" "0.92 0.98 1.0"
+"noshadows" "1"
 }
 // entity 76
 {
@@ -831,4 +833,5 @@
 "origin" "480 -360 280"
 "light" "650"
 "_color" "1.0 0.88 0.72"
+"noshadows" "1"
 }

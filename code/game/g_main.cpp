@@ -26,6 +26,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <api/serverAPI.h>
 #include <api/cvarAPI.h>
 #include <api/coreAPI.h>
+#include <api/vfsAPI.h>
 #include <api/declManagerAPI.h>
 #include <api/cmAPI.h>
 #include "classes/BaseEntity.h"
@@ -111,6 +112,20 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 #ifdef G_ENABLE_LUA_SCRIPTING
 	QIO_PROFILE_CALL("G_InitLua", g_core->Milliseconds, G_InitLua());
 #endif
+
+	// Precache default player & FPS viewmodel in CS_MODELS so CG_Init loads their meshes/textures/shaders during the loading screen
+	if(g_vfs) {
+		if(g_vfs->FS_FileExists("models/julie_swamp.tik")) {
+			G_RenderModelIndex("models/julie_swamp.tik");
+		} else if(g_vfs->FS_FileExists("models/player/police1.tik")) {
+			G_RenderModelIndex("models/player/police1.tik");
+			if(g_vfs->FS_FileExists("models/player/police1_fps.tik")) {
+				G_RenderModelIndex("models/player/police1_fps.tik");
+			}
+		} else if(g_vfs->FS_FileExists("models/player/shina/body.md5mesh")) {
+			G_RenderModelIndex("models/player/shina/body.md5mesh");
+		}
+	}
 
 	//wsScript_c test;
 	//test.loadScriptFile("maps/escape1.script");

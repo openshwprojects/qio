@@ -67,8 +67,15 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
 
 	entityState_s tmp;
 	snap->ps.toEntityState(&tmp, false);
-	cg_entities[snap->ps.clientNum].setCurState(&tmp);
-	cg_entities[snap->ps.clientNum].setupNewEntity(snap->ps.clientNum);
+	cgEntity_c &localPlayerEnt = cg_entities[snap->ps.clientNum];
+	localPlayerEnt.setCurState(&tmp);
+	localPlayerEnt.resetEntity();
+	localPlayerEnt.setupNewEntity(snap->ps.clientNum);
+	localPlayerEnt.transitionLocalPlayer(snap->ps, true);
+	if(localPlayerEnt.getRenderEntity()) {
+		localPlayerEnt.transitionModel();
+		localPlayerEnt.getRenderEntity()->setEntityType(tmp.eType);
+	}
 
 	CG_ExecuteNewServerCommands( snap->serverCommandSequence );
 
@@ -83,6 +90,24 @@ void CG_SetInitialSnapshot( snapshot_t *snap ) {
 		cent->setCurState(state);
 		cent->resetEntity();
 		cent->setupNewEntity(state->number);
+	}
+
+	// Second pass after all snapshot entities have bCurrentValid and lerpOrigin populated
+	// so spotlight targets and initial models/lights are ready on Frame 0.
+	for ( i = 0 ; i < cg.snap->numEntities ; i++ ) {
+		state = &cg.snap->entities[ i ];
+		cent = &cg_entities[ state->number ];
+		if ( state->eType == ET_LIGHT ) {
+			cent->transitionLight();
+		} else {
+			if ( state->lightRadius > 0.f ) {
+				cent->transitionLight();
+			}
+			cent->transitionModel();
+		}
+		if ( cent->getRenderEntity() ) {
+			cent->getRenderEntity()->setEntityType( state->eType );
+		}
 	}
 }
 

@@ -80,6 +80,37 @@ void cgEntity_c::transitionLocalPlayer(const struct playerState_s &ps, bool bUse
 		this->rEnt->setIsPlayerModel(true);
 	}
 }
+void cgEntity_c::syncLightProperties(const vec3_c &lightOrigin) {
+	if(this->rLight == 0) {
+		return;
+	}
+	if(cg_printLightFlags.getInt()) {
+		g_core->Print("Light entity %i lightFlags %i\n",this->currentState.number,this->currentState.lightFlags);
+	}
+	this->rLight->setBNoShadows((this->currentState.lightFlags & LF_NOSHADOWS) != 0);
+	if(this->currentState.lightFlags & LF_SPOTLIGHT) {
+		// see if the spotlight can find its target
+		const cgEntity_c *target = &cg_entities[this->currentState.lightTarget];
+		this->rLight->setSpotRadius(this->currentState.spotLightRadius);
+		this->rLight->setLightType(LT_SPOTLIGHT);
+		if(target->bCurrentValid == false) {
+			vec3_c targetPos = lightOrigin + this->lerpAngles.getForward() * 64.f;
+			this->rLight->setSpotLightTarget(targetPos);
+		} else {
+			this->rLight->setSpotLightTarget(target->lerpOrigin);
+		}
+	} else {
+		this->rLight->setLightType(LT_POINT);
+	}
+	if(this->currentState.lightFlags & LF_COLOURED) {
+		this->rLight->setBColoured(true);
+		this->rLight->setColor(this->currentState.lightColor);
+	} else {
+		this->rLight->setBColoured(false);
+	}
+	this->rLight->setOrigin(lightOrigin);
+	this->rLight->setRadius(this->currentState.lightRadius);
+}
 void cgEntity_c::transitionLight() {
 	if(cg_ignoreBakedLights.getInt()) {
 		// ignore (don't add to renderer) lights that have lightmaps baked into BSP file
@@ -100,8 +131,7 @@ void cgEntity_c::transitionLight() {
 		this->rLight = rf->allocLight();
 #endif
 	}
-	this->rLight->setOrigin(this->currentState.origin);
-	this->rLight->setRadius(this->currentState.lightRadius);
+	this->syncLightProperties(this->currentState.origin);
 }
 void cgEntity_c::transitionModel() {
 	if(this->rEnt == 0) {
@@ -240,7 +270,7 @@ void cgEntity_c::setupNewEntity(u32 entNum) {
 		}
 		this->rEnt = rf->allocEntity();
 		this->rEnt->setNetworkingEntityNumber(entNum);
-		if(this->currentState.lightRadius >= 0) {
+		if(this->currentState.lightRadius > 0.f) {
 			// new render light
 			if(this->rLight) {
 				g_core->RedWarning("cgEntity_c::setupNewEntity: cgEntity_c %i already have rLight assigned\n",entNum);
@@ -358,39 +388,13 @@ void cgEntity_c::calcEntityLerpOrientation() {
 }
 
 void cgEntity_c::onEntityOrientationChange() {
-	// NOTE: some thisities might have both rEnt and rLight present
+	// NOTE: some entities might have both rEnt and rLight present
 	if(this->rEnt) {
 		this->rEnt->setOrigin(this->lerpOrigin);
 		this->rEnt->setAngles(this->lerpAngles);
 	} 
 	if(this->rLight) {
-		if(cg_printLightFlags.getInt()) {
-			g_core->Print("Light entity %i lightFlags %i\n",this->currentState.number,this->currentState.lightFlags);
-		}
-		this->rLight->setOrigin(this->lerpOrigin);
-		// TODO: lerp light radius?
-		this->rLight->setRadius(this->currentState.lightRadius);
-		this->rLight->setBNoShadows(this->currentState.lightFlags & LF_NOSHADOWS);
-		if(this->currentState.lightFlags & LF_SPOTLIGHT) {
-			// see if the spotlight can find it's target
-			const cgEntity_c *target = &cg_entities[this->currentState.lightTarget];
-			this->rLight->setSpotRadius(this->currentState.spotLightRadius);
-			this->rLight->setLightType(LT_SPOTLIGHT);
-			if(target->bCurrentValid == false) {
-				vec3_c targetPos = this->lerpOrigin + this->lerpAngles.getForward() * 64.f;
-				this->rLight->setSpotLightTarget(targetPos);
-			} else {
-				this->rLight->setSpotLightTarget(target->lerpOrigin);
-			}
-		} else {
-			this->rLight->setLightType(LT_POINT);
-		}
-		if(this->currentState.lightFlags & LF_COLOURED) {
-			this->rLight->setBColoured(true);
-			this->rLight->setColor(this->currentState.lightColor);
-		} else {
-			this->rLight->setBColoured(false);
-		}
+		this->syncLightProperties(this->lerpOrigin);
 	}
 }
 
