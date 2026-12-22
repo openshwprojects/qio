@@ -281,6 +281,12 @@ bool model_c::getModelData(class staticModelCreatorAPI_i *out) const {
 		//this->myProcTree->getModelData(this->m
 		this->staticModel->getModelData(out);
 		return false;
+	} else if(type == MOD_SKELETAL && this->skelModel) {
+		r_model_c tmp;
+		tmp.initSkelModelInstance(this->skelModel);
+		tmp.updateSkelModelInstance(this->skelModel, this->skelModel->getBaseFrameABS());
+		tmp.getModelData(out);
+		return false;
 	}
 	return true;
 }
@@ -605,6 +611,11 @@ rModelAPI_i *RF_RegisterModel(const char *modNameWithParameters) {
 			ret->tiki = t;
 			ret->type = MOD_TIKI;
 			ret->bb.fromRadius(96.f);
+			if(t->getSkelModel()) {
+				r_model_c preloadInst;
+				preloadInst.initSkelModelInstance(t->getSkelModel());
+				t->applyMaterialRemapsTo(&preloadInst);
+			}
 		}
 	} else if(g_declMgr) {
 		ret->declModel = g_declMgr->registerModelDecl(modName);

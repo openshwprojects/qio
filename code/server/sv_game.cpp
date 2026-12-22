@@ -120,6 +120,13 @@ void SV_AdjustAreaPortalState(int area0, int area1, bool open) {
 bool SV_IsWorldTypeBSP() {
 	if(sv_bsp)
 		return true;
+	const char *mapName = Cvar_VariableString("mapname");
+	if(mapName && mapName[0]) {
+		if(FS_ReadFile(va("maps/%s.d3dbsp", mapName), NULL) != -1)
+			return true;
+		if(FS_ReadFile(va("maps/%s.bsp", mapName), NULL) != -1)
+			return true;
+	}
 	return false;
 }
 /*

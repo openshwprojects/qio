@@ -57,7 +57,13 @@ bool bspPhysicsDataLoader_c::loadBSPFile(const char *fname) {
 		strcat(buf,".bsp");
 		len = g_vfs->FS_FOpenFile(buf,&f,FS_READ);
 		if(len < 0) {
-			return true; // error
+			strcpy(buf,"maps/");
+			strcat(buf,fname);
+			strcat(buf,".d3dbsp");
+			len = g_vfs->FS_FOpenFile(buf,&f,FS_READ);
+			if(len < 0) {
+				return true; // error
+			}
 		}
 		this->fileName = buf;
 	} else {
@@ -72,7 +78,7 @@ bool bspPhysicsDataLoader_c::loadBSPFile(const char *fname) {
 		g_core->RedWarning("bspPhysicsDataLoader_c::loadBSPFile: %s bsp format is unsupported\n",fname);
 		return true;
 	}
-	if(h->isBSPCoD1()) {
+	if(h->isBSPCoD1() || h->isBSPCoD2()) {
 		h->swapCoDLumpLenOfsValues();
 	}
 	return false;
@@ -132,8 +138,8 @@ void bspPhysicsDataLoader_c::iterateModelBrushes(u32 modelNum, void (*perBrushCa
 		}
 		return;
 	}
-	if(h->isBSPHL()) {
-		return; // there are no brushes in HL1 bsps
+	if(h->isBSPHL() || h->isBSPCoD2()) {
+		return; // use triangle surfaces for HL1 / CoD2 bsps
 	}
 
 	const q3Model_s *mod = h->getModel(modelNum);
@@ -172,10 +178,10 @@ void bspPhysicsDataLoader_c::iterateModelTriSurfs(u32 modelNum, void (*perSurfCa
 		return;
 	}
 	const q3Model_s *mod = h->getModel(modelNum);
-	if(h->isBSPCoD1()) {
+	if(h->isBSPCoD1() || h->isBSPCoD2()) {
 		const cod1Surface_s *codSF = h->getCoD1Surfaces() + mod->firstSurface;
 		for(u32 i = 0; i < mod->numSurfaces; i++, codSF++) {
-			perSurfCallback(mod->firstBrush+i, getMaterialContentFlags(codSF->materialNum));
+			perSurfCallback(mod->firstSurface+i, getMaterialContentFlags(codSF->materialNum));
 		}		
 	} else {
 		const q3Surface_s *sf = h->getSurface(mod->firstSurface);
@@ -288,7 +294,7 @@ void bspPhysicsDataLoader_c::iterateModelBezierPatches(u32 modelNum, void (*perB
 		// no bezier patches in Q2?
 		return;
 	}
-	if(h->isBSPCoD1()) {
+	if(h->isBSPCoD1() || h->isBSPCoD2()) {
 		// it seems that there are no bezier patches in CoD bsp files...
 		return;
 	}
@@ -427,16 +433,49 @@ void bspPhysicsDataLoader_c::getTriangleSurface(u32 surfNum, class cmSurface_c &
 		out.calcPolygonIndexes();
 	} else if(h->isBSPCoD1()) {
 		const cod1Surface_s *codSF = h->getCoD1Surfaces()+surfNum;
-		const q3Vert_s *v = h->getVerts() + codSF->firstVert;
-		const u16 *codIndices = (const u16*)h->getLumpData(COD1_DRAWINDEXES);
-		out.setNumVerts(codSF->numVerts);
-		for(u32 i = 0; i < codSF->numVerts; i++, v++) {
-			out.setVertex(i,v->xyz);
-		}
+		const q3Vert_s *vertsBase = h->getVerts() + codSF->firstVert;
+		const u16 *codIndices = (const u16*)h->getLumpData(COD1_DRAWINDEXES) + codSF->firstIndex;
+		arraySTD_c<u32> localRemap;
+		localRemap.resize(codSF->numVerts);
+		memset(localRemap.getArray(), 0xff, codSF->numVerts * sizeof(u32));
+		out.setNumVerts(0);
 		out.setNumIndices(codSF->numIndexes);
 		for(u32 i = 0; i < codSF->numIndexes; i++) {
-			u16 val = codIndices[codSF->firstIndex+i];
-			out.setIndex(i,val);
+			u16 localIdx = codIndices[i];
+			if(localIdx >= codSF->numVerts) {
+				out.setIndex(i, 0);
+				continue;
+			}
+			u32 mapped = localRemap[localIdx];
+			if(mapped == 0xffffffffu) {
+				mapped = out.getNumVerts();
+				localRemap[localIdx] = mapped;
+				out.addVert(vertsBase[localIdx].xyz);
+			}
+			out.setIndex(i, mapped);
+		}
+	} else if(h->isBSPCoD2()) {
+		const cod1Surface_s *codSF = h->getCoD1Surfaces()+surfNum;
+		const cod2Vert_s *vertsBase = h->getCoD2Verts() + codSF->firstVert;
+		const u16 *codIndices = (const u16*)h->getLumpData(COD2_DRAWINDEXES) + codSF->firstIndex;
+		arraySTD_c<u32> localRemap;
+		localRemap.resize(codSF->numVerts);
+		memset(localRemap.getArray(), 0xff, codSF->numVerts * sizeof(u32));
+		out.setNumVerts(0);
+		out.setNumIndices(codSF->numIndexes);
+		for(u32 i = 0; i < codSF->numIndexes; i++) {
+			u16 localIdx = codIndices[i];
+			if(localIdx >= codSF->numVerts) {
+				out.setIndex(i, 0);
+				continue;
+			}
+			u32 mapped = localRemap[localIdx];
+			if(mapped == 0xffffffffu) {
+				mapped = out.getNumVerts();
+				localRemap[localIdx] = mapped;
+				out.addVert(vertsBase[localIdx].xyz);
+			}
+			out.setIndex(i, mapped);
 		}
 	} else {
 		const q3Surface_s *q3SF = h->getSurface(surfNum);
@@ -477,7 +516,7 @@ void bspPhysicsDataLoader_c::getInlineModelBounds(u32 modelNum, class aabb &bb) 
 		bb.fromTwoPoints(hlMod->maxs,hlMod->mins);
 		return;
 	}
-	const q3Model_s *m = h->getModels() + modelNum;
+	const q3Model_s *m = h->getModel(modelNum);
 	bb.fromTwoPoints(m->maxs,m->mins);
 }
 u32 bspPhysicsDataLoader_c::getInlineModelBrushCount(u32 modelNum) const {
@@ -526,6 +565,77 @@ u32 bspPhysicsDataLoader_c::getInlineModelGlobalBrushIndex(u32 subModelNum, u32 
 
 bool bspPhysicsDataLoader_c::isCoD1BSP() const {
 	return h->isBSPCoD1();
+}
+bool bspPhysicsDataLoader_c::isCoD2BSP() const {
+	return h->isBSPCoD2();
+}
+void bspPhysicsDataLoader_c::buildModelTriSurfCollision(u32 modelNum, u32 contentMask, class cmSurface_c &out) const {
+	if(h == 0 || (!h->isBSPCoD1() && !h->isBSPCoD2())) {
+		return;
+	}
+	const q3Model_s *mod = h->getModel(modelNum);
+	if(mod == 0 || mod->numSurfaces == 0) {
+		return;
+	}
+	const bool bIsCoD2 = h->isBSPCoD2();
+	const cod1Surface_s *surfsBase = h->getCoD1Surfaces() + mod->firstSurface;
+	const u16 *codIndices = (const u16*)h->getLumpData(bIsCoD2 ? COD2_DRAWINDEXES : COD1_DRAWINDEXES);
+	const u32 totalVerts = bIsCoD2
+		? h->getLumpStructCount(COD2_DRAWVERTS, sizeof(cod2Vert_s))
+		: h->getLumpStructCount(COD1_DRAWVERTS, sizeof(q3Vert_s));
+	if(totalVerts == 0) {
+		return;
+	}
+
+	u32 totalIndices = 0;
+	for(u32 i = 0; i < mod->numSurfaces; i++) {
+		const cod1Surface_s &sf = surfsBase[i];
+		if((getMaterialContentFlags(sf.materialNum) & contentMask) == 0) {
+			continue;
+		}
+		totalIndices += sf.numIndexes;
+	}
+	if(totalIndices == 0) {
+		return;
+	}
+
+	arraySTD_c<u32> vertRemap;
+	vertRemap.resize(totalVerts);
+	memset(vertRemap.getArray(), 0xff, totalVerts * sizeof(u32));
+
+	out.setNumVerts(0);
+	out.reserveVerts(totalIndices / 2 < totalVerts ? totalIndices / 2 : totalVerts);
+	out.setNumIndices(totalIndices);
+
+	const q3Vert_s *cod1Verts = bIsCoD2 ? 0 : h->getVerts();
+	const cod2Vert_s *cod2Verts = bIsCoD2 ? h->getCoD2Verts() : 0;
+
+	u32 outIdxPos = 0;
+	for(u32 i = 0; i < mod->numSurfaces; i++) {
+		const cod1Surface_s &sf = surfsBase[i];
+		if((getMaterialContentFlags(sf.materialNum) & contentMask) == 0) {
+			continue;
+		}
+		const u16 *sfIndices = codIndices + sf.firstIndex;
+		for(u32 k = 0; k < sf.numIndexes; k++) {
+			u32 globalVert = sf.firstVert + (u32)sfIndices[k];
+			if(globalVert >= totalVerts) {
+				out.setIndex(outIdxPos++, 0);
+				continue;
+			}
+			u32 mapped = vertRemap[globalVert];
+			if(mapped == 0xffffffffu) {
+				mapped = out.getNumVerts();
+				vertRemap[globalVert] = mapped;
+				if(bIsCoD2) {
+					out.addVert(cod2Verts[globalVert].xyz);
+				} else {
+					out.addVert(cod1Verts[globalVert].xyz);
+				}
+			}
+			out.setIndex(outIdxPos++, mapped);
+		}
+	}
 }
 bool bspPhysicsDataLoader_c::isHLBSP() const {
 	return h->isBSPHL();

@@ -46,6 +46,12 @@ class imgAPIImpl_c : public imgAPI_i {
 	virtual void freeImageData(byte *data) {
 		free(data);
 	}
+	virtual bool isImagePresent(const char *fname) {
+		return IMG_IsImagePresent(fname);
+	}
+	virtual void prefetchImages(const char * const *fnames, u32 numImages) {
+		IMG_PrefetchImages(fnames,numImages);
+	}
 	virtual void convert8BitImageToRGBA32(byte **converted, u32 *outWidth, u32 *outHeight, const byte *pixels, u32 width, u32 height, const byte *palette) {
 		return IMG_Convert8BitImageToRGBA32(converted, outWidth, outHeight, pixels,width,height,palette);
 	}	

@@ -55,7 +55,7 @@ void CG_ParseServerinfo() {
 	mapName = Info_ValueForKey( info, "mapname" );
 	// NOTE: the order matters here! .map should always be last, 
 	// because .map file is somtimes present for .bsp files and such.
-	const char *supportedExtensions[] = { "bsp", "proc", "procb", "map" };
+	const char *supportedExtensions[] = { "bsp", "d3dbsp", "proc", "procb", "map" };
 	// fix and format the world map name
 	for(u32 i = 0; i < sizeof(supportedExtensions)/sizeof(supportedExtensions[0]); i++) {
 		str fixed = "maps/";

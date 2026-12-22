@@ -108,11 +108,18 @@ bool entDefsList_c::loadEntitiesFromBSPFile(const char *mapName) {
 		strcat(buf,".bsp");
 		len = g_vfs->FS_FOpenFile(buf,&f,FS_READ);
 		if(f == 0) {
+			strcpy(buf,"maps/");
+			strcat(buf,mapName);
+			strcat(buf,".d3dbsp");
+			len = g_vfs->FS_FOpenFile(buf,&f,FS_READ);
+		}
+		if(f == 0) {
 			return true;
 		}
 	}
-	byte *data = (byte*)malloc(len);
+	byte *data = (byte*)malloc(len + 1);
 	g_vfs->FS_Read(data,len,f);
+	data[len] = 0;
 	g_vfs->FS_FCloseFile(f);
 
 	const char *text;
@@ -123,7 +130,15 @@ bool entDefsList_c::loadEntitiesFromBSPFile(const char *mapName) {
 	if(h->ident == BSP_IDENT_IBSP) {
 		if(h->version == BSP_VERSION_COD1) {
 			// NOTE: call of duty bsps has IBSP ident
+			u32 endOfs = h->getLumps()[COD1_ENTITIES].fileOfs + h->getLumps()[COD1_ENTITIES].fileLen;
+			if(endOfs <= (u32)len)
+				data[endOfs] = 0;
 			text = (const char*)h->getLumpData(COD1_ENTITIES);
+		} else if(h->version == BSP_VERSION_COD2) {
+			u32 endOfs = h->getLumps()[COD2_ENTITIES].fileOfs + h->getLumps()[COD2_ENTITIES].fileLen;
+			if(endOfs <= (u32)len)
+				data[endOfs] = 0;
+			text = (const char*)h->getLumpData(COD2_ENTITIES);
 		} else {
 			text = (const char*)h->getLumpData(Q3_ENTITIES);
 		}
@@ -162,8 +177,9 @@ bool entDefsList_c::loadEntitiesFromMapFile(const char *mapName) {
 			return true;
 		}
 	}
-	byte *data = (byte*)malloc(len);
+	byte *data = (byte*)malloc(len + 1);
 	g_vfs->FS_Read(data,len,f);
+	data[len] = 0;
 	g_vfs->FS_FCloseFile(f);
 	const char *text = (const char*)data;
 	bool error = this->fromString(text);

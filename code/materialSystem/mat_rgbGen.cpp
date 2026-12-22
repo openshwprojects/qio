@@ -90,11 +90,15 @@ bool rgbGen_c::parse(class parser_c &p) {
 	} else if(p.atWord("exactVertex")) {
 		type = RGBGEN_EXACTVERTEX;
 	} else if(p.atWord("constLighting")) {
-		type = RGBGEN_CONSTLIGHTING; // added for Call Of Duty??
+		type = RGBGEN_CONSTLIGHTING; // Call of Duty (e.g. console shader)
+		p.getFloatMat_braced(constValue,3);
 	} else if(p.atWord("lightingdiffuse")) {
 		type = RGBGEN_LIGHTINGDIFFUSE; // added for RTCW? 
 	} else if(p.atWord("entity")) {
 		// this is used by Quake3 railgun model to set shader color from cgame code
+	} else if(p.atWord("global")) {
+		// MoHAA UI/2D shader keyword (modulate by active global 2D/UI color)
+		type = RGBGEN_VERTEX;
 	} else if(p.atWord("colorWave")) {
 		// FAKK, in scripts/beau.shader
 		p.skipLine();

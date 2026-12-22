@@ -85,10 +85,14 @@ rBspTree_c::rBspTree_c() {
 	vis = 0;
 	h = 0;
 	visCounter = 1;
+	c_bezierPatches = 0;
 	c_flares = 0;
 	lightGrid = 0;
 	numWorldSurfs = 0;
 	lightGridSize = vec3_c(64,64,128);
+	cod2SunColor.set(140.f,135.f,125.f);
+	cod2SunDir.set(0.4f,0.3f,0.86f);
+	cod2SunDir.normalize();
 }
 rBspTree_c::~rBspTree_c() {
 	clear();
@@ -211,9 +215,98 @@ void rBspTree_c::createBatches() {
 	deleteBatches();
 	numBatchSurfIndexes = 0;
 	numWorldSurfs = models[0].numSurfs;
-	for(u32 i = 0; i < numWorldSurfs; i++) {
-		addSurfToBatches(i);
+
+	worldBezierSurfs.clear();
+	displacementSurfs.clear();
+	for(u32 i = 0; i < surfs.size(); i++) {
+		if(i < numWorldSurfs && surfs[i].type == BSPSF_BEZIER) {
+			worldBezierSurfs.push_back(i);
+		}
+		if(surfs[i].displacementIndex >= 0) {
+			displacementSurfs.push_back(i);
+		}
 	}
+
+	const bool bMergeMultipleAreaSurfaces = (this->areaPortals.size() == 0);
+	arraySTD_c< arraySTD_c<u32> > precomputedSurfAreas;
+	if(!bMergeMultipleAreaSurfaces && numWorldSurfs > 0) {
+		// Single O(TotalLeafSurfaces) pass over leaves instead of O(WorldSurfaces * TotalLeafSurfaces)
+		precomputedSurfAreas.resize(numWorldSurfs);
+		for(u32 i = 0; i < leaves.size(); i++) {
+			const mohLeaf_s &l = leaves[i];
+			if(l.area < 0)
+				continue;
+			for(u32 j = 0; j < l.numLeafSurfaces; j++) {
+				u32 absIdx = l.firstLeafSurface + j;
+				if(absIdx < leafSurfaces.size()) {
+					u32 sfIdx = leafSurfaces[absIdx];
+					if(sfIdx < numWorldSurfs) {
+						precomputedSurfAreas[sfIdx].add_unique((u32)l.area);
+					}
+				}
+			}
+		}
+	}
+
+	enum { BATCH_HASH_BUCKETS = 2048 };
+	int batchBuckets[BATCH_HASH_BUCKETS];
+	memset(batchBuckets, 0xff, sizeof(batchBuckets));
+	arraySTD_c<int> batchHashNext;
+
+	for(u32 surfNum = 0; surfNum < numWorldSurfs; surfNum++) {
+		bspSurf_s *bs = &surfs[surfNum];
+		if(bs->type != BSPSF_PLANAR && bs->type != BSPSF_TRIANGLES)
+			continue;
+		if(bs->sf == 0) {
+			g_core->RedWarning("rBspTree_c::createBatches: surface %i of type %i has NULL sf ptr\n", surfNum, bs->type);
+			continue;
+		}
+		bspTriSurf_s *sf = bs->sf;
+		if(sf->mat == 0 || sf->mat->getSkyParms() != 0)
+			continue;
+
+		numBatchSurfIndexes += sf->absIndexes.getNumIndices();
+		const arraySTD_c<u32> *surfAreasPtr = bMergeMultipleAreaSurfaces ? 0 : &precomputedSurfAreas[surfNum];
+
+		u32 h = (u32)((size_t)sf->mat >> 3) * 2654435761u;
+		h ^= (u32)((size_t)sf->lightmap >> 3) * 2246822519u;
+		h ^= (u32)((size_t)sf->deluxemap >> 3) * 3266489917u;
+		if(surfAreasPtr) {
+			for(u32 a = 0; a < surfAreasPtr->size(); a++) {
+				h = (h * 16777619u) ^ (*surfAreasPtr)[a];
+			}
+		}
+		const u32 bucket = h & (BATCH_HASH_BUCKETS - 1);
+
+		if(!sf->mat->isMirrorMaterial() && !sf->mat->isPortalMaterial()) {
+			bool merged = false;
+			for(int bIdx = batchBuckets[bucket]; bIdx >= 0; bIdx = batchHashNext[bIdx]) {
+				bspSurfBatch_s *b = batches[bIdx];
+				if(b->mat != sf->mat || b->lightmap != sf->lightmap || b->deluxemap != sf->deluxemap)
+					continue;
+				if(surfAreasPtr && b->areas != *surfAreasPtr)
+					continue;
+				b->addSurface(bs);
+				merged = true;
+				break;
+			}
+			if(merged)
+				continue;
+		}
+
+		bspSurfBatch_s *nb = new bspSurfBatch_s;
+		nb->initFromSurface(bs);
+		if(surfAreasPtr) {
+			nb->areas = *surfAreasPtr;
+		}
+		int newBatchIdx = (int)batches.size();
+		batches.push_back(nb);
+		batchHashNext.push_back(batchBuckets[bucket]);
+		if(!sf->mat->isMirrorMaterial() && !sf->mat->isPortalMaterial()) {
+			batchBuckets[bucket] = newBatchIdx;
+		}
+	}
+
 	for(u32 i = 0; i < batches.size(); i++) {
 		bspSurfBatch_s *b = batches[i];
 		// batch indices and bounds will be recalculated when at least one of its surface become visible
@@ -279,6 +372,68 @@ bool rBspTree_c::loadLightmaps(u32 lumpNum, u32 lightmapSize) {
 		p += (lightmapSize*lightmapSize*3);
 	}
 	return false; // OK
+}
+bool rBspTree_c::loadLightmapsCoD2() {
+	QIO_PROFILE_SCOPE("BSP.LoadLightmapsCoD2", g_core->Milliseconds);
+	const lump_s &l = h->getLumps()[COD2_LIGHTMAPS];
+	const u32 slabBytes = 4u * 1024u * 1024u;
+	if(l.fileLen == 0) {
+		return false;
+	}
+	if(l.fileLen % slabBytes) {
+		g_core->RedWarning("rBspTree_c::loadLightmapsCoD2: invalid lightmaps lump size %u\n", l.fileLen);
+		return true;
+	}
+	const u32 numLightmaps = l.fileLen / slabBytes;
+	lightmaps.resize(numLightmaps);
+	const byte *p = h->getLumpData(COD2_LIGHTMAPS);
+	byte *rgbBuf = (byte*)malloc(1024u * 1024u * 3u);
+	if(rgbBuf == 0) {
+		return true;
+	}
+	const int sunR = (int)(cod2SunColor.x * 256.f);
+	const int sunG = (int)(cod2SunColor.y * 256.f);
+	const int sunB = (int)(cod2SunColor.z * 256.f);
+	for(u32 i = 0; i < numLightmaps; i++, p += slabBytes) {
+		const byte *pageR = p;
+		const byte *pageG = p + 1024u * 1024u;
+		const byte *pageB = p + 2u * 1024u * 1024u;
+		const byte *shadow = p + 3u * 1024u * 1024u;
+		for(u32 y = 0; y < 1024u; y++) {
+			const u32 y0 = y >> 1;
+			const u32 y1 = (y & 1u) ? ((y0 + 1u < 512u) ? (y0 + 1u) : 511u) : ((y0 > 0u) ? (y0 - 1u) : 0u);
+			const byte *rowR0 = pageR + (y0 * 512u) * 4u;
+			const byte *rowR1 = pageR + (y1 * 512u) * 4u;
+			const byte *rowG0 = pageG + (y0 * 512u) * 4u;
+			const byte *rowG1 = pageG + (y1 * 512u) * 4u;
+			const byte *rowB0 = pageB + (y0 * 512u) * 4u;
+			const byte *rowB1 = pageB + (y1 * 512u) * 4u;
+			const byte *shRow = shadow + y * 1024u;
+			byte *dst = rgbBuf + (y * 1024u) * 3u;
+			for(u32 x = 0; x < 1024u; x++, dst += 3) {
+				const u32 x0 = x >> 1;
+				const u32 x1 = (x & 1u) ? ((x0 + 1u < 512u) ? (x0 + 1u) : 511u) : ((x0 > 0u) ? (x0 - 1u) : 0u);
+				const u32 o0 = x0 * 4u;
+				const u32 o1 = x1 * 4u;
+				int r = (9 * (int)rowR0[o0] + 3 * (int)rowR0[o1] + 3 * (int)rowR1[o0] + (int)rowR1[o1] + 8) >> 4;
+				int g = (9 * (int)rowG0[o0] + 3 * (int)rowG0[o1] + 3 * (int)rowG1[o0] + (int)rowG1[o1] + 8) >> 4;
+				int b = (9 * (int)rowB0[o0] + 3 * (int)rowB0[o1] + 3 * (int)rowB1[o0] + (int)rowB1[o1] + 8) >> 4;
+				const int sh = (int)shRow[x];
+				if(sh > 0) {
+					r += (sh * sunR) >> 16;
+					g += (sh * sunG) >> 16;
+					b += (sh * sunB) >> 16;
+				}
+				dst[0] = (byte)(r > 255 ? 255 : (r < 0 ? 0 : r));
+				dst[1] = (byte)(g > 255 ? 255 : (g < 0 ? 0 : g));
+				dst[2] = (byte)(b > 255 ? 255 : (b < 0 ? 0 : b));
+				RF_AdjustColorRGB(dst);
+			}
+		}
+		lightmaps[i] = g_ms->createLightmap(i, rgbBuf, 1024, 1024);
+	}
+	free(rgbBuf);
+	return false;
 }
 // V: this way lightmaps are stored for example for cqb_sptest.bsp
 bool rBspTree_c::loadExternalLightmaps2(const char *path) {
@@ -376,8 +531,8 @@ bool rBspTree_c::loadNodesAndLeaves(u32 lumpNodes, u32 lumpLeaves, u32 sizeOfLea
 	nodes.resize(numNodes);
 	memcpy(nodes.getArray(),h->getLumpData(lumpNodes),h->getLumpSize(lumpNodes));
 
-	if(h->isBSPCoD1()) {
-		const lump_s &ll = h->getLumps()[COD1_LEAFS];
+	if(h->isBSPCoD1() || h->isBSPCoD2()) {
+		const lump_s &ll = h->getLumps()[lumpLeaves];
 		if(ll.fileLen % sizeof(cod1Leaf_s)) {
 			g_core->RedWarning("rBspTree_c::loadNodesAndLeaves: invalid leaves lump size\n");
 			return true; // error
@@ -385,14 +540,15 @@ bool rBspTree_c::loadNodesAndLeaves(u32 lumpNodes, u32 lumpLeaves, u32 sizeOfLea
 		u32 numLeaves = ll.fileLen / sizeOfLeaf;
 		leaves.resize(numLeaves);
 		mohLeaf_s *l = leaves.getArray();
-		const cod1Leaf_s *il = (const cod1Leaf_s*)h->getLumpData(COD1_LEAFS);
+		const cod1Leaf_s *il = (const cod1Leaf_s*)h->getLumpData(lumpLeaves);
+		const bool bIsCoD2 = h->isBSPCoD2();
 		for(u32 i = 0; i < numLeaves; i++, l++, il++) {
 			l->area = il->area;
 			l->cluster = il->cluster;
-			l->firstLeafBrush = il->firstLeafBrush;
-			l->firstLeafSurface = il->firstLeafSurface;
-			l->numLeafBrushes = il->numLeafBrushes;
-			l->numLeafSurfaces = il->numLeafSurfaces;
+			l->firstLeafBrush = bIsCoD2 ? 0 : il->firstLeafBrush;
+			l->firstLeafSurface = bIsCoD2 ? 0 : il->firstLeafSurface;
+			l->numLeafBrushes = bIsCoD2 ? 0 : il->numLeafBrushes;
+			l->numLeafSurfaces = bIsCoD2 ? 0 : il->numLeafSurfaces;
 			l->numStaticModels = 0;
 			l->numTerraPatches = 0;
 		}
@@ -599,6 +755,22 @@ bool rBspTree_c::loadVerts(u32 lumpVerts) {
 			//ov->color[2] = iv->color[2];
 			//ov->color[3] = iv->color[3];
 		}
+	} else if(h->isBSPCoD2()) {
+		const cod2Vert_s *iv = (const cod2Vert_s*) h->getLumpData(lumpVerts);
+		u32 numVerts = h->getLumpStructCount(lumpVerts,sizeof(cod2Vert_s));
+		verts.resize(numVerts);
+		rVert_c *ov = verts.getArray();
+		for(u32 i = 0; i < numVerts; i++, ov++, iv++) {
+			ov->xyz = iv->xyz;
+			ov->tc = iv->st;
+			ov->lc = iv->lightmap;
+			ov->normal = iv->normal;
+			ov->color[0] = iv->color[0];
+			ov->color[1] = iv->color[1];
+			ov->color[2] = iv->color[2];
+			ov->color[3] = iv->color[3];
+			RF_AdjustColorRGBA(ov->color);
+		}
 	} else {
 		const q3Vert_s *iv = (const q3Vert_s*) h->getLumpData(lumpVerts);
 		u32 numVerts = h->getLumpStructCount(lumpVerts,sizeof(q3Vert_s));
@@ -684,6 +856,15 @@ bool rBspTree_c::loadSurfs(u32 lumpSurfs, u32 sizeofSurf, u32 lumpIndexes, u32 l
 	arraySTD_c<mtrAPI_i*> surfaceMaterials;
 	surfaceMaterials.resize(ml.fileLen / sizeofMat);
 	surfaceMaterials.nullMemory();
+	if(g_ms && surfaceMaterials.size() >= 2) {
+		arraySTD_c<const char *> bspShaderNames;
+		bspShaderNames.resize(surfaceMaterials.size());
+		for(u32 i = 0; i < surfaceMaterials.size(); i++) {
+			const q3BSPMaterial_s *bm = (const q3BSPMaterial_s *)(materials + sizeofMat * i);
+			bspShaderNames[i] = bm->shader;
+		}
+		g_ms->prefetchMaterials(bspShaderNames.getArray(), bspShaderNames.size());
+	}
 	int maxLightmapIndex = -5;
 	for(u32 i = 0; i < numSurfs; i++) {
 		if(sf->lightmapNum > maxLightmapIndex) {
@@ -1432,10 +1613,12 @@ bool rBspTree_c::loadSurfsSE() {
 	}
 	return false; // OK
 }
-bool rBspTree_c::loadSurfsCoD() {
-	loadVerts(COD1_DRAWVERTS);
-	const cod1Surface_s *sf = (const cod1Surface_s *)h->getLumpData(COD1_SURFACES);
-	u32 numSurfs = h->getLumpStructNum(COD1_SURFACES,sizeof(cod1Surface_s));
+bool rBspTree_c::loadSurfsCoD(u32 lumpVerts, u32 lumpSurfs, u32 lumpIndexes) {
+	c_bezierPatches = 0;
+	c_flares = 0;
+	loadVerts(lumpVerts);
+	const cod1Surface_s *sf = (const cod1Surface_s *)h->getLumpData(lumpSurfs);
+	u32 numSurfs = h->getLumpStructNum(lumpSurfs,sizeof(cod1Surface_s));
 	surfs.resize(numSurfs);
 	bspSurf_s *out = surfs.getArray();
 	int highestLightmapNumReferenced = -1;
@@ -1446,13 +1629,32 @@ bool rBspTree_c::loadSurfsCoD() {
 		// TODO: convert content flags
 		bspMaterials[i].contentFlags = h->getMat(i)->contentFlags;
 	}
+	arraySTD_c<mtrAPI_i*> surfaceMaterials;
+	surfaceMaterials.resize(numBSPMaterials);
+	surfaceMaterials.nullMemory();
+	if(g_ms && numBSPMaterials >= 2) {
+		arraySTD_c<const char *> bspShaderNames;
+		bspShaderNames.resize(numBSPMaterials);
+		for(u32 i = 0; i < numBSPMaterials; i++) {
+			bspShaderNames[i] = h->getMat(i)->shader;
+		}
+		g_ms->prefetchMaterials(bspShaderNames.getArray(), bspShaderNames.size());
+	}
+	const bool bIsCoD2 = h->isBSPCoD2();
 	// NOTE: CoD drawIndexes are 16 bit (not 32 bit like in Q3)
-	const u16 *indices = (const u16 *) h->getLumpData(COD1_DRAWINDEXES);
+	const u16 *indices = (const u16 *) h->getLumpData(lumpIndexes);
 	for(u32 i = 0; i < numSurfs; i++, sf++, out++) {
-		const q3BSPMaterial_s *bspMaterial = h->getMat(sf->materialNum);;
-		mtrAPI_i *mat = g_ms->registerMaterial(bspMaterial->shader);
+		const q3BSPMaterial_s *bspMaterial = h->getMat(sf->materialNum);
+		mtrAPI_i *mat = 0;
+		if(u32(sf->materialNum) < surfaceMaterials.size())
+			mat = surfaceMaterials[sf->materialNum];
+		if(mat == 0) {
+			mat = g_ms->registerMaterial(bspMaterial->shader);
+			if(u32(sf->materialNum) < surfaceMaterials.size())
+				surfaceMaterials[sf->materialNum] = mat;
+		}
 		textureAPI_i *lightmap;
-		if(sf->lightmapNum < 0) {
+		if(sf->lightmapNum < 0 || (bIsCoD2 && sf->lightmapNum >= 31)) {
 			lightmap = 0;
 		} else {
 			if(sf->lightmapNum >= lightmaps.size()) {
@@ -1461,7 +1663,7 @@ bool rBspTree_c::loadSurfsCoD() {
 				lightmap = lightmaps[sf->lightmapNum];
 			}
 		}
-		if(sf->lightmapNum > highestLightmapNumReferenced) {
+		if(!(bIsCoD2 && sf->lightmapNum >= 31) && sf->lightmapNum > highestLightmapNumReferenced) {
 			highestLightmapNumReferenced = sf->lightmapNum;
 		}
 		if(mat->getSkyParms()) {
@@ -1476,6 +1678,11 @@ bool rBspTree_c::loadSurfsCoD() {
 		ts->firstVert = sf->firstVert;
 		ts->numVerts = sf->numVerts;
 		const u16 *firstIndex = indices + sf->firstIndex;
+		if(sf->numIndexes >= 3) {
+			ts->plane.fromThreePoints(verts[sf->firstVert + firstIndex[0]].xyz,
+				verts[sf->firstVert + firstIndex[1]].xyz,
+				verts[sf->firstVert + firstIndex[2]].xyz);
+		}
 		// get the largest index value of this surface
 		// to determine if we can use U16 index buffer
 		u32 largestIndex = 0;
@@ -1487,17 +1694,23 @@ bool rBspTree_c::loadSurfsCoD() {
 		}
 		ts->bounds.clear();
 		if(largestIndex + 1 < U16_MAX) {
-			g_core->Print("rBspTree_c::loadSurfs: using U16 index buffer for surface %i\n",i);
+			if(rf_bsp_printChosenIBOTypes.getInt())
+				g_core->Print("rBspTree_c::loadSurfsCoD: using U16 index buffer for surface %i\n",i);
 			u16 *u16Indexes = ts->absIndexes.initU16(sf->numIndexes);
+			u16 *u16IndexesLocal = ts->localIndexes.initU16(sf->numIndexes);
 			for(u32 j = 0; j < sf->numIndexes; j++) {
-				u16Indexes[j] = sf->firstVert + firstIndex[j];	
+				u16IndexesLocal[j] = firstIndex[j];
+				u16Indexes[j] = sf->firstVert + firstIndex[j];
 				// update bounding box as well
 				ts->bounds.addPoint(this->verts[u16Indexes[j]].xyz);
 			}
 		} else {
-			g_core->Print("rBspTree_c::loadSurfs: using U32 index buffer for surface %i\n",i);
+			if(rf_bsp_printChosenIBOTypes.getInt())
+				g_core->Print("rBspTree_c::loadSurfsCoD: using U32 index buffer for surface %i\n",i);
 			u32 *u32Indexes = ts->absIndexes.initU32(sf->numIndexes);
+			u16 *u16IndexesLocal = ts->localIndexes.initU16(sf->numIndexes);
 			for(u32 j = 0; j < sf->numIndexes; j++) {
+				u16IndexesLocal[j] = firstIndex[j];
 				u32Indexes[j] = sf->firstVert + firstIndex[j];
 				// update bounding box as well	
 				ts->bounds.addPoint(this->verts[u32Indexes[j]].xyz);
@@ -1527,7 +1740,7 @@ bool rBspTree_c::loadModels(u32 modelsLump) {
 		g_core->RedWarning("rBspTree_c::loadModels: invalid models lump size\n");
 		return true; // error
 	}
-	u32 numModels = ml.fileLen / sizeof(q3Model_s);
+	u32 numModels = ml.fileLen / h->getModelStructSize();
 	models.resize(numModels);
 	const q3Model_s *m = (const q3Model_s *)h->getLumpData(modelsLump);
 	bspModel_s *om = models.getArray();
@@ -1779,6 +1992,207 @@ bool rBspTree_c::loadSEStaticProps(const struct srcGameLump_s &gl) {
 	return false;
 }
 
+static int RF_ParseHexNibble(char c) {
+	if(c >= '0' && c <= '9') return c - '0';
+	if(c >= 'a' && c <= 'f') return 10 + (c - 'a');
+	if(c >= 'A' && c <= 'F') return 10 + (c - 'A');
+	return -1;
+}
+
+static bool RF_ParseHexRGBA8(const char *s, byte outRGBA[4]) {
+	if(!s) return false;
+	for(int i = 0; i < 4; i++) {
+		int hi = RF_ParseHexNibble(s[i * 2]);
+		int lo = RF_ParseHexNibble(s[i * 2 + 1]);
+		if(hi < 0 || lo < 0) return false;
+		outRGBA[i] = (byte)((hi << 4) | lo);
+	}
+	return true;
+}
+
+struct cod2CachedPropModel_s {
+	str name;
+	r_model_c *geom;
+};
+
+struct cod2PropCell_s {
+	int cellX;
+	int cellY;
+	r_model_c *model;
+};
+
+bool rBspTree_c::loadStaticPropsCoD2(const class entDefsList_c &ents) {
+	QIO_PROFILE_SCOPE("BSP.LoadStaticPropsCoD2", g_core->Milliseconds);
+	if(ents.size() == 0) {
+		return false;
+	}
+	arraySTD_c<cod2CachedPropModel_s> modelCache;
+	arraySTD_c<cod2PropCell_s> cells;
+	u32 numPlaced = 0;
+
+	for(u32 e = 1; e < ents.size(); e++) {
+		const entDef_c *ed = ents[e];
+		if(ed == 0 || !ed->hasClassName("misc_model")) {
+			continue;
+		}
+		const char *modName = ed->getKeyValue("model");
+		if(modName == 0 || modName[0] == 0) {
+			continue;
+		}
+
+		r_model_c *baseGeom = 0;
+		bool foundCached = false;
+		for(u32 m = 0; m < modelCache.size(); m++) {
+			if(!_stricmp(modelCache[m].name.c_str(), modName)) {
+				baseGeom = modelCache[m].geom;
+				foundCached = true;
+				break;
+			}
+		}
+		if(!foundCached) {
+			rModelAPI_i *regMod = RF_RegisterModel(modName);
+			if(regMod) {
+				r_model_c *extracted = new r_model_c;
+				if(regMod->getModelData(extracted) == false && extracted->getNumSurfs() > 0) {
+					baseGeom = extracted;
+				} else {
+					delete extracted;
+				}
+			}
+			cod2CachedPropModel_s &cm = modelCache.pushBack();
+			cm.name = modName;
+			cm.geom = baseGeom;
+		}
+		if(baseGeom == 0) {
+			continue;
+		}
+
+		vec3_c origin(0.f, 0.f, 0.f);
+		vec3_c angles(0.f, 0.f, 0.f);
+		ed->getKeyValue("origin", origin);
+		if(!ed->getKeyValue("angles", angles)) {
+			const char *angStr = ed->getKeyValue("angle");
+			if(angStr && angStr[0]) {
+				angles.set(0.f, (float)atof(angStr), 0.f);
+			}
+		}
+		vec3_c scaleVec(1.f, 1.f, 1.f);
+		bool hasNonUniformScale = ed->getKeyValue("modelscale_vec", scaleVec);
+		if(!hasNonUniformScale) {
+			float s = ed->getKeyFloat("modelscale", 1.f);
+			if(s <= 0.001f) s = 1.f;
+			scaleVec.set(s, s, s);
+		}
+		const bool bScaled = (scaleVec.x != 1.f || scaleVec.y != 1.f || scaleVec.z != 1.f);
+
+		matrix_c instMat;
+		instMat.fromAnglesAndOrigin(angles, origin);
+		if(bScaled) {
+			instMat.scale(scaleVec.x, scaleVec.y, scaleVec.z);
+		}
+
+		byte gndRGBA[4] = { 170, 170, 170, 140 };
+		const char *gndStr = ed->getKeyValue("gndLt");
+		if(gndStr && gndStr[0]) {
+			RF_ParseHexRGBA8(gndStr, gndRGBA);
+		}
+		const float sunVis = (float)gndRGBA[3] * (1.f / 255.f);
+
+		const int cx = (int)floor(origin.x * (1.f / 1024.f));
+		const int cy = (int)floor(origin.y * (1.f / 1024.f));
+		r_model_c *cellModel = 0;
+		for(u32 c = 0; c < cells.size(); c++) {
+			if(cells[c].cellX == cx && cells[c].cellY == cy) {
+				cellModel = cells[c].model;
+				break;
+			}
+		}
+		if(cellModel == 0) {
+			cod2PropCell_s &nc = cells.pushBack();
+			nc.cellX = cx;
+			nc.cellY = cy;
+			nc.model = cellModel = new r_model_c;
+		}
+
+		for(u32 s = 0; s < baseGeom->getNumSurfs(); s++) {
+			const r_surface_c *srcSF = baseGeom->getSurf(s);
+			const u32 srcNumVerts = srcSF->getNumVerts();
+			const u32 srcNumIdx = srcSF->getIndices().getNumIndices();
+			if(srcNumVerts == 0 || srcNumIdx == 0 || srcSF->getIndices().is32Bit()) {
+				continue;
+			}
+			const char *matName = srcSF->getMatName();
+			r_surface_c *dstSF = 0;
+			for(u32 ds = 0; ds < cellModel->getNumSurfs(); ds++) {
+				r_surface_c *cand = cellModel->getSurf(ds);
+				if(!_stricmp(cand->getMatName(), matName) && (cand->getNumVerts() + srcNumVerts < 65000u)) {
+					dstSF = cand;
+					break;
+				}
+			}
+			if(dstSF == 0) {
+				cellModel->resizeSurfaces(cellModel->getNumSurfaces() + 1);
+				dstSF = cellModel->getSurf(cellModel->getNumSurfaces() - 1);
+				dstSF->setMaterial(matName);
+				dstSF->getIndices().setTypeU16();
+			}
+
+			rVertexBuffer_c &dstVerts = dstSF->getVerts();
+			const u32 baseVert = dstVerts.size();
+			dstVerts.resize(baseVert + srcNumVerts);
+			const rVert_c *inV = srcSF->getVerts().getArray();
+			rVert_c *outV = dstVerts.getArray() + baseVert;
+			for(u32 v = 0; v < srcNumVerts; v++, inV++, outV++) {
+				*outV = *inV;
+				instMat.transformPoint(outV->xyz);
+				instMat.transformNormal(outV->normal);
+				if(bScaled) {
+					outV->normal.normalize();
+				}
+				float ndotl = outV->normal.dotProduct(cod2SunDir);
+				if(ndotl < 0.25f) ndotl = 0.25f;
+				const float sunScale = sunVis * ndotl;
+				int cr = (int)gndRGBA[0] + (int)(cod2SunColor.x * sunScale);
+				int cg = (int)gndRGBA[1] + (int)(cod2SunColor.y * sunScale);
+				int cb = (int)gndRGBA[2] + (int)(cod2SunColor.z * sunScale);
+				outV->color[0] = (byte)(cr > 255 ? 255 : (cr < 0 ? 0 : cr));
+				outV->color[1] = (byte)(cg > 255 ? 255 : (cg < 0 ? 0 : cg));
+				outV->color[2] = (byte)(cb > 255 ? 255 : (cb < 0 ? 0 : cb));
+				outV->color[3] = 255;
+				RF_AdjustColorRGB(outV->color);
+			}
+
+			rIndexBuffer_c &dstIdx = dstSF->getIndices();
+			const u32 oldNumIdx = dstIdx.getNumIndices();
+			u16 *idxPtr = dstIdx.initU16(oldNumIdx + srcNumIdx) + oldNumIdx;
+			const u16 *srcIdx = srcSF->getIndices().getU16Ptr();
+			for(u32 k = 0; k < srcNumIdx; k++) {
+				idxPtr[k] = (u16)(baseVert + (u32)srcIdx[k]);
+			}
+		}
+		numPlaced++;
+	}
+
+	for(u32 m = 0; m < modelCache.size(); m++) {
+		if(modelCache[m].geom) {
+			delete modelCache[m].geom;
+		}
+	}
+
+	staticProps.resize(cells.size());
+	for(u32 c = 0; c < cells.size(); c++) {
+		bspStaticProp_c &sp = staticProps[c];
+		sp.model = 0;
+		sp.instance = cells[c].model;
+		sp.bUseVertexColors = true;
+		sp.instance->recalcBoundingBoxes();
+		sp.instance->createVBOsAndIBOs();
+	}
+	g_core->Print(S_COLOR_GREEN "rBspTree_c::loadStaticPropsCoD2: batched %u misc_models (%u unique xmodels) into %u spatial cells\n",
+		numPlaced, modelCache.size(), cells.size());
+	return false;
+}
+
 
 bool rBspTree_c::loadSEGameLump(const struct srcGameLump_s &gl) {
 	//if(memcmp(gl.ident,"sprp",4) == 0) {
@@ -1815,6 +2229,25 @@ bool rBspTree_c::load(const char *fname) {
 		const char *gs = w->getKeyValue("gridsize");
 		if(gs) {
 			lightGridSize.fromString(gs);
+		}
+		vec3_c sc(1.f, 0.95f, 0.88f);
+		w->getKeyValue("suncolor", sc);
+		float sl = w->getKeyFloat("sunlight", 1.1f);
+		if(sl < 0.25f) sl = 0.25f;
+		if(sl > 2.0f) sl = 2.0f;
+		cod2SunColor = sc * (sl * 115.f);
+		if(cod2SunColor.x > 235.f) cod2SunColor.x = 235.f;
+		if(cod2SunColor.y > 235.f) cod2SunColor.y = 235.f;
+		if(cod2SunColor.z > 235.f) cod2SunColor.z = 235.f;
+		vec3_c sunAngles(-55.f, 135.f, 0.f);
+		if(w->getKeyValue("sundirection", sunAngles)) {
+			vec3_t fwd;
+			sunAngles.makeAngleVectors(fwd, 0, 0);
+			cod2SunDir = fwd;
+			if(cod2SunDir.z < 0.f) {
+				cod2SunDir *= -1.f;
+			}
+			cod2SunDir.normalize();
 		}
 	}
 	rf_bsp_forceEverythingVisible.setString("0");
@@ -1896,7 +2329,7 @@ bool rBspTree_c::load(const char *fname) {
 				g_vfs->FS_FreeFile(fileData);
 				return true; // error
 			}
-			if(loadSurfsCoD()) {
+			if(loadSurfsCoD(COD1_DRAWVERTS, COD1_SURFACES, COD1_DRAWINDEXES)) {
 				g_vfs->FS_FreeFile(fileData);
 				return true; // error
 			}
@@ -1919,6 +2352,33 @@ bool rBspTree_c::load(const char *fname) {
 			g_core->Print("%i patchColls at %i\n",h->getLumpStructCount(24,16),h->getLumps()[24].fileOfs);
 			// temporary fix for Call of Duty bsp's.
 			// (there is something wrong with leafSurfaces)
+			rf_bsp_forceEverythingVisible.setString("1");
+		} else if(h->version == BSP_VERSION_COD2) {
+			// Call Of Duty 2 .d3dbsp file
+			((q3Header_s*)h)->swapCoDLumpLenOfsValues();
+			if(loadModels(COD2_MODELS)) {
+				g_vfs->FS_FreeFile(fileData);
+				return true; // error
+			}
+			if(loadLightmapsCoD2()) {
+				g_vfs->FS_FreeFile(fileData);
+				return true; // error
+			}
+			if(loadSurfsCoD(COD2_DRAWVERTS, COD2_SURFACES, COD2_DRAWINDEXES)) {
+				g_vfs->FS_FreeFile(fileData);
+				return true; // error
+			}
+			if(loadNodesAndLeaves(COD2_NODES, COD2_LEAFS, sizeof(cod1Leaf_s))) {
+				g_vfs->FS_FreeFile(fileData);
+				return true; // error
+			}
+			if(loadPlanes(COD2_PLANES)) {
+				g_vfs->FS_FreeFile(fileData);
+				return true; // error
+			}
+			if(entityLoadFailed == false) {
+				loadStaticPropsCoD2(ents);
+			}
 			rf_bsp_forceEverythingVisible.setString("1");
 		} else {
 			g_core->RedWarning("rBspTree_c::load: IBSP has unknown version %i\n",h->version);
@@ -2157,6 +2617,9 @@ bool rBspTree_c::load(const char *fname) {
 	return false;
 }
 bool rBspTree_c::checkIsBSPValid() {
+	if(leafSurfaces.size() == 0 && rf_bsp_forceEverythingVisible.getInt()) {
+		return true;
+	}
 	bool bIsOk = true;
 	u32 highestSurfaceIndexInLeafSurfaces = 0;
 	for(u32 i = 0; i < leafSurfaces.size(); i++) {
@@ -2212,6 +2675,8 @@ void rBspTree_c::clear() {
 		}
 	}
 	surfs.clear();
+	worldBezierSurfs.clear();
+	displacementSurfs.clear();
 }
 int rBspTree_c::pointInLeaf(const vec3_c &pos) const {
 	// special case for empty bsp trees
@@ -2506,10 +2971,8 @@ void rBspTree_c::updateVisibility() {
 		}
 	}
 	if(rf_bsp_forceAllDisplacementsVisible.getInt() || 1) {
-		for(u32 i = 0; i < surfs.size(); i++) {
-			if(surfs[i].displacementIndex >= 0) {
-				surfs[i].lastVisCount = this->visCounter;
-			}
+		for(u32 i = 0; i < displacementSurfs.size(); i++) {
+			surfs[displacementSurfs[i]].lastVisCount = this->visCounter;
 		}
 	}
 	u32 c_curBatchIndexesCount = 0;
@@ -2535,19 +2998,42 @@ void rBspTree_c::updateVisibility() {
 			c_curBatchIndexesCount += b->indices.getNumIndices();
 			continue;
 		}
-		// recreate index buffer with the indices of potentially visible surfaces
+		// recreate index buffer with the indices of potentially visible surfaces using contiguous span copies
 		u32 newNumIndices = 0;
 		b->bounds.clear();
-		for(u32 j = 0; j < b->sfs.size(); j++) {
-			bool isVisible = b->lastVisSet.get(j);
-			if(isVisible == false) {
-				continue;
+		if(b->indices.is32Bit()) {
+			u32 *dst32 = b->indices.getU32Ptr();
+			for(u32 j = 0; j < b->sfs.size(); j++) {
+				if(b->lastVisSet.get(j) == false)
+					continue;
+				bspTriSurf_s *sf = b->sfs[j]->sf;
+				b->bounds.addBox(sf->bounds);
+				const u32 cnt = sf->absIndexes.getNumIndices();
+				if(cnt == 0)
+					continue;
+				if(sf->absIndexes.is32Bit()) {
+					memcpy(dst32 + newNumIndices, sf->absIndexes.getU32Ptr(), cnt * sizeof(u32));
+				} else {
+					const u16 *src16 = sf->absIndexes.getU16Ptr();
+					u32 *out32 = dst32 + newNumIndices;
+					for(u32 k = 0; k < cnt; k++) {
+						out32[k] = src16[k];
+					}
+				}
+				newNumIndices += cnt;
 			}
-			bspTriSurf_s *sf = b->sfs[j]->sf;
-			b->bounds.addBox(sf->bounds);
-			for(u32 k = 0; k < sf->absIndexes.getNumIndices(); k++) {
-				b->indices.setIndex(newNumIndices,sf->absIndexes[k]);
-				newNumIndices++;
+		} else {
+			u16 *dst16 = b->indices.getU16Ptr();
+			for(u32 j = 0; j < b->sfs.size(); j++) {
+				if(b->lastVisSet.get(j) == false)
+					continue;
+				bspTriSurf_s *sf = b->sfs[j]->sf;
+				b->bounds.addBox(sf->bounds);
+				const u32 cnt = sf->absIndexes.getNumIndices();
+				if(cnt > 0) {
+					memcpy(dst16 + newNumIndices, sf->absIndexes.getU16Ptr(), cnt * sizeof(u16));
+					newNumIndices += cnt;
+				}
 			}
 		}
 		b->indices.forceSetIndexCount(newNumIndices);
@@ -2659,21 +3145,18 @@ void rBspTree_c::addDrawCalls() {
 		}
 	}
 	u32 c_culledBezierPatches = 0;
-	// add bezier patches (they are a subtype of bspSurf_s)
-	bspSurf_s *sf = surfs.getArray();
-	for(u32 i = 0; i < numWorldSurfs; i++, sf++) {
-		if(sf->type == BSPSF_BEZIER) {
-			if(sf->lastVisCount != this->visCounter) {
-				continue; // culled by PVS
-			}
-			if(rf_bsp_noFrustumCull.getInt() == 0 && rf_camera.getFrustum().cull(sf->patch->getBB()) == CULL_OUT) {
-				c_culledBezierPatches++;
-				continue;
-			}
-			r_bezierPatch_c *p = sf->patch;
-			if(rf_bsp_noBezierPatches.getInt() == 0) {
-				p->addDrawCall();
-			}
+	// add bezier patches via precomputed worldBezierSurfs list instead of scanning all numWorldSurfs
+	for(u32 i = 0; i < worldBezierSurfs.size(); i++) {
+		bspSurf_s *sf = &surfs[worldBezierSurfs[i]];
+		if(sf->lastVisCount != this->visCounter) {
+			continue; // culled by PVS
+		}
+		if(rf_bsp_noFrustumCull.getInt() == 0 && rf_camera.getFrustum().cull(sf->patch->getBB()) == CULL_OUT) {
+			c_culledBezierPatches++;
+			continue;
+		}
+		if(rf_bsp_noBezierPatches.getInt() == 0) {
+			sf->patch->addDrawCall();
 		}
 	}
 	if(rf_bsp_printFrustumCull.getInt()) {
@@ -2686,7 +3169,7 @@ void rBspTree_c::addDrawCalls() {
 				// we dont need this one
 				continue;
 			}
-			p.instance->addDrawCalls();
+			p.instance->addDrawCalls(0, p.bUseVertexColors);
 		}
 	}
 }

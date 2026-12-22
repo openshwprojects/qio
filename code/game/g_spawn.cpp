@@ -193,7 +193,13 @@ BaseEntity *G_SpawnEntDef(const class entDefAPI_i *entDef) {
 #if 0
 		if(0 && entDef->hasKey("model") && entDef->getKeyValue("model")[0] == '*') {
 #else
-		if(entDef->hasKey("model")) {
+		if(entDef->hasKey("model")
+			&& _strnicmp(className, "trigger_", 8)
+			&& _strnicmp(className, "info_", 5)
+			&& _strnicmp(className, "actor_", 6)
+			&& _stricmp(className, "func_group")
+			&& _stricmp(className, "func_areaportal")
+			&& _stricmp(className, "func_portal")) {
 #endif
 			ModelEntity *mEnt;
 			if(entDef->keyValueHasExtension("model","tik")) {
@@ -287,6 +293,7 @@ void G_SpawnMapEntities(const char *mapName) {
 		g_loadingScreen->addLoadingString("- %i entdefs.\nSpawning...",g_entDefs.size());
 	}
 	bool bIsWorldBSP = g_server->isWorldTypeBSP();
+	bool bIsCoD2BSP = (g_vfs && g_vfs->FS_FileExists(va("maps/%s.d3dbsp", mapName)));
 	for(u32 i = 0; i < g_entDefs.size(); i++) {
 		entDef_c *entDef = g_entDefs[i];
 		// misc_model entities are tesselated into bsp surfaces during map compilation,
@@ -296,6 +303,25 @@ void G_SpawnMapEntities(const char *mapName) {
 		if(bIsWorldBSP) {
 			if(entDef->hasClassName("misc_model")) {
 				continue;
+			}
+		}
+		if(bIsCoD2BSP) {
+			const char *cn = entDef->getClassName();
+			if(cn) {
+				// CoD2 lights are baked into COD2_LIGHTMAPS, and node_*/actor_*/trigger_*/info_*
+				// are GSC script/AI markers that must not spawn unbaked dynamic lights or solid blockers.
+				if(!_stricmp(cn, "light")
+					|| !_strnicmp(cn, "node_", 5)
+					|| !_strnicmp(cn, "actor_", 6)
+					|| !_strnicmp(cn, "trigger_", 8)
+					|| !_strnicmp(cn, "info_vehicle_node", 17)
+					|| !_stricmp(cn, "info_grenade_hint")
+					|| !_stricmp(cn, "info_null")
+					|| !_stricmp(cn, "info_notnull")
+					|| !_stricmp(cn, "info_volume")
+					|| !_stricmp(cn, "script_origin")) {
+					continue;
+				}
 			}
 		}
 		G_SpawnEntDef(entDef);

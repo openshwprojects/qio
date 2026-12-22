@@ -197,7 +197,13 @@ class textureAPI_i *MAT_CreateLightmap(int index, const byte *data, u32 w, u32 h
 }
 // texString can contain doom3-like modifiers
 // TODO: what if a texture is reused with different picmip setting?
-class textureAPI_i *MAT_RegisterTexture(const char *texString, enum textureWrapMode_e wrapMode) {
+class textureAPI_i *MAT_RegisterTexture(const char *inTexString, enum textureWrapMode_e wrapMode) {
+	if(inTexString == 0 || inTexString[0] == 0) {
+		return MAT_GetDefaultTexture();
+	}
+	str cleanTexName = inTexString;
+	cleanTexName.backSlashesToSlashes();
+	const char *texString = cleanTexName.c_str();
 	textureIMPL_c *ret = MAT_FindTexture(texString,wrapMode);
 	if(ret) {
 		return ret;
@@ -221,8 +227,17 @@ class textureAPI_i *MAT_RegisterTexture(const char *texString, enum textureWrapM
 	u32 w, h;
 	const char *fixedPath = g_img->loadImage(texString,&data,&w,&h);
 	if(data == 0) {
-		g_core->RedWarning("MAT_RegisterTexture: using default texture for %s\n",texString);
-		return MAT_GetDefaultTexture();
+		u32 tLen = (u32)strlen(texString);
+		bool bOptionalCompanionMap = (tLen >= 2 && texString[tLen - 2] == '_' &&
+			(texString[tLen - 1] == 'n' || texString[tLen - 1] == 'h' || texString[tLen - 1] == 'N' || texString[tLen - 1] == 'H'));
+		if(!bOptionalCompanionMap) {
+			g_core->RedWarning("MAT_RegisterTexture: using default texture for %s\n",texString);
+		}
+		textureIMPL_c *defTex = (textureIMPL_c *)MAT_GetDefaultTexture();
+		if(defTex && wrapMode == defTex->getWrapMode()) {
+			MAT_AddTextureAlias(texString, defTex);
+		}
+		return defTex;
 	}
 	ret = MAT_FindTexture(fixedPath,wrapMode);
 	if(ret) {

@@ -59,7 +59,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="devil.lib libwebp.lib"
+				AdditionalDependencies="devil.lib libwebp.lib windowscodecs.lib ole32.lib"
 				OutputFile="..\..\game\system\imageLibx86.dll"
 				AdditionalLibraryDirectories="..\..\code\external\libwebp\Lib;&quot;..\..\code\external\il-1.8.0-x86\lib&quot;;&quot;..\..\code\external\vtflib132-bin\lib\x86&quot;"
 				ModuleDefinitionFile="imageLib.def"
@@ -133,7 +133,7 @@
 			/>
 			<Tool
 				Name="VCLinkerTool"
-				AdditionalDependencies="devil.lib libwebp.lib"
+				AdditionalDependencies="devil.lib libwebp.lib windowscodecs.lib ole32.lib"
 				OutputFile="..\..\game\system\imageLibx86.dll"
 				AdditionalLibraryDirectories="..\..\code\external\libwebp\Lib;&quot;..\..\code\external\il-1.8.0-x86\lib&quot;;&quot;..\..\code\external\vtflib132-bin\lib\x86&quot;"
 				ModuleDefinitionFile="imageLib.def"
@@ -195,6 +195,10 @@
 			</File>
 			<File
 				RelativePath="..\..\code\imageLib\img_webp.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\imageLib\img_iwi.cpp"
 				>
 			</File>
 			<File

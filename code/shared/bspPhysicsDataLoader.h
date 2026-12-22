@@ -62,6 +62,7 @@ public:
 	void convertDisplacementToTriSurface(u32 surfNum, class cmSurface_c &out) const;
 	void convertStaticPropToSurface(u32 staticPropNum, class cmSurface_c &out) const;
 	void getTriangleSurface(u32 surfNum, class cmSurface_c &out) const;
+	void buildModelTriSurfCollision(u32 modelNum, u32 contentMask, class cmSurface_c &out) const;
 
 	u32 getNumInlineModels() const;
 	void getInlineModelBounds(u32 modelNum, class aabb &bb) const;
@@ -73,6 +74,7 @@ public:
 	int getSurfaceType(u32 sfNum) const;
 
 	bool isCoD1BSP() const;
+	bool isCoD2BSP() const;
 	bool isHLBSP() const;
 };
 

@@ -569,7 +569,9 @@ void SV_SpawnServer( char *server, bool killBots ) {
 
 	// load map visibility data used to cull entities unreachable by player on the serverside
 	// This saves a lot of bandwith on large indoor maps compiled with PVS
-	QIO_PROFILE_CALL("SV_LoadMapVis", Sys_Milliseconds, SV_LoadMapVis(va("maps/%s.bsp", server)));
+	if ( FS_ReadFile( va("maps/%s.bsp", server), NULL ) != -1 ) {
+		QIO_PROFILE_CALL("SV_LoadMapVis", Sys_Milliseconds, SV_LoadMapVis(va("maps/%s.bsp", server)));
+	}
 	//CM_LoadMap( va("maps/%s.bsp", server), false, &checksum );
 
 	// set serverinfo visible name

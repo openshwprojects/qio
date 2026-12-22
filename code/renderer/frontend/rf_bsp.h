@@ -175,11 +175,15 @@ friend class rBspTree_c;
 	matrix_c mat;
 	vec3_c origin;
 	vec3_c angles;
+	bool bUseVertexColors;
 
 	void setOrientation(const float *no, const float *na) {
 		origin = no;
 		angles = na;
 		mat.fromAnglesAndOrigin(angles,origin);
+	}
+public:
+	bspStaticProp_c() : model(0), instance(0), bUseVertexColors(false) {
 	}
 };
 class rBspTree_c {
@@ -200,6 +204,8 @@ class rBspTree_c {
 	aabb worldBoundsWithoutSkyBox;
 	// default or loaded from worldspawn entDef
 	vec3_c lightGridSize;
+	vec3_c cod2SunColor;
+	vec3_c cod2SunDir;
 
 	rVertexBuffer_c verts;
 	arraySTD_c<textureAPI_i*> lightmaps;
@@ -225,6 +231,9 @@ class rBspTree_c {
 	arraySTD_c<bspArea_c> areas;
 	// Source Engine: static props (models)
 	arraySTD_c<bspStaticProp_c> staticProps;
+	// Precomputed world bezier & displacement surface index lists to avoid per-frame O(numWorldSurfs) scans
+	arraySTD_c<u32> worldBezierSurfs;
+	arraySTD_c<u32> displacementSurfs;
 
 	u32 numWorldSurfs; // models[0].numSurfs
 
@@ -251,6 +260,7 @@ class rBspTree_c {
 	void createRenderModelsForBSPInlineModels();
 
 	bool loadLightmaps(u32 lumpNum, u32 lightmapSize = 128);
+	bool loadLightmapsCoD2();
 	bool loadExternalLightmaps(const char *path);
 	bool loadExternalLightmaps2(const char *path);
 	bool loadPlanes(u32 lumpPlanes);
@@ -268,7 +278,8 @@ class rBspTree_c {
 	bool loadSEGameLump(const struct srcGameLump_s &gl);
 	bool loadSEGameLumps();
 	bool loadVerts(u32 lumpVerts); // called from loadSurfs / loadSurfsCoD
-	bool loadSurfsCoD();
+	bool loadSurfsCoD(u32 lumpVerts, u32 lumpSurfs, u32 lumpIndexes);
+	bool loadStaticPropsCoD2(const class entDefsList_c &ents);
 	bool loadModels(u32 modelsLump);
 	bool loadModelsQ2(u32 modelsLump);
 	bool loadModelsHL(u32 modelsLump);

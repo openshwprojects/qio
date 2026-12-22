@@ -41,6 +41,11 @@ bool CM_LoadWorldMap(const char *mapName) {
 		// not needed now
 		return false;
 	}
+	path.setExtension("d3dbsp");
+	if(g_vfs->FS_FileExists(path)) {
+		// not needed now
+		return false;
+	}
 	path.setExtension("proc");
 	if(g_vfs->FS_FileExists(path)) {
 		// V: Doom3 moveable brush-models must be loaded here
@@ -48,6 +53,11 @@ bool CM_LoadWorldMap(const char *mapName) {
 		return false;
 	}
 	path.setExtension("map");
+	if(g_vfs->FS_FileExists(path)) {
+		cm_worldModel = CM_RegisterModel(path);
+		return false;
+	}
+	path.setExtension("obj");
 	if(g_vfs->FS_FileExists(path)) {
 		cm_worldModel = CM_RegisterModel(path);
 		return false;

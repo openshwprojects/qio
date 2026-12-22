@@ -134,6 +134,9 @@ public:
 	void setNumVerts(u32 newNumVerts) {
 		verts.resize(newNumVerts);
 	}
+	void reserveVerts(u32 numVertsToReserve) {
+		verts.reserve(numVertsToReserve);
+	}
 	void setVertex(u32 vertexIndex, const vec3_c &xyz) {
 		verts[vertexIndex] = xyz;
 	}

@@ -719,7 +719,8 @@ public:
 		return bValid;
 	}
 
-	void createFromImage();
+	void createFromImage(const char *overrideImagePath = 0);
+	void applyCoD2TechniqueFlags(const char *techSet, const char *skyBaseName);
 	// Source Engine .vmt support (Valve MaTerials)
 	bool loadFromVMTFile();
 	void createFromTexturePointer(class textureAPI_i *tex);

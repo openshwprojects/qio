@@ -53,7 +53,7 @@ public:
 		return (type == RGBGEN_NONE);
 	}
 	bool isConst() const {
-		return (type == RGBGEN_CONST);
+		return (type == RGBGEN_CONST || type == RGBGEN_CONSTLIGHTING);
 	}
 	inline rgbGen_e getType() const {
 		return type;

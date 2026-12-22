@@ -37,6 +37,13 @@ DEFINE_CLASS_ALIAS(InfoPlayerStart, info_player_allied);
 // CSS spawnpoints:
 DEFINE_CLASS_ALIAS(InfoPlayerStart, info_player_counterterrorist);
 DEFINE_CLASS_ALIAS(InfoPlayerStart, info_player_terrorist);
+// CoD1 / CoD2 MP spawnpoints:
+DEFINE_CLASS_ALIAS(InfoPlayerStart, mp_dm_spawn);
+DEFINE_CLASS_ALIAS(InfoPlayerStart, mp_tdm_spawn);
+DEFINE_CLASS_ALIAS(InfoPlayerStart, mp_ctf_spawn_allied);
+DEFINE_CLASS_ALIAS(InfoPlayerStart, mp_ctf_spawn_axis);
+DEFINE_CLASS_ALIAS(InfoPlayerStart, mp_sd_spawn_attacker);
+DEFINE_CLASS_ALIAS(InfoPlayerStart, mp_sd_spawn_defender);
 
 
 

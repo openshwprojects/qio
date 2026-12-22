@@ -59,6 +59,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #define BSP_VERSION_RTCW	47
 #define BSP_VERSION_ET		47
 #define BSP_VERSION_COD1	59
+#define BSP_VERSION_COD2	4
 
 #define BSP_VERSION_MOHAA			19
 #define BSP_VERSION_MOHSH			20
@@ -170,6 +171,23 @@ typedef struct {
 //#define	COD1_SURFACES		13
 //#define	COD1_LIGHTGRID		15
 #define	COD1_LUMPS		32
+
+// Call of Duty 2 (.d3dbsp, IBSP version 4) lumps
+#define	COD2_SHADERS		0
+#define	COD2_LIGHTMAPS		1
+#define	COD2_PLANES			4
+#define	COD2_BRUSHSIDES		5
+#define	COD2_BRUSHES		6
+#define	COD2_SURFACES		7
+#define	COD2_DRAWVERTS		8
+#define	COD2_DRAWINDEXES	9
+#define	COD2_NODES			25
+#define	COD2_LEAFS			26
+#define	COD2_LEAFBRUSHES	27
+#define	COD2_MODELS			35
+#define	COD2_ENTITIES		37
+#define	COD2_VISIBILITY		38
+#define	COD2_LUMPS			39
 
 struct q3Model_s {
 	float		mins[3], maxs[3];
@@ -358,6 +376,15 @@ struct q3Vert_s {
 	byte		color[4];
 };
 
+struct cod2Vert_s {
+	vec3_t		xyz;
+	vec3_t		normal;
+	byte		color[4];
+	float		st[2];
+	float		lightmap[2];
+	vec3_t		tangent;
+	vec3_t		binormal;
+};
 struct xrealVert_s {
 	vec3_t		xyz;
 	float		st[2];
@@ -468,7 +495,7 @@ struct q3Header_s {
 			if(this->version == BSP_VERSION_ET) {
 				return true;
 			}
-			if(this->version == BSP_VERSION_COD1) {
+			if(this->version == BSP_VERSION_COD1 || this->version == BSP_VERSION_COD2) {
 				return true;
 			}	
 		} else if(this->ident == BSP_IDENT_FAKK) {
@@ -559,8 +586,11 @@ struct q3Header_s {
 		}
 		if(ident == BSP_IDENT_2015 || ident == BSP_IDENT_EALA || ident == BSP_IDENT_FAKK) {
 			return (const q3Model_s*)(((const byte*)this)+getLumps()[MOH_MODELS].fileOfs+modelNum*sizeof(q3Model_s));
+
 		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD1) {
 			return (const q3Model_s*)(((const byte*)this)+getLumps()[COD1_MODELS].fileOfs+modelNum*(sizeof(q3Model_s)+8));
+		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD2) {
+			return (const q3Model_s*)(((const byte*)this)+getLumps()[COD2_MODELS].fileOfs+modelNum*(sizeof(q3Model_s)+8));
 		} else {
 			return (const q3Model_s*)(((const byte*)this)+getLumps()[Q3_MODELS].fileOfs+modelNum*sizeof(q3Model_s));
 		}
@@ -570,8 +600,11 @@ struct q3Header_s {
 			return getLumps()[MOH_MODELS].fileLen/sizeof(q3Model_s);
 		} else if(ident == BSP_IDENT_FAKK) {
 			return getLumps()[MOH_MODELS].fileLen/sizeof(q3Model_s);
+
 		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD1) {
 			return getLumps()[COD1_MODELS].fileLen/(sizeof(q3Model_s)+8);
+		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD2) {
+			return getLumps()[COD2_MODELS].fileLen/(sizeof(q3Model_s)+8);
 		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_Q2) {
 			return getLumps()[Q2_MODELS].fileLen / sizeof(q2Model_s);
 		} else if(ident == BSP_VERSION_HL || ident == BSP_VERSION_QUAKE1) {
@@ -586,6 +619,8 @@ struct q3Header_s {
 	const q3Plane_s *getPlanes() const {
 		if(ident == BSP_IDENT_2015 || ident == BSP_IDENT_EALA || ident == BSP_IDENT_FAKK) {
 			return (const q3Plane_s*)(((const byte*)this)+getLumps()[MOH_PLANES].fileOfs);
+		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD2) {
+			return (const q3Plane_s*)(((const byte*)this)+getLumps()[COD2_PLANES].fileOfs);
 		} else {
 			return (const q3Plane_s*)(((const byte*)this)+getLumps()[Q3_PLANES].fileOfs);
 		}
@@ -625,6 +660,7 @@ struct q3Header_s {
 	const q3Vert_s *getVerts() const {
 		if(ident == BSP_IDENT_2015 || ident == BSP_IDENT_EALA || ident == BSP_IDENT_FAKK) {
 			return (const q3Vert_s*)(((const byte*)this)+getLumps()[MOH_DRAWVERTS].fileOfs);
+
 		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD1) {
 			return (const q3Vert_s*)(((const byte*)this)+getLumps()[COD1_DRAWVERTS].fileOfs);
 		} else {
@@ -634,6 +670,7 @@ struct q3Header_s {
 	const u32 *getIndices() const {
 		if(ident == BSP_IDENT_2015 || ident == BSP_IDENT_EALA || ident == BSP_IDENT_FAKK) {
 			return (const u32*)(((const byte*)this)+getLumps()[MOH_DRAWINDEXES].fileOfs);
+
 		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD1) {
 			return (const u32*)(((const byte*)this)+getLumps()[COD1_DRAWINDEXES].fileOfs);
 		} else {
@@ -647,7 +684,12 @@ struct q3Header_s {
 			return (const q3Surface_s*)(((const byte*)this)+getLumps()[Q3_SURFACES].fileOfs);
 		}
 	}
+	const cod2Vert_s *getCoD2Verts() const {
+		return (const cod2Vert_s*)(((const byte*)this)+getLumps()[COD2_DRAWVERTS].fileOfs);
+	}
 	const cod1Surface_s *getCoD1Surfaces() const {
+		if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD2)
+			return (const cod1Surface_s*)(((const byte*)this)+getLumps()[COD2_SURFACES].fileOfs);
 		return (const cod1Surface_s*)(((const byte*)this)+getLumps()[COD1_SURFACES].fileOfs);
 	}
 	const q3Surface_s *getNextSurface(const q3Surface_s *sf) const {
@@ -658,7 +700,7 @@ struct q3Header_s {
 		}
 	}
 	u32 getModelStructSize() const {
-		if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD1) {
+		if(ident == BSP_IDENT_IBSP && (version == BSP_VERSION_COD1 || version == BSP_VERSION_COD2)) {
 			// CoD1 model struct is 8 bytes larger
 			return (sizeof(q3Model_s)+8);
 		}
@@ -666,7 +708,7 @@ struct q3Header_s {
 		return (sizeof(q3Model_s));	
 	}
 	const q3Model_s *getNextModel(const q3Model_s *mod) const {
-		if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD1) {
+		if(ident == BSP_IDENT_IBSP && (version == BSP_VERSION_COD1 || version == BSP_VERSION_COD2)) {
 			// CoD1 model struct is 8 bytes larger
 			return (const q3Model_s*)(((const byte*)mod)+(sizeof(q3Model_s)+8));
 		}
@@ -704,7 +746,8 @@ struct q3Header_s {
 	const q3Surface_s *getSurface(u32 surfNum) const {
 		if(ident == BSP_IDENT_2015 || ident == BSP_IDENT_EALA || ident == BSP_IDENT_FAKK) {
 			return (const q3Surface_s*)(((const byte*)this)+getLumps()[MOH_SURFACES].fileOfs+(sizeof(q3Surface_s)+4)*surfNum);
-		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD1) {
+
+		} else if(ident == BSP_IDENT_IBSP && (version == BSP_VERSION_COD1 || version == BSP_VERSION_COD2)) {
 			return 0; // dont use this function for CoD bsps
 		} else {
 			return (const q3Surface_s*)(((const byte*)this)+getLumps()[Q3_SURFACES].fileOfs+sizeof(q3Surface_s)*surfNum);
@@ -724,6 +767,9 @@ struct q3Header_s {
 		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD1) {
 			matSize = sizeof(q3BSPMaterial_s);
 			p = getLumpData(COD1_SHADERS);
+		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD2) {
+			matSize = sizeof(q3BSPMaterial_s);
+			p = getLumpData(COD2_SHADERS);
 		} else {
 			matSize = sizeof(q3BSPMaterial_s);
 			p = getLumpData(Q3_SHADERS);
@@ -733,8 +779,11 @@ struct q3Header_s {
 	u32 getNumMaterials() const {
 		if(ident == BSP_IDENT_2015 || ident == BSP_IDENT_EALA) {
 			return getLumps()[MOH_SHADERS].fileLen / (sizeof(q3BSPMaterial_s) + 64 + 4);
+
 		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD1) {
 			return getLumps()[COD1_SHADERS].fileLen / sizeof(q3BSPMaterial_s);
+		} else if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD2) {
+			return getLumps()[COD2_SHADERS].fileLen / sizeof(q3BSPMaterial_s);
 		} else {
 			return getLumps()[Q3_SHADERS].fileLen / sizeof(q3BSPMaterial_s);
 		}
@@ -780,6 +829,9 @@ struct q3Header_s {
 		return (getLumps()[lumpNum].fileLen / structSize);
 	}
 
+	bool isBSPCoD2() const {
+		return (ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD2);
+	}
 	bool isBSPCoD1() const {
 		if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD1)
 			return true;
@@ -819,6 +871,14 @@ struct q3Header_s {
 	// for some reasons Call Of Duty bsps has swapped lump_t fields.
 	// We need to swap them back before loading the map
 	void swapCoDLumpLenOfsValues() {
+		if(ident == BSP_IDENT_IBSP && version == BSP_VERSION_COD2) {
+			for(u32 i = 0; i < COD2_LUMPS; i++) {
+				u32 tmp = lumps[i].fileLen;
+				lumps[i].fileLen = lumps[i].fileOfs;
+				lumps[i].fileOfs = tmp;
+			}
+			return;
+		}
 		if(ident != BSP_IDENT_IBSP || version != BSP_VERSION_COD1) 
 			return; // that's not a COD bsp
 		for(u32 i = 0; i < COD1_LUMPS; i++) {

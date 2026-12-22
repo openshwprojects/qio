@@ -26,6 +26,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "rf_surface.h"
 #include "rf_proc.h"
 #include "rf_local.h"
+#include "rf_drawCall.h"
 #include "rf_lightGrid.h"
 #include <api/coreAPI.h>
 #include <api/modelLoaderDLLAPI.h>
@@ -114,8 +115,8 @@ bool RF_LoadWorldMap(const char *name) {
 		return true;
 	}
 	r_worldMapName = "_nomap";
-	if(!_stricmp(ext,"bsp")) {
-		// Q3/RTCW/ET/MoH/CoD .bsp file
+	if(!_stricmp(ext,"bsp") || !_stricmp(ext,"d3dbsp")) {
+		// Q3/RTCW/ET/MoH/CoD1/CoD2 .bsp / .d3dbsp file
 		r_bspTree = RF_LoadBSP(name);
 		if(r_bspTree) {
 			r_worldMapName = name;
@@ -154,6 +155,8 @@ bool RF_LoadWorldMap(const char *name) {
 			return true; // error
 		}
 		r_worldMapName = name;
+		m->recalcBoundingBoxes();
+		m->recalcModelTBNs();
 		m->createVBOsAndIBOs();
 		r_worldModel = m;
 		return false; // ok
@@ -182,7 +185,11 @@ void RF_AddWorldDrawCalls() {
 		if(rf_printWorldTotalSurfacesCount.getInt()) {
 			g_core->Print("RF_AddWorldDrawCalls: r_worldModel has %i surfaces\n",r_worldModel->getNumSurfaces());
 		}
-		r_worldModel->addDrawCalls();
+		if(rf_bDrawingSunShadowMapPass) {
+			r_worldModel->addDrawCalls();
+		} else {
+			r_worldModel->addDrawCallsCulled(rf_camera.getFrustum());
+		}
 	}
 	if(r_procTree) {
 		if(rf_printWorldUpdates.getInt()) {

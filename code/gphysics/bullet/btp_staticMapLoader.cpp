@@ -123,9 +123,10 @@ bool btpStaticMapLoader_c::loadFromBSPFile(const char *fname) {
 	g_bspPhysicsLoader = &l;
 	g_staticMap = this;
 	// load static world geometry
-	if(l.isCoD1BSP() || l.isHLBSP()) {
+	if(l.isCoD1BSP() || l.isCoD2BSP()) {
+		QIO_PROFILE_CALL("Physics.BSP.TriSurfs", g_core->Milliseconds, l.buildModelTriSurfCollision(0, 0x10001u, mainWorldSurface));
+	} else if(l.isHLBSP()) {
 		// HL bsps dont have brush data
-		// COD bsps have brush data, but we havent reverse engineered it fully yet
 		QIO_PROFILE_CALL("Physics.BSP.TriSurfs", g_core->Milliseconds, l.iterateModelTriSurfs(0,BT_ConvertWorldPoly));
 	} else {
 		QIO_PROFILE_CALL("Physics.BSP.Brushes", g_core->Milliseconds, l.iterateModelBrushes(0,BT_ConvertWorldBrush));
@@ -211,11 +212,19 @@ bool btpStaticMapLoader_c::loadMap(const char *mapName, class bulletPhysicsWorld
 	if(g_vfs->FS_FileExists(path)) {
 		return loadFromBSPFile(path);
 	}
+	path.setExtension("d3dbsp");
+	if(g_vfs->FS_FileExists(path)) {
+		return loadFromBSPFile(path);
+	}
 	path.setExtension("proc");
 	if(g_vfs->FS_FileExists(path)) {
 		return loadFromPROCFile(path);
 	}
 	path.setExtension("map");
+	if(g_vfs->FS_FileExists(path)) {
+		return loadFromMAPFile(path);
+	}
+	path.setExtension("obj");
 	if(g_vfs->FS_FileExists(path)) {
 		return loadFromMAPFile(path);
 	}

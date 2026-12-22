@@ -35,6 +35,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <shared/autoCmd.h>
 #include <shared/tableList.h>
 #include <shared/str.h>
+#include <shared/textureWrapMode.h>
 
 struct matFile_s {
 	str fname;
@@ -97,6 +98,205 @@ struct matFile_s {
 static hashTableTemplateExt_c<mtrIMPL_c> materials;
 static arraySTD_c<matFile_s*> matFiles;
 
+class matTextIndexEntry_c {
+	str name;
+	matTextIndexEntry_c *hashNext;
+public:
+	matFile_s *matFile;
+	u32 braceOffset;
+
+	matTextIndexEntry_c(const char *matName, matFile_s *mf, u32 ofs)
+		: name(matName), hashNext(0), matFile(mf), braceOffset(ofs) {}
+	const char *getName() const { return name.c_str(); }
+	matTextIndexEntry_c *getHashNext() { return hashNext; }
+	void setHashNext(matTextIndexEntry_c *next) { hashNext = next; }
+};
+
+static hashTableTemplateExt_c<matTextIndexEntry_c> matTextIndex;
+static hashTableTemplateExt_c<matTextIndexEntry_c> matTableIndex;
+
+static void MAT_ClearMaterialTextIndex() {
+	for(u32 i = 0; i < matTextIndex.size(); i++) {
+		delete matTextIndex[i];
+	}
+	matTextIndex.clear();
+	for(u32 i = 0; i < matTableIndex.size(); i++) {
+		delete matTableIndex[i];
+	}
+	matTableIndex.clear();
+}
+
+static const char *MAT_SkipCommentsAndWS(const char *p) {
+	if(p == 0)
+		return 0;
+	while(*p) {
+		if((unsigned char)*p <= ' ') {
+			p++;
+			continue;
+		}
+		if(p[0] == '/' && p[1] == '/') {
+			p += 2;
+			while(*p && *p != '\n') {
+				p++;
+			}
+			if(*p == '\n') {
+				p++;
+			}
+			continue;
+		}
+		if(p[0] == '/' && p[1] == '*') {
+			p += 2;
+			while(*p && !(p[0] == '*' && p[1] == '/')) {
+				p++;
+			}
+			if(p[0] == '*' && p[1] == '/') {
+				p += 2;
+			}
+			continue;
+		}
+		break;
+	}
+	return p;
+}
+
+static const char *MAT_SkipBracedBlock(const char *p) {
+	u32 depth = 1;
+	while(p && *p && depth > 0) {
+		if(p[0] == '/' && p[1] == '/') {
+			p += 2;
+			while(*p && *p != '\n') {
+				p++;
+			}
+			continue;
+		}
+		if(p[0] == '/' && p[1] == '*') {
+			p += 2;
+			while(*p && !(p[0] == '*' && p[1] == '/')) {
+				p++;
+			}
+			if(p[0] == '*' && p[1] == '/') {
+				p += 2;
+			}
+			continue;
+		}
+		if(*p == '"') {
+			p++;
+			while(*p && *p != '"' && *p != '\n') {
+				p++;
+			}
+			if(*p == '"') {
+				p++;
+			}
+			continue;
+		}
+		if(*p == '{') {
+			depth++;
+		} else if(*p == '}') {
+			depth--;
+		}
+		p++;
+	}
+	return p;
+}
+
+static void MAT_IndexSingleMatFile(matFile_s *mf) {
+	if(mf == 0)
+		return;
+	const char *base = mf->text.c_str();
+	if(base == 0 || base[0] == 0)
+		return;
+	const char *p = base;
+	// Skip optional UTF-8 BOM
+	if((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF) {
+		p += 3;
+	}
+	while(p && *p) {
+		p = MAT_SkipCommentsAndWS(p);
+		if(p == 0 || *p == 0)
+			break;
+		if(*p == '{') {
+			p = MAT_SkipBracedBlock(p + 1);
+			continue;
+		}
+		if(*p == '}') {
+			p++;
+			continue;
+		}
+		if(!_strnicmp(p,"table",5) && (unsigned char)p[5] <= ' ') {
+			p += 5;
+			p = MAT_SkipCommentsAndWS(p);
+			str tableName;
+			if(p && *p == '"') {
+				p++;
+				const char *nameStart = p;
+				while(*p && *p != '"') {
+					p++;
+				}
+				tableName.setFromTo(nameStart, p);
+				if(*p == '"') {
+					p++;
+				}
+			} else if(p) {
+				const char *nameStart = p;
+				while(*p && (unsigned char)*p > ' ' && *p != '{' && *p != '}' && !(p[0] == '/' && (p[1] == '/' || p[1] == '*'))) {
+					p++;
+				}
+				tableName.setFromTo(nameStart, p);
+			}
+			p = MAT_SkipCommentsAndWS(p);
+			if(p && *p == '{') {
+				if(tableName.length() > 0 && matTableIndex.getEntry(tableName.c_str()) == 0) {
+					u32 braceOfs = (u32)(p - base);
+					matTableIndex.addObject(new matTextIndexEntry_c(tableName.c_str(), mf, braceOfs));
+				}
+				p = MAT_SkipBracedBlock(p + 1);
+			}
+			continue;
+		}
+
+		str token;
+		if(*p == '"') {
+			p++;
+			const char *start = p;
+			while(*p && *p != '"') {
+				p++;
+			}
+			token.setFromTo(start, p);
+			if(*p == '"') {
+				p++;
+			}
+		} else {
+			const char *start = p;
+			while(*p && (unsigned char)*p > ' ' && *p != '{' && *p != '}' && !(p[0] == '/' && (p[1] == '/' || p[1] == '*'))) {
+				p++;
+			}
+			token.setFromTo(start, p);
+		}
+
+		const char *afterToken = MAT_SkipCommentsAndWS(p);
+		if(afterToken == 0 || *afterToken == 0)
+			break;
+		if(*afterToken == '{') {
+			token.backSlashesToSlashes();
+			if(token.length() > 0 && matTextIndex.getEntry(token.c_str()) == 0) {
+				u32 braceOfs = (u32)(afterToken - base);
+				matTextIndex.addObject(new matTextIndexEntry_c(token.c_str(), mf, braceOfs));
+			}
+			p = MAT_SkipBracedBlock(afterToken + 1);
+		} else {
+			// Optional leading keyword (e.g. Doom 3 'material <name> { ... }') - continue to next token.
+			p = afterToken;
+		}
+	}
+}
+
+static void MAT_RebuildMaterialTextIndex() {
+	MAT_ClearMaterialTextIndex();
+	for(u32 i = 0; i < matFiles.size(); i++) {
+		MAT_IndexSingleMatFile(matFiles[i]);
+	}
+}
+
 bool MAT_CacheMatFileText(const char *fname) {
 	char *data;
 	u32 len = g_vfs->FS_ReadFile(fname,(void**)&data);
@@ -107,6 +307,7 @@ bool MAT_CacheMatFileText(const char *fname) {
 	mf->text = data;
 	g_vfs->FS_FreeFile(data);
 	matFiles.push_back(mf);
+	MAT_IndexSingleMatFile(mf);
 	return false;
 }
 
@@ -186,15 +387,17 @@ const char *MAT_FindMaterialDefInText(const char *matName, const char *text) {
 	return 0;
 }
 bool MAT_FindMaterialText(const char *matName, matTextDef_s &out) {
-	for(u32 i = 0; i < matFiles.size(); i++) {
-		matFile_s *mf = matFiles[i];
-		const char *p = MAT_FindMaterialDefInText(matName,mf->text);
-		if(p) {
-			out.p = p;
-			out.textBase = mf->text;
-			out.sourceFile = mf->fname;
-			return true;
-		}
+	if(matName == 0 || matName[0] == 0)
+		return false;
+	str cleanName = matName;
+	cleanName.backSlashesToSlashes();
+	matTextIndexEntry_c *entry = matTextIndex.getEntry(cleanName.c_str());
+	if(entry && entry->matFile) {
+		const char *base = entry->matFile->text.c_str();
+		out.p = base + entry->braceOffset;
+		out.textBase = base;
+		out.sourceFile = entry->matFile->fname;
+		return true;
 	}
 	return false;
 }
@@ -224,15 +427,15 @@ const char *MAT_FindTableDefInText(const char *tableName, const char *text) {
 	return 0;
 }
 bool MAT_FindTableText(const char *tableName, matTextDef_s &out) {
-	for(u32 i = 0; i < matFiles.size(); i++) {
-		matFile_s *mf = matFiles[i];
-		const char *p = MAT_FindTableDefInText(tableName,mf->text);
-		if(p) {
-			out.p = p;
-			out.textBase = mf->text;
-			out.sourceFile = mf->fname;
-			return true;
-		}
+	if(tableName == 0 || tableName[0] == 0)
+		return false;
+	matTextIndexEntry_c *entry = matTableIndex.getEntry(tableName);
+	if(entry && entry->matFile) {
+		const char *base = entry->matFile->text.c_str();
+		out.p = base + entry->braceOffset;
+		out.textBase = base;
+		out.sourceFile = entry->matFile->fname;
+		return true;
 	}
 	return false;
 }
@@ -288,6 +491,134 @@ void MAT_ScanForMaterialFiles() {
 	QIO_PROFILE_CALL("Materials.ScanShaders", g_core->Milliseconds, MAT_ScanForFiles("scripts/",".shader"));
 	QIO_PROFILE_CALL("Materials.ScanMtr", g_core->Milliseconds, MAT_ScanForFiles("materials/",".mtr"));
 }
+static u32 MAT_ReadU32LE(const byte *p) {
+	return (u32)p[0] | ((u32)p[1] << 8) | ((u32)p[2] << 16) | ((u32)p[3] << 24);
+}
+
+static bool MAT_TryParseCoD2BinaryMaterialFile(const char *vfsMatPath, str &outImageStem, str *outTechSet = 0) {
+	if (!g_vfs || !vfsMatPath || !vfsMatPath[0] || !g_vfs->FS_FileExists(vfsMatPath)) {
+		return false;
+	}
+	byte *buf = 0;
+	u32 len = g_vfs->FS_ReadFile(vfsMatPath, (void **)&buf);
+	if (!buf || len < 0x48 || len > 4096) {
+		if (buf) g_vfs->FS_FreeFile(buf);
+		return false;
+	}
+	u32 matOfs = MAT_ReadU32LE(buf + 0x00);
+	u32 imgOfs = MAT_ReadU32LE(buf + 0x04);
+	u32 techOfs = MAT_ReadU32LE(buf + 0x38);
+	u32 texTblOfs = MAT_ReadU32LE(buf + 0x3C);
+	bool ok = false;
+	if (texTblOfs >= 0x40 && texTblOfs < len && matOfs >= 0x40 && matOfs < len && imgOfs >= 0x40 && imgOfs < len) {
+		u32 end = imgOfs;
+		while (end < len && buf[end] != 0) {
+			if (buf[end] < 32 || buf[end] >= 127) {
+				end = imgOfs;
+				break;
+			}
+			end++;
+		}
+		if (end > imgOfs && end < len && buf[end] == 0) {
+			outImageStem.setFromTo((const char *)(buf + imgOfs), (const char *)(buf + end));
+			ok = (outImageStem.length() > 0);
+		}
+		if (ok && outTechSet && techOfs >= 0x40 && techOfs < len) {
+			u32 tend = techOfs;
+			while (tend < len && buf[tend] >= 32 && buf[tend] < 127) {
+				tend++;
+			}
+			if (tend > techOfs && tend < len && buf[tend] == 0) {
+				outTechSet->setFromTo((const char *)(buf + techOfs), (const char *)(buf + tend));
+			}
+		}
+	}
+	g_vfs->FS_FreeFile(buf);
+	return ok;
+}
+
+static bool MAT_ResolveCoD2BinaryMaterialImage(const char *inMatName, str &outImagePath, str *outTechSet = 0, str *outSkyBaseName = 0) {
+	if (outTechSet) outTechSet->clear();
+	if (outSkyBaseName) outSkyBaseName->clear();
+	if (!inMatName || !inMatName[0] || inMatName[0] == '(' || inMatName[0] == '$' || inMatName[0] == '*') {
+		return false;
+	}
+	str base = inMatName;
+	base.backSlashesToSlashes();
+	const char *ext = base.getExt();
+	if (ext && _stricmp(ext, "vmt")) {
+		base.stripExtension();
+	}
+	str rel = base;
+	if (!_strnicmp(rel.c_str(), "materials/", 10)) {
+		rel = rel.c_str() + 10;
+	}
+	if (rel.length() == 0) {
+		return false;
+	}
+
+	const char *suffixes[] = { "", ".tga", ".dds", ".jpg" };
+	str imgStem;
+	str techSet;
+	bool foundMat = false;
+	for (u32 i = 0; i < 4; i++) {
+		str cand = "materials/";
+		cand.append(rel);
+		cand.append(suffixes[i]);
+		if (MAT_TryParseCoD2BinaryMaterialFile(cand.c_str(), imgStem, &techSet)) {
+			foundMat = true;
+			break;
+		}
+	}
+	if (!foundMat) {
+		return false;
+	}
+	if (techSet.length() > 0) {
+		if (outTechSet) *outTechSet = techSet;
+		if (!_stricmp(techSet.c_str(), "sky") && outSkyBaseName) {
+			int sl = (int)imgStem.length();
+			if (sl > 3 && !_stricmp(imgStem.c_str() + sl - 3, "_ft")) {
+				str stemBase;
+				stemBase.setFromTo(imgStem.c_str(), imgStem.c_str() + sl - 3);
+				*outSkyBaseName = "images/";
+				outSkyBaseName->append(stemBase);
+			}
+		}
+	}
+
+	if (!_stricmp(imgStem.c_str(), "$white")) {
+		outImagePath = "$whiteimage";
+		return true;
+	}
+	if (!_stricmp(imgStem.c_str(), "$black")) {
+		if (g_vfs && g_vfs->FS_FileExists("images/$black.iwi")) {
+			outImagePath = "images/$black.iwi";
+		} else {
+			outImagePath = "(0 0 0)";
+		}
+		return true;
+	}
+
+	str iwiPath = "images/";
+	iwiPath.append(imgStem);
+	iwiPath.append(".iwi");
+	if (g_vfs && g_vfs->FS_FileExists(iwiPath.c_str())) {
+		outImagePath = iwiPath;
+		return true;
+	}
+	str genericImg = "images/";
+	genericImg.append(imgStem);
+	if (g_img && g_img->isImagePresent(genericImg.c_str())) {
+		outImagePath = genericImg;
+		return true;
+	}
+	if (g_img && g_img->isImagePresent(base.c_str())) {
+		outImagePath = base;
+		return true;
+	}
+	return false;
+}
+
 void MAT_LoadMaterial(class mtrIMPL_c *mat, const char *alternateText = 0) {
 	if(mat == 0) {
 		// this should never happen
@@ -311,17 +642,30 @@ void MAT_LoadMaterial(class mtrIMPL_c *mat, const char *alternateText = 0) {
 	} else {
 		if(mat->isVMTMaterial()) {
 			if(mat->loadFromVMTFile()) {
+			str cod2ImagePath, cod2TechSet, skyBase;
+			if(MAT_ResolveCoD2BinaryMaterialImage(mat->getName(), cod2ImagePath, &cod2TechSet, &skyBase)) {
+				mat->createFromImage(cod2ImagePath.c_str());
+				mat->applyCoD2TechniqueFlags(cod2TechSet.c_str(), skyBase.c_str());
+			} else {
 				mat->createFromImage();
+			}
 			}
 		} else {
 			// create material directly from image
-			mat->createFromImage();
+			str cod2ImagePath, cod2TechSet, skyBase;
+			if(MAT_ResolveCoD2BinaryMaterialImage(mat->getName(), cod2ImagePath, &cod2TechSet, &skyBase)) {
+				mat->createFromImage(cod2ImagePath.c_str());
+				mat->applyCoD2TechniqueFlags(cod2TechSet.c_str(), skyBase.c_str());
+			} else {
+				mat->createFromImage();
+			}
 		}
 	}
 }
 mtrIMPL_c *MAT_RegisterMaterial(const char *inMatName) {
 	// strip the image name extension (if any)
 	str matName = inMatName;
+	matName.backSlashesToSlashes();
 	const char *ext = matName.getExt();
 	// strip non-vmt extensions, but don't touch single-color materials
 	if(inMatName[0] != '(') {
@@ -375,6 +719,7 @@ void MAT_ReloadSingleMaterial(const char *matName, const char *alternateText) {
 		if(mtrTextFile) {
 			// reload mtr text file
 			mtrTextFile->reloadMaterialSourceText();
+			MAT_RebuildMaterialTextIndex();
 		}
 	}
 	// reparse specified material text / reload its single image
@@ -389,6 +734,7 @@ void MAT_ReloadMaterialFileSource(const char *mtrSourceFileName) {
 		g_core->Print("MAT_ReloadMaterialFileSource: refreshing material file %s\n",mtrSourceFileName);
 		// reload existing mtr text file
 		mtrTextFile->reloadMaterialSourceText();
+		MAT_RebuildMaterialTextIndex();
 		// reload materials
 		u32 c_reloadedMats = 0;
 		for(u32 i = 0; i < materials.size(); i++) {
@@ -509,22 +855,257 @@ class mtrAPI_i *MAT_FindLoadedMaterialAPI(const char *matName) {
 	return 0;;
 }
 bool MAT_IsMaterialOrImagePresent(const char *matName) {
+	if(matName == 0 || matName[0] == 0)
+		return false;
+	str cleanName = matName;
+	cleanName.backSlashesToSlashes();
+	if(materials.getEntry(cleanName))
+		return true;
 	// try to load from material text (.shader/.mtr files)
 	matTextDef_s text;
-	if(MAT_FindMaterialText(matName,text)) {
+	if(MAT_FindMaterialText(cleanName,text)) {
 		return true; // OK, found
 	}
-	// see if the image with such name (or similiar, extension can be different!) exists
-	byte *data = 0;
-	u32 w, h;
-	const char *fixedPath = g_img->loadImage(matName,&data,&w,&h);
-	if(data == 0) {
-		return false;
+	str stripped = cleanName;
+	const char *ext = stripped.getExt();
+	if(cleanName[0] != '(' && ext && _stricmp(ext,"vmt")) {
+		stripped.stripExtension();
+		if(materials.getEntry(stripped) || MAT_FindMaterialText(stripped,text)) {
+			return true;
+		}
 	}
-	g_img->freeImageData(data);
-	return true; // OK, texture image exists
+	// Check VFS existence without decoding pixel buffers.
+	str cod2Img;
+	if(MAT_ResolveCoD2BinaryMaterialImage(cleanName.c_str(), cod2Img)) {
+		return true;
+	}
+	if(g_img && g_img->isImagePresent(cleanName.c_str())) {
+		return true;
+	}
+	return false;
+}
+
+namespace {
+	struct matPrefetchSet_s {
+		enum { HASH_BUCKETS = 1024 };
+		arraySTD_c<str> paths;
+		arraySTD_c<int> hashNext;
+		int buckets[HASH_BUCKETS];
+
+		matPrefetchSet_s() {
+			memset(buckets, 0xff, sizeof(buckets));
+		}
+
+		static u32 hashPath(const char *s) {
+			u32 h = 2166136261u;
+			for(; *s; s++) {
+				unsigned char c = (unsigned char)*s;
+				if((unsigned char)(c - 'A') <= ('Z' - 'A')) c += 32;
+				if(c == '\\') c = '/';
+				h ^= (u32)c;
+				h *= 16777619u;
+			}
+			return h;
+		}
+
+		void addCandidate(const char *rawPath) {
+			if(rawPath == 0 || rawPath[0] == 0)
+				return;
+			char c0 = rawPath[0];
+			if(c0 == '$' || c0 == '*' || c0 == '_' || c0 == '(' || c0 == ')' || c0 == '{' || c0 == '}' || c0 == ',')
+				return;
+			if((c0 >= '0' && c0 <= '9') || c0 == '-' || c0 == '.')
+				return;
+			if(!_stricmp(rawPath, "default") || !_stricmp(rawPath, "cubemap") || !_stricmp(rawPath, "videomap"))
+				return;
+
+			str clean = rawPath;
+			clean.backSlashesToSlashes();
+			if(MAT_FindCachedTexture(clean.c_str(), TWM_REPEAT) != 0)
+				return;
+
+			u32 b = hashPath(clean.c_str()) & (HASH_BUCKETS - 1);
+			for(int idx = buckets[b]; idx >= 0; idx = hashNext[idx]) {
+				if(!_stricmp(paths[idx].c_str(), clean.c_str()))
+					return;
+			}
+			int newIdx = (int)paths.size();
+			paths.pushBack() = clean;
+			hashNext.push_back(buckets[b]);
+			buckets[b] = newIdx;
+		}
+	};
+
+	static const char *MAT_ReadScriptToken(const char *p, const char *end, str &outTok) {
+		outTok.clear();
+		while(p < end) {
+			while(p < end && (unsigned char)*p <= ' ') p++;
+			if(p >= end) return p;
+			if(p + 1 < end && p[0] == '/' && p[1] == '/') {
+				p += 2;
+				while(p < end && *p != '\n') p++;
+				continue;
+			}
+			if(p + 1 < end && p[0] == '/' && p[1] == '*') {
+				p += 2;
+				while(p + 1 < end && !(p[0] == '*' && p[1] == '/')) p++;
+				if(p + 1 < end) p += 2;
+				continue;
+			}
+			break;
+		}
+		if(p >= end) return p;
+		if(*p == '{' || *p == '}' || *p == '(' || *p == ')' || *p == ',') {
+			outTok.setFromTo(p, p + 1);
+			return p + 1;
+		}
+		if(*p == '"') {
+			p++;
+			const char *s = p;
+			while(p < end && *p != '"' && *p != '\n') p++;
+			outTok.setFromTo(s, p);
+			if(p < end && *p == '"') p++;
+			return p;
+		}
+		const char *s = p;
+		while(p < end && (unsigned char)*p > ' ' && *p != '{' && *p != '}' && *p != '(' && *p != ')' && *p != ',' &&
+			!(p + 1 < end && p[0] == '/' && (p[1] == '/' || p[1] == '*'))) {
+			p++;
+		}
+		outTok.setFromTo(s, p);
+		return p;
+	}
+
+	static bool MAT_IsImageExprKeyword(const char *tok) {
+		return !_stricmp(tok, "heightmap") || !_stricmp(tok, "addnormals") ||
+			!_stricmp(tok, "makealpha") || !_stricmp(tok, "makeintensity") ||
+			!_stricmp(tok, "smoothnormals") || !_stricmp(tok, " downsize");
+	}
+
+	static const char *MAT_CollectImageExprTokens(const char *p, const char *end, matPrefetchSet_s &out) {
+		str tok;
+		p = MAT_ReadScriptToken(p, end, tok);
+		if(tok.length() == 0)
+			return p;
+		if(MAT_IsImageExprKeyword(tok.c_str())) {
+			const char *nextP = MAT_ReadScriptToken(p, end, tok);
+			if(tok.length() == 1 && tok[0] == '(') {
+				p = nextP;
+				int parenDepth = 1;
+				while(p < end && parenDepth > 0) {
+					p = MAT_ReadScriptToken(p, end, tok);
+					if(tok.length() == 0) break;
+					if(tok.length() == 1 && tok[0] == '(') {
+						parenDepth++;
+					} else if(tok.length() == 1 && tok[0] == ')') {
+						parenDepth--;
+					} else if(tok.length() == 1 && tok[0] == ',') {
+						continue;
+					} else if(!MAT_IsImageExprKeyword(tok.c_str())) {
+						out.addCandidate(tok.c_str());
+					}
+				}
+			}
+			return p;
+		}
+		out.addCandidate(tok.c_str());
+		return p;
+	}
+
+	static void MAT_CollectScriptBlockTextures(const char *braceOpen, matPrefetchSet_s &out) {
+		if(braceOpen == 0 || *braceOpen != '{')
+			return;
+		const char *end = MAT_SkipBracedBlock(braceOpen + 1);
+		const char *p = braceOpen + 1;
+		str tok;
+		while(p < end) {
+			p = MAT_ReadScriptToken(p, end, tok);
+			if(tok.length() == 0)
+				break;
+			const char *k = tok.c_str();
+			if(!_stricmp(k, "diffusemap") || !_stricmp(k, "bumpmap") || !_stricmp(k, "specularmap") ||
+				!_stricmp(k, "map") || !_stricmp(k, "clampmap") || !_stricmp(k, "qer_editorimage")) {
+				p = MAT_CollectImageExprTokens(p, end, out);
+			} else if(!_stricmp(k, "animmap")) {
+				// Skip frequency token, then collect all frame textures on the same line
+				p = MAT_ReadScriptToken(p, end, tok);
+				while(p < end) {
+					const char *scan = p;
+					bool hitNewline = false;
+					while(scan < end && (unsigned char)*scan <= ' ') {
+						if(*scan == '\n' || *scan == '\r') {
+							hitNewline = true;
+							break;
+						}
+						scan++;
+					}
+					if(hitNewline || scan >= end || *scan == '}')
+						break;
+					p = MAT_ReadScriptToken(p, end, tok);
+					if(tok.length() == 0)
+						break;
+					out.addCandidate(tok.c_str());
+				}
+			}
+		}
+	}
+}
+
+void MAT_PrefetchMaterials(const char * const *matNames, u32 numMats) {
+	if(g_img == 0 || matNames == 0 || numMats == 0)
+		return;
+
+	matPrefetchSet_s candidates;
+	for(u32 i = 0; i < numMats; i++) {
+		const char *raw = matNames[i];
+		if(raw == 0 || raw[0] == 0 || raw[0] == '(' || raw[0] == '$' || raw[0] == '*')
+			continue;
+		str cleanName = raw;
+		cleanName.backSlashesToSlashes();
+		if(materials.getEntry(cleanName))
+			continue;
+
+		matTextDef_s text;
+		bool foundScript = MAT_FindMaterialText(cleanName.c_str(), text);
+		if(!foundScript) {
+			const char *ext = cleanName.getExt();
+			if(ext && _stricmp(ext, "vmt")) {
+				str stripped = cleanName;
+				stripped.stripExtension();
+				if(materials.getEntry(stripped))
+					continue;
+				foundScript = MAT_FindMaterialText(stripped.c_str(), text);
+			}
+		}
+
+		if(foundScript && text.p) {
+			MAT_CollectScriptBlockTextures(text.p, candidates);
+		} else {
+			candidates.addCandidate(cleanName.c_str());
+			str base = cleanName;
+			base.stripExtension();
+			str bump = base;
+			bump.append("_n");
+			candidates.addCandidate(bump.c_str());
+			str height = base;
+			height.append("_h");
+			candidates.addCandidate(height.c_str());
+		}
+	}
+
+	if(candidates.paths.size() >= 1) {
+		arraySTD_c<const char *> ptrs;
+		ptrs.resize(candidates.paths.size());
+		for(u32 i = 0; i < candidates.paths.size(); i++) {
+			ptrs[i] = candidates.paths[i].c_str();
+		}
+		g_img->prefetchImages(ptrs.getArray(), ptrs.size());
+	}
 }
 void MAT_FreeAllMaterials() {
+	if(g_img) {
+		g_img->prefetchImages(0, 0);
+	}
 	for(u32 i = 0; i < materials.size(); i++) {
 		mtrIMPL_c *m = materials[i];
 		delete m;
@@ -533,6 +1114,7 @@ void MAT_FreeAllMaterials() {
 	materials.clear();
 }
 void MAT_FreeCachedMaterialsTest() {
+	MAT_ClearMaterialTextIndex();
 	for(u32 i = 0; i < matFiles.size(); i++) {
 		matFile_s *mf = matFiles[i];
 		delete mf;

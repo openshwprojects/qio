@@ -72,6 +72,8 @@ public:
 	// and are not used inside renderer.
 	virtual void clearMaterialInUseFlags() = 0;
 	virtual void freeUnusedMaterials() = 0;
+	// Batch-prefetch underlying diffuse/bump/specular/stage images across worker threads
+	virtual void prefetchMaterials(const char * const *matNames, u32 numMats) = 0;
 };
 
 extern materialSystemAPI_i *g_ms;

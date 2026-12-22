@@ -126,6 +126,9 @@ public:
 	virtual void freeUnusedMaterials() {
 		MAT_FreeUnusedMaterials();
 	}
+	virtual void prefetchMaterials(const char * const *matNames, u32 numMats) {
+		MAT_PrefetchMaterials(matNames,numMats);
+	}
 };
 
 // interface manager (import)

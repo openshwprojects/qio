@@ -185,12 +185,29 @@ static void SV_Map_f() {
 	if ( !map ) {
 		return;
 	}
+	Q_strncpyz(mapname, map, sizeof(mapname));
 
 	// "_empty" is a build-in 'map' so we dont have to check filesystem for it
-	if(_stricmp(map,"_empty") && _stricmp(map,"_new")) {
+	if(_stricmp(mapname,"_empty") && _stricmp(mapname,"_new")) {
 		// make sure the level exists before trying to change, so that
 		// a typo at the server console won't end the game
-		Com_sprintf (expanded, sizeof(expanded), "maps/%s.bsp", map);
+		Com_sprintf (expanded, sizeof(expanded), "maps/%s.bsp", mapname);
+		if ( FS_ReadFile (expanded, NULL) == -1 ) {
+			// Call of Duty 2 .d3dbsp maps
+			Com_sprintf (expanded, sizeof(expanded), "maps/%s.d3dbsp", mapname);
+		}
+		if ( FS_ReadFile (expanded, NULL) == -1 && strchr(mapname, '/') == 0 && strchr(mapname, '\\') == 0 ) {
+			// Call of Duty 1 / 2 MP maps stored under maps/mp/<name>.(d3d)bsp
+			Com_sprintf (expanded, sizeof(expanded), "maps/mp/%s.d3dbsp", map);
+			if ( FS_ReadFile (expanded, NULL) != -1 ) {
+				Com_sprintf(mapname, sizeof(mapname), "mp/%s", map);
+			} else {
+				Com_sprintf (expanded, sizeof(expanded), "maps/mp/%s.bsp", map);
+				if ( FS_ReadFile (expanded, NULL) != -1 ) {
+					Com_sprintf(mapname, sizeof(mapname), "mp/%s", map);
+				}
+			}
+		}
 		if ( FS_ReadFile (expanded, NULL) == -1 ) {
 			// we're supporting .map files as well
 			Com_sprintf (expanded, sizeof(expanded), "maps/%s.map", map);
@@ -240,10 +257,6 @@ static void SV_Map_f() {
 			killBots = false;
 		}
 	}
-
-	// save the map name here cause on a map restart we reload the q3config.cfg
-	// and thus nuke the arguments of the map command
-	Q_strncpyz(mapname, map, sizeof(mapname));
 
 	// start up the map
 	SV_SpawnServer( mapname, killBots );

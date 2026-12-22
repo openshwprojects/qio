@@ -27,6 +27,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <api/moduleManagerAPI.h>
 #include <api/cgameAPI.h>
 #include <api/rAPI.h>
+#include <api/guiAPI.h>
 #include <api/loadingScreenMgrAPI.h>
 #include <protocol/snapFlags.h>
 #include <shared/keyCatchers.h>
@@ -408,7 +409,10 @@ void CL_InitCGame() {
 	// find the current mapname
 	info = cl.gameState.stringData + cl.gameState.stringOffsets[ CS_SERVERINFO ];
 	mapname = Info_ValueForKey( info, "mapname" );
-	Com_sprintf( cl.mapname, sizeof( cl.mapname ), "maps/%s.bsp", mapname );
+	Com_sprintf( cl.mapname, sizeof( cl.mapname ), "maps/%s.d3dbsp", mapname );
+	if ( FS_ReadFile( cl.mapname, NULL ) == -1 ) {
+		Com_sprintf( cl.mapname, sizeof( cl.mapname ), "maps/%s.bsp", mapname );
+	}
 
 	// load cgame DLL
 	QIO_PROFILE_CALL("CL_LoadCGameDLL", Sys_Milliseconds, cl_cgameDLL = g_moduleMgr->load("cgame"));
@@ -562,6 +566,10 @@ void CL_FirstSnapshot() {
 		return;
 	}
 	clc.state = CA_ACTIVE;
+	if (gui) {
+		gui->onGameActivated();
+	}
+	Key_SetCatcher(Key_GetCatcher() & ~KEYCATCH_UI);
 	QioProfileMark("CL_FirstSnapshot_CA_ACTIVE", Sys_Milliseconds);
 
 	// set the timedelta so we are exactly on this first frame

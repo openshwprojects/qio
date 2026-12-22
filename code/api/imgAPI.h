@@ -39,6 +39,11 @@ public:
 	// image loading (with preprocessor)
 	virtual const char *loadImage(const char *fname, byte **outData, u32 *outW, u32 *outH) = 0;
 	virtual void freeImageData(byte *data) = 0;
+	virtual bool isImagePresent(const char *fname) {
+		return false;
+	}
+	virtual void prefetchImages(const char * const *fnames, u32 numImages) {
+	}
 
 	// image saving (for screenshots, etc)
 	virtual bool writeTGA(const char *fname, byte *pic, u32 width, u32 height, u32 bpp) = 0;

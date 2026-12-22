@@ -88,19 +88,23 @@ player-spawn costs are not part of a dedicated load and still need a windowed ru
 
 ## External game data
 
-`game/run_with_*_data.bat` mount another game's data for one session through
-`game/system/gameDirs.cfg` and restore that file on exit; extra arguments go to
-QIO and QIO's own assets keep priority. All share `run_with_external_data.bat`.
+`game/run_with_*_data.bat` mount another game's data for one session via
+`+set fs_externalPath` / `+set fs_externalDir` (without mutating
+`game/system/gameDirs.cfg` or creating lock files). `run_with_moh_data.bat` and
+`run_with_fakk2_data.bat` set `QIO_ONLY_EXTERNAL=1` (`+set fs_onlyExternalData 1`)
+so only MoHAA or FAKK2 assets are mounted (skipping `baseqio` archives and game
+assets while keeping Qio's built-in GPU shaders and fallback console font). All
+launchers share `run_with_external_data.bat`.
 
 | Launcher | Data folder | Example |
 | --- | --- | --- |
 | `run_with_q3_data.bat` | `W:/GAMES/Q3/Quake III Arena (Complete)/baseq3` | `+devmap q3dm6` |
 | `run_with_ef_data.bat` | `W:/GAMES/Star Trek Elite Force/BaseEF` | `+devmap 20kdm2 +mdrTest` |
 | `run_with_rtcw_data.bat` | `W:/GAMES/RTCW/Main` | `+devmap mp_beach +mdsTest` |
-| `run_with_fakk2_data.bat` | `W:/GAMES/Heavy Metal - FAKK2/fakk` | `+devmap 20kdm2 +tanTest` |
+| `run_with_fakk2_data.bat` | `W:/GAMES/Heavy Metal - FAKK2/fakk` | `+tanTest` |
 | `run_with_moh_data.bat` | `W:/GAMES/MOHAA/main` (extract `MOHAA.rar` first) | `+devmap dm/mohdm1` |
-| `run_with_cod1_data.bat` | `W:/GAMES/Call of Duty/Call of Duty/Main` | `+devmap mp/mp_carentan` |
-| `run_with_cod2_data.bat` | `W:/GAMES/Call of Duty 2/main` | assets only |
+| `run_with_cod1_data.bat` | `W:/GAMES/Call of Duty/Call of Duty/Main` | `+spdevmap training` |
+| `run_with_cod2_data.bat` | `W:/GAMES/Call of Duty 2/main` | `+spdevmap newvillers` |
 
 Star Trek: Voyager - Elite Force `.mdr` (`RDM5` v2, both compressed `ofsFrames < 0`
 and raw uncompressed `ofsFrames >= 0`) models load natively as weighted skeletal
@@ -113,12 +117,22 @@ keyframed models decode per-frame `scale` + `offset` vertices, 16-bit spherical
 normals, surface materials, per-frame tags, and static frame-0 collision meshes;
 verify with `tanTest [filter]`.
 
+The `gui` module (`system/guix86.dll`) shares one widget/menu runtime across two
+declarative menu parsers: Ritual Entertainment `.urc` menus (`ui/*.urc` +
+`fonts/*.RitualFont` + `ui/bind.scr` + `global/localization.txt` for MoHAA and
+FAKK2) and idTech3 / Call of Duty `.menu` scripts (`ui/menus.txt`, `ui/ingame.txt`,
+`ui/*.menu`, `#include`/`#define` headers, StringEd `localizedstrings/*.str`,
+`fonts/fontImage_*.dat`, and CoD2 binary `fonts/*` for RTCW, CoD1, and CoD2).
+
 Call of Duty 2 archives use the `.iwd` extension, which the filesystem mounts
-like `.pk3`. Its `.d3dbsp` maps are not supported by the map loader.
+like `.pk3`. CoD2 `.d3dbsp` (`IBSP` v4) maps load with world geometry, binary
+`materials/*` technique resolution, `.iwi` 2D and 6-face cubemap skybox textures,
+composited `1024x1024` lightmaps + sun shadowmaps, spatially batched `misc_model`
+`xmodel/*` static props, and single-pass `O(V + I)` Bullet world collision.
 
 Call of Duty and Call of Duty 2 models (`xmodel/<name>`, LOD 0, bind pose) load
-as skeletal models, e.g. `spawnStatic xmodel/airborne`. CoD1 skins are `.dds`
-and display textured; CoD2 `.iwi` textures are not supported yet. The
+as skeletal models, e.g. `spawnStatic xmodel/airborne`, with both CoD1 `.dds`
+and CoD2 `.iwi` (`IWi` v5 DXT1/DXT3/DXT5/RGBA/RGB/LA) textures decoded natively. The
 `xmodelTest [filter]` console command loads every matching model and prints
 failures and totals; it also works on a windowless dedicated server.
 

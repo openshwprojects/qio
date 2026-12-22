@@ -50,6 +50,26 @@ cMod_i *CM_LoadBSPFileSubModel(const bspPhysicsDataLoader_c *bsp, u32 subModelNu
 		return 0;
 	}
 	str inlineModelName = va("*%i",subModelNumber);
+	if(bsp->isCoD1BSP() || bsp->isCoD2BSP()) {
+		cmCompound_c *retCompound = new cmCompound_c(inlineModelName);
+		u32 numSurfaces = bsp->getInlineModelSurfaceCount(subModelNumber);
+		u32 firstSurface = bsp->getInlineModelFirstSurface(subModelNumber);
+		for(u32 i = 0; i < numSurfaces; i++) {
+			u32 sfIndex = firstSurface + i;
+			cmSurface_c *sf = new cmSurface_c;
+			bsp->getTriangleSurface(sfIndex,*sf);
+			if(sf->getNumVerts() > 0 && sf->getNumIndices() > 0) {
+				char name[256];
+				sprintf(name,"*%isf%i",subModelNumber,sfIndex);
+				cmTriMesh_c *triMesh = new cmTriMesh_c(name,sf);
+				retCompound->addShape(triMesh);
+			} else {
+				delete sf;
+			}
+		}
+		CM_AddCObjectBaseToHashTable(retCompound);
+		return retCompound;
+	}
 	u32 numBrushes = bsp->getInlineModelBrushCount(subModelNumber);
 	u32 nonBrushSurfaces = bsp->getInlineModelNonBrushSurfacesCount(subModelNumber);
 	if(numBrushes == 1 && nonBrushSurfaces == 0) {
@@ -107,8 +127,11 @@ static bool CM_LoadInlineBSPData(const char *bspFileName, bspPhysicsDataLoader_c
 			fixed.append(bspFileName);
 			fixed.setExtension("bsp");
 			if(l.loadBSPFile(fixed)) {
-				g_core->RedWarning("CM_LoadBSPFileSubModel: cannot find BSP map %s\n",bspFileName);
-				return false;
+				fixed.setExtension("d3dbsp");
+				if(l.loadBSPFile(fixed)) {
+					g_core->RedWarning("CM_LoadBSPFileSubModel: cannot find BSP map %s\n",bspFileName);
+					return false;
+				}
 			}
 		}
 	}

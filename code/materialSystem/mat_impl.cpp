@@ -492,8 +492,9 @@ float mtrIMPL_c::getMinShadow(const class astInputAPI_i *in) const {
 	}
 	return minShadow->execute(in); // TODO
 }
-void mtrIMPL_c::createFromImage() {
-	textureAPI_i *tex = MAT_RegisterTexture(this->name,TWM_REPEAT);
+void mtrIMPL_c::createFromImage(const char *overrideImagePath) {
+	const char *texPath = (overrideImagePath && overrideImagePath[0]) ? overrideImagePath : this->name.c_str();
+	textureAPI_i *tex = MAT_RegisterTexture(texPath,TWM_REPEAT);
 	// save the source file name
 	this->sourceFileName = tex->getName();
 	// is this a default texture? (image was not found)
@@ -523,24 +524,55 @@ void mtrIMPL_c::createFromImage() {
 		this->polygonOffset = 0.1f;
 		this->stages[0]->setBlendDef(BM_SRC_ALPHA,BM_ONE_MINUS_SRC_ALPHA);
 	}
-	// automatically try to find bump/height maps
-	{
-		str bumpTextureName = this->name;
-		bumpTextureName.stripExtension();
-		bumpTextureName.append("_n");
-		textureAPI_i *bump = MAT_RegisterTexture(bumpTextureName,TWM_REPEAT);
-		if(bump && bump != MAT_GetDefaultTexture()) {
-			this->stages[0]->setSubStageBumpMap(new mtrStage_c(bump));
+	// automatically try to find bump/height maps for valid file-backed diffuse textures
+	if(this->bValid && this->name.length() > 0 && this->name[0] != '(' && this->name[0] != '$' && this->name[0] != '*') {
+		{
+			str bumpTextureName = this->name;
+			bumpTextureName.stripExtension();
+			bumpTextureName.append("_n");
+			textureAPI_i *bump = MAT_RegisterTexture(bumpTextureName,TWM_REPEAT);
+			if(bump && bump != MAT_GetDefaultTexture()) {
+				this->stages[0]->setSubStageBumpMap(new mtrStage_c(bump));
+			}
+		}
+		{
+			str heightTextureName = this->name;
+			heightTextureName.stripExtension();
+			heightTextureName.append("_h");
+			textureAPI_i *height = MAT_RegisterTexture(heightTextureName,TWM_REPEAT);
+			if(height && height != MAT_GetDefaultTexture()) {
+				this->stages[0]->setSubStageHeightMap(new mtrStage_c(height));
+			}
 		}
 	}
-	{
-		str heightTextureName = this->name;
-		heightTextureName.stripExtension();
-		heightTextureName.append("_h");
-		textureAPI_i *height = MAT_RegisterTexture(heightTextureName,TWM_REPEAT);
-		if(height && height != MAT_GetDefaultTexture()) {
-			this->stages[0]->setSubStageHeightMap(new mtrStage_c(height));
-		}
+}
+void mtrIMPL_c::applyCoD2TechniqueFlags(const char *techSet, const char *skyBaseName) {
+	if (skyBaseName && skyBaseName[0]) {
+		this->setSkyParms(skyBaseName, "128", "-");
+		return;
+	}
+	if (this->stages.size() == 0 || !techSet || !techSet[0]) {
+		return;
+	}
+	if (strstr(techSet, "alphatest") != 0) {
+		this->stages[0]->setAlphaFunc(AF_GE128);
+		this->cullType = CT_TWO_SIDED;
+	} else if (strstr(techSet, "multiply") != 0) {
+		this->polygonOffset = 0.05f;
+		this->stages[0]->setBlendDef(BM_DST_COLOR, BM_ZERO);
+		this->stages[0]->setDepthWrite(false);
+	} else if (strstr(techSet, "_add") != 0) {
+		this->polygonOffset = 0.05f;
+		this->stages[0]->setBlendDef(BM_SRC_ALPHA, BM_ONE);
+		this->stages[0]->setRGBAGenVertex();
+		this->stages[0]->setAlphaGenVertex();
+		this->stages[0]->setDepthWrite(false);
+	} else if (strstr(techSet, "blend") != 0 || strstr(techSet, "vertalpha") != 0 || strstr(techSet, "effect") != 0 || !_stricmp(techSet, "water")) {
+		this->polygonOffset = 0.05f;
+		this->stages[0]->setBlendDef(BM_SRC_ALPHA, BM_ONE_MINUS_SRC_ALPHA);
+		this->stages[0]->setRGBAGenVertex();
+		this->stages[0]->setAlphaGenVertex();
+		this->stages[0]->setDepthWrite(false);
 	}
 }
 // Source Engine .vmt support (Valve MaTerials)
@@ -552,7 +584,7 @@ bool mtrIMPL_c::loadFromVMTFile() {
 	if(!_strnicmp(vmtName,"maps/",5)) {
 		// fix the strange map-dependant file names
 		// change this:
-		// vmtName = {data=0x05517738 "materials/maps/d1_town_01/tile/tileroof004b_503_632_-2999.vmt" buffer=0x0018e91c "面面面面面面面面=" len=61 ...}
+		// vmtName = {data=0x05517738 "materials/maps/d1_town_01/tile/tileroof004b_503_632_-2999.vmt" buffer=0x0018e91c "????????????????=" len=61 ...}
 		// into this:
 		// "materials/tile/tileroof004b.vmt"
 		// NOTE: those are the cubemap references (it's the cubemap origin)
@@ -1729,7 +1761,7 @@ bool mtrIMPL_c::loadFromText(const matTextDef_s &txt) {
 					// used in FAKK
 				} else if(p.atWord("depthMask")) {
 					// used in FAKK, scripts/e1amodels.shader
-				} else if(p.atWord("doDepthTest")) {
+				} else if(p.atWord("doDepthTest") || p.atWord("noDepthTest")) {
 					// used in FAKK, scripts/beau.shader
 				} else {
 					u32 line = p.getCurrentLineNumber();
