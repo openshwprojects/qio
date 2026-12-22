@@ -2809,9 +2809,9 @@ void vkOcclusionQuery_c::assignSphereQuery(const vec3_c &center, float radius) {
 	vkd.CmdResetQueryPool(owner->frameCmdBuf, pool, 0, 1);
 	owner->bindActiveMainTarget(false);
 
-	rVertexBuffer_c sphereVB;
-	rIndexBuffer_c sphereIB;
-	RB_BuildSphereMesh(center, radius, 12, 12, sphereVB, sphereIB);
+	const rVertexBuffer_c *sphereVB = 0;
+	const rIndexBuffer_c *sphereIB = 0;
+	RB_GetTransformedSphereMesh(center, radius, 12, 12, &sphereVB, &sphereIB);
 
 	rbEvaluatedStage_s desc;
 	RB_EvaluateSimple3DDraw(owner->st, 0, RB_SHADER_DEPTH_PASS, desc);
@@ -2821,7 +2821,7 @@ void vkOcclusionQuery_c::assignSphereQuery(const vec3_c &center, float radius) {
 	if (owner->bindStageAndPipeline(desc, VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST, VK_VLAYOUT_3D)) return;
 
 	vkd.CmdBeginQuery(owner->frameCmdBuf, pool, 0, 0);
-	owner->drawIndexed3DBuffers(sphereVB, sphereIB);
+	owner->drawIndexed3DBuffers(*sphereVB, *sphereIB);
 	vkd.CmdEndQuery(owner->frameCmdBuf, pool, 0);
 	hasRecordedResult = true;
 }

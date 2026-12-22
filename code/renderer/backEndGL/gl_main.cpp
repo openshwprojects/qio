@@ -1322,13 +1322,46 @@ public:
 			for(u32 i = 0; i < lastMat->getNumStages(); i++) {
 				const mtrStageAPI_i *s = lastMat->getStage(i);
 				setAlphaFunc(s->getAlphaFunc());
-				//const blendDef_s &bd = s->getBlendDef();
+				const blendDef_s &bd = s->getBlendDef();
+				if(bd.isNonZero()) {
+					setBlendFunc(bd.src,bd.dst);
+				} else {
+					setBlendFunc(BM_SRC_ALPHA,BM_ONE_MINUS_SRC_ALPHA);
+				}
+				float colR = lastSurfaceColor.r;
+				float colG = lastSurfaceColor.g;
+				float colB = lastSurfaceColor.b;
+				float colA = lastSurfaceColor.a;
+				const rgbGen_e rgbGen = s->getRGBGenType();
+				if(rgbGen == RGBGEN_CONST || rgbGen == RGBGEN_CONSTLIGHTING) {
+					vec3_c constCol;
+					if(!s->getRGBGenConstantColor3f(constCol)) {
+						colR *= constCol.x;
+						colG *= constCol.y;
+						colB *= constCol.z;
+					}
+				} else if(rgbGen == RGBGEN_WAVE) {
+					float val = s->getRGBGenWaveValue(this->timeNowSeconds);
+					colR *= val;
+					colG *= val;
+					colB *= val;
+				} else if(rgbGen == RGBGEN_AST) {
+					vec3_c astCol;
+					s->evaluateRGBGen(&materialVarList,astCol);
+					colR *= astCol.x;
+					colG *= astCol.y;
+					colB *= astCol.z;
+				}
+				if(s->getAlphaGenType() == ALPHAGEN_AST) {
+					colA = s->evaluateAlphaGen(&materialVarList);
+				}
+				setColor4f(colR,colG,colB,colA);
 				//setBlendFunc(bd.src,bd.dst);
 				if(s->getAlphaGenType() == ALPHAGEN_AST) {
-					float a = s->evaluateAlphaGen(0);
-					setColor4f(lastSurfaceColor.r,lastSurfaceColor.g,lastSurfaceColor.b,a);
+					(void)colA;
+					(void)0;
 				} else {
-					setColor4f(lastSurfaceColor.r,lastSurfaceColor.g,lastSurfaceColor.b,lastSurfaceColor.a);
+					(void)0;
 				}
 				if(s->hasTexMods()) {
 					matrix_c mat;
@@ -2348,7 +2381,7 @@ drawOnlyLightmap:
 						if(rb_printRGBGenWaveMaterials.getInt()) {
 							g_core->Print("Material %s has rgbGen wave\n",lastMat->getName());
 						}
-					} else if(1 && s->getRGBGenType() == RGBGEN_CONST && (rb_ignoreRGBGenConst.getInt() == 0)) {
+					} else if(1 && (s->getRGBGenType() == RGBGEN_CONST || s->getRGBGenType() == RGBGEN_CONSTLIGHTING) && (rb_ignoreRGBGenConst.getInt() == 0)) {
 						bindVertexColors = true;
 						// copy vertices data (first big CPU bottleneck)
 						// (but only if we havent done this already)

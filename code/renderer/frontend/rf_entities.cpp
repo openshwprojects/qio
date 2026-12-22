@@ -119,6 +119,7 @@ rEntityImpl_c::rEntityImpl_c() {
 	bDontUpdateAnimation = false;
 	scale.set(1,1,1);
 	kfFrameNum = -1;
+	lightQueryStamp = 0;
 	worldBoneMat.identity();
 }
 rEntityImpl_c::~rEntityImpl_c() {
@@ -1081,6 +1082,10 @@ bool rEntityImpl_c::getBoneLocalOrientation(int localBoneIndex, class matrix_c &
 	} else {
 		curBones = &skelAnimCtrl->getCurBones();
 	}
+	if(curBones->size() == 0 && skel && localBoneIndex >= 0 && (u32)localBoneIndex < skel->getBaseFrameABS().size()) {
+		out = skel->getBaseFrameABS()[localBoneIndex].mat;
+		return false;
+	}
 	if(localBoneIndex < 0 || localBoneIndex >= curBones->size()) {
 		g_core->RedWarning("rEntityImpl_c::getBoneWorldOrientation: bone index %i out of range <0,%i)\n",localBoneIndex,curBones->size());
 		out.identity();	
@@ -1112,6 +1117,14 @@ bool rEntityImpl_c::getBoneWorldOrientation(int localBoneIndex, class matrix_c &
 		return true; // error 
 	}
 	if(skelAnimCtrl == 0) {
+		if(finalBones && localBoneIndex >= 0 && (u32)localBoneIndex < finalBones->size()) {
+			out = this->matrix * finalBones->getBoneMat(localBoneIndex);
+			return false;
+		}
+		if(localBoneIndex >= 0 && (u32)localBoneIndex < skel->getBaseFrameABS().size()) {
+			out = this->matrix * skel->getBaseFrameABS()[localBoneIndex].mat;
+			return false;
+		}
 		out = this->matrix;
 		return true; // error 
 	}
@@ -1120,6 +1133,10 @@ bool rEntityImpl_c::getBoneWorldOrientation(int localBoneIndex, class matrix_c &
 		curBones = finalBones;
 	} else {
 		curBones = &skelAnimCtrl->getCurBones();
+	}
+	if(curBones->size() == 0 && localBoneIndex >= 0 && (u32)localBoneIndex < skel->getBaseFrameABS().size()) {
+		out = this->matrix * skel->getBaseFrameABS()[localBoneIndex].mat;
+		return false;
 	}
 	if(localBoneIndex < 0 || localBoneIndex >= curBones->size()) {
 		g_core->RedWarning("rEntityImpl_c::getBoneWorldOrientation: bone index %i out of range <0,%i)\n",localBoneIndex,curBones->size());

@@ -51,53 +51,101 @@ void RB_BuildBoxMesh(const float *halfSizes, rVertexBuffer_c &outVerts, rIndexBu
 	}
 }
 
-void RB_BuildSphereMesh(const vec3_c &center, float radius, u32 slices, u32 stacks, rVertexBuffer_c &outVerts, rIndexBuffer_c &outIndices) {
+struct rbCachedUnitSphere_s {
+	u32 slices;
+	u32 stacks;
+	arraySTD_c<vec3_c> unitNormals;
+	rVertexBuffer_c verts;
+	rIndexBuffer_c indices;
+
+	rbCachedUnitSphere_s() : slices(0), stacks(0) {}
+};
+
+void RB_GetTransformedSphereMesh(const vec3_c &center, float radius, u32 slices, u32 stacks, const rVertexBuffer_c **outVerts, const rIndexBuffer_c **outIndices) {
 	if (slices < 4) slices = 4;
 	if (stacks < 4) stacks = 4;
 
-	const u32 ringStride = slices + 1;
-	outVerts.resize((stacks + 1) * ringStride);
-	u16 *idx = outIndices.initU16(stacks * slices * 6);
+	static rbCachedUnitSphere_s s_cache;
+	if (s_cache.slices != slices || s_cache.stacks != stacks) {
+		s_cache.slices = slices;
+		s_cache.stacks = stacks;
 
-	u32 vi = 0;
-	for (u32 st = 0; st <= stacks; st++) {
-		float vFrac = (float)st / (float)stacks;
-		float phi = vFrac * (float)M_PI;
-		float sinPhi = (float)sin(phi);
-		float cosPhi = (float)cos(phi);
+		const u32 ringStride = slices + 1;
+		const u32 numVerts = (stacks + 1) * ringStride;
+		s_cache.unitNormals.resize(numVerts);
+		s_cache.verts.resize(numVerts);
+		u16 *idx = s_cache.indices.initU16(stacks * slices * 6);
 
+		arraySTD_c<float> cosTheta;
+		arraySTD_c<float> sinTheta;
+		cosTheta.resize(ringStride);
+		sinTheta.resize(ringStride);
 		for (u32 sl = 0; sl <= slices; sl++) {
-			float uFrac = (float)sl / (float)slices;
-			float theta = uFrac * 2.0f * (float)M_PI;
-			float nx = sinPhi * (float)cos(theta);
-			float ny = sinPhi * (float)sin(theta);
-			float nz = cosPhi;
+			float theta = ((float)sl / (float)slices) * 2.0f * (float)M_PI;
+			cosTheta[sl] = (float)cos(theta);
+			sinTheta[sl] = (float)sin(theta);
+		}
 
-			rVert_c &v = outVerts[vi++];
-			v.normal.set(nx, ny, nz);
-			v.xyz = center + v.normal * radius;
-			v.tc.set(uFrac, vFrac);
-			v.lc.set(0.f, 0.f);
-			v.setRGBA(255, 255, 255, 255);
+		u32 vi = 0;
+		for (u32 st = 0; st <= stacks; st++) {
+			float vFrac = (float)st / (float)stacks;
+			float phi = vFrac * (float)M_PI;
+			float sinPhi = (float)sin(phi);
+			float cosPhi = (float)cos(phi);
+
+			for (u32 sl = 0; sl <= slices; sl++) {
+				float uFrac = (float)sl / (float)slices;
+				vec3_c n(sinPhi * cosTheta[sl], sinPhi * sinTheta[sl], cosPhi);
+				s_cache.unitNormals[vi] = n;
+				rVert_c &v = s_cache.verts[vi++];
+				v.normal = n;
+				v.xyz = n;
+				v.tc.set(uFrac, vFrac);
+				v.lc.set(0.f, 0.f);
+				v.setRGBA(255, 255, 255, 255);
+			}
+		}
+
+		u32 ii = 0;
+		for (u32 st = 0; st < stacks; st++) {
+			for (u32 sl = 0; sl < slices; sl++) {
+				u16 i0 = (u16)(st * ringStride + sl);
+				u16 i1 = (u16)(i0 + 1);
+				u16 i2 = (u16)((st + 1) * ringStride + sl);
+				u16 i3 = (u16)(i2 + 1);
+
+				idx[ii++] = i0;
+				idx[ii++] = i2;
+				idx[ii++] = i1;
+				idx[ii++] = i1;
+				idx[ii++] = i2;
+				idx[ii++] = i3;
+			}
 		}
 	}
 
-	u32 ii = 0;
-	for (u32 st = 0; st < stacks; st++) {
-		for (u32 sl = 0; sl < slices; sl++) {
-			u16 i0 = (u16)(st * ringStride + sl);
-			u16 i1 = (u16)(i0 + 1);
-			u16 i2 = (u16)((st + 1) * ringStride + sl);
-			u16 i3 = (u16)(i2 + 1);
-
-			idx[ii++] = i0;
-			idx[ii++] = i2;
-			idx[ii++] = i1;
-			idx[ii++] = i1;
-			idx[ii++] = i2;
-			idx[ii++] = i3;
-		}
+	const u32 numVerts = s_cache.unitNormals.size();
+	const vec3_c *normals = s_cache.unitNormals.getArray();
+	rVert_c *verts = s_cache.verts.getArray();
+	for (u32 i = 0; i < numVerts; i++) {
+		verts[i].xyz.set(
+			center.x + normals[i].x * radius,
+			center.y + normals[i].y * radius,
+			center.z + normals[i].z * radius);
 	}
+
+	if (outVerts) *outVerts = &s_cache.verts;
+	if (outIndices) *outIndices = &s_cache.indices;
+}
+
+void RB_BuildSphereMesh(const vec3_c &center, float radius, u32 slices, u32 stacks, rVertexBuffer_c &outVerts, rIndexBuffer_c &outIndices) {
+	const rVertexBuffer_c *cachedV = 0;
+	const rIndexBuffer_c *cachedI = 0;
+	RB_GetTransformedSphereMesh(center, radius, slices, stacks, &cachedV, &cachedI);
+	outVerts.resize(cachedV->size());
+	memcpy(outVerts.getArray(), cachedV->getArray(), cachedV->size() * sizeof(rVert_c));
+	u16 *idx = outIndices.initU16(cachedI->getNumIndices());
+	memcpy(idx, cachedI->getU16Ptr(), cachedI->getNumIndices() * sizeof(u16));
 }
 
 void RB_BuildCapsuleZMesh(const float *xyz, float h, float w, rVertexBuffer_c &outVerts, rIndexBuffer_c &outIndices) {

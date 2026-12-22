@@ -1389,6 +1389,18 @@ public:
 		}
 		backendInitialized = false;
 	}
+
+	virtual void prewarmShaders() {
+		if (!backendInitialized || pDev == 0 || g_ms == 0) {
+			return;
+		}
+		QIO_PROFILE_SCOPE("DX9.PrewarmShaders", g_core->Milliseconds);
+		arraySTD_c<rbShaderPermutation_s> perms;
+		RB_CollectPrewarmPermutations(st, g_ms, gpuTexGensSupported(), perms);
+		for (u32 i = 0; i < perms.size(); i++) {
+			DX9_RegisterShader(perms[i]);
+		}
+	}
 };
 
 dx9OcclusionQuery_c::dx9OcclusionQuery_c(rbDX9_c *inOwner) : query(0), owner(inOwner), waiting(false), lastResult(0xffffffffu) {}
@@ -1406,9 +1418,9 @@ bool dx9OcclusionQuery_c::initQuery() {
 void dx9OcclusionQuery_c::assignSphereQuery(const vec3_c &center, float radius) {
 	if (query == 0 || owner == 0 || pDev == 0) return;
 	owner->stopDrawingShadowVolumes();
-	rVertexBuffer_c sphereVB;
-	rIndexBuffer_c sphereIB;
-	RB_BuildSphereMesh(center, radius, 12, 12, sphereVB, sphereIB);
+	const rVertexBuffer_c *sphereVB = 0;
+	const rIndexBuffer_c *sphereIB = 0;
+	RB_GetTransformedSphereMesh(center, radius, 12, 12, &sphereVB, &sphereIB);
 
 	rbEvaluatedStage_s desc;
 	RB_EvaluateSimple3DDraw(owner->st, 0, RB_SHADER_DEPTH_PASS, desc);
@@ -1418,7 +1430,7 @@ void dx9OcclusionQuery_c::assignSphereQuery(const vec3_c &center, float radius) 
 	if (owner->bindStageAndShader(desc)) return;
 
 	query->Issue(D3DISSUE_BEGIN);
-	owner->drawIndexed3DBuffers(sphereVB, sphereIB);
+	owner->drawIndexed3DBuffers(*sphereVB, *sphereIB);
 	query->Issue(D3DISSUE_END);
 	waiting = true;
 }

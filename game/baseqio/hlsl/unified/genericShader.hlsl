@@ -82,6 +82,7 @@ GenericPSInput VSMain(QioVSInput3D input) {
 	return o;
 }
 
+#if defined(QIO_DYNAMIC_PERM) || S_HAS_DIR_SM
 float SampleDirShadowSingle(int lod, float4 sc) {
 	if (sc.w <= 0.0) return 1.0;
 	float3 proj = sc.xyz / sc.w;
@@ -117,6 +118,7 @@ bool InsideAABB(float3 p, float3 mins, float3 maxs) {
 	return (p.x > mins.x && p.y > mins.y && p.z > mins.z &&
 	        p.x < maxs.x && p.y < maxs.y && p.z < maxs.z);
 }
+#endif
 
 float4 PSMain(GenericPSInput input) : QIO_SV_TARGET {
 	if (HAS_CLIP_COND) {
@@ -132,6 +134,7 @@ float4 PSMain(GenericPSInput input) : QIO_SV_TARGET {
 	}
 
 	float2 texCoord = input.tc;
+#if defined(QIO_DYNAMIC_PERM) || S_HAS_HEIGHT
 	if (HAS_HMAP_COND) {
 		float3 eyeDir = normalize(input.tbnEyeDir);
 		if (QIO_RELIEF_ENABLED) {
@@ -141,6 +144,7 @@ float4 PSMain(GenericPSInput input) : QIO_SV_TARGET {
 			texCoord = ofs.xy * eyeDir.xy + texCoord;
 		}
 	}
+#endif
 
 	float4 baseCol = QIO_SAMPLE_2D(t_colorMap, texCoord);
 	if (HAS_ALPHA_COND) {
@@ -181,6 +185,7 @@ float4 PSMain(GenericPSInput input) : QIO_SV_TARGET {
 		}
 		finalCol.rgb *= angleFactor;
 
+#if defined(QIO_DYNAMIC_PERM) || S_HAS_DIR_SM
 		if (HAS_DSM_COND) {
 			int splitIdx = 0;
 			if (HAS_LOD1_COND) {
@@ -212,6 +217,7 @@ float4 PSMain(GenericPSInput input) : QIO_SV_TARGET {
 				else finalCol.rgb *= float3(0.2, 0.2, 1.0);
 			}
 		}
+#endif
 	}
 
 	return finalCol;

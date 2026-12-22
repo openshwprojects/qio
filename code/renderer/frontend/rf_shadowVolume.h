@@ -41,6 +41,7 @@ class rIndexedShadowVolume_c {
 	bool hasCapsSeparated;
 	u32 numIndicesNoCaps;
 	vec3_c lightPos;
+	float lastLightRadius;
 
 	u32 registerPoint(const vec3_c &p);
 public:
@@ -97,6 +98,9 @@ public:
 	}
 	const vec3_c &getLightPos() const {
 		return lightPos;
+	}
+	float getLightRadius() const {
+		return lastLightRadius;
 	}
 };
 

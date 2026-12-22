@@ -128,4 +128,7 @@ void RB_EvaluateSimple3DDraw(const rbSharedState_c &state, class textureAPI_i *s
 // Returns true if material requires tangent/binormal calculation
 bool RB_AreTangentsNeededForMaterial(const class mtrAPI_i *mat);
 
+// Collect unique shader permutations needed by all currently allocated materials for loading-screen prewarm
+void RB_CollectPrewarmPermutations(const rbSharedState_c &state, class materialSystemAPI_i *ms, bool gpuTexGenSupported, arraySTD_c<rbShaderPermutation_s> &outPerms);
+
 #endif // __RB_STAGE_EVALUATOR_H__

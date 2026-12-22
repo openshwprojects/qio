@@ -36,7 +36,9 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/rAPI.h>
 #include <api/modelLoaderDLLAPI.h>
 
+#include "btp_headers.h"
 #include "btp_world.h"
+#include "btp_cMod2BulletShape.h"
 
 
 class physDLLBullet_c : public physDLLAPI_i {
@@ -46,6 +48,7 @@ public:
 		AUTOCVAR_RegisterAutoCvars();
 	}
 	virtual void shutdownPhysicsSystem() {
+		BT_ShutdownCachedBvhs();
 		AUTOCVAR_UnregisterAutoCvars();
 	}
 	virtual physWorldAPI_i *allocWorld(const char *debugName) {
@@ -98,4 +101,3 @@ void ShareAPIs(iFaceMgrAPI_i *iFMA) {
 qioModule_e IFM_GetCurModule() {
 	return QMD_GPHYSICS;
 }
-

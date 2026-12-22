@@ -60,6 +60,7 @@ void staticInteractionBatch_c::recalcBounds() {
 }
 void entityInteraction_s::clear() {
 	ent = 0;
+	lastModel = 0;
 	if(shadowVolume) {
 		delete shadowVolume;
 		shadowVolume = 0;
@@ -69,15 +70,26 @@ void entityInteraction_s::clear() {
 
 rLightImpl_c::rLightImpl_c() {
 	lightType = LT_POINT;
-	radius = 512.f;	
+	pos.set(0.f, 0.f, 0.f);
+	radius = 512.f;
+	bNoShadows = false;
+	spotLightTarget.set(0.f, 0.f, -64.f);
+	spotRadius = 64.f;
+	spotLightDir.set(0.f, 0.f, -1.f);
+	spotLightCos = 0.f;
+	bColoured = false;
+	color.set(1.f, 1.f, 1.f);
+	absBounds.fromPointAndRadius(pos, radius);
 	numCurrentStaticInteractions = 0;
 	numCurrentEntityInteractions = 0;
 	staticShadowVolume = 0;
+	bCulled = false;
 	oq = 0;
-	shadowMapH = 2048;
-	shadowMapW = 2048;
-	bColoured = false;
-	color.set(1.f,1.f,1.f);
+	bCameraInside = false;
+	bWorldInteractionsDirty = true;
+	lastDynamicEntitiesViewCount = 0;
+	shadowMapH = 512;
+	shadowMapW = 512;
 }
 rLightImpl_c::~rLightImpl_c() {
 	clearInteractions();
@@ -105,11 +117,9 @@ void rLightImpl_c::setOrigin(const class vec3_c &newXYZ) {
 	if(pos.compare(newXYZ)) {
 		return; // no change
 	}
-	///printf("Changing light origin from %f %f %f to %f %f %f\n",pos.x,pos.y,pos.z,newXYZ.x,newXYZ.y,newXYZ.z);
 	pos = newXYZ;
 	absBounds.fromPointAndRadius(pos,radius);
-	recalcShadowMappingMatrices();
-	recalcLightInteractions();
+	bWorldInteractionsDirty = true;
 }
 void rLightImpl_c::setRadius(float newRadius) {
 	newRadius *= rf_lightRadiusMult.getFloat();
@@ -118,27 +128,37 @@ void rLightImpl_c::setRadius(float newRadius) {
 	}
 	radius = newRadius;
 	absBounds.fromPointAndRadius(pos,radius);
-	recalcShadowMappingMatrices();
-	recalcLightInteractions();
+	bWorldInteractionsDirty = true;
 }
 void rLightImpl_c::setBNoShadows(bool newBNoShadows) {
 	if(this->bNoShadows == newBNoShadows) {
 		return; // no change
 	}
 	this->bNoShadows = newBNoShadows;
-	recalcShadowMappingMatrices();
-	recalcLightInteractions();
+	bWorldInteractionsDirty = true;
 }
 void rLightImpl_c::setLightType(rLightType_e newLightType) {
+	if(lightType == newLightType) {
+		return;
+	}
 	lightType = newLightType;
+	shadowMapW = (newLightType == LT_SPOTLIGHT) ? 1024 : 512;
+	shadowMapH = shadowMapW;
+	bWorldInteractionsDirty = true;
 }
 void rLightImpl_c::setSpotLightTarget(const class vec3_c &newTargetPos) {
+	if(spotLightTarget.compare(newTargetPos)) {
+		return;
+	}
 	spotLightTarget = newTargetPos;
-	this->recalcSpotLightCos();
+	bWorldInteractionsDirty = true;
 }
 void rLightImpl_c::setSpotRadius(float newSpotRadius) {
+	if(spotRadius == newSpotRadius) {
+		return;
+	}
 	spotRadius = newSpotRadius;
-	this->recalcSpotLightCos();
+	bWorldInteractionsDirty = true;
 }
 void rLightImpl_c::setBColoured(bool newBColoured) {
 	bColoured = newBColoured;
@@ -196,9 +216,18 @@ void rLightImpl_c::calcPosInEntitySpace(const rEntityAPI_i *ent, vec3_c &out) co
 }
 void rLightImpl_c::recalcLightInteractionsWithStaticWorld() {
 	numCurrentStaticInteractions = 0;
+	if(this->radius <= 0.f) {
+		staticBatcher.clear();
+		if(staticShadowVolume) {
+			staticShadowVolume->clear();
+		}
+		return;
+	}
 	RF_CacheLightWorldInteractions(this);
-	if(RF_IsUsingShadowVolumes()) {
+	if(RF_IsUsingShadowVolumes() && !this->bNoShadows && this->radius > light_minShadowCastingLightRadius.getFloat()) {
 		recalcShadowVolumeOfStaticInteractions();
+	} else if(staticShadowVolume) {
+		staticShadowVolume->clear();
 	}
 	if(light_batchBSPInteractions.getInt()) {
 		recalcStaticInteractionBatches();
@@ -256,22 +285,24 @@ void rLightImpl_c::recalcShadowVolumeOfStaticInteractions() {
 }		
 
 void rLightImpl_c::refreshIntersection(entityInteraction_s &in) {
-	if(RF_IsUsingShadowVolumes()) {
-		if(in.ent->isSprite()) {
-			g_core->Print("skipping sprite..\n");
+	if(RF_IsUsingShadowVolumes() && !this->bNoShadows && this->radius > light_minShadowCastingLightRadius.getFloat()) {
+		if(in.ent->isSprite() || !in.ent->hasStageWithoutBlendFunc()) {
 			if(in.shadowVolume) {
-				in.shadowVolume = 0;
 				delete in.shadowVolume;
+				in.shadowVolume = 0;
 			}
 		} else {
 			vec3_c lightInEntitySpace;
 			this->calcPosInEntitySpace(in.ent,lightInEntitySpace);
+			bool bRigidStaticModel = !in.ent->isAnimated() && !in.ent->isKeyframed() && !in.ent->isQ3PlayerModel();
 			if(in.shadowVolume == 0) {
 				in.shadowVolume = new rIndexedShadowVolume_c;
-			} else {
-				//if(lightInEntitySpace.compare(in.shadowVolume->getLightPos())) {
-				//	return; // dont have to recalculate shadow volume
-				//}
+			} else if(bRigidStaticModel &&
+				in.lastModel == in.ent->getModel() &&
+				in.shadowVolume->getLightRadius() == this->radius &&
+				lightInEntitySpace.compare(in.shadowVolume->getLightPos(), 0.05f)) {
+				in.lastSilChangeTime = in.ent->getSilChangeCount();
+				return; // local light position & radius unchanged on rigid static mesh
 			}
 			in.shadowVolume->createShadowVolumeForEntity(in.ent,lightInEntitySpace,this->radius);
 
@@ -280,7 +311,10 @@ void rLightImpl_c::refreshIntersection(entityInteraction_s &in) {
 					in.ent->getModelName(),in.shadowVolume->getNumTris(),in.shadowVolume->getNumVerts());
 			}
 		}
+	} else if(in.shadowVolume) {
+		in.shadowVolume->clear();
 	}
+	in.lastModel = in.ent->getModel();
 	in.lastSilChangeTime = in.ent->getSilChangeCount();
 }
 void rLightImpl_c::removeEntityFromInteractionsList(class rEntityImpl_c *ent) {
@@ -306,16 +340,21 @@ void rLightImpl_c::removeEntityFromInteractionsList(class rEntityImpl_c *ent) {
 	}
 	numCurrentEntityInteractions = to;
 }
+static u32 g_lightEntityQueryStamp = 0;
+
 void rLightImpl_c::recalcLightInteractionsWithDynamicEntities() {
-#if 1
+	if(this->radius <= 0.f) {
+		for(u32 i = 0; i < (u32)numCurrentEntityInteractions; i++) {
+			this->entityInteractions[i].clear();
+		}
+		numCurrentEntityInteractions = 0;
+		return;
+	}
 	arraySTD_c<rEntityImpl_c*> ents;
 	if(lightType == LT_SPOTLIGHT) {
 		u32 c_lightEntityInteractionsCulledBySpotLightFrustum = 0;
-		// for spot lights use box and then spot frustum
-		// First get box entities
 		arraySTD_c<rEntityImpl_c*> boxEnts;
 		RFE_BoxEntities(this->absBounds,boxEnts);
-		// then check them against frustum
 		for(u32 i = 0; i < boxEnts.size(); i++) {
 			rEntityImpl_c *e = boxEnts[i];
 			if(spotLightFrustum.cull(e->getBoundsABS()) == CULL_OUT) {
@@ -329,34 +368,41 @@ void rLightImpl_c::recalcLightInteractionsWithDynamicEntities() {
 				c_lightEntityInteractionsCulledBySpotLightFrustum);
 		}
 	} else {
-		// for point lights just get all entities in box
 		RFE_BoxEntities(this->absBounds,ents);
 	}
+
+	u32 stamp = ++g_lightEntityQueryStamp;
+	if(stamp == 0) {
+		stamp = ++g_lightEntityQueryStamp;
+	}
+	for(u32 i = 0; i < ents.size(); i++) {
+		ents[i]->setLightQueryStamp(stamp);
+	}
+
 	if(entityInteractions.size() < ents.size()) {
 		entityInteractions.resize(ents.size());
 	}
 	u32 from = 0;
 	u32 to = 0;
-	while(from < numCurrentEntityInteractions) {
+	while(from < (u32)numCurrentEntityInteractions) {
 		entityInteraction_s &in = this->entityInteractions[from];
-		if(ents.isOnList(in.ent)==false) {
-			// remove this interaction, it's no longer intersecting light
-			if(rf_verboseDeltaLightInteractionsUpdate.getInt()) {
+		if(in.ent == 0 || in.ent->getLightQueryStamp() != stamp) {
+			if(rf_verboseDeltaLightInteractionsUpdate.getInt() && in.ent) {
 				printf("(light %i): Removing entity %s from light interactions...\n",this,in.ent->getModelName());
 			}
 			in.clear();
 		} else {
-			ents.remove(in.ent);
+			// Mark already-tracked entity as processed in O(1)
+			in.ent->setLightQueryStamp(0);
 			if(rf_verboseDeltaLightInteractionsUpdate.getInt()) {
 				printf("(light %i): Updating light interaction entity %s... (last %i, now %i)",this,in.ent->getModelName(),in.lastSilChangeTime,in.ent->getSilChangeCount());
 			}
-			// update this interaction (if needed)
-			if(in.lastSilChangeTime != in.ent->getSilChangeCount()) {
+			if(in.lastSilChangeTime != in.ent->getSilChangeCount() || in.lastModel != in.ent->getModel()) {
 				refreshIntersection(in);
 				if(rf_verboseDeltaLightInteractionsUpdate.getInt()) {
 					printf("(changed)\n");
 				}
-			} else {	
+			} else {
 				if(rf_verboseDeltaLightInteractionsUpdate.getInt()) {
 					printf("(no change)\n");
 				}
@@ -369,11 +415,19 @@ void rLightImpl_c::recalcLightInteractionsWithDynamicEntities() {
 		}
 		from++;
 	}
-	// add new interactions
+	// Add newly-entered interactions in O(N)
 	for(u32 i = 0; i < ents.size(); i++) {
+		rEntityImpl_c *e = ents[i];
+		if(e->getLightQueryStamp() != stamp) {
+			continue;
+		}
+		e->setLightQueryStamp(0);
+		if(to >= entityInteractions.size()) {
+			entityInteractions.resize(to + 1);
+		}
 		entityInteraction_s &newIn = this->entityInteractions[to];
 		newIn.clear();
-		newIn.ent = ents[i];
+		newIn.ent = e;
 		refreshIntersection(newIn);
 		if(rf_verboseDeltaLightInteractionsUpdate.getInt()) {
 			printf("(light %i): Adding new light interaction entity... (%s)\n",this,newIn.ent->getModelName());
@@ -381,59 +435,20 @@ void rLightImpl_c::recalcLightInteractionsWithDynamicEntities() {
 		to++;
 	}
 	numCurrentEntityInteractions = to;
-#else
-	clearInteractionsWithDynamicEntities();
-	arraySTD_c<rEntityImpl_c*> ents;
-	RFE_BoxEntities(this->absBounds,ents);
-	if(entityInteractions.size() < ents.size()) {
-		entityInteractions.resize(ents.size());
-	}
-	numCurrentEntityInteractions = ents.size();
-	for(u32 i = 0; i < ents.size(); i++) {
-		rEntityImpl_c *ent = ents[i];
-		entityInteraction_s &in = this->entityInteractions[i];
-		in.ent = ent;
-		//ent->addInteraction(this);
-		if(RF_IsUsingShadowVolumes()) {
-			if(ent->isSprite()) {
-				printf("skipping sprite..\n");
-				if(in.shadowVolume) {
-					in.shadowVolume = 0;
-					delete in.shadowVolume;
-				}
-			} else {
-				vec3_c lightInEntitySpace;
-				this->calcPosInEntitySpace(ent,lightInEntitySpace);
-				if(in.shadowVolume == 0) {
-					in.shadowVolume = new rIndexedShadowVolume_c;
-				} else {
-					if(lightInEntitySpace.compare(in.shadowVolume->getLightPos())) {
-						continue; // dont have to recalculate shadow volume
-					}
-				}
-				in.shadowVolume->createShadowVolumeForEntity(ent,lightInEntitySpace,this->radius);
-
-				if(rf_printEntityShadowVolumesPrimCounts.getInt()) {
-					g_core->Print("Model %s shadow volume - %i tris, %i verts\n",
-						ent->getModelName(),in.shadowVolume->getNumTris(),in.shadowVolume->getNumVerts());
-				}
-			}
-		}
-	}
-#endif
 }
 void rLightImpl_c::recalcLightInteractions() {
+	bWorldInteractionsDirty = false;
+	if(lightType == LT_SPOTLIGHT) {
+		recalcSpotLightCos();
+	} else {
+		recalcShadowMappingMatrices();
+	}
 	if(RF_IsUsingDynamicLights() == false) {
 		return; // we dont need light interactions
 	}
-	// clear interactions with dynamic entities
-#if 0
-	this->clearInteractionsWithDynamicEntities();
-#else
-	for(u32 i = 0; i < numCurrentEntityInteractions; i++) {
+	for(u32 i = 0; i < (u32)numCurrentEntityInteractions; i++) {
 		entityInteractions[i].lastSilChangeTime = 0;
 	}
-#endif
 	// recalculate all of them
 	recalcLightInteractionsWithDynamicEntities();
 	recalcLightInteractionsWithStaticWorld();
@@ -443,6 +458,9 @@ void rLightImpl_c::addStaticSurfInteractionDrawCall(staticSurfInteraction_s &in,
 	if(in.type == SIT_BSP) {
 		RF_DrawSingleBSPSurface(in.bspSurfaceNumber);
 	} else if(in.type == SIT_STATIC) {
+		if(addingForShadowMapping == false && rf_camera.getFrustum().cull(in.sf->getBB()) == CULL_OUT) {
+			return;
+		}
 		in.sf->addDrawCall();
 	} else if(in.type == SIT_PROC) {
 		// don't add lighting interactions if interaction area was not visible by player.
@@ -803,6 +821,11 @@ void RFL_AddLightInteractionsDrawCalls() {
 			}
 		}
 
+		if(light->getRadius() <= 0.f) {
+			light->setCulled(true);
+			continue;
+		}
+
 		const aabb &bb = light->getABSBounds();
 		// try to cull the entire light (culling light
 		// will cull out all of its interactions
@@ -822,6 +845,10 @@ void RFL_AddLightInteractionsDrawCalls() {
 			}
 			// extra .proc tree lights culling
 			if(RF_IsWorldTypeProc()) {
+				if(light->isWorldInteractionsDirty()) {
+					light->recalcLightInteractions();
+					light->setLastDynamicEntitiesViewCount(rf_draw3DViewCount);
+				}
 				// light is culled if all areas "visible" by light are not visible by player
 				if(light->isCulledByAreas()) {
 					c_lightsCulled++;
@@ -847,8 +874,15 @@ void RFL_AddLightInteractionsDrawCalls() {
 		}
 		light->setCulled(false);
 
-		// TODO: dont do this every frame
-		light->recalcLightInteractionsWithDynamicEntities();
+		// Deferred world/entity interaction rebuild: runs at most once per visible light per frame
+		// (including when mirror/portal subviews call RFL_AddLightInteractionsDrawCalls multiple times).
+		if(light->isWorldInteractionsDirty()) {
+			light->recalcLightInteractions();
+			light->setLastDynamicEntitiesViewCount(rf_draw3DViewCount);
+		} else if(light->getLastDynamicEntitiesViewCount() != rf_draw3DViewCount) {
+			light->recalcLightInteractionsWithDynamicEntities();
+			light->setLastDynamicEntitiesViewCount(rf_draw3DViewCount);
+		}
 
 		// some lights might have shadow casting disabled - "noShadows" "1" key value
 		if(light->getBNoShadows() == false)  {
@@ -906,6 +940,6 @@ void RFL_RecalculateLightsInteractions() {
 	QIO_PROFILE_SCOPE("Renderer.RecalculateAllLightInteractions", g_core->Milliseconds);
 	for(u32 i = 0; i < rf_lights.size(); i++) {
 		rLightImpl_c *light = rf_lights[i];
-		light->recalcLightInteractions();
+		light->markInteractionsDirty();
 	}
 }

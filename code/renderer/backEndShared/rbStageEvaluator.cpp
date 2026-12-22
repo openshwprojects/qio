@@ -13,6 +13,8 @@ This file is part of Qio source code.
 #include <api/cubeMapAPI.h>
 #include <api/rLightAPI.h>
 #include <api/rAPI.h>
+#include <api/materialSystemAPI.h>
+#include <math/frustum.h>
 
 aCvar_c rb_showTris("rb_showTris", "0");
 aCvar_c rb_showNormals("rb_showNormals", "0");
@@ -502,7 +504,7 @@ void RB_Evaluate3DStage(rbSharedState_c &state, rAPI_i *rfAPI, u32 stageIndex, b
 		float val = s->getRGBGenWaveValue(state.timeNowSeconds * 0.001f);
 		stageColor.set(stageColor[0] * val, stageColor[1] * val, stageColor[2] * val, stageColor[3]);
 		useVertexColors = false;
-	} else if (rgbGen == RGBGEN_CONST) {
+	} else if (rgbGen == RGBGEN_CONST || rgbGen == RGBGEN_CONSTLIGHTING) {
 		vec3_c col;
 		s->getRGBGenConstantColor3f(col);
 		stageColor.set(stageColor[0] * col.x, stageColor[1] * col.y, stageColor[2] * col.z, stageColor[3]);
@@ -643,11 +645,13 @@ void RB_Evaluate3DStage(rbSharedState_c &state, rAPI_i *rfAPI, u32 stageIndex, b
 		if (bHasBumpHeightMap) outDesc.perm.flags |= RBPF_HAS_BUMP_HEIGHT_MAP;
 		if (outDesc.textures[RB_TEXSLOT_HEIGHTMAP]) outDesc.perm.flags |= RBPF_HAS_HEIGHT_MAP;
 		if (outDesc.textures[RB_TEXSLOT_SPECULARMAP] && !rb_skipSpecular.getInt()) outDesc.perm.flags |= RBPF_HAS_SPECULAR_MAP;
-		outDesc.perm.reliefMappingMode = rb_useReliefMapping.getInt();
+		if (outDesc.perm.flags & (RBPF_HAS_HEIGHT_MAP | RBPF_HAS_BUMP_HEIGHT_MAP)) {
+			outDesc.perm.reliefMappingMode = rb_useReliefMapping.getInt();
+		}
 		if (rb_dynamicLighting_ignoreAngleFactor.getInt()) outDesc.perm.flags |= RBPF_IGNORE_ANGLE_FACTOR;
 		if (rb_dynamicLighting_ignoreDistanceFactor.getInt()) outDesc.perm.flags |= RBPF_IGNORE_DIST_FACTOR;
 		if (L->getLightType() == LT_SPOTLIGHT) outDesc.perm.flags |= RBPF_IS_SPOTLIGHT;
-		if (rb_shadowMapBlur.getInt()) outDesc.perm.flags |= RBPF_ENABLE_SHADOW_BLUR;
+		if (state.r_shadows == 2 && rb_shadowMapBlur.getInt()) outDesc.perm.flags |= RBPF_ENABLE_SHADOW_BLUR;
 		if (outDesc.cullType == CT_TWO_SIDED) outDesc.perm.flags |= RBPF_IS_TWO_SIDED;
 		if (L->isColoured()) outDesc.perm.flags |= RBPF_HAS_LIGHT_COLOR;
 	} else if (cubeMap) {
@@ -660,10 +664,12 @@ void RB_Evaluate3DStage(rbSharedState_c &state, rAPI_i *rfAPI, u32 stageIndex, b
 		} else if (stageType == ST_COLORMAP_LIGHTMAPPED && outDesc.textures[RB_TEXSLOT_LIGHTMAP]) {
 			outDesc.perm.flags |= RBPF_HAS_LIGHTMAP;
 		}
-		if (outDesc.textures[RB_TEXSLOT_HEIGHTMAP]) outDesc.perm.flags |= RBPF_HAS_HEIGHT_MAP;
+		if (outDesc.textures[RB_TEXSLOT_HEIGHTMAP]) {
+			outDesc.perm.flags |= RBPF_HAS_HEIGHT_MAP;
+			outDesc.perm.reliefMappingMode = rb_useReliefMapping.getInt();
+		}
 		if (outDesc.textures[RB_TEXSLOT_BUMPMAP]) outDesc.perm.flags |= RBPF_HAS_BUMP_MAP;
 		if (outDesc.textures[RB_TEXSLOT_DELUXEMAP]) outDesc.perm.flags |= RBPF_HAS_DELUXEMAP;
-		outDesc.perm.reliefMappingMode = rb_useReliefMapping.getInt();
 
 		if (state.bHasSunLight && !mat->isPortalMaterial()) {
 			outDesc.perm.flags |= RBPF_HAS_SUNLIGHT;
@@ -671,12 +677,12 @@ void RB_Evaluate3DStage(rbSharedState_c &state, rAPI_i *rfAPI, u32 stageIndex, b
 				outDesc.perm.flags |= RBPF_HAS_DIR_SHADOW_MAP;
 				if (state.bSunLodDrawnThisFrame[1]) outDesc.perm.flags |= RBPF_HAS_SHADOW_LOD1;
 				if (state.bSunLodDrawnThisFrame[2]) outDesc.perm.flags |= RBPF_HAS_SHADOW_LOD2;
+				if (rb_shadowMapBlur.getInt()) outDesc.perm.flags |= RBPF_ENABLE_SHADOW_BLUR;
 			}
 			if (state.sunMinShadow > 0.f) {
 				outDesc.perm.flags |= RBPF_HAS_MIN_SHADOW;
 			}
 		}
-		if (rb_shadowMapBlur.getInt()) outDesc.perm.flags |= RBPF_ENABLE_SHADOW_BLUR;
 		if (rb_showSplits.getInt()) outDesc.perm.flags |= RBPF_SHOW_SPLITS;
 	}
 
@@ -705,8 +711,13 @@ void RB_Evaluate2DStage(const rbSharedState_c &state, u32 stageIndex, rbEvaluate
 		return;
 	}
 
-	outDesc.blend.src = BM_SRC_ALPHA;
-	outDesc.blend.dst = BM_ONE_MINUS_SRC_ALPHA;
+	const blendDef_s &bd = s->getBlendDef();
+	if (bd.isNonZero()) {
+		outDesc.blend = bd;
+	} else {
+		outDesc.blend.src = BM_SRC_ALPHA;
+		outDesc.blend.dst = BM_ONE_MINUS_SRC_ALPHA;
+	}
 
 	RB_ResolveStageAlphaFunc(state, s, outDesc.alphaFunc, outDesc.alphaFuncValue);
 	if (outDesc.alphaFunc != AF_NONE) {
@@ -716,6 +727,20 @@ void RB_Evaluate2DStage(const rbSharedState_c &state, u32 stageIndex, rbEvaluate
 	}
 
 	fcolor4_c col = state.lastSurfaceColor;
+	const rgbGen_e rgbGen = s->getRGBGenType();
+	if (rgbGen == RGBGEN_CONST || rgbGen == RGBGEN_CONSTLIGHTING) {
+		vec3_c constCol;
+		if (!s->getRGBGenConstantColor3f(constCol)) {
+			col.set(col[0] * constCol.x, col[1] * constCol.y, col[2] * constCol.z, col[3]);
+		}
+	} else if (rgbGen == RGBGEN_WAVE) {
+		float val = s->getRGBGenWaveValue(state.timeNowSeconds);
+		col.set(col[0] * val, col[1] * val, col[2] * val, col[3]);
+	} else if (rgbGen == RGBGEN_AST) {
+		vec3_c astCol;
+		s->evaluateRGBGen(&state.materialVarList, astCol);
+		col.set(col[0] * astCol.x, col[1] * astCol.y, col[2] * astCol.z, col[3]);
+	}
 	if (s->getAlphaGenType() == ALPHAGEN_AST) {
 		col.setA(s->evaluateAlphaGen(&state.materialVarList));
 	}
@@ -759,4 +784,170 @@ bool RB_AreTangentsNeededForMaterial(const mtrAPI_i *mat) {
 	if (mat->hasStageOfType(ST_BUMPHEIGHTMAP)) return true;
 	if (mat->hasStageOfType(ST_HEIGHTMAP)) return true;
 	return false;
+}
+
+class rbPrewarmLightStub_c : public rLightAPI_i {
+	rLightType_e type;
+	bool coloured;
+	vec3_c pos;
+	vec3_c dir;
+	vec3_c col;
+	matrix_c identMat;
+	frustum_c dummyFrustum;
+public:
+	rbPrewarmLightStub_c(rLightType_e inType, bool inColoured)
+		: type(inType), coloured(inColoured), pos(0.f, 0.f, 64.f), dir(0.f, 0.f, -1.f), col(1.f, 0.8f, 0.6f) {
+		identMat.identity();
+	}
+	virtual void setOrigin(const vec3_c &) {}
+	virtual void setRadius(float) {}
+	virtual void setBNoShadows(bool) {}
+	virtual void setLightType(rLightType_e t) { type = t; }
+	virtual void setSpotLightTarget(const vec3_c &) {}
+	virtual void setSpotRadius(float) {}
+	virtual void setBColoured(bool b) { coloured = b; }
+	virtual void setColor(const vec3_c &) {}
+	virtual const vec3_c &getOrigin() const { return pos; }
+	virtual float getRadius() const { return 512.f; }
+	virtual rLightType_e getLightType() const { return type; }
+	virtual const vec3_c &getSpotLightDir() const { return dir; }
+	virtual float getSpotRadius() const { return 64.f; }
+	virtual float getSpotLightMaxCos() const { return 0.7f; }
+	virtual bool isSpotLight() const { return type == LT_SPOTLIGHT; }
+	virtual const frustum_c &getSpotLightFrustum() const { return dummyFrustum; }
+	virtual const matrix_c &getSpotLightView() const { return identMat; }
+	virtual bool isColoured() const { return coloured; }
+	virtual const vec3_c &getColor() const { return col; }
+	virtual class occlusionQueryAPI_i *getOcclusionQuery() { return 0; }
+	virtual bool getBCameraInside() const { return false; }
+	virtual const matrix_c &getSMLightProj() const { return identMat; }
+	virtual const matrix_c &getSMSideView(u32) const { return identMat; }
+	virtual const frustum_c &getSMSideFrustum(u32) const { return dummyFrustum; }
+	virtual void calcPosInEntitySpace(const class rEntityAPI_i *, vec3_c &out) const { out = pos; }
+};
+
+static void RB_AddUniquePermutation(arraySTD_c<rbShaderPermutation_s> &outPerms, const rbShaderPermutation_s &perm) {
+	for (u32 i = 0; i < outPerms.size(); i++) {
+		if (outPerms[i].equals(perm)) {
+			return;
+		}
+	}
+	outPerms.push_back(perm);
+}
+
+void RB_CollectPrewarmPermutations(const rbSharedState_c &state, materialSystemAPI_i *ms, bool gpuTexGenSupported, arraySTD_c<rbShaderPermutation_s> &outPerms) {
+	outPerms.clear();
+
+	// Common 2D HUD / font / console permutations
+	rbShaderPermutation_s p2d;
+	p2d.shaderType = RB_SHADER_2D;
+	p2d.flags = RBPF_HAS_MATERIAL_COLOR;
+	RB_AddUniquePermutation(outPerms, p2d);
+	p2d.flags = RBPF_HAS_MATERIAL_COLOR | RBPF_HAS_ALPHAFUNC;
+	RB_AddUniquePermutation(outPerms, p2d);
+
+	// Common depth-pass permutations
+	rbShaderPermutation_s pDepth;
+	pDepth.shaderType = RB_SHADER_DEPTH_PASS;
+	pDepth.flags = 0;
+	RB_AddUniquePermutation(outPerms, pDepth);
+	pDepth.flags = RBPF_HAS_ALPHAFUNC;
+	RB_AddUniquePermutation(outPerms, pDepth);
+	if (state.r_shadows == 2) {
+		pDepth.flags = RBPF_DEPTH_POINT_DISTANCE;
+		RB_AddUniquePermutation(outPerms, pDepth);
+		pDepth.flags = RBPF_DEPTH_POINT_DISTANCE | RBPF_HAS_ALPHAFUNC;
+		RB_AddUniquePermutation(outPerms, pDepth);
+	}
+
+	// Default untextured generic fallback
+	rbShaderPermutation_s pGen;
+	pGen.shaderType = RB_SHADER_GENERIC;
+	pGen.flags = RBPF_HAS_MATERIAL_COLOR;
+	RB_AddUniquePermutation(outPerms, pGen);
+
+	if (ms == 0) {
+		return;
+	}
+
+	const u32 numMats = ms->getNumAllocatedMaterials();
+	bool bHasMirrorOrPortal = false;
+	for (u32 i = 0; i < numMats; i++) {
+		mtrAPI_i *m = ms->getAllocatedMaterial(i);
+		if (m && (m->isMirrorMaterial() || m->isPortalMaterial())) {
+			bHasMirrorOrPortal = true;
+			break;
+		}
+	}
+
+	if (bHasMirrorOrPortal) {
+		pDepth.flags = RBPF_HAS_CLIP_PLANE;
+		RB_AddUniquePermutation(outPerms, pDepth);
+		pDepth.flags = RBPF_HAS_CLIP_PLANE | RBPF_HAS_ALPHAFUNC;
+		RB_AddUniquePermutation(outPerms, pDepth);
+	}
+
+	rbPrewarmLightStub_c lightPointWhite(LT_POINT, false);
+	rbPrewarmLightStub_c lightPointColor(LT_POINT, true);
+	rbPrewarmLightStub_c lightSpotWhite(LT_SPOTLIGHT, false);
+	rbPrewarmLightStub_c lightSpotColor(LT_SPOTLIGHT, true);
+	const rLightAPI_i *lightVariants[4] = {
+		&lightPointWhite,
+		&lightPointColor,
+		&lightSpotWhite,
+		&lightSpotColor
+	};
+
+	rbSharedState_c tempState = state;
+	tempState.bDrawOnlyOnDepthBuffer = false;
+	tempState.bDrawingSunShadowMapPass = false;
+	tempState.curCubeMapSide = -1;
+	tempState.lastSurfaceColor.setFullBright();
+
+	rVertexBuffer_c dummyVB;
+	rIndexBuffer_c dummyIB;
+	rVertexBuffer_c scratchVB;
+	rbEvaluatedStage_s desc;
+
+	for (u32 i = 0; i < numMats; i++) {
+		mtrAPI_i *mat = ms->getAllocatedMaterial(i);
+		if (mat == 0 || mat->getNumStages() == 0) {
+			continue;
+		}
+		tempState.lastMat = mat;
+		tempState.bDrawingSky = mat->isSkyMaterial();
+
+		const u32 numStages = mat->getNumStages();
+		for (u32 stIdx = 0; stIdx < numStages; stIdx++) {
+			// Unlit / ambient / emissive / sky / cubemap / blendmap stage permutation
+			tempState.curLight = 0;
+			tempState.bClipPlaneEnabled = false;
+			RB_Evaluate3DStage(tempState, 0, stIdx, gpuTexGenSupported, 512.f, dummyVB, dummyIB, scratchVB, desc);
+			if (!desc.skipStage) {
+				RB_AddUniquePermutation(outPerms, desc.perm);
+				if (bHasMirrorOrPortal && !mat->isSkyMaterial()) {
+					rbShaderPermutation_s clipPerm = desc.perm;
+					clipPerm.flags |= RBPF_HAS_CLIP_PLANE;
+					RB_AddUniquePermutation(outPerms, clipPerm);
+				}
+			}
+
+			// Dynamic per-pixel lighting permutations for light-receiving materials
+			if (mat->isNeededForLightPass() && !mat->isSkyMaterial()) {
+				for (u32 lv = 0; lv < 4; lv++) {
+					tempState.curLight = lightVariants[lv];
+					tempState.bClipPlaneEnabled = false;
+					RB_Evaluate3DStage(tempState, 0, stIdx, gpuTexGenSupported, 512.f, dummyVB, dummyIB, scratchVB, desc);
+					if (!desc.skipStage) {
+						RB_AddUniquePermutation(outPerms, desc.perm);
+						if (bHasMirrorOrPortal) {
+							rbShaderPermutation_s clipPerm = desc.perm;
+							clipPerm.flags |= RBPF_HAS_CLIP_PLANE;
+							RB_AddUniquePermutation(outPerms, clipPerm);
+						}
+					}
+				}
+			}
+		}
+	}
 }

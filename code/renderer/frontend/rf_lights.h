@@ -74,11 +74,13 @@ struct staticSurfInteraction_s {
 };
 struct entityInteraction_s {
 	class rEntityImpl_c *ent;
+	class rModelAPI_i *lastModel;
 	class rIndexedShadowVolume_c *shadowVolume; // only for stencil shadows
 	u32 lastSilChangeTime;
 
 	entityInteraction_s() {
 		ent = 0;
+		lastModel = 0;
 		shadowVolume = 0;
 		lastSilChangeTime = 0;
 	}
@@ -191,6 +193,8 @@ class rLightImpl_c : public rLightAPI_i {
 	bool bCulled;
 	class occlusionQueryAPI_i *oq;
 	bool bCameraInside; // true if camera eye is inside light sphere
+	bool bWorldInteractionsDirty;
+	u32 lastDynamicEntitiesViewCount;
 
 	// for spot lights
 	frustum_c spotLightFrustum;
@@ -214,6 +218,18 @@ public:
 	}
 	bool getBCulled() const {
 		return bCulled;
+	}
+	void markInteractionsDirty() {
+		bWorldInteractionsDirty = true;
+	}
+	bool isWorldInteractionsDirty() const {
+		return bWorldInteractionsDirty;
+	}
+	u32 getLastDynamicEntitiesViewCount() const {
+		return lastDynamicEntitiesViewCount;
+	}
+	void setLastDynamicEntitiesViewCount(u32 viewCount) {
+		lastDynamicEntitiesViewCount = viewCount;
 	}
 
 	class occlusionQueryAPI_i *ensureOcclusionQueryAllocated();

@@ -95,13 +95,13 @@ public:
 	void push_back(u32 nextIndex) {
 		ensureAllocated_indices(numIndices+1);
 		if(type == IBO_U16) {
-			if(nextIndex >= U16_MAX) {
+			if(nextIndex + 1 >= U16_MAX) {
 				convertToU32Buffer();
 				ensureAllocated_indices(numIndices+1);
 				((u32*)data.getArray())[numIndices] = nextIndex;
 				numIndices++;
 			} else {
-				((u16*)data.getArray())[numIndices] = nextIndex;
+				((u16*)data.getArray())[numIndices] = (u16)nextIndex;
 				numIndices++;
 			}
 		} else if(type == IBO_U32) {
@@ -110,11 +110,11 @@ public:
 		}
 	}
 	void fromU32Array(u32 numNewIndices, const u32 *newIndices) {
-		// see if we need to 32 bit indices
+		// see if we need 32-bit indices (reserve 0xFFFF which is strip-cut in D3D10/11)
 		bool needU32 = false;
 		for(u32 i = 0; i < numNewIndices; i++) {
 			u32 idx = newIndices[i];
-			if(idx >= U16_MAX) {
+			if(idx + 1 >= U16_MAX) {
 				needU32 = true;
 				break;
 			}
@@ -172,7 +172,9 @@ public:
 	}
 	void setNullCount() {
 		numIndices = 0;
-		type = IBO_U16;
+		if(type == IBO_NOT_SET) {
+			type = IBO_U16;
+		}
 	}
 	void convertToU32Buffer() {
 		if(type == IBO_U32) {
@@ -277,7 +279,7 @@ public:
 		if(type == IBO_U16) {
 			const u16 *p = getU16Ptr();
 			u16 min = p[0];
-			for(u16 i = 1; i < numIndices; i++) {
+			for(u32 i = 1; i < numIndices; i++) {
 				u16 idx = p[i];
 				if(idx < min)
 					min = idx;
@@ -302,7 +304,7 @@ public:
 		if(type == IBO_U16) {
 			const u16 *p = getU16Ptr();
 			u16 max = p[0];
-			for(u16 i = 1; i < numIndices; i++) {
+			for(u32 i = 1; i < numIndices; i++) {
 				u16 idx = p[i];
 				if(idx > max)
 					max = idx;
@@ -411,13 +413,13 @@ public:
 	}
 	void addIndex(u32 idx) {
 		if(type == IBO_NOT_SET) {
-			if(idx < U16_MAX) {
+			if(idx + 1 < U16_MAX) {
 				type = IBO_U16;
 			} else {
 				type = IBO_U32;
 			}
 		} else if(type == IBO_U16) {
-			if(idx >= U16_MAX) {
+			if(idx + 1 >= U16_MAX) {
 				this->convertToU32Buffer();
 			}
 		}
@@ -512,12 +514,21 @@ public:
 		return 0;
 	}
 	void setIndex(u32 number, u32 value) {
-		if(getSingleIndexSize()*data.size() <= number) {
-			data.resize((number+1)*getSingleIndexSize());
+		if(type == IBO_NOT_SET) {
+			type = (value + 1 >= U16_MAX) ? IBO_U32 : IBO_U16;
+		} else if(type == IBO_U16 && value + 1 >= U16_MAX) {
+			if(numIndices < number) {
+				numIndices = number;
+			}
+			convertToU32Buffer();
+		}
+		u32 reqBytes = (number + 1) * getSingleIndexSize();
+		if(data.size() < reqBytes) {
+			data.resize(reqBytes);
 		}
 		if(type == IBO_U16) {
 			u16 *p16 = (u16*)data.getArray();
-			p16[number] = value;
+			p16[number] = (u16)value;
 		} else if(type == IBO_U32) {
 			u32 *p32 = (u32*)data.getArray();
 			p32[number] = value;

@@ -55,6 +55,12 @@ inline float getShadowVolumeInf() {
 }
 
 rIndexedShadowVolume_c::rIndexedShadowVolume_c() {
+	c_edgeQuadsAdded = 0;
+	c_capTriPairsAdded = 0;
+	hasCapsSeparated = false;
+	numIndicesNoCaps = 0;
+	lightPos.set(0.f, 0.f, 0.f);
+	lastLightRadius = -1.f;
 	c_allocatedShadowVolumes++;
 }
 rIndexedShadowVolume_c::~rIndexedShadowVolume_c() {
@@ -165,8 +171,9 @@ void rIndexedShadowVolume_c::addDrawCall() {
 }
 void rIndexedShadowVolume_c::createShadowVolumeForEntity(class rEntityImpl_c *ent, const vec3_c &light, float lightRadius) {
 	clear();
-	// save the last light position
-	//this->lightPos = light;
+	// save the last light position & radius in entity local space
+	this->lightPos = light;
+	this->lastLightRadius = lightRadius;
 
 	if(ent == 0)
 		return;

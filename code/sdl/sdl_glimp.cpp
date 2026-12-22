@@ -247,19 +247,23 @@ static void GLimp_DetectAvailableModes(void)
 	if( numModes > 1 )
 		qsort( modes, numModes, sizeof( SDL_Rect* ), GLimp_CompareModes );
 
+	int bufLen = 0;
 	for( i = 0; i < numModes; i++ )
 	{
-		const char *newModeString = va( "%ux%u ", modes[ i ]->w, modes[ i ]->h );
+		char newModeString[ 32 ];
+		int modeLen = sprintf( newModeString, "%ux%u ", (unsigned)modes[ i ]->w, (unsigned)modes[ i ]->h );
 
-		if( strlen( newModeString ) < (int)sizeof( buf ) - strlen( buf ) )
-			Q_strcat( buf, sizeof( buf ), newModeString );
-		else
+		if( modeLen > 0 && bufLen + modeLen < (int)sizeof( buf ) ) {
+			memcpy( buf + bufLen, newModeString, modeLen + 1 );
+			bufLen += modeLen;
+		} else {
 			g_core->RedWarning( "Skipping mode %ux%x, buffer too small\n", modes[i]->w, modes[i]->h );
+		}
 	}
 
-	if( *buf )
+	if( bufLen > 0 )
 	{
-		buf[ strlen( buf ) - 1 ] = 0;
+		buf[ bufLen - 1 ] = 0;
 		g_core->Print( "Available modes: '%s'\n", buf );
 		g_cvars->Cvar_Set( "r_availableModes", buf );
 	}
@@ -431,7 +435,9 @@ static int GLimp_SetMode(int mode, bool fullscreen, bool noborder)
 		glConfig.colorBits = 32;
 		glConfig.depthBits = 24;
 		glConfig.stencilBits = 8;
-		GLimp_DetectAvailableModes();
+		if (fullscreen) {
+			GLimp_DetectAvailableModes();
+		}
 		screen = vidscreen;
 		return RSERR_OK;
 	}
@@ -593,7 +599,9 @@ static int GLimp_SetMode(int mode, bool fullscreen, bool noborder)
 		break;
 	}
 
-	GLimp_DetectAvailableModes();
+	if (fullscreen) {
+		GLimp_DetectAvailableModes();
+	}
 
 	if (!vidscreen)
 	{
@@ -678,7 +686,7 @@ void GLimp_Init()
 	r_allowResize = g_cvars->Cvar_Get( "r_allowResize", "0", CVAR_ARCHIVE );
 	r_centerWindow = g_cvars->Cvar_Get( "r_centerWindow", "0", CVAR_ARCHIVE );
 	r_fullscreen = g_cvars->Cvar_Get( "r_fullscreen", "0", CVAR_ARCHIVE );
-	r_mode = g_cvars->Cvar_Get( "r_mode", "0", CVAR_ARCHIVE );
+	r_mode = g_cvars->Cvar_Get( "r_mode", "3", CVAR_ARCHIVE );
 
 	if( g_cvars->Cvar_VariableIntegerValue( "com_abnormalExit" ) )
 	{
@@ -695,20 +703,13 @@ void GLimp_Init()
 
 	//Dushan - we need this little sucker
 	Sys_GLimpInit();
-#ifdef _WIN32
-	if (!GLimp_IsOpenGLBackEnd()) {
-		// Non-OpenGL backends (DX9/DX10/DX11/Vulkan/Metal) require a standard Win32 HWND (windib),
-		// not SDL 1.2's legacy DirectDraw 5 ("directx") video driver.
-		_putenv("SDL_VIDEODRIVER=windib");
-	}
-#endif
 
 	// Create the window and set up the context
 	if(GLimp_StartDriverAndSetMode(r_mode->integer, r_fullscreen->integer, /*r_noborder->integer*/0))
 		goto success;
 
 	// Try again, this time in a platform specific "safe mode"
-	//Sys_GLimpSafeInit( ); // TODO
+	Sys_GLimpSafeInit( );
 
 	if(GLimp_StartDriverAndSetMode(r_mode->integer, r_fullscreen->integer, false))
 		goto success;
@@ -727,14 +728,9 @@ void GLimp_Init()
 	g_core->Error( ERR_FATAL, "GLimp_Init() - could not load OpenGL subsystem" );
 
 success:
-	// This values force the UI to disable driver selection
-	glConfig.deviceSupportsGamma = SDL_SetGamma( 1.0f, 1.0f, 1.0f ) >= 0;
-
-	// Mysteriously, if you use an NVidia graphics card and multiple monitors,
-	// SDL_SetGamma will incorrectly return false... the first time; ask
-	// again and you get the correct answer. This is a suspected driver bug, see
-	// http://bugzilla.icculus.org/show_bug.cgi?id=4316
-	glConfig.deviceSupportsGamma = SDL_SetGamma( 1.0f, 1.0f, 1.0f ) >= 0;
+	// Avoid calling SDL_SetGamma (Win32 SetDeviceGammaRamp) on startup, which clobbers
+	// the user's desktop color profile / Night Light and stalls in the display driver.
+	glConfig.deviceSupportsGamma = false;
 
 	// get our config strings
 	//Q_strncpyz( glConfig.vendor_string, (char *) qglGetString (GL_VENDOR), sizeof( glConfig.vendor_string ) );

@@ -67,6 +67,7 @@ LightPSInput VSMain(QioVSInput3D input) {
 	return o;
 }
 
+#if defined(QIO_DYNAMIC_PERM) || S_SPOT_SM || S_POINT_SM
 int SelectCubeSide(float3 v) {
 	static const float3 normals[6] = {
 		float3( 1.0,  0.0,  0.0),
@@ -123,6 +124,7 @@ float SampleLightShadowSide(int side, float4 sc, bool doBlur) {
 	}
 	return sum / 9.0;
 }
+#endif
 
 float4 PSMain(LightPSInput input) : QIO_SV_TARGET {
 	if (HAS_CLIP_COND) {
@@ -130,6 +132,7 @@ float4 PSMain(LightPSInput input) : QIO_SV_TARGET {
 	}
 
 	float2 texCoord = input.tc;
+#if defined(QIO_DYNAMIC_PERM) || S_HAS_HEIGHT || S_HAS_BUMPH
 	if (HAS_HMAP_COND || HAS_BUMPH_COND) {
 		float3 eyeDir = normalize(input.tbnEyeDir);
 		if (QIO_RELIEF_ENABLED) {
@@ -139,6 +142,7 @@ float4 PSMain(LightPSInput input) : QIO_SV_TARGET {
 			texCoord = ofs.xy * eyeDir.xy + texCoord;
 		}
 	}
+#endif
 
 	float3 lightToVert = u_lightOriginRadius.xyz - input.localPos;
 	float dist = length(lightToVert);
@@ -174,6 +178,7 @@ float4 PSMain(LightPSInput input) : QIO_SV_TARGET {
 	if (IGN_DIST_COND) distanceFactor = 1.0;
 
 	float shadow = 1.0;
+#if defined(QIO_DYNAMIC_PERM) || S_SPOT_SM || S_POINT_SM
 	if (HAS_SPOT_SM_COND) {
 		float4 sc = QioMulMat4(u_shadow0Col0, u_shadow0Col1, u_shadow0Col2, u_shadow0Col3, float4(input.localPos, 1.0));
 		shadow = SampleLightShadowSide(0, sc, HAS_SMBLUR_COND != 0);
@@ -190,6 +195,7 @@ float4 PSMain(LightPSInput input) : QIO_SV_TARGET {
 		else sc = QioMulMat4(u_shadow5Col0, u_shadow5Col1, u_shadow5Col2, u_shadow5Col3, lp);
 		shadow = SampleLightShadowSide(side, sc, HAS_SMBLUR_COND != 0);
 	}
+#endif
 
 	float4 texColor = QIO_SAMPLE_2D(t_colorMap, texCoord);
 	if (HAS_ALPHA_COND) {

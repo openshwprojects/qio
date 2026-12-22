@@ -11,5 +11,9 @@ __pycache__/
 /game/system/*.lib
 /game/system/*.pdb
 /game/qkey
+/game/shadercache/
+/shadercache/
+/game/bvhcache/
+/bvhcache/
 /game/baseqio/qconsole.log
 /game/baseqio/qiohistory.console

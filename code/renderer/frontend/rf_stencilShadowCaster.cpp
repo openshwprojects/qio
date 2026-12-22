@@ -65,11 +65,67 @@ void r_stencilShadowCaster_c::addEdge(u32 triNum, u32 v0, u32 v1) {
 }
 void r_stencilShadowCaster_c::calcEdges() {
 	c_matchedEdges = 0;
+	edges.clear();
+	if(tris.size() == 0) {
+		c_unmatchedEdges = 0;
+		return;
+	}
+	u32 maxEdges = tris.size() * 3;
+	u32 hashSize = 64;
+	while(hashSize < maxEdges) {
+		hashSize <<= 1;
+	}
+	u32 hashMask = hashSize - 1;
+	arraySTD_c<int> hashHeads;
+	hashHeads.resize(hashSize);
+	hashHeads.setMemory(0xff); // -1
+	arraySTD_c<int> hashNext;
+	hashNext.reserve(maxEdges);
+	edges.reserve(maxEdges);
+
 	const rTri32_s *t = tris.getArray();
 	for(u32 i = 0; i < tris.size(); i++, t++) {
-		addEdge(i,t->indices[0],t->indices[1]);
-		addEdge(i,t->indices[1],t->indices[2]);
-		addEdge(i,t->indices[2],t->indices[0]);
+		const u32 triVerts[3][2] = {
+			{ t->indices[0], t->indices[1] },
+			{ t->indices[1], t->indices[2] },
+			{ t->indices[2], t->indices[0] }
+		};
+		for(u32 eIdx = 0; eIdx < 3; eIdx++) {
+			u32 v0 = triVerts[eIdx][0];
+			u32 v1 = triVerts[eIdx][1];
+			u32 lo = (v0 < v1) ? v0 : v1;
+			u32 hi = (v0 < v1) ? v1 : v0;
+			u32 h = ((lo * 73856093u) ^ (hi * 19349663u)) & hashMask;
+
+			bool bMatched = false;
+			for(int cur = hashHeads[h]; cur >= 0; cur = hashNext[cur]) {
+				rEdge_s &e = edges[cur];
+				if(e.tris[0] != e.tris[1]) {
+					continue; // already matched
+				}
+				if(e.verts[0] == v0 && e.verts[1] == v1) {
+					e.tris[1] = (int)i;
+					c_matchedEdges++;
+					bMatched = true;
+					break;
+				}
+				if(e.verts[0] == v1 && e.verts[1] == v0) {
+					e.tris[1] = -(int)i - 1;
+					c_matchedEdges++;
+					bMatched = true;
+					break;
+				}
+			}
+			if(!bMatched) {
+				int newEdgeIdx = (int)edges.size();
+				rEdge_s &newEdge = edges.pushBack();
+				newEdge.verts[0] = v0;
+				newEdge.verts[1] = v1;
+				newEdge.tris[0] = newEdge.tris[1] = (int)i;
+				hashNext.push_back(hashHeads[h]);
+				hashHeads[h] = newEdgeIdx;
+			}
+		}
 	}
 	c_unmatchedEdges = edges.size() - c_matchedEdges;
 	if(rf_stencilShadowCaster_verboseGeneration.getInt()) {

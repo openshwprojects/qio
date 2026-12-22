@@ -1036,9 +1036,9 @@ u32 mtlBackendOcclusionQuery_c::waitForLatestResult() const {
 void mtlBackendOcclusionQuery_c::assignSphereQuery(const vec3_c &center, float radius) {
 	if (owner == 0 || owner->dev == 0 || rhiQuery == 0) return;
 	owner->stopDrawingShadowVolumes();
-	rVertexBuffer_c sphereVB;
-	rIndexBuffer_c sphereIB;
-	RB_BuildSphereMesh(center, radius, 12, 12, sphereVB, sphereIB);
+	const rVertexBuffer_c *sphereVB = 0;
+	const rIndexBuffer_c *sphereIB = 0;
+	RB_GetTransformedSphereMesh(center, radius, 12, 12, &sphereVB, &sphereIB);
 
 	rbEvaluatedStage_s desc;
 	RB_EvaluateSimple3DDraw(owner->st, 0, RB_SHADER_DEPTH_PASS, desc);
@@ -1048,7 +1048,7 @@ void mtlBackendOcclusionQuery_c::assignSphereQuery(const vec3_c &center, float r
 	if (owner->bindStageAndShader(desc)) return;
 
 	owner->dev->beginOcclusionQuery(rhiQuery);
-	owner->drawIndexed3DBuffers(sphereVB, sphereIB);
+	owner->drawIndexed3DBuffers(*sphereVB, *sphereIB);
 	owner->dev->endOcclusionQuery(rhiQuery);
 }
 

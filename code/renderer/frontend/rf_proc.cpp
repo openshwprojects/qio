@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "rf_drawCall.h"
 #include <api/coreAPI.h>
 #include <api/mtrAPI.h>
+#include <api/materialSystemAPI.h>
 #include <shared/parser.h>
 #include <shared/cmWinding.h>
 #include <shared/autoCvar.h>
@@ -189,7 +190,7 @@ bool procTree_c::loadProcFile(const char *fname) {
 		if(p.atWord("model")) {
 			r_model_c *newModel = new r_model_c;
 			this->models.push_back(newModel);
-			if(newModel->parseProcModel(p)) {
+			if(newModel->parseProcModel(p, true)) {
 				return true; // error occured during model parsing
 			}
 			newModel->recalcModelTBNs();
@@ -217,10 +218,30 @@ bool procTree_c::loadProcFile(const char *fname) {
 
 	this->procFileName = fname;
 
-	// create model VBOs and IBOs
+	if(g_ms) {
+		arraySTD_c<const char *> procMatNames;
+		for(u32 i = 0; i < models.size(); i++) {
+			const r_model_c *m = models[i];
+			for(u32 j = 0; j < m->getNumSurfaces(); j++) {
+				const char *mn = m->getSurf(j)->getMatName();
+				if(mn && mn[0]) {
+					procMatNames.push_back(mn);
+				}
+			}
+		}
+		if(procMatNames.size() >= 2) {
+			g_ms->prefetchMaterials(procMatNames.getArray(), procMatNames.size());
+		}
+	}
+
+	// create model VBOs and IBOs while worker threads decode prefetched textures
 	for(u32 i = 0; i < models.size(); i++) {
 		r_model_c *m = models[i];
 		m->createVBOsAndIBOs();
+	}
+
+	for(u32 i = 0; i < models.size(); i++) {
+		models[i]->ensureMaterialsRegistered();
 	}
 
 	g_core->RedWarning("procTree_c::loadProcFile: %s has %i models, %i areas, %i portals, and %i nodes\n",
@@ -268,20 +289,36 @@ bool procTree_c::loadProcFile(const char *fname) {
 		}
 
 	}
-	for(u32 i = 0; i < batchSurfaces.size(); i++) {
-		pbSurface_c *sf = &batchSurfaces[i];
-		bool bfound = false;
-		for(u32 j = 0; j < batches.size(); j++) {
-			if(batches[j].mat == sf->mat) {
-				batches[j].sfs.push_back(sf);
-				bfound = true;
-				break;
-			}
+	if(batchSurfaces.size() > 0) {
+		u32 hashSize = 64;
+		while(hashSize < batchSurfaces.size() * 2) {
+			hashSize <<= 1;
 		}
-		if(bfound==false) {
-			pbBatch_c &b = batches.pushBack();
-			b.mat = sf->mat;
-			b.sfs.push_back(sf);
+		const u32 hashMask = hashSize - 1;
+		arraySTD_c<int> batchHash;
+		batchHash.resize(hashSize);
+		batchHash.setMemory(0xff); // -1
+
+		for(u32 i = 0; i < batchSurfaces.size(); i++) {
+			pbSurface_c *sf = &batchSurfaces[i];
+			u32 ptrKey = (u32)(size_t)sf->mat;
+			u32 slot = ((ptrKey >> 3) * 2654435761u) & hashMask;
+			for(;;) {
+				int existing = batchHash[slot];
+				if(existing < 0) {
+					int newBatchIdx = (int)batches.size();
+					pbBatch_c &b = batches.pushBack();
+					b.mat = sf->mat;
+					b.sfs.push_back(sf);
+					batchHash[slot] = newBatchIdx;
+					break;
+				}
+				if(batches[(u32)existing].mat == sf->mat) {
+					batches[(u32)existing].sfs.push_back(sf);
+					break;
+				}
+				slot = (slot + 1) & hashMask;
+			}
 		}
 	}
 	batchVerts.uploadToGPU();

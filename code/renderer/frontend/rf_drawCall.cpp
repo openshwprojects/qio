@@ -92,6 +92,7 @@ public:
 	// for directional light shadow mapping
 	bool bDrawingSunShadowMapPass;
 	bool bSkip;
+	float sortPortalDistSQ;
 //public:
 	
 	void clearDrawCall() {
@@ -305,21 +306,11 @@ int compareDrawCall(const void *v0, const void *v1) {
 	const drawCall_c *c0 = (const drawCall_c *)v0;
 	const drawCall_c *c1 = (const drawCall_c *)v1;
 
-	if(c1->sort == DCS_BLEND_AFTER_LIGHTING && c1->sort != c0->sort) {
-		return -1; // c0 first
+	const bool afterLight0 = (c0->sort >= DCS_BLEND_AFTER_LIGHTING_SKY);
+	const bool afterLight1 = (c1->sort >= DCS_BLEND_AFTER_LIGHTING_SKY);
+	if(afterLight0 != afterLight1) {
+		return afterLight0 ? 1 : -1;
 	}
-	if(c0->sort == DCS_BLEND_AFTER_LIGHTING && c1->sort != c0->sort) {
-		return 1; // c1 first
-	}
-#if 0
-	if(c1->drawOnlyOnDepthBuffer != c0->drawOnlyOnDepthBuffer) {
-		if(c1->drawOnlyOnDepthBuffer)
-			return 1; // c1 first
-		return -1; // c0 first
-	} 
-#endif // quick test
-	//else if(c1->drawOnlyOnDepthBuffer)
-	//	return 0; //equal
 
 	if(c0->curLight) {
 		if(c1->curLight == 0) {
@@ -343,12 +334,10 @@ int compareDrawCall(const void *v0, const void *v1) {
 		// shadow map cubemaps must be created before drawing light interactions
 		if(c0->cubeMapSide != -1) {
 			if(c1->cubeMapSide != -1) {
-				// both of them are depthmap drawcalls
-				if(c0->cubeMapSide == c1->cubeMapSide)
-					return 0; // equal
 				if(c0->cubeMapSide < c1->cubeMapSide)
 					return -1; // c0 first
-				return 1; // c1 first
+				if(c0->cubeMapSide > c1->cubeMapSide)
+					return 1; // c1 first
 			} else {
 				// c1 is not a depth map call
 				return -1; // c0 first
@@ -373,9 +362,6 @@ int compareDrawCall(const void *v0, const void *v1) {
 	if(c0->shadowMapLOD != c1->shadowMapLOD) {
 		if(c0->shadowMapLOD != -1) {
 			if(c1->shadowMapLOD != -1) {
-				// both of them are depthmap drawcalls
-				if(c0->shadowMapLOD == c1->shadowMapLOD)
-					return 0; // equal
 				if(c0->shadowMapLOD < c1->shadowMapLOD)
 					return -1; // c0 first
 				return 1; // c1 first
@@ -387,8 +373,6 @@ int compareDrawCall(const void *v0, const void *v1) {
 			return 1; // c1 first
 		}
 	}
-#if 1
-	// c0->curLight == c1->curLight
 	// light shadow volumes are drawn before light interactions
 	if(c0->sort == DCS_SPECIAL_SHADOWVOLUME) {
 		if(c1->sort == DCS_SPECIAL_SHADOWVOLUME)
@@ -397,7 +381,6 @@ int compareDrawCall(const void *v0, const void *v1) {
 	} else if(c1->sort == DCS_SPECIAL_SHADOWVOLUME) {
 		return 1; // c1 first
 	}
-#endif
 	if(rf_drawCalls_printSortCompare.getInt()) {
 		g_core->Print("Comparing %s (sort %i) with %s (sort %i)\n",c0->material->getName(),c0->sort,c1->material->getName(),c1->sort);
 	}
@@ -406,20 +389,14 @@ int compareDrawCall(const void *v0, const void *v1) {
 	} else if(c0->sort < c1->sort) {
 		return -1; // c0 first
 	}
-#if 1
 	if(c0->sort == DCS_PORTAL) {
-		// fix for q3dm0 where teleporter portal
-		// was visible in mirror...
-		vec3_c p = rf_camera.getPVSOrigin();
-		vec3_c center0, center1;
-		c0->verts->getCenter(*c0->indices,center0);
-		c1->verts->getCenter(*c1->indices,center1);
-		if(p.distSQ(center0) < p.distSQ(center1)) {
+		if(c0->sortPortalDistSQ < c1->sortPortalDistSQ) {
 			return -1;
 		}
-		return 1;
+		if(c0->sortPortalDistSQ > c1->sortPortalDistSQ) {
+			return 1;
+		}
 	}
-#endif
 	// sorts are equal, sort by material pointer
 	if(c0->material > c1->material) {
 		return -1;
@@ -430,8 +407,23 @@ int compareDrawCall(const void *v0, const void *v1) {
 	return 0;
 }
 void RF_SortDrawCalls(u32 firstDrawCall, u32 numDrawCalls) {
+	if(numDrawCalls <= 1) {
+		return;
+	}
+	drawCall_c *base = rf_drawCalls.getArray() + firstDrawCall;
+	const vec3_c pvsOrig = rf_camera.getPVSOrigin();
+	for(u32 i = 0; i < numDrawCalls; i++) {
+		drawCall_c &dc = base[i];
+		if(dc.sort == DCS_PORTAL && dc.verts && dc.indices) {
+			vec3_c center;
+			dc.verts->getCenter(*dc.indices, center);
+			dc.sortPortalDistSQ = pvsOrig.distSQ(center);
+		} else {
+			dc.sortPortalDistSQ = 0.f;
+		}
+	}
 	// sort the needed part of the drawCalls array
-	qsort(rf_drawCalls.getArray()+firstDrawCall,numDrawCalls,sizeof(drawCall_c),compareDrawCall);
+	qsort(base, numDrawCalls, sizeof(drawCall_c), compareDrawCall);
 }
 bool bNeedsSky;
 u32 totalTris;
@@ -445,12 +437,12 @@ static aCvar_c light_printLightsCulledByGPUOcclusionQueries("light_printLightsCu
 void RF_AssignDrawCall(class drawCall_c *c) {
 	if(c->verts == 0 && c->indices == 0)
 		return;
-	if(c->material == 0) {
+	if(c->material == 0 && c->verts != 0) {
 		c->material = g_ms->registerMaterial("missingDrawCallMaterial");
 	}
 	// draw sky after mirror/portal materials
 	// this is a quick fix for maps with mirrors AND skies like q3dm0
-	if(bNeedsSky && (c->material->isMirrorMaterial()==false && c->material->isPortalMaterial()==false)) {
+	if(bNeedsSky && (c->material == 0 || (c->material->isMirrorMaterial()==false && c->material->isPortalMaterial()==false))) {
 		RF_DrawSky();
 		bNeedsSky = false;
 		prevCubeMapSide = -1;
@@ -509,10 +501,10 @@ void RF_AssignDrawCall(class drawCall_c *c) {
 	rb->setBindVertexColors(c->bindVertexColors);
 	rb->setBDrawOnlyOnDepthBuffer(c->drawOnlyOnDepthBuffer);
 	rb->setColor4(c->surfaceColor.toPointer());
-	rb->setMaterial(c->material,c->lightmap,c->deluxemap);
-	rb->setBlendMap(c->blendMap);
-	rb->setBlendMapBounds(c->blendMapBounds);
 	if(c->verts) {
+		rb->setMaterial(c->material,c->lightmap,c->deluxemap);
+		rb->setBlendMap(c->blendMap);
+		rb->setBlendMapBounds(c->blendMapBounds);
 		// draw surface
 		rb->drawElements(*c->verts,*c->indices);
 		totalTris += c->getNumTris();

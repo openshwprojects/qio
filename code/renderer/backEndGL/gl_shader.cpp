@@ -35,8 +35,180 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <math/vec3.h> // only for debug scene output
 
 #include <time.h>
+#include <stdio.h>
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <direct.h>
+#endif
 
 static aCvar_c gl_saveGLSLErrorLogToFile("gl_saveGLSLErrorLogToFile","1");
+
+struct glCachedPreprocessedFile_s {
+	str path;
+	str text;
+};
+static arraySTD_c<glCachedPreprocessedFile_s> g_glslPreprocessedCache;
+
+#ifdef _WIN32
+#ifdef _MSC_VER
+typedef unsigned __int64 qioGlHash64_t;
+#define QIO_GL_FNV64_OFFSET 14695981039346656037ui64
+#define QIO_GL_FNV64_SEED2  11400714819323198485ui64
+#define QIO_GL_FNV64_PRIME  1099511628211ui64
+#else
+typedef unsigned long long qioGlHash64_t;
+#define QIO_GL_FNV64_OFFSET 14695981039346656037ULL
+#define QIO_GL_FNV64_SEED2  11400714819323198485ULL
+#define QIO_GL_FNV64_PRIME  1099511628211ULL
+#endif
+
+typedef void (APIENTRY *pfnQioGlGetProgramBinary_t)(GLuint program, GLsizei bufSize, GLsizei *length, GLenum *binaryFormat, void *binary);
+typedef void (APIENTRY *pfnQioGlProgramBinary_t)(GLuint program, GLenum binaryFormat, const void *binary, GLsizei length);
+typedef void (APIENTRY *pfnQioGlProgramParameteri_t)(GLuint program, GLenum pname, GLint value);
+
+static bool g_glBinProbed = false;
+static bool g_glBinSupported = false;
+static bool g_glBinDirReady = false;
+static pfnQioGlGetProgramBinary_t g_pfnQioGetProgramBinary = 0;
+static pfnQioGlProgramBinary_t g_pfnQioProgramBinary = 0;
+static pfnQioGlProgramParameteri_t g_pfnQioProgramParameteri = 0;
+
+static bool GL_EnsureProgramBinarySupport() {
+	if(g_glBinProbed) {
+		return g_glBinSupported;
+	}
+	g_glBinProbed = true;
+	g_pfnQioGetProgramBinary = (pfnQioGlGetProgramBinary_t)wglGetProcAddress("glGetProgramBinary");
+	g_pfnQioProgramBinary = (pfnQioGlProgramBinary_t)wglGetProcAddress("glProgramBinary");
+	g_pfnQioProgramParameteri = (pfnQioGlProgramParameteri_t)wglGetProcAddress("glProgramParameteri");
+	if(g_pfnQioGetProgramBinary && g_pfnQioProgramBinary && g_pfnQioProgramParameteri) {
+		GLint numFormats = 0;
+		glGetIntegerv(0x87FE /* GL_NUM_PROGRAM_BINARY_FORMATS */, &numFormats);
+		while(glGetError() != GL_NO_ERROR) { }
+		if(numFormats > 0) {
+			g_glBinSupported = true;
+		}
+	}
+	return g_glBinSupported;
+}
+
+static qioGlHash64_t GL_HashBytes64(qioGlHash64_t h, const void *data, size_t len) {
+	const unsigned char *p = (const unsigned char *)data;
+	for(size_t i = 0; i < len; i++) {
+		h ^= (qioGlHash64_t)p[i];
+		h *= QIO_GL_FNV64_PRIME;
+	}
+	return h;
+}
+
+static void GL_BuildProgramBinaryCachePath(const str &vertSrc, const str &fragSrc, char *outPath, size_t outCap) {
+	static const char tag[] = "QIO_GLSL_BIN_V1\n";
+	const char *vendor = (const char *)glGetString(GL_VENDOR);
+	const char *renderer = (const char *)glGetString(GL_RENDERER);
+	const char *version = (const char *)glGetString(GL_VERSION);
+	if(!vendor) vendor = "";
+	if(!renderer) renderer = "";
+	if(!version) version = "";
+
+	qioGlHash64_t h1 = QIO_GL_FNV64_OFFSET;
+	qioGlHash64_t h2 = QIO_GL_FNV64_SEED2;
+	h1 = GL_HashBytes64(h1, tag, sizeof(tag) - 1);
+	h2 = GL_HashBytes64(h2, tag, sizeof(tag) - 1);
+	h1 = GL_HashBytes64(h1, vendor, strlen(vendor) + 1);
+	h2 = GL_HashBytes64(h2, renderer, strlen(renderer) + 1);
+	h1 = GL_HashBytes64(h1, renderer, strlen(renderer) + 1);
+	h2 = GL_HashBytes64(h2, version, strlen(version) + 1);
+	h1 = GL_HashBytes64(h1, version, strlen(version) + 1);
+	h2 = GL_HashBytes64(h2, vendor, strlen(vendor) + 1);
+	h1 = GL_HashBytes64(h1, vertSrc.c_str(), (size_t)vertSrc.length() + 1);
+	h2 = GL_HashBytes64(h2, vertSrc.c_str(), (size_t)vertSrc.length() + 1);
+	h1 = GL_HashBytes64(h1, fragSrc.c_str(), (size_t)fragSrc.length() + 1);
+	h2 = GL_HashBytes64(h2, fragSrc.c_str(), (size_t)fragSrc.length() + 1);
+
+	_snprintf(outPath, outCap, "shadercache/glsl_%08x%08x%08x%08x.bin",
+		(unsigned int)(h1 >> 32), (unsigned int)(h1 & 0xffffffffu),
+		(unsigned int)(h2 >> 32), (unsigned int)(h2 & 0xffffffffu));
+	outPath[outCap - 1] = 0;
+}
+
+static GLuint GL_TryLoadCachedProgramBinary(const char *cachePath) {
+	if(!GL_EnsureProgramBinarySupport() || glCreateProgramObjectARB == 0) {
+		return 0;
+	}
+	FILE *fp = fopen(cachePath, "rb");
+	if(fp == 0) {
+		return 0;
+	}
+	u32 header[3] = { 0, 0, 0 };
+	if(fread(header, sizeof(u32), 3, fp) != 3 || header[0] != 0x424c4751u || header[2] == 0 || header[2] > 32u * 1024u * 1024u) {
+		fclose(fp);
+		return 0;
+	}
+	arraySTD_c<byte> binData;
+	binData.resize(header[2]);
+	size_t nRead = fread(binData.getArray(), 1, header[2], fp);
+	fclose(fp);
+	if(nRead != header[2]) {
+		return 0;
+	}
+	GLuint prog = (GLuint)glCreateProgramObjectARB();
+	if(prog == 0) {
+		return 0;
+	}
+	g_pfnQioProgramBinary(prog, (GLenum)header[1], binData.getArray(), (GLsizei)header[2]);
+	while(glGetError() != GL_NO_ERROR) { }
+	int status = 0;
+	glGetObjectParameterivARB(prog, GL_OBJECT_LINK_STATUS_ARB, &status);
+	if(status == 0) {
+		glDeleteProgram(prog);
+		return 0;
+	}
+	return prog;
+}
+
+static void GL_SaveCachedProgramBinary(const char *cachePath, GLuint prog) {
+	if(!GL_EnsureProgramBinarySupport() || prog == 0) {
+		return;
+	}
+	GLint binLen = 0;
+	glGetProgramiv(prog, 0x8741 /* GL_PROGRAM_BINARY_LENGTH */, &binLen);
+	while(glGetError() != GL_NO_ERROR) { }
+	if(binLen <= 0 || binLen > 32 * 1024 * 1024) {
+		return;
+	}
+	arraySTD_c<byte> binData;
+	binData.resize((u32)binLen);
+	GLsizei actualLen = 0;
+	GLenum binFmt = 0;
+	g_pfnQioGetProgramBinary(prog, (GLsizei)binLen, &actualLen, &binFmt, binData.getArray());
+	if(glGetError() != GL_NO_ERROR || actualLen <= 0) {
+		return;
+	}
+	if(!g_glBinDirReady) {
+		_mkdir("shadercache");
+		g_glBinDirReady = true;
+	}
+	char tmpPath[256];
+	_snprintf(tmpPath, sizeof(tmpPath), "%s.%u.tmp", cachePath, (unsigned int)GetCurrentProcessId());
+	tmpPath[sizeof(tmpPath) - 1] = 0;
+	FILE *fp = fopen(tmpPath, "wb");
+	if(fp == 0) {
+		return;
+	}
+	u32 header[3] = { 0x424c4751u, (u32)binFmt, (u32)actualLen };
+	bool ok = (fwrite(header, sizeof(u32), 3, fp) == 3) &&
+		(fwrite(binData.getArray(), 1, (size_t)actualLen, fp) == (size_t)actualLen);
+	fclose(fp);
+	if(ok) {
+		if(!MoveFileExA(tmpPath, cachePath, MOVEFILE_REPLACE_EXISTING)) {
+			remove(tmpPath);
+		}
+	} else {
+		remove(tmpPath);
+	}
+}
+#endif
 
 void GL_WriteGLSLErrorReport(const char *errorText, const char *shaderText) {
 	
@@ -231,6 +403,24 @@ bool P_LoadAndPreprocessFileIncludes(str &out, const char *fname) {
 	return false;
 }
 
+static bool P_GetCachedPreprocessedShaderSource(str &outAppend, const char *fname) {
+	for(u32 i = 0; i < g_glslPreprocessedCache.size(); i++) {
+		if(!_stricmp(g_glslPreprocessedCache[i].path.c_str(), fname)) {
+			outAppend.append(g_glslPreprocessedCache[i].text);
+			return false;
+		}
+	}
+	str expanded;
+	if(P_LoadAndPreprocessFileIncludes(expanded, fname)) {
+		return true;
+	}
+	glCachedPreprocessedFile_s &entry = g_glslPreprocessedCache.pushBack();
+	entry.path = fname;
+	entry.text = expanded;
+	outAppend.append(expanded);
+	return false;
+}
+
 arraySTD_c<glShader_c*> gl_shaders;
 static glShader_c *GL_FindShader(const char *baseName, const glslPermutationFlags_s &permutations) {
 	for(u32 i = 0; i < gl_shaders.size(); i++) {
@@ -363,25 +553,17 @@ glShader_c *GL_RegisterShader(const char *baseName, const glslPermutationFlags_s
 	ret->permutations = *permutations;
 	ret->name = baseName;
 	gl_shaders.push_back(ret);
-	if(g_vfs->FS_FileExists(fragFile) == false) {
-		g_core->RedWarning("GL_RegisterShader: file %s does not exist\n",fragFile.c_str());
-		return 0;
-	}
-	if(g_vfs->FS_FileExists(vertFile) == false) {
-		g_core->RedWarning("GL_RegisterShader: file %s does not exist\n",vertFile.c_str());
-		return 0;
-	}
 	str vertexSource;
 	// append system #defines
 	GL_AppendPermutationDefinesToString(vertexSource,*permutations);
-	if(P_LoadAndPreprocessFileIncludes(vertexSource,vertFile)) {
+	if(P_GetCachedPreprocessedShaderSource(vertexSource,vertFile)) {
 		g_core->RedWarning("GL_RegisterShader: cannot open %s for reading\n",vertFile.c_str());
 		return 0;
 	}
 	str fragmentSource;
 	// append system #defines
 	GL_AppendPermutationDefinesToString(fragmentSource,*permutations);
-	if(P_LoadAndPreprocessFileIncludes(fragmentSource,fragFile)) {
+	if(P_GetCachedPreprocessedShaderSource(fragmentSource,fragFile)) {
 		g_core->RedWarning("GL_RegisterShader: cannot open %s for reading\n",fragFile.c_str());
 		return 0;
 	}
@@ -393,48 +575,73 @@ glShader_c *GL_RegisterShader(const char *baseName, const glslPermutationFlags_s
 		g_core->RedWarning("GL_RegisterShader: glLinkProgramARB not available, cannot create shader %s.\n",baseName);
 		return 0;
 	}
-	// load separate programs
-	// vertex program (.vert file)
-	GLuint vertexProgram = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
-	if(GL_CompileShaderProgram(vertexProgram,vertexSource)) {
-		glDeleteShader(vertexProgram);
-		return 0;
+
+	GLhandleARB shader = 0;
+#ifdef _WIN32
+	char binCachePath[256];
+	binCachePath[0] = 0;
+	if(GL_EnsureProgramBinarySupport()) {
+		GL_BuildProgramBinaryCachePath(vertexSource, fragmentSource, binCachePath, sizeof(binCachePath));
+		shader = (GLhandleARB)GL_TryLoadCachedProgramBinary(binCachePath);
 	}
-	// fragment program (.frag file)
-	GLuint fragmentProgram = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
-	if(GL_CompileShaderProgram(fragmentProgram,fragmentSource)) {
-		glDeleteShader(vertexProgram);
-		glDeleteShader(fragmentProgram);
-		return 0;
-	}	
-	// link vertex and fragment programs to create final shader
-	GLhandleARB shader = glCreateProgramObjectARB();
-	glAttachObjectARB(shader,vertexProgram);
-	glAttachObjectARB(shader,fragmentProgram);
-	glLinkProgramARB(shader);
-	// check for errors
-	int status;
-	glGetObjectParameterivARB(shader, GL_OBJECT_LINK_STATUS_ARB, &status);
-	if(status == 0) {
-		int logLen = 0;
-		glGetObjectParameterivARB(shader, GL_OBJECT_INFO_LOG_LENGTH_ARB, &logLen);
-		if(logLen > 0) {
-			char *tmp = (char*)malloc(logLen+1);
-			glGetInfoLogARB(shader, logLen, 0, tmp);
-			g_core->RedWarning(tmp);
-			if(gl_saveGLSLErrorLogToFile.getInt()) {
-				str source = vertexSource;
-				source.append("\n");
-				source.append("// FRAGMENT SOURCE NOW\n");
-				source.append(fragmentSource);
-				GL_WriteGLSLErrorReport(tmp,source);
+#endif
+	if(shader == 0) {
+		// load separate programs
+		// vertex program (.vert file)
+		GLuint vertexProgram = glCreateShaderObjectARB(GL_VERTEX_SHADER_ARB);
+		if(GL_CompileShaderProgram(vertexProgram,vertexSource)) {
+			glDeleteShader(vertexProgram);
+			return 0;
+		}
+		// fragment program (.frag file)
+		GLuint fragmentProgram = glCreateShaderObjectARB(GL_FRAGMENT_SHADER_ARB);
+		if(GL_CompileShaderProgram(fragmentProgram,fragmentSource)) {
+			glDeleteShader(vertexProgram);
+			glDeleteShader(fragmentProgram);
+			return 0;
+		}	
+		// link vertex and fragment programs to create final shader
+		shader = glCreateProgramObjectARB();
+#ifdef _WIN32
+		if(GL_EnsureProgramBinarySupport() && g_pfnQioProgramParameteri) {
+			g_pfnQioProgramParameteri((GLuint)shader, 0x8257 /* GL_PROGRAM_BINARY_RETRIEVABLE_HINT */, GL_TRUE);
+			while(glGetError() != GL_NO_ERROR) { }
+		}
+#endif
+		glAttachObjectARB(shader,vertexProgram);
+		glAttachObjectARB(shader,fragmentProgram);
+		glLinkProgramARB(shader);
+		// check for errors
+		int status;
+		glGetObjectParameterivARB(shader, GL_OBJECT_LINK_STATUS_ARB, &status);
+		if(status == 0) {
+			int logLen = 0;
+			glGetObjectParameterivARB(shader, GL_OBJECT_INFO_LOG_LENGTH_ARB, &logLen);
+			if(logLen > 0) {
+				char *tmp = (char*)malloc(logLen+1);
+				glGetInfoLogARB(shader, logLen, 0, tmp);
+				g_core->RedWarning(tmp);
+				if(gl_saveGLSLErrorLogToFile.getInt()) {
+					str source = vertexSource;
+					source.append("\n");
+					source.append("// FRAGMENT SOURCE NOW\n");
+					source.append(fragmentSource);
+					GL_WriteGLSLErrorReport(tmp,source);
+				}
+				free(tmp);
 			}
-			free(tmp);
+			glDeleteShader(vertexProgram);
+			glDeleteShader(fragmentProgram);
+			glDeleteProgram(shader);
+			return 0;
 		}
 		glDeleteShader(vertexProgram);
 		glDeleteShader(fragmentProgram);
-		glDeleteProgram(shader);
-		return 0;
+#ifdef _WIN32
+		if(binCachePath[0]) {
+			GL_SaveCachedProgramBinary(binCachePath, (GLuint)shader);
+		}
+#endif
 	}
 	ret->handle = shader;
 	// precache uniform locations
@@ -494,4 +701,9 @@ void GL_ShutdownGLSLShaders() {
 		delete gl_shaders[i];
 	}
 	gl_shaders.clear();
+	g_glslPreprocessedCache.clear();
+#ifdef _WIN32
+	g_glBinProbed = false;
+	g_glBinSupported = false;
+#endif
 }

@@ -197,6 +197,8 @@ public:
 	virtual void setBDrawEditorImageStages(bool newBDraw) { }
 	// for selected surface highlights..
 	virtual void setAdditiveBlending() { }
+	// pre-compile / warm shader cache for active map materials during loading screen
+	virtual void prewarmShaders() { }
 };
 
 extern rbAPI_i *rb;

@@ -146,6 +146,7 @@ public:
 	}
 	void setVertexColorsRGB(const byte *p);
 	void addTriangle(const struct simpleVert_s &v0, const struct simpleVert_s &v1, const struct simpleVert_s &v2);
+	void addPolygon(const struct simpleVert_s *polyVerts, u32 numVerts);
 	void addTriangle(const vec3_c &v0, const vec2_c &t0, const vec3_c &v1, const vec2_c &t1, 
 							const vec3_c &v2, const vec2_c &t2);
 	void getTriangle(u32 triNum, vec3_c &v0, vec3_c &v1, vec3_c &v2) const;
@@ -222,7 +223,8 @@ public:
 	virtual void translateXYZ(const vec3_c &ofs);
 	void addPointsToBounds(aabb &out);
 
-	bool parseProcSurface(class parser_c &p);
+	bool parseProcSurface(class parser_c &p, bool deferMaterial = false);
+	void ensureMaterialRegistered();
 
 	// procedural mesh generation
 	void createFlatGrid(float size, int rows);
@@ -335,6 +337,8 @@ public:
 	// staticModelCreatorAPI_i implementation
 	virtual void addTriangle(const char *matName, const struct simpleVert_s &v0,
 		const struct simpleVert_s &v1, const struct simpleVert_s &v2);
+	virtual void addPolygon(const char *matName, const struct simpleVert_s *verts, u32 numVerts);
+	void addPolygonToSF(u32 surfNum, const struct simpleVert_s *verts, u32 numVerts);
 	virtual void addTriangle(class mtrAPI_i *mat, const vec3_c &v0, const vec2_c &t0, const vec3_c &v1, const vec2_c &t1, 
 		const vec3_c &v2, const vec2_c &t2);
 	virtual void addWinding(class mtrAPI_i *mat, const texturedVertex_c *verts, u32 numVerts);
@@ -433,7 +437,8 @@ public:
 	void calcVertexLightingABS(const class matrix_c &mat, const struct pointLightSample_s &sample);
 	void setAmbientLightingVec3_255(const vec3_c &color);
 
-	bool parseProcModel(class parser_c &p);
+	bool parseProcModel(class parser_c &p, bool deferMaterial = false);
+	void ensureMaterialsRegistered();
 	
 	// model export
 	bool writeOBJ(const char *fname) const;

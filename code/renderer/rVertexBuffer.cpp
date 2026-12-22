@@ -181,61 +181,107 @@ bool rVertexBuffer_c::getPlane(const class rIndexBuffer_c &ibo, class plane_c &p
 	}
 	return false;
 }
+static u32 RB_NextVertexVisitStamp(arraySTD_c<u32> &stamps, u32 requiredVerts) {
+	static u32 s_curStamp = 0;
+	if(requiredVerts > stamps.size()) {
+		u32 oldSize = stamps.size();
+		stamps.resize(requiredVerts);
+		memset(stamps.getArray() + oldSize, 0, (requiredVerts - oldSize) * sizeof(u32));
+	}
+	s_curStamp++;
+	if(s_curStamp == 0) {
+		memset(stamps.getArray(), 0, stamps.size() * sizeof(u32));
+		s_curStamp = 1;
+	}
+	return s_curStamp;
+}
+
 void rVertexBuffer_c::getCenter(const class rIndexBuffer_c &ibo, class vec3_c &out) const {
-	if(ibo.getNumIndices() == 0) {
+	const u32 numIdx = ibo.getNumIndices();
+	if(numIdx == 0 || this->numVerts == 0) {
 		out.set(0,0,0);
 		return;
 	}
-	if(this->numVerts == 0) {
-		out.set(0,0,0);
-		return;
-	}
-	static arraySTD_c<byte> bVertexChecked;
-	if(this->numVerts > bVertexChecked.size()) {
-		bVertexChecked.resize(this->numVerts);
-	}
+	static arraySTD_c<u32> vertexSeenStamp;
+	const u32 stamp = RB_NextVertexVisitStamp(vertexSeenStamp, this->numVerts);
+	u32 *seen = vertexSeenStamp.getArray();
+
 	u32 numUniqueVertices = 0;
 	double cX = 0;
 	double cY = 0;
 	double cZ = 0;
-	memset(bVertexChecked.getArray(),0,this->numVerts);
 	const rVert_c *v = this->getArray();
-	for(u32 i = 0; i < ibo.getNumIndices(); i++) {
-		u32 index = ibo[i];
-		if(bVertexChecked[index] == 0) {
-			const vec3_c &p = v[index].xyz;
-			cX += p.x;
-			cY += p.y;
-			cZ += p.z;
-			bVertexChecked[index] = 1;
-			numUniqueVertices++;
+	const u16 *idx16 = ibo.getU16Ptr();
+	if(idx16) {
+		for(u32 i = 0; i < numIdx; i++) {
+			u32 index = idx16[i];
+			if(seen[index] != stamp) {
+				const vec3_c &p = v[index].xyz;
+				cX += p.x;
+				cY += p.y;
+				cZ += p.z;
+				seen[index] = stamp;
+				numUniqueVertices++;
+			}
+		}
+	} else {
+		const u32 *idx32 = ibo.getU32Ptr();
+		if(idx32 == 0) {
+			out.set(0,0,0);
+			return;
+		}
+		for(u32 i = 0; i < numIdx; i++) {
+			u32 index = idx32[i];
+			if(seen[index] != stamp) {
+				const vec3_c &p = v[index].xyz;
+				cX += p.x;
+				cY += p.y;
+				cZ += p.z;
+				seen[index] = stamp;
+				numUniqueVertices++;
+			}
 		}
 	}
-	cX /= double(numUniqueVertices);
-	cY /= double(numUniqueVertices);
-	cZ /= double(numUniqueVertices);
-	out.set(cX,cY,cZ);
+	if(numUniqueVertices == 0) {
+		out.set(0,0,0);
+		return;
+	}
+	const double invCount = 1.0 / double(numUniqueVertices);
+	out.set((float)(cX * invCount), (float)(cY * invCount), (float)(cZ * invCount));
 }
 
 void rVertexBuffer_c::getReferencedPoints(rVertexBuffer_c &out, const class rIndexBuffer_c &ibo) const {
-	if(ibo.getNumIndices() == 0) {
+	const u32 numIdx = ibo.getNumIndices();
+	if(numIdx == 0 || this->numVerts == 0) {
+		out.numVerts = 0;
 		return;
 	}
-	if(this->numVerts == 0) {
-		return;
-	}
-	static arraySTD_c<byte> bVertexChecked;
-	if(this->numVerts > bVertexChecked.size()) {
-		bVertexChecked.resize(this->numVerts);
-	}
+	static arraySTD_c<u32> vertexSeenStamp;
+	const u32 stamp = RB_NextVertexVisitStamp(vertexSeenStamp, this->numVerts);
+	u32 *seen = vertexSeenStamp.getArray();
+
 	out.numVerts = 0;
-	memset(bVertexChecked.getArray(),0,this->numVerts);
 	const rVert_c *v = this->getArray();
-	for(u32 i = 0; i < ibo.getNumIndices(); i++) {
-		u32 index = ibo[i];
-		if(bVertexChecked[index] == 0) {
-			out.push_back(v[index]);
-			bVertexChecked[index] = 1;
+	const u16 *idx16 = ibo.getU16Ptr();
+	if(idx16) {
+		for(u32 i = 0; i < numIdx; i++) {
+			u32 index = idx16[i];
+			if(seen[index] != stamp) {
+				out.push_back(v[index]);
+				seen[index] = stamp;
+			}
+		}
+	} else {
+		const u32 *idx32 = ibo.getU32Ptr();
+		if(idx32 == 0) {
+			return;
+		}
+		for(u32 i = 0; i < numIdx; i++) {
+			u32 index = idx32[i];
+			if(seen[index] != stamp) {
+				out.push_back(v[index]);
+				seen[index] = stamp;
+			}
 		}
 	}
 }
@@ -256,27 +302,39 @@ void rVertexBuffer_c::calcTBNForIndices(const class rIndexBuffer_c &indices, arr
 		g_core->RedWarning("rVertexBuffer_c::calcTBNForIndices: NULL vertices\n");
 		return;
 	}
-	for(u32 i = 0; i < indices.getNumIndices(); i+=3) {
-		u32 i0 = indices[i+0];
-		u32 i1 = indices[i+1];
-		u32 i2 = indices[i+2];
-		rVert_c &v0 = rVerts[i0];
-		rVert_c &v1 = rVerts[i1];
-		rVert_c &v2 = rVerts[i2];
-		R_CalcTBN(v0.xyz,v1.xyz,v2.xyz,v0.tc,v1.tc,v2.tc,newNorm,newTan,newBin);
-		if(pl) {
-			pl->fromPointAndNormal(v0.xyz,newNorm);
-			pl++;
+	const u32 numIdx = indices.getNumIndices();
+	const u16 *idx16 = indices.getU16Ptr();
+	if(idx16) {
+		for(u32 i = 0; i + 2 < numIdx; i += 3) {
+			rVert_c &v0 = rVerts[idx16[i+0]];
+			rVert_c &v1 = rVerts[idx16[i+1]];
+			rVert_c &v2 = rVerts[idx16[i+2]];
+			R_CalcTBN(v0.xyz,v1.xyz,v2.xyz,v0.tc,v1.tc,v2.tc,newNorm,newTan,newBin);
+			if(pl) {
+				pl->fromPointAndNormal(v0.xyz,newNorm);
+				pl++;
+			}
+			v0.normal += newNorm; v0.tan += newTan; v0.bin += newBin;
+			v1.normal += newNorm; v1.tan += newTan; v1.bin += newBin;
+			v2.normal += newNorm; v2.tan += newTan; v2.bin += newBin;
 		}
-		v0.normal += newNorm;
-		v0.tan += newTan;
-		v0.bin += newBin;
-		v1.normal += newNorm;
-		v1.tan += newTan;
-		v1.bin += newBin;
-		v2.normal += newNorm;
-		v2.tan += newTan;
-		v2.bin += newBin;
+	} else {
+		const u32 *idx32 = indices.getU32Ptr();
+		if(idx32 == 0)
+			return;
+		for(u32 i = 0; i + 2 < numIdx; i += 3) {
+			rVert_c &v0 = rVerts[idx32[i+0]];
+			rVert_c &v1 = rVerts[idx32[i+1]];
+			rVert_c &v2 = rVerts[idx32[i+2]];
+			R_CalcTBN(v0.xyz,v1.xyz,v2.xyz,v0.tc,v1.tc,v2.tc,newNorm,newTan,newBin);
+			if(pl) {
+				pl->fromPointAndNormal(v0.xyz,newNorm);
+				pl++;
+			}
+			v0.normal += newNorm; v0.tan += newTan; v0.bin += newBin;
+			v1.normal += newNorm; v1.tan += newTan; v1.bin += newBin;
+			v2.normal += newNorm; v2.tan += newTan; v2.bin += newBin;
+		}
 	}
 }
 

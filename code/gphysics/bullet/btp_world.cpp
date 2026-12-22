@@ -31,8 +31,11 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "btp_constraint.h"
 #include "btp_vehicle.h"
 #include <shared/physObjectDef.h>
+#include <shared/autoCvar.h>
 #include <api/cmAPI.h>
 #include <api/coreAPI.h>
+
+static aCvar_c bt_verbose("bt_verbose", "0");
 
 #ifdef _DEBUG
 #pragma comment( lib, "BulletCollision_debug.lib" )
@@ -177,7 +180,9 @@ physObjectAPI_i *bulletPhysicsWorld_c::createPhysicsObject(const struct physObje
 		
 		return 0;
 	}
-	g_core->Print("bulletPhysicsWorld_c::createPhysicsObject: cmodel %s\n",def.collisionModel->getName());
+	if(bt_verbose.getInt()) {
+		g_core->Print("bulletPhysicsWorld_c::createPhysicsObject: cmodel %s\n",def.collisionModel->getName());
+	}
 	bool isStatic = (def.mass == 0.f);
 	bulletColShape_c *colShape;
 	if(def.scale.lenSQ() < 0.1f) {

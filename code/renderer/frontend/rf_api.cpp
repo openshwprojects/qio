@@ -356,6 +356,10 @@ public:
 		AUTOCMD_RegisterAutoConsoleCommands();
 		RF_InitMain();
 		loadMaterialSystem();
+		if(g_ms && !bEditorMode) {
+			const char *conMat = "qioconsole";
+			g_ms->prefetchMaterials(&conMat, 1);
+		}
 		rb->init(!bEditorMode);
 		QIO_PROFILE_CALL("Renderer.InitSky", g_core->Milliseconds, RF_InitSky());
 		QIO_PROFILE_CALL("Renderer.InitDecals", g_core->Milliseconds, RF_InitDecals());
@@ -364,7 +368,18 @@ public:
 		defaultFont = g_core->GetDefaultFont();
 	}
 	virtual void endRegistration() {
-
+		QIO_PROFILE_SCOPE("Renderer.EndRegistration", g_core->Milliseconds);
+		if(rb) {
+			rb->setRShadows(RF_GetShadowingMode());
+			if(RF_HasSunMaterial()) {
+				aabb worldBounds;
+				RF_GetWorldBounds(worldBounds);
+				rb->setSunParms(true, vec3_c(1.f, 1.f, 1.f), RF_GetSunDirection(), worldBounds);
+			} else {
+				rb->setSunParms(false, vec3_c(0.f, 0.f, 0.f), vec3_c(0.f, 0.f, 1.f), aabb());
+			}
+			rb->prewarmShaders();
+		}
 	}
 	virtual void shutdown(bool destroyWindow) {
 		if(initialized == false) {

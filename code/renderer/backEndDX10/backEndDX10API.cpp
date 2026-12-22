@@ -101,9 +101,10 @@ struct dx10Texture_s {
 struct dx10DynamicBuffer_s {
 	ID3D10Buffer *buf;
 	u32 capacity;
+	u32 cursor;
 	UINT bindFlag;
 
-	dx10DynamicBuffer_s() : buf(0), capacity(0), bindFlag(D3D10_BIND_VERTEX_BUFFER) {}
+	dx10DynamicBuffer_s() : buf(0), capacity(0), cursor(0), bindFlag(D3D10_BIND_VERTEX_BUFFER) {}
 	~dx10DynamicBuffer_s() { destroy(); }
 
 	void init(UINT inBindFlag) {
@@ -115,14 +116,17 @@ struct dx10DynamicBuffer_s {
 			buf = 0;
 		}
 		capacity = 0;
+		cursor = 0;
 	}
-	ID3D10Buffer *upload(const void *srcData, u32 numBytes) {
+	ID3D10Buffer *upload(const void *srcData, u32 numBytes, UINT &outOffset) {
+		outOffset = 0;
 		if (g_d3d10Dev == 0 || srcData == 0 || numBytes == 0) {
 			return 0;
 		}
+		const u32 minRingCap = (bindFlag == D3D10_BIND_INDEX_BUFFER) ? (2u * 1024u * 1024u) : (4u * 1024u * 1024u);
 		if (buf == 0 || numBytes > capacity) {
 			destroy();
-			u32 newCap = (numBytes * 2 > 65536u) ? (numBytes * 2) : 65536u;
+			u32 newCap = (numBytes * 4 > minRingCap) ? (numBytes * 4) : minRingCap;
 			newCap = (newCap + 15u) & ~15u;
 			D3D10_BUFFER_DESC bd;
 			ZeroMemory(&bd, sizeof(bd));
@@ -134,13 +138,22 @@ struct dx10DynamicBuffer_s {
 				return 0;
 			}
 			capacity = newCap;
+			cursor = 0;
+		}
+		u32 alignedCursor = (cursor + 15u) & ~15u;
+		D3D10_MAP mapMode = D3D10_MAP_WRITE_NO_OVERWRITE;
+		if (alignedCursor == 0 || alignedCursor + numBytes > capacity) {
+			alignedCursor = 0;
+			mapMode = D3D10_MAP_WRITE_DISCARD;
 		}
 		void *mapped = 0;
-		if (FAILED(buf->Map(D3D10_MAP_WRITE_DISCARD, 0, &mapped)) || mapped == 0) {
+		if (FAILED(buf->Map(mapMode, 0, &mapped)) || mapped == 0) {
 			return 0;
 		}
-		memcpy(mapped, srcData, numBytes);
+		memcpy((byte *)mapped + alignedCursor, srcData, numBytes);
 		buf->Unmap();
+		outOffset = (UINT)alignedCursor;
+		cursor = alignedCursor + numBytes;
 		return buf;
 	}
 };
@@ -425,8 +438,8 @@ public:
 		if (g_d3d10Dev == 0 || rgba == 0 || w == 0 || h == 0) {
 			return 0;
 		}
-		arraySTD_c<byte> mipBytes;
-		arraySTD_c<rbMipLevel_s> mipDescs;
+		static arraySTD_c<byte> mipBytes;
+		static arraySTD_c<rbMipLevel_s> mipDescs;
 		RB_BuildMipChainRGBA(rgba, w, h, mipBytes, mipDescs, false);
 
 		arraySTD_c<D3D10_SUBRESOURCE_DATA> subData;
@@ -786,20 +799,21 @@ public:
 		ID3D10Buffer *ib = (ID3D10Buffer *)indices.getInternalHandleVoid();
 		const bool usedGPU = (vb != 0 && ib != 0);
 
+		UINT vbOffset = 0;
+		UINT ibOffset = 0;
 		if (vb == 0) {
-			vb = dynVB.upload(verts.getArray(), verts.getSizeInBytes());
+			vb = dynVB.upload(verts.getArray(), verts.getSizeInBytes(), vbOffset);
 		}
 		if (ib == 0) {
-			ib = dynIB.upload(indices.getArray(), indices.getSizeInBytes());
+			ib = dynIB.upload(indices.getArray(), indices.getSizeInBytes(), ibOffset);
 		}
 		if (vb == 0 || ib == 0) {
 			return;
 		}
 
 		UINT stride = sizeof(rVert_c);
-		UINT offset = 0;
-		g_d3d10Dev->IASetVertexBuffers(0, 1, &vb, &stride, &offset);
-		g_d3d10Dev->IASetIndexBuffer(ib, indices.is32Bit() ? DXGI_FORMAT_R32_UINT : DXGI_FORMAT_R16_UINT, 0);
+		g_d3d10Dev->IASetVertexBuffers(0, 1, &vb, &stride, &vbOffset);
+		g_d3d10Dev->IASetIndexBuffer(ib, indices.is32Bit() ? DXGI_FORMAT_R32_UINT : DXGI_FORMAT_R16_UINT, ibOffset);
 		g_d3d10Dev->IASetPrimitiveTopology(D3D10_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 		g_d3d10Dev->DrawIndexed(indices.getNumIndices(), 0, 0);
 
@@ -825,11 +839,11 @@ public:
 			desc.uniforms.materialColor[3] = 1.f;
 		}
 		if (bindStageAndShader(desc)) return;
-		ID3D10Buffer *vb = dynVB.upload(lineVerts, numVerts * sizeof(rVert_c));
+		UINT vbOffset = 0;
+		ID3D10Buffer *vb = dynVB.upload(lineVerts, numVerts * sizeof(rVert_c), vbOffset);
 		if (vb == 0) return;
 		UINT stride = sizeof(rVert_c);
-		UINT offset = 0;
-		g_d3d10Dev->IASetVertexBuffers(0, 1, &vb, &stride, &offset);
+		g_d3d10Dev->IASetVertexBuffers(0, 1, &vb, &stride, &vbOffset);
 		g_d3d10Dev->IASetPrimitiveTopology(D3D10_PRIMITIVE_TOPOLOGY_LINELIST);
 		g_d3d10Dev->Draw(numVerts, 0);
 	}
@@ -1090,13 +1104,14 @@ public:
 		r2dVert_s quad[4];
 		u16 idx[6];
 		RB_BuildFullScreenQuad2D((float)winWidth, (float)winHeight, false, quad, idx);
-		ID3D10Buffer *vb = dynVB.upload(quad, sizeof(quad));
-		ID3D10Buffer *ib = dynIB.upload(idx, sizeof(idx));
+		UINT vbOffset = 0;
+		UINT ibOffset = 0;
+		ID3D10Buffer *vb = dynVB.upload(quad, sizeof(quad), vbOffset);
+		ID3D10Buffer *ib = dynIB.upload(idx, sizeof(idx), ibOffset);
 		if (vb && ib) {
 			UINT stride = sizeof(r2dVert_s);
-			UINT offset = 0;
-			g_d3d10Dev->IASetVertexBuffers(0, 1, &vb, &stride, &offset);
-			g_d3d10Dev->IASetIndexBuffer(ib, DXGI_FORMAT_R16_UINT, 0);
+			g_d3d10Dev->IASetVertexBuffers(0, 1, &vb, &stride, &vbOffset);
+			g_d3d10Dev->IASetIndexBuffer(ib, DXGI_FORMAT_R16_UINT, ibOffset);
 			g_d3d10Dev->IASetPrimitiveTopology(D3D10_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 			g_d3d10Dev->DrawIndexed(6, 0, 0);
 		}
@@ -1166,14 +1181,15 @@ public:
 		if (g_d3d10Dev == 0 || verts == 0 || indices == 0 || numVerts == 0 || numIndices < 3) return;
 		stopDrawingShadowVolumes();
 
-		ID3D10Buffer *vb = dynVB.upload(verts, numVerts * sizeof(r2dVert_s));
-		ID3D10Buffer *ib = dynIB.upload(indices, numIndices * sizeof(u16));
+		UINT vbOffset = 0;
+		UINT ibOffset = 0;
+		ID3D10Buffer *vb = dynVB.upload(verts, numVerts * sizeof(r2dVert_s), vbOffset);
+		ID3D10Buffer *ib = dynIB.upload(indices, numIndices * sizeof(u16), ibOffset);
 		if (vb == 0 || ib == 0) return;
 
 		UINT stride = sizeof(r2dVert_s);
-		UINT offset = 0;
-		g_d3d10Dev->IASetVertexBuffers(0, 1, &vb, &stride, &offset);
-		g_d3d10Dev->IASetIndexBuffer(ib, DXGI_FORMAT_R16_UINT, 0);
+		g_d3d10Dev->IASetVertexBuffers(0, 1, &vb, &stride, &vbOffset);
+		g_d3d10Dev->IASetIndexBuffer(ib, DXGI_FORMAT_R16_UINT, ibOffset);
 		g_d3d10Dev->IASetPrimitiveTopology(D3D10_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 		u32 numStages = (st.lastMat && st.lastMat->getNumStages() > 0) ? st.lastMat->getNumStages() : 1;
@@ -1289,8 +1305,10 @@ public:
 		dx10Shader_c *sh = DX10_RegisterShader(perm);
 		if (sh == 0 || !sh->isValid() || sh->layoutShadow == 0) return;
 
-		ID3D10Buffer *vb = dynVB.upload(points->getArray(), points->getSizeInBytes());
-		ID3D10Buffer *ib = dynIB.upload(indices->getArray(), indices->getSizeInBytes());
+		UINT vbOffset = 0;
+		UINT ibOffset = 0;
+		ID3D10Buffer *vb = dynVB.upload(points->getArray(), points->getSizeInBytes(), vbOffset);
+		ID3D10Buffer *ib = dynIB.upload(indices->getArray(), indices->getSizeInBytes(), ibOffset);
 		if (vb == 0 || ib == 0) return;
 
 		rbUniformBuffer_s u;
@@ -1307,9 +1325,8 @@ public:
 		uploadUniforms(u, perm);
 
 		UINT stride = sizeof(hashVec3_c);
-		UINT offset = 0;
-		g_d3d10Dev->IASetVertexBuffers(0, 1, &vb, &stride, &offset);
-		g_d3d10Dev->IASetIndexBuffer(ib, indices->is32Bit() ? DXGI_FORMAT_R32_UINT : DXGI_FORMAT_R16_UINT, 0);
+		g_d3d10Dev->IASetVertexBuffers(0, 1, &vb, &stride, &vbOffset);
+		g_d3d10Dev->IASetIndexBuffer(ib, indices->is32Bit() ? DXGI_FORMAT_R32_UINT : DXGI_FORMAT_R16_UINT, ibOffset);
 		g_d3d10Dev->IASetPrimitiveTopology(D3D10_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
 
 		if (rb_showShadowVolumes.getInt()) {
@@ -1837,6 +1854,18 @@ public:
 		}
 		backendInitialized = false;
 	}
+
+	virtual void prewarmShaders() {
+		if (!backendInitialized || g_d3d10Dev == 0 || g_ms == 0) {
+			return;
+		}
+		QIO_PROFILE_SCOPE("DX10.PrewarmShaders", g_core->Milliseconds);
+		arraySTD_c<rbShaderPermutation_s> perms;
+		RB_CollectPrewarmPermutations(st, g_ms, gpuTexGensSupported(), perms);
+		for (u32 i = 0; i < perms.size(); i++) {
+			DX10_RegisterShader(perms[i]);
+		}
+	}
 };
 
 dx10OcclusionQuery_c::dx10OcclusionQuery_c(rbDX10_c *inOwner) : query(0), owner(inOwner), waiting(false), lastResult(0xffffffffu) {}
@@ -1857,9 +1886,9 @@ bool dx10OcclusionQuery_c::initQuery() {
 void dx10OcclusionQuery_c::assignSphereQuery(const vec3_c &center, float radius) {
 	if (query == 0 || owner == 0 || g_d3d10Dev == 0) return;
 	owner->stopDrawingShadowVolumes();
-	rVertexBuffer_c sphereVB;
-	rIndexBuffer_c sphereIB;
-	RB_BuildSphereMesh(center, radius, 12, 12, sphereVB, sphereIB);
+	const rVertexBuffer_c *sphereVB = 0;
+	const rIndexBuffer_c *sphereIB = 0;
+	RB_GetTransformedSphereMesh(center, radius, 12, 12, &sphereVB, &sphereIB);
 
 	rbEvaluatedStage_s desc;
 	RB_EvaluateSimple3DDraw(owner->st, 0, RB_SHADER_DEPTH_PASS, desc);
@@ -1869,7 +1898,7 @@ void dx10OcclusionQuery_c::assignSphereQuery(const vec3_c &center, float radius)
 	if (owner->bindStageAndShader(desc)) return;
 
 	query->Begin();
-	owner->drawIndexed3DBuffers(sphereVB, sphereIB);
+	owner->drawIndexed3DBuffers(*sphereVB, *sphereIB);
 	query->End();
 	waiting = true;
 }

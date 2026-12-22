@@ -418,6 +418,7 @@ void QioApplyClipPlane(float3 worldPos) {
 	}
 }
 
+#if defined(QIO_DYNAMIC_PERM) || S_HAS_HEIGHT || S_HAS_BUMPH
 // Relief mapping raycast matching game/baseqio/glsl/reliefMappingRayCast.inc
 float2 QioReliefRayCast(float2 tc, float3 ray, bool useBumpAlpha) {
 	float height = 1.0;
@@ -447,6 +448,7 @@ float2 QioReliefRayCast(float2 tc, float3 ray, bool useBumpAlpha) {
 	}
 	return tc - delta * height;
 }
+#endif
 
 // Standard 68-byte rVert_c vertex shader input
 struct QioVSInput3D {

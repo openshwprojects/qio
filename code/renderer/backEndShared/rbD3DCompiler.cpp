@@ -16,6 +16,146 @@ This file is part of Qio source code.
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <unknwn.h>
+#include <stdio.h>
+#include <direct.h>
+
+#ifdef _MSC_VER
+typedef unsigned __int64 qioHash64_t;
+#define QIO_FNV64_OFFSET 14695981039346656037ui64
+#define QIO_FNV64_SEED2  11400714819323198485ui64
+#define QIO_FNV64_PRIME  1099511628211ui64
+#else
+typedef unsigned long long qioHash64_t;
+#define QIO_FNV64_OFFSET 14695981039346656037ULL
+#define QIO_FNV64_SEED2  11400714819323198485ULL
+#define QIO_FNV64_PRIME  1099511628211ULL
+#endif
+
+struct rbCachedHlslFile_s {
+	str path;
+	arraySTD_c<byte> data;
+};
+
+static arraySTD_c<rbCachedHlslFile_s *> g_hlslVfsCache;
+static bool g_bShaderCacheDirReady = false;
+
+static const arraySTD_c<byte> *RB_GetCachedHlslFile(vfsAPI_s *vfs, const char *vfsPath) {
+	if (vfs == 0 || vfsPath == 0 || vfsPath[0] == 0) {
+		return 0;
+	}
+	for (u32 i = 0; i < g_hlslVfsCache.size(); i++) {
+		if (g_hlslVfsCache[i] && !_stricmp(g_hlslVfsCache[i]->path.c_str(), vfsPath)) {
+			return &g_hlslVfsCache[i]->data;
+		}
+	}
+	char *buf = 0;
+	int len = vfs->FS_ReadFile(vfsPath, (void **)&buf);
+	if (buf == 0 || len <= 0) {
+		if (buf) {
+			vfs->FS_FreeFile(buf);
+		}
+		return 0;
+	}
+	rbCachedHlslFile_s *entry = new rbCachedHlslFile_s();
+	entry->path = vfsPath;
+	entry->data.resize((u32)len);
+	memcpy(entry->data.getArray(), buf, (size_t)len);
+	vfs->FS_FreeFile(buf);
+	g_hlslVfsCache.push_back(entry);
+	return &entry->data;
+}
+
+static qioHash64_t RB_HashBytes64(qioHash64_t h, const void *data, size_t len) {
+	const unsigned char *p = (const unsigned char *)data;
+	for (size_t i = 0; i < len; i++) {
+		h ^= (qioHash64_t)p[i];
+		h *= QIO_FNV64_PRIME;
+	}
+	return h;
+}
+
+static void RB_BuildShaderCachePath(
+	const char *fullSource,
+	size_t fullSourceLen,
+	const arraySTD_c<byte> *commonBytes,
+	const char *entryPoint,
+	const char *targetProfile,
+	UINT compileFlags,
+	char *outPath,
+	size_t outPathCap)
+{
+	static const char tag[] = "QIO_DXBC_CACHE_V1\n";
+	qioHash64_t h1 = QIO_FNV64_OFFSET;
+	qioHash64_t h2 = QIO_FNV64_SEED2;
+
+	h1 = RB_HashBytes64(h1, tag, sizeof(tag) - 1);
+	h2 = RB_HashBytes64(h2, tag, sizeof(tag) - 1);
+	h1 = RB_HashBytes64(h1, targetProfile, strlen(targetProfile) + 1);
+	h2 = RB_HashBytes64(h2, entryPoint, strlen(entryPoint) + 1);
+	h1 = RB_HashBytes64(h1, entryPoint, strlen(entryPoint) + 1);
+	h2 = RB_HashBytes64(h2, targetProfile, strlen(targetProfile) + 1);
+	h1 = RB_HashBytes64(h1, &compileFlags, sizeof(compileFlags));
+	h2 = RB_HashBytes64(h2, &compileFlags, sizeof(compileFlags));
+	h1 = RB_HashBytes64(h1, fullSource, fullSourceLen);
+	h2 = RB_HashBytes64(h2, fullSource, fullSourceLen);
+	if (commonBytes && commonBytes->size() > 0) {
+		h1 = RB_HashBytes64(h1, commonBytes->getArray(), commonBytes->size());
+		h2 = RB_HashBytes64(h2, commonBytes->getArray(), commonBytes->size());
+	}
+
+	_snprintf(outPath, outPathCap, "shadercache/hlsl_%08x%08x%08x%08x.dxbc",
+		(unsigned int)(h1 >> 32), (unsigned int)(h1 & 0xffffffffu),
+		(unsigned int)(h2 >> 32), (unsigned int)(h2 & 0xffffffffu));
+	outPath[outPathCap - 1] = 0;
+}
+
+static bool RB_TryLoadCachedDXBC(const char *cachePath, arraySTD_c<byte> &outBytecode) {
+	FILE *fp = fopen(cachePath, "rb");
+	if (fp == 0) {
+		return false;
+	}
+	u32 header[2] = { 0, 0 };
+	if (fread(header, sizeof(u32), 2, fp) != 2 || header[0] != 0x42584451u || header[1] == 0 || header[1] > 16u * 1024u * 1024u) {
+		fclose(fp);
+		return false;
+	}
+	outBytecode.resize(header[1]);
+	size_t nRead = fread(outBytecode.getArray(), 1, header[1], fp);
+	fclose(fp);
+	if (nRead != header[1]) {
+		outBytecode.clear();
+		return false;
+	}
+	return true;
+}
+
+static void RB_SaveCachedDXBC(const char *cachePath, const void *bytes, u32 byteLen) {
+	if (bytes == 0 || byteLen == 0) {
+		return;
+	}
+	if (!g_bShaderCacheDirReady) {
+		_mkdir("shadercache");
+		g_bShaderCacheDirReady = true;
+	}
+	char tmpPath[256];
+	_snprintf(tmpPath, sizeof(tmpPath), "%s.%u.tmp", cachePath, (unsigned int)GetCurrentProcessId());
+	tmpPath[sizeof(tmpPath) - 1] = 0;
+	FILE *fp = fopen(tmpPath, "wb");
+	if (fp == 0) {
+		return;
+	}
+	u32 header[2] = { 0x42584451u, byteLen };
+	bool ok = (fwrite(header, sizeof(u32), 2, fp) == 2) &&
+		(fwrite(bytes, 1, byteLen, fp) == byteLen);
+	fclose(fp);
+	if (ok) {
+		if (!MoveFileExA(tmpPath, cachePath, MOVEFILE_REPLACE_EXISTING)) {
+			remove(tmpPath);
+		}
+	} else {
+		remove(tmpPath);
+	}
+}
 
 struct qioD3DShaderMacro_s {
 	const char *Name;
@@ -49,16 +189,14 @@ public:
 		}
 		str path = "hlsl/unified/";
 		path.append(pFileName);
-		char *buf = 0;
-		int len = vfs->FS_ReadFile(path.c_str(), (void **)&buf);
-		if (buf == 0 || len < 0) {
+		const arraySTD_c<byte> *cached = RB_GetCachedHlslFile(vfs, path.c_str());
+		if (cached == 0 || cached->size() == 0) {
 			return E_FAIL;
 		}
-		byte *copy = new byte[len];
-		memcpy(copy, buf, len);
-		vfs->FS_FreeFile(buf);
+		byte *copy = new byte[cached->size()];
+		memcpy(copy, cached->getArray(), cached->size());
 		*ppData = copy;
-		*pBytes = (UINT)len;
+		*pBytes = (UINT)cached->size();
 		return S_OK;
 	}
 	virtual HRESULT STDMETHODCALLTYPE Close(LPCVOID pData) {
@@ -138,6 +276,10 @@ bool RB_D3DCompileAvailable() {
 
 void RB_ShutdownD3DCompiler() {
 #ifdef _WIN32
+	for (u32 i = 0; i < g_hlslVfsCache.size(); i++) {
+		delete g_hlslVfsCache[i];
+	}
+	g_hlslVfsCache.clear();
 	if (g_hD3DCompilerDLL) {
 		FreeLibrary(g_hD3DCompilerDLL);
 		g_hD3DCompilerDLL = 0;
@@ -206,31 +348,46 @@ bool RB_CompileUnifiedHLSL(
 {
 	outBytecode.clear();
 #ifdef _WIN32
-	if (!RB_EnsureD3DCompilerLoaded()) {
-		if (core) core->RedWarning("RB_CompileUnifiedHLSL: D3DCompiler DLL is not available\n");
-		return true;
-	}
 	if (vfs == 0) {
 		return true;
 	}
 	const char *fname = RB_GetUnifiedHLSLFileName(shaderType);
-	char *rawBuf = 0;
-	int rawLen = vfs->FS_ReadFile(fname, (void **)&rawBuf);
-	if (rawBuf == 0 || rawLen <= 0) {
+	const arraySTD_c<byte> *rawFile = RB_GetCachedHlslFile(vfs, fname);
+	if (rawFile == 0 || rawFile->size() == 0) {
 		if (core) core->RedWarning("RB_CompileUnifiedHLSL: cannot open %s\n", fname);
 		return true;
 	}
+	const arraySTD_c<byte> *commonFile = RB_GetCachedHlslFile(vfs, "hlsl/unified/qioCommon.hlsl");
 
 	str fullSource;
 	RB_AppendPermutationDefines(fullSource, perm, apiLevel);
-	fullSource.append(rawBuf);
-	vfs->FS_FreeFile(rawBuf);
+	fullSource.append((const char *)rawFile->getArray(), (const char *)rawFile->getArray() + rawFile->size());
+
+	// Default balanced optimization level (LEVEL1) compiles 5x-10x faster than LEVEL3 while producing fast GPU code.
+	const UINT compileFlags = 0;
+	char cachePath[256];
+	RB_BuildShaderCachePath(
+		fullSource.c_str(),
+		(size_t)fullSource.length(),
+		commonFile,
+		entryPoint,
+		targetProfile,
+		compileFlags,
+		cachePath,
+		sizeof(cachePath));
+
+	if (RB_TryLoadCachedDXBC(cachePath, outBytecode)) {
+		return false;
+	}
+
+	if (!RB_EnsureD3DCompilerLoaded()) {
+		if (core) core->RedWarning("RB_CompileUnifiedHLSL: D3DCompiler DLL is not available\n");
+		return true;
+	}
 
 	rbVfsD3DInclude_c incHandler(vfs);
 	iqioD3DBlob_i *codeBlob = 0;
 	iqioD3DBlob_i *errBlob = 0;
-	// D3DCOMPILE_OPTIMIZATION_LEVEL3 = (1 << 15), D3DCOMPILE_PACK_MATRIX_COLUMN_MAJOR = (1 << 4)
-	const UINT compileFlags = (1u << 15);
 	HRESULT hr = g_pfnD3DCompile(
 		fullSource.c_str(),
 		(SIZE_T)fullSource.length(),
@@ -261,6 +418,8 @@ bool RB_CompileUnifiedHLSL(
 	outBytecode.resize(byteLen);
 	memcpy(outBytecode.getArray(), codeBlob->GetBufferPointer(), byteLen);
 	codeBlob->Release();
+
+	RB_SaveCachedDXBC(cachePath, outBytecode.getArray(), byteLen);
 	return false;
 #else
 	return true;

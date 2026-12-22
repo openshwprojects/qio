@@ -111,6 +111,8 @@ class rEntityImpl_c : public rEntityAPI_i {
 	u32 lastAnimatedEntityUpdateFrame;
 	// for keyframed models (md3, md2, mdc...)
 	int kfFrameNum;
+	// O(1) stamp used by rLightImpl_c::recalcLightInteractionsWithDynamicEntities
+	u32 lightQueryStamp;
 
 	// this is called when a model skin, or a model itself is changed
 	void updateModelSkin();
@@ -202,6 +204,12 @@ public:
 	bool hasStageWithoutBlendFunc() const;
 	u32 getSilChangeCount() const {
 		return absSilChangeCount;
+	}
+	u32 getLightQueryStamp() const {
+		return lightQueryStamp;
+	}
+	void setLightQueryStamp(u32 s) {
+		lightQueryStamp = s;
 	}
 	const arraySTD_c<u32> &getTouchingAreas() const {
 		return touchingAreas;

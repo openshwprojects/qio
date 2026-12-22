@@ -154,6 +154,27 @@ void r_surface_c::addTriangle(const struct simpleVert_s &v0, const struct simple
 	bounds.addPoint(v1.xyz);
 	bounds.addPoint(v2.xyz);
 #endif
+}
+void r_surface_c::addPolygon(const struct simpleVert_s *polyVerts, u32 numVerts) {
+	if(numVerts < 3)
+		return;
+	const u32 baseVert = verts.size();
+	plane_c pl;
+	pl.fromThreePoints(polyVerts[2].xyz,polyVerts[1].xyz,polyVerts[0].xyz);
+	verts.ensureAllocated(baseVert + numVerts);
+	rVert_c nv;
+	nv.normal = pl.norm;
+	for(u32 i = 0; i < numVerts; i++) {
+		nv.xyz = polyVerts[i].xyz;
+		nv.tc = polyVerts[i].tc;
+		verts.push_back(nv);
+		bounds.addPoint(polyVerts[i].xyz);
+	}
+	for(u32 j = 2; j < numVerts; j++) {
+		indices.addIndex(baseVert);
+		indices.addIndex(baseVert + j - 1);
+		indices.addIndex(baseVert + j);
+	}
 }	
 u32 r_surface_c::registerVert(const struct simpleVert_s &in) {
 	for(u32 i = 0; i < verts.size(); i++) {
@@ -318,22 +339,53 @@ bool r_surface_c::createDecalInternal(class decalProjector_c &proj) {
 	}
 	return newPoints;
 }
+static bool RF_VfsHasImageExtension(const char *basePathNoExt) {
+	if(g_vfs == 0 || basePathNoExt == 0 || basePathNoExt[0] == 0) {
+		return false;
+	}
+	if(strchr(basePathNoExt, '.') && g_vfs->FS_FileExists(basePathNoExt)) {
+		return true;
+	}
+	static const char *exts[] = { ".webp", ".tga", ".png", ".jpg", ".dds", ".ftx" };
+	str candidate;
+	for(u32 i = 0; i < sizeof(exts)/sizeof(exts[0]); i++) {
+		candidate = basePathNoExt;
+		candidate.stripExtension();
+		candidate.append(exts[i]);
+		if(g_vfs->FS_FileExists(candidate.c_str())) {
+			return true;
+		}
+	}
+	return false;
+}
+
 void r_surface_c::initSkelSurfInstance(const skelSurfaceAPI_i *skelSF, const class skelModelAPI_i *skelModel) {
 	clear();
 	this->mySkelSF = skelSF;
 	// V: this is needed for .skin files to work.
 	// .skin files are used eg. in Enemy Territory
 	this->name = skelSF->getSurfName();
-	setMaterial(skelSF->getMatName());
-	// if material is not valid, try to look for image files in the skelmodels directory
-	if(mat == 0 || mat->isValidMaterial() == false) {
+	const char *rawMatName = skelSF->getMatName();
+	bool bAssigned = false;
+	// Check loaded material or VFS image file WITHOUT decoding pixels twice via isMaterialOrImagePresent()
+	if(g_ms && (g_ms->findLoadedMaterial(rawMatName) != 0 || RF_VfsHasImageExtension(rawMatName))) {
+		setMaterial(rawMatName);
+		bAssigned = (mat != 0 && mat->isValidMaterial());
+	}
+	if(bAssigned == false && g_ms && skelModel) {
 		str fixedPath = skelModel->getName();
 		fixedPath.toDir();
-		fixedPath.append(skelSF->getMatName());
-		mtrAPI_i *newMat = g_ms->registerMaterial(fixedPath);
-		if(newMat->isValidMaterial()) {
-			this->setMaterial(newMat);
+		fixedPath.append(rawMatName);
+		if(g_ms->findLoadedMaterial(fixedPath) != 0 || RF_VfsHasImageExtension(fixedPath.c_str())) {
+			mtrAPI_i *newMat = g_ms->registerMaterial(fixedPath);
+			if(newMat && newMat->isValidMaterial()) {
+				this->setMaterial(newMat);
+				bAssigned = true;
+			}
 		}
+	}
+	if(bAssigned == false) {
+		setMaterial(rawMatName);
 	}
 	verts.resize(skelSF->getNumVerts());
 	rVert_c *v = verts.getArray();
@@ -573,21 +625,28 @@ void r_surface_c::recalcNormals() {
 	verts.normalizeNormals();
 }
 
-void R_FastCalcTBNArray( plane_c *planes, rVert_c *verts, const int numVerts, const u16 *indexes, const int numIndexes ) {
+template<typename IndexT>
+static void R_FastCalcTBNArrayImpl( plane_c *planes, rVert_c *verts, const int numVerts, const IndexT *indexes, const int numIndexes ) {
 	typedef byte counter_t;
-	counter_t *counts = (counter_t *)alloca( numVerts * sizeof( counts[0] ) );
+	counter_t stackCounts[4096];
+	counter_t *heapCounts = 0;
+	counter_t *counts = stackCounts;
+	if (numVerts > 4096) {
+		heapCounts = (counter_t *)malloc(numVerts * sizeof(counter_t));
+		counts = heapCounts;
+	}
 	memset( counts, 0, numVerts * sizeof( counts[0] ) );
 
 	plane_c *planesPtr = planes;
-	for (u32 i = 0; i < numIndexes; i+=3) {
+	for (int i = 0; i < numIndexes; i+=3) {
 		rVert_c *a, *b, *c;
 		unsigned long signBit;
 		float d0[5], d1[5], f, area;
 		vec3_c n, t0, t1;
 
-		int v0 = indexes[i + 0];
-		int v1 = indexes[i + 1];
-		int v2 = indexes[i + 2];
+		int v0 = (int)indexes[i + 0];
+		int v1 = (int)indexes[i + 1];
+		int v2 = (int)indexes[i + 2];
 
 		a = verts + v0;
 		b = verts + v1;
@@ -651,7 +710,7 @@ void R_FastCalcTBNArray( plane_c *planes, rVert_c *verts, const int numVerts, co
 			a->normal += n;
 			a->tan += t0;
 			a->bin += t1;
-			counts[v0]++;
+			if (counts[v0] < 255) counts[v0]++;
 		} else {
 			a->normal = n;
 			a->tan = t0;
@@ -663,7 +722,7 @@ void R_FastCalcTBNArray( plane_c *planes, rVert_c *verts, const int numVerts, co
 			b->normal += n;
 			b->tan += t0;
 			b->bin += t1;
-			counts[v1]++;
+			if (counts[v1] < 255) counts[v1]++;
 		} else {
 			b->normal = n;
 			b->tan = t0;
@@ -675,7 +734,7 @@ void R_FastCalcTBNArray( plane_c *planes, rVert_c *verts, const int numVerts, co
 			c->normal += n;
 			c->tan += t0;
 			c->bin += t1;
-			counts[v2]++;
+			if (counts[v2] < 255) counts[v2]++;
 		} else {
 			c->normal = n;
 			c->tan = t0;
@@ -685,7 +744,7 @@ void R_FastCalcTBNArray( plane_c *planes, rVert_c *verts, const int numVerts, co
 	}
 	// V: normalization pass
 	// this is not a perfect solution but gives acceptable results
-	for(u32 i = 0; i < numVerts; i++) {
+	for(int i = 0; i < numVerts; i++) {
 		if(counts[i] >= 2) {
 			rVert_c *v = verts + i;
 			float inv = 1.f / float(counts[i]);
@@ -694,16 +753,31 @@ void R_FastCalcTBNArray( plane_c *planes, rVert_c *verts, const int numVerts, co
 			v->tan *= inv;
 		}
 	}
+	if (heapCounts) {
+		free(heapCounts);
+	}
+}
+
+void R_FastCalcTBNArray( plane_c *planes, rVert_c *verts, const int numVerts, const u16 *indexes, const int numIndexes ) {
+	R_FastCalcTBNArrayImpl<u16>(planes, verts, numVerts, indexes, numIndexes);
+}
+
+void R_FastCalcTBNArrayU32( plane_c *planes, rVert_c *verts, const int numVerts, const u32 *indexes, const int numIndexes ) {
+	R_FastCalcTBNArrayImpl<u32>(planes, verts, numVerts, indexes, numIndexes);
 }
 
 #ifdef RVERT_STORE_TANGENTS
 void r_surface_c::recalcTBN() {
 #if 1
 	const rIndexBuffer_c &pIndices = getIndices2();
-	if(rf_fastCalcTBN.getInt() && pIndices.is32Bit()==false) {
+	if(rf_fastCalcTBN.getInt() && verts.size() > 0 && pIndices.getNumIndices() > 0) {
 		if(trianglePlanes.size() != getNumTris())
 			trianglePlanes.resize(getNumTris());
-		R_FastCalcTBNArray(trianglePlanes.getArray(),verts.getArray(),verts.size(),pIndices.getU16Ptr(),indices.getNumIndices());
+		if(pIndices.is32Bit()) {
+			R_FastCalcTBNArrayU32(trianglePlanes.getArray(),verts.getArray(),verts.size(),pIndices.getU32Ptr(),pIndices.getNumIndices());
+		} else {
+			R_FastCalcTBNArray(trianglePlanes.getArray(),verts.getArray(),verts.size(),pIndices.getU16Ptr(),pIndices.getNumIndices());
+		}
 	} else {
 		verts.nullTBN();
 		verts.calcTBNForIndices(pIndices,&this->trianglePlanes);
@@ -816,7 +890,12 @@ void r_surface_c::getReferencedMatNames(class perStringCallbackListener_i *callb
 	callback->perStringCallback(getMatName());
 }
 	
-bool r_surface_c::parseProcSurface(class parser_c &p) {
+void r_surface_c::ensureMaterialRegistered() {
+	if(this->mat == 0 && this->matName.length() > 0 && g_ms) {
+		this->mat = g_ms->registerMaterial(this->matName);
+	}
+}
+bool r_surface_c::parseProcSurface(class parser_c &p, bool deferMaterial) {
 	int sky = -1;
 	if(p.atWord("{")==false) {
 		// check for extra 'sky' parameter used in Q4 proc files
@@ -830,7 +909,7 @@ bool r_surface_c::parseProcSurface(class parser_c &p) {
 		}
 	}
 	this->matName = p.getToken();
-	this->mat = g_ms->registerMaterial(this->matName);
+	this->mat = deferMaterial ? 0 : g_ms->registerMaterial(this->matName);
 	u32 numVerts = p.getInteger();
 	u32 numIndices = p.getInteger();
 	// read verts
@@ -1316,6 +1395,24 @@ void r_model_c::addTriangle(const char *matName, const struct simpleVert_s &v0,
 	this->bounds.addPoint(v1.xyz);
 	this->bounds.addPoint(v2.xyz);
 }
+void r_model_c::addPolygon(const char *matName, const struct simpleVert_s *verts, u32 numVerts) {
+	if(numVerts < 3)
+		return;
+	if(!_stricmp(matName,"textures/common/collision") || !_stricmp(matName,"textures/common/collision_metal")) {
+		return;
+	}
+	r_surface_c *sf;
+	mtrAPI_i *mat = g_ms->registerMaterial(matName);
+	if(mat && mat->isMirrorMaterial()) {
+		sf = registerPlanarSurf(matName,verts[0].xyz,verts[1].xyz,verts[2].xyz);
+	} else {
+		sf = registerSurf(matName);
+	}
+	sf->addPolygon(verts,numVerts);
+	for(u32 i = 0; i < numVerts; i++) {
+		this->bounds.addPoint(verts[i].xyz);
+	}
+}
 void r_model_c::resizeVerts(u32 newNumVerts) {
 	if(surfs.size() == 0)
 		surfs.resize(1);
@@ -1461,6 +1558,17 @@ void r_model_c::addTriangleToSF(u32 surfNum, const struct simpleVert_s &v0,
 	bounds.addPoint(v1.xyz);
 	bounds.addPoint(v2.xyz);
 }
+void r_model_c::addPolygonToSF(u32 surfNum, const struct simpleVert_s *verts, u32 numVerts) {
+	if(numVerts < 3)
+		return;
+	if(surfNum >= surfs.size()) {
+		surfs.resize(surfNum+1);
+	}
+	surfs[surfNum].addPolygon(verts,numVerts);
+	for(u32 i = 0; i < numVerts; i++) {
+		bounds.addPoint(verts[i].xyz);
+	}
+}
 void r_model_c::setNumSurfs(u32 newSurfsCount) {
 	surfs.resize(newSurfsCount);
 }
@@ -1577,7 +1685,43 @@ void r_model_c::addGeometryToColMeshBuilder(class colMeshBuilderAPI_i *out) {
 	}
 }
 void r_model_c::initSkelModelInstance(const class skelModelAPI_i *skel) {
-	surfs.resize(skel->getNumSurfs());
+	u32 numSurfs = skel->getNumSurfs();
+	if(g_ms && numSurfs >= 1) {
+		str modelDir;
+		if(skel->getName() && skel->getName()[0]) {
+			modelDir = skel->getName();
+			modelDir.toDir();
+		}
+		arraySTD_c<str> resolvedNames;
+		resolvedNames.reserve(numSurfs);
+		for(u32 i = 0; i < numSurfs; i++) {
+			const skelSurfaceAPI_i *inSF = skel->getSurface(i);
+			const char *rawMat = inSF ? inSF->getMatName() : 0;
+			if(rawMat == 0 || rawMat[0] == 0)
+				continue;
+			if(g_ms->findLoadedMaterial(rawMat) != 0)
+				continue;
+			if(RF_VfsHasImageExtension(rawMat) || g_ms->isMaterialOrImagePresent(rawMat)) {
+				resolvedNames.pushBack() = rawMat;
+			} else if(modelDir.length() > 0) {
+				str fixedPath = modelDir;
+				fixedPath.append(rawMat);
+				if(g_ms->findLoadedMaterial(fixedPath) == 0 && (RF_VfsHasImageExtension(fixedPath.c_str()) || g_ms->isMaterialOrImagePresent(fixedPath.c_str()))) {
+					resolvedNames.pushBack() = fixedPath;
+				}
+			}
+		}
+		// Even a single surface has diffuse + _n + _h candidates (>= 2 images), so pass >= 1 material to prefetchMaterials!
+		if(resolvedNames.size() >= 1) {
+			arraySTD_c<const char *> matPtrs;
+			matPtrs.resize(resolvedNames.size());
+			for(u32 i = 0; i < resolvedNames.size(); i++) {
+				matPtrs[i] = resolvedNames[i].c_str();
+			}
+			g_ms->prefetchMaterials(matPtrs.getArray(), matPtrs.size());
+		}
+	}
+	surfs.resize(numSurfs);
 	r_surface_c *sf = surfs.getArray();
 	this->mySkel = skel;
 	for(u32 i = 0; i < surfs.size(); i++, sf++) {
@@ -1605,6 +1749,19 @@ void r_model_c::initKeyframedModelInstance(const class kfModelAPI_i *kf, u32 fir
 		return;
 	}
 	u32 numSurfs = kf->getNumSurfaces();
+	if(g_ms && numSurfs >= 2) {
+		arraySTD_c<const char *> matNames;
+		matNames.reserve(numSurfs);
+		for(u32 i = 0; i < numSurfs; i++) {
+			const kfSurfAPI_i *sfApi = kf->getSurfAPI(i);
+			if(sfApi && sfApi->getMatName() && sfApi->getMatName()[0]) {
+				matNames.push_back(sfApi->getMatName());
+			}
+		}
+		if(matNames.size() >= 2) {
+			g_ms->prefetchMaterials(matNames.getArray(), matNames.size());
+		}
+	}
 	surfs.resize(firstSurface+numSurfs);
 	r_surface_c *sf = surfs.getArray()+firstSurface;
 	for(u32 i = 0; i < numSurfs; i++, sf++) {
@@ -1632,23 +1789,48 @@ void r_model_c::updateKeyframedModelInstance(const class kfModelAPI_i *kf, u32 f
 #include <shared/tagOr.h>
 void r_model_c::initQ3PlayerModelInstance(const q3PlayerModelAPI_i *qp) {
 	u32 totalSurfs = qp->getNumTotalSurfaces();
+	const kfModelAPI_i *legs = qp->getLegsModel();
+	const kfModelAPI_i *torso = qp->getTorsoModel();
+	const kfModelAPI_i *head = qp->getHeadModel();
+	if(g_ms && totalSurfs >= 2) {
+		arraySTD_c<const char *> matNames;
+		matNames.reserve(totalSurfs);
+		if(legs) {
+			for(u32 i = 0; i < legs->getNumSurfaces(); i++) {
+				const kfSurfAPI_i *sfApi = legs->getSurfAPI(i);
+				if(sfApi && sfApi->getMatName()) matNames.push_back(sfApi->getMatName());
+			}
+		}
+		if(torso) {
+			for(u32 i = 0; i < torso->getNumSurfaces(); i++) {
+				const kfSurfAPI_i *sfApi = torso->getSurfAPI(i);
+				if(sfApi && sfApi->getMatName()) matNames.push_back(sfApi->getMatName());
+			}
+		}
+		if(head) {
+			for(u32 i = 0; i < head->getNumSurfaces(); i++) {
+				const kfSurfAPI_i *sfApi = head->getSurfAPI(i);
+				if(sfApi && sfApi->getMatName()) matNames.push_back(sfApi->getMatName());
+			}
+		}
+		if(matNames.size() >= 2) {
+			g_ms->prefetchMaterials(matNames.getArray(), matNames.size());
+		}
+	}
 	surfs.resize(totalSurfs);
 	r_surface_c *sf = surfs.getArray();
-	const kfModelAPI_i *legs = qp->getLegsModel();
 	if(legs) {
 		for(u32 i = 0; i < legs->getNumSurfaces(); i++, sf++) {
 			const kfSurfAPI_i *sfApi = legs->getSurfAPI(i);
 			sf->initKeyframedSurfaceInstance(sfApi);
 		}
 	}
-	const kfModelAPI_i *torso = qp->getTorsoModel();
 	if(torso) {
 		for(u32 i = 0; i < torso->getNumSurfaces(); i++, sf++) {
 			const kfSurfAPI_i *sfApi = torso->getSurfAPI(i);
 			sf->initKeyframedSurfaceInstance(sfApi);
 		}
 	}
-	const kfModelAPI_i *head = qp->getHeadModel();
 	if(head) {
 		for(u32 i = 0; i < head->getNumSurfaces(); i++, sf++) {
 			const kfSurfAPI_i *sfApi = head->getSurfAPI(i);
@@ -1864,6 +2046,12 @@ void r_model_c::addDrawCallsCulled(const class frustum_c &f) {
 		}
 		sf->addDrawCall(0,0);
 	}
+	for(u32 i = 0; i < bezierPatches.size(); i++) {
+		if(f.cull(bezierPatches[i]->getBB()) == CULL_OUT) {
+			continue;
+		}
+		bezierPatches[i]->addDrawCall();
+	}
 }
 void r_model_c::addDrawCalls(const class rfSurfsFlagsArray_t *extraSfFlags, bool useVertexColors, const vec3_c *extraRGB) {
 	if(extraSfFlags) {
@@ -1955,7 +2143,12 @@ void r_model_c::cacheLightStaticModelInteractions(class rLightImpl_c *light) {
 		}
 	}
 }
-bool r_model_c::parseProcModel(class parser_c &p) {
+void r_model_c::ensureMaterialsRegistered() {
+	for(u32 i = 0; i < surfs.size(); i++) {
+		surfs[i].ensureMaterialRegistered();
+	}
+}
+bool r_model_c::parseProcModel(class parser_c &p, bool deferMaterial) {
 	if(p.atWord("{")==false) {
 		g_core->RedWarning("r_model_c::parseProcModel: expected '{' to follow \"model\" in file %s at line %i, found %s\n",
 			p.getDebugFileName(),p.getCurrentLineNumber(),p.getToken());
@@ -1968,10 +2161,21 @@ bool r_model_c::parseProcModel(class parser_c &p) {
 		this->surfs.resize(numSurfs);
 		for(u32 i = 0; i < numSurfs; i++) {
 			r_surface_c &sf = surfs[i];
-			if(sf.parseProcSurface(p))
+			if(sf.parseProcSurface(p, deferMaterial))
 				return true; // error occured while parsing the surface
 			sf.recalcBB();
 			this->bounds.addBox(sf.getBB());
+		}
+		if(!deferMaterial) {
+			if(g_ms && numSurfs >= 2) {
+				arraySTD_c<const char *> matNames;
+				matNames.reserve(numSurfs);
+				for(u32 i = 0; i < numSurfs; i++) {
+					matNames.push_back(surfs[i].getMatName());
+				}
+				g_ms->prefetchMaterials(matNames.getArray(), matNames.size());
+			}
+			ensureMaterialsRegistered();
 		}
 	}
 	if(p.atWord("}")==false) {
