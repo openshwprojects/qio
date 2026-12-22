@@ -191,6 +191,8 @@ typedef struct {
 	int				hashSize;					// hash table size (power of 2)
 	fileInPack_t*	*hashTable;					// hash table
 	fileInPack_t*	buildBuffer;				// buffer with the filenames etc.
+	int				*headerLongs;				// cached CRC array for fast pure_checksum re-keying
+	int				numHeaderLongs;
 } pack_t;
 
 typedef struct {
@@ -218,6 +220,9 @@ static  cvar_s          *fs_apppath;
 static	cvar_s		*fs_basepath;
 static	cvar_s		*fs_basegame;
 static	cvar_s		*fs_gamedirvar;
+static	cvar_s		*fs_externalPath;
+static	cvar_s		*fs_externalDir;
+static	cvar_s		*fs_onlyExternalData;
 static	searchpath_t	*fs_searchpaths;
 static	int			fs_readCount;			// total bytes read
 static	int			fs_loadCount;			// total files read
@@ -267,6 +272,9 @@ static char		*fs_serverReferencedPakNames[MAX_SEARCH_PATHS];		// pk3 names
 // last valid game folder used
 char lastValidBase[MAX_OSPATH];
 char lastValidGame[MAX_OSPATH];
+static char lastValidExternalPath[MAX_OSPATH];
+static char lastValidExternalDir[MAX_OSPATH];
+static int lastValidOnlyExternal = 0;
 
 #ifdef FS_MISSING
 FILE*		missingFiles = NULL;
@@ -1312,6 +1320,22 @@ Used for streaming data out of either a
 separate file or a ZIP file.
 ===========
 */
+static bool FS_IsEngineRuntimeFallbackAsset(const char *filename) {
+	if(!filename || !filename[0]) {
+		return false;
+	}
+	if(filename[0] == '/' || filename[0] == '\\') {
+		filename++;
+	}
+	if(!_strnicmp(filename, "hlsl/", 5) || !_strnicmp(filename, "hlsl\\", 5)) return true;
+	if(!_strnicmp(filename, "glsl/", 5) || !_strnicmp(filename, "glsl\\", 5)) return true;
+	if(!_strnicmp(filename, "spirv/", 6) || !_strnicmp(filename, "spirv\\", 6)) return true;
+	if(!_strnicmp(filename, "metal/", 6) || !_strnicmp(filename, "metal\\", 6)) return true;
+	if(!_strnicmp(filename, "gfx/2d/bigchars", 15) || !_strnicmp(filename, "gfx\\2d\\bigchars", 15)) return true;
+	if(!_stricmp(filename, "default.cfg")) return true;
+	return false;
+}
+
 long FS_FOpenFileRead(const char *filename, fileHandle_t *file, bool uniqueFILE)
 {
 	searchpath_t *search;
@@ -1343,6 +1367,33 @@ long FS_FOpenFileRead(const char *filename, fileHandle_t *file, bool uniqueFILE)
 	                        return len;
 	        }
 	        
+	}
+
+	if(fs_onlyExternalData && fs_onlyExternalData->integer != 0 &&
+	   fs_basepath && fs_basepath->string[0] &&
+	   com_basegame && com_basegame->string[0] &&
+	   FS_IsEngineRuntimeFallbackAsset(filename))
+	{
+		directory_t fallbackDir;
+		searchpath_t fallbackSearch;
+		Q_strncpyz(fallbackDir.path, fs_basepath->string, sizeof(fallbackDir.path));
+		Q_strncpyz(fallbackDir.gamedir, com_basegame->string, sizeof(fallbackDir.gamedir));
+		Q_strncpyz(fallbackDir.fullpath, FS_BuildOSPath(fallbackDir.path, fallbackDir.gamedir, ""), sizeof(fallbackDir.fullpath));
+		fallbackSearch.next = NULL;
+		fallbackSearch.pack = NULL;
+		fallbackSearch.dir = &fallbackDir;
+
+		len = FS_FOpenFileReadDir(filename, &fallbackSearch, file, uniqueFILE, true);
+		if(file == NULL)
+		{
+			if(len > 0)
+				return len;
+		}
+		else
+		{
+			if(len >= 0 && *file)
+				return len;
+		}
 	}
 	
 #ifdef FS_MISSING
@@ -1867,22 +1918,15 @@ of a zip file.
 static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 {
 	QIO_PROFILE_SCOPE(zipfile, Sys_Milliseconds);
-	// Retain the first directory walk so building the compact final index does
-	// not seek through and parse every central-directory record a second time.
-	struct zipEntryInfo_s {
-		char name[MAX_QPATH + 1];
-		unsigned long pos;
-		unsigned long len;
-	};
-	zipEntryInfo_s *entries;
+	unz_central_dir_entry *entries = NULL;
+	unsigned char	*rawDirBuf = NULL;
+	uLong			totalNameBytes = 0;
 	fileInPack_t	*buildBuffer;
 	pack_t			*pack;
 	unzFile			uf;
 	int				err;
 	unz_global_info gi;
-	char			filename_inzip[MAX_QPATH + 1];
-	unz_file_info	file_info;
-	int				i, len;
+	int				i;
 	long			hash;
 	int				fs_numHeaderLongs;
 	int				*fs_headerLongs;
@@ -1899,7 +1943,7 @@ static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 		return NULL;
 	}
 
-	entries = (zipEntryInfo_s*)malloc(gi.number_entry * sizeof(*entries));
+	entries = (unz_central_dir_entry*)malloc(gi.number_entry * sizeof(*entries));
 	fs_headerLongs = (int*)malloc((gi.number_entry + 1) * sizeof(*fs_headerLongs));
 	if ((!entries && gi.number_entry) || !fs_headerLongs) {
 		free(entries);
@@ -1909,38 +1953,38 @@ static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 	}
 	fs_headerLongs[fs_numHeaderLongs++] = LittleLong(fs_checksumFeed);
 
-	len = 0;
-	unzGoToFirstFile(uf);
-	for (i = 0; i < gi.number_entry; i++)
-	{
-		err = unzGetCurrentFileInfo(uf, &file_info, filename_inzip, sizeof(filename_inzip), NULL, 0, NULL, 0);
-		filename_inzip[sizeof(filename_inzip) - 1] = '\0';
-		if (err != UNZ_OK) {
-			free(entries);
-			free(fs_headerLongs);
-			unzClose(uf);
-			return NULL;
-		}
-		if ( file_info.size_filename > MAX_QPATH ) {
-			free(entries);
-			free(fs_headerLongs);
-			unzClose(uf);
-			Com_Error( ERR_FATAL, "ERROR: filename length > MAX_QPATH ( strlen(%s) = %d) \n", 
-				filename_inzip, file_info.size_filename );
-			return NULL;
-		}
-		strcpy(entries[i].name, filename_inzip);
-		entries[i].pos = unzGetOffset(uf);
-		entries[i].len = file_info.uncompressed_size;
-		if (file_info.uncompressed_size > 0) {
-			fs_headerLongs[fs_numHeaderLongs++] = LittleLong(file_info.crc);
-		}
-		len += strlen(filename_inzip) + 1;
-		unzGoToNextFile(uf);
+	err = unzReadAllCentralDirEntries(uf, entries, gi.number_entry, &rawDirBuf, &totalNameBytes);
+	if (err != UNZ_OK) {
+		free(rawDirBuf);
+		free(entries);
+		free(fs_headerLongs);
+		unzClose(uf);
+		return NULL;
 	}
 
-	buildBuffer = ( fileInPack_t*)malloc( (gi.number_entry * sizeof( fileInPack_t )) + len );
+	for (i = 0; i < (int)gi.number_entry; i++)
+	{
+		if ( entries[i].size_filename > MAX_QPATH ) {
+			char badName[MAX_QPATH + 64];
+			uLong copyLen = entries[i].size_filename < (sizeof(badName) - 1) ? entries[i].size_filename : (sizeof(badName) - 1);
+			memcpy(badName, entries[i].filename_ptr, copyLen);
+			badName[copyLen] = '\0';
+			free(rawDirBuf);
+			free(entries);
+			free(fs_headerLongs);
+			unzClose(uf);
+			Com_Error( ERR_FATAL, "ERROR: filename length > MAX_QPATH ( strlen(%s) = %d) \n",
+				badName, (int)entries[i].size_filename );
+			return NULL;
+		}
+		if (entries[i].uncompressed_size > 0) {
+			fs_headerLongs[fs_numHeaderLongs++] = LittleLong(entries[i].crc);
+		}
+	}
+
+	buildBuffer = ( fileInPack_t*)malloc( (gi.number_entry * sizeof( fileInPack_t )) + totalNameBytes );
 	if (!buildBuffer) {
+		free(rawDirBuf);
 		free(entries);
 		free(fs_headerLongs);
 		unzClose(uf);
@@ -1951,7 +1995,7 @@ static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 	// get the hash table size from the number of files in the zip
 	// because lots of custom pk3 files have less than 32 or 64 files
 	for (i = 1; i <= MAX_FILEHASH_SIZE; i <<= 1) {
-		if (i > gi.number_entry) {
+		if (i > (int)gi.number_entry) {
 			break;
 		}
 	}
@@ -1959,6 +2003,7 @@ static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 	pack = (pack_t*)malloc( sizeof( pack_t ) + i * sizeof(fileInPack_t *) );
 	if (!pack) {
 		free(buildBuffer);
+		free(rawDirBuf);
 		free(entries);
 		free(fs_headerLongs);
 		unzClose(uf);
@@ -1967,9 +2012,6 @@ static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 	memset( pack, 0, sizeof( pack_t ) + i * sizeof( fileInPack_t* ) );
 	pack->hashSize = i;
 	pack->hashTable = (fileInPack_t **) (((char *) pack) + sizeof( pack_t ));
-	for(i = 0; i < pack->hashSize; i++) {
-		pack->hashTable[i] = NULL;
-	}
 
 	Q_strncpyz( pack->pakFilename, zipfile, sizeof( pack->pakFilename ) );
 	Q_strncpyz( pack->pakBasename, basename, sizeof( pack->pakBasename ) );
@@ -1982,27 +2024,39 @@ static pack_t *FS_LoadZipFile(const char *zipfile, const char *basename)
 	pack->handle = uf;
 	pack->numfiles = gi.number_entry;
 
-	for (i = 0; i < gi.number_entry; i++)
+	for (i = 0; i < (int)gi.number_entry; i++)
 	{
-		Q_strlwr(entries[i].name);
-		hash = FS_HashFileName(entries[i].name, pack->hashSize);
+		const char *src = entries[i].filename_ptr;
+		uLong fnLen = entries[i].size_filename;
+		uLong k;
 		buildBuffer[i].name = namePtr;
-		strcpy(buildBuffer[i].name, entries[i].name);
-		namePtr += strlen(entries[i].name) + 1;
-		// store the file position in the zip
-		buildBuffer[i].pos = entries[i].pos;
-		buildBuffer[i].len = entries[i].len;
+		for (k = 0; k < fnLen; k++) {
+			unsigned char c = (unsigned char)src[k];
+			if ((unsigned char)(c - 'A') <= ('Z' - 'A')) {
+				c += 32;
+			}
+			namePtr[k] = (char)c;
+		}
+		namePtr[fnLen] = '\0';
+		namePtr += fnLen + 1;
+
+		hash = FS_HashFileName(buildBuffer[i].name, pack->hashSize);
+		buildBuffer[i].pos = entries[i].pos_in_central_dir;
+		buildBuffer[i].len = entries[i].uncompressed_size;
 		buildBuffer[i].next = pack->hashTable[hash];
 		pack->hashTable[hash] = &buildBuffer[i];
 	}
+
+	free(rawDirBuf);
+	free(entries);
 
 	pack->checksum = Com_BlockChecksum( &fs_headerLongs[ 1 ], sizeof(*fs_headerLongs) * ( fs_numHeaderLongs - 1 ) );
 	pack->pure_checksum = Com_BlockChecksum( fs_headerLongs, sizeof(*fs_headerLongs) * fs_numHeaderLongs );
 	pack->checksum = LittleLong( pack->checksum );
 	pack->pure_checksum = LittleLong( pack->pure_checksum );
 
-	free(fs_headerLongs);
-	free(entries);
+	pack->headerLongs = fs_headerLongs;
+	pack->numHeaderLongs = fs_numHeaderLongs;
 
 	pack->buildBuffer = buildBuffer;
 	return pack;
@@ -2019,6 +2073,7 @@ Frees a pak structure and releases all associated resources
 static void FS_FreePak(pack_t *thepak)
 {
 	unzClose(thepak->handle);
+	free(thepak->headerLongs);
 	free(thepak->buildBuffer);
 	free(thepak);
 }
@@ -2875,6 +2930,37 @@ and return true if it does.
 ================
 */
 
+static void FS_AddSingleFallbackPak( const char *path, const char *dir, const char *pakFileName ) {
+	if ( !path || !path[0] || !dir || !dir[0] || !pakFileName || !pakFileName[0] ) {
+		return;
+	}
+	char curpath[MAX_OSPATH + 1];
+	Q_strncpyz( curpath, FS_BuildOSPath( path, dir, "" ), sizeof( curpath ) );
+	size_t curLen = strlen( curpath );
+	if ( curLen > 0 ) {
+		curpath[curLen - 1] = '\0';
+	}
+	char *pakfile = FS_BuildOSPath( path, dir, pakFileName );
+	for ( searchpath_t *sp = fs_searchpaths; sp; sp = sp->next ) {
+		if ( sp->pack && !FS_FilenameCompare( sp->pack->pakFilename, pakfile ) ) {
+			return;
+		}
+	}
+	pack_t *pak = FS_LoadZipFile( pakfile, pakFileName );
+	if ( !pak ) {
+		return;
+	}
+	Q_strncpyz( pak->pakPathname, curpath, sizeof( pak->pakPathname ) );
+	Q_strncpyz( pak->pakGamename, dir, sizeof( pak->pakGamename ) );
+	fs_packFiles += pak->numfiles;
+
+	searchpath_t *search = (searchpath_t*)malloc( sizeof( searchpath_t ) );
+	search->pack = pak;
+	search->dir = 0;
+	search->next = fs_searchpaths;
+	fs_searchpaths = search;
+}
+
 bool FS_CheckDirTraversal(const char *checkdir)
 {
 	if(strstr(checkdir, "../") || strstr(checkdir, "..\\"))
@@ -3110,9 +3196,23 @@ static void FS_Startup( const char *gameName )
 	}
 	fs_homepath = Cvar_Get ("fs_homepath", homePath, CVAR_INIT|CVAR_PROTECTED );
 	fs_gamedirvar = Cvar_Get ("fs_game", "", CVAR_INIT|CVAR_SYSTEMINFO );
+	fs_externalPath = Cvar_Get ("fs_externalPath", "", CVAR_INIT );
+	fs_externalDir = Cvar_Get ("fs_externalDir", "", CVAR_INIT );
+	fs_onlyExternalData = Cvar_Get ("fs_onlyExternalData", "0", CVAR_INIT );
 
-	// load custom gamedirs
-	if(1) {
+	const bool hasExplicitExternal = (fs_externalPath->string[0] != 0 && fs_externalDir->string[0] != 0);
+	const bool onlyExternal = (hasExplicitExternal && fs_onlyExternalData->integer != 0);
+
+	if (onlyExternal && fs_basepath->string[0]) {
+		// Mount Qio's console-only pack at lowest priority so external games without
+		// usable console textures can still fall back cleanly to qioconsole.
+		FS_AddSingleFallbackPak(fs_basepath->string, gameName, "dim_conback.pk3");
+	}
+
+	if (hasExplicitExternal) {
+		FS_AddGameDirectory(fs_externalPath->string, fs_externalDir->string);
+	} else {
+		// load custom gamedirs when no explicit session mount was requested
 		FILE *f = fopen("system/gameDirs.cfg","rb");
 		if(f) {
 			fseek(f,0,SEEK_END);
@@ -3123,17 +3223,7 @@ static void FS_Startup( const char *gameName )
 			tmp[len] = 0;
 			parser_c p;
 			p.setup(tmp);
-			
-		////FS_AddGameDirectory("E:/GAMES/Quake3/quake3","baseq3");
-		////FS_AddGameDirectory("E:/ENGINES/xreal-svn-3996-trunk/xreal","base");
-		////FS_AddGameDirectory("E:/GAMES/q4f","baseq4f");
-		////FS_AddGameDirectory("E:/GAMES/Doom3","base");
-		////FS_AddGameDirectory("D:/css_ns/Counter-Strike Source","cstrike");
-		////FS_AddGameDirectory("D:/css_ns/Counter-Strike Source","hl2");
-		//// FS_AddGameDirectory("E:/GAMES/TCCQB","cqbtest");
-		////FS_AddGameDirectory("E:/GAMES/WET","etmain");
-		////FS_AddGameDirectory("E:/GAMES/RTCW","main");
-		//FS_AddGameDirectory("E:/GAMES/CS-16","cstrike");
+
 			while(p.atEOF()==false) {
 				str path = p.getToken();
 				str baseDir = p.getToken();
@@ -3143,49 +3233,41 @@ static void FS_Startup( const char *gameName )
 						FS_AddGameDirectory(path,baseDir);
 					}
 				}
-
 			}
 			fclose(f);
 			free(tmp);
 		}
 	}
 
-	// add search path elements in reverse priority order
-	if (fs_basepath->string[0]) {
-		FS_AddGameDirectory( fs_basepath->string, gameName );
-	}
-	// fs_homepath is somewhat particular to *nix systems, only add if relevant
-	#ifdef MACOS_X
-	fs_apppath = Cvar_Get ("fs_apppath", Sys_DefaultAppPath(), CVAR_INIT|CVAR_PROTECTED );
-	// Make MacOSX also include the base path included with the .app bundle
-	if (fs_apppath->string[0])
-		FS_AddGameDirectory(fs_apppath->string, gameName);
-	#endif
-	
-	// NOTE: same filtering below for mods and basegame
-	//if (fs_homepath->string[0] && stricmp(fs_homepath->string,fs_basepath->string)) {
-	//	FS_CreatePath ( fs_homepath->string );
-	//	FS_AddGameDirectory ( fs_homepath->string, gameName );
-	//}
-
-	// check for additional base game so mods can be based upon other mods
-	if ( fs_basegame->string[0] && stricmp( fs_basegame->string, gameName ) ) {
+	if (onlyExternal) {
+		// Keep write output under fs_homepath/<gameName> rather than creating new folders or writing into external installs.
+		Q_strncpyz(fs_gamedir, gameName, sizeof(fs_gamedir));
+	} else {
+		// add search path elements in reverse priority order
 		if (fs_basepath->string[0]) {
-			FS_AddGameDirectory(fs_basepath->string, fs_basegame->string);
+			FS_AddGameDirectory( fs_basepath->string, gameName );
 		}
-		//if (fs_homepath->string[0] && stricmp(fs_homepath->string,fs_basepath->string)) {
-		//	FS_AddGameDirectory(fs_homepath->string, fs_basegame->string);
-		//}
-	}
+		// fs_homepath is somewhat particular to *nix systems, only add if relevant
+		#ifdef MACOS_X
+		fs_apppath = Cvar_Get ("fs_apppath", Sys_DefaultAppPath(), CVAR_INIT|CVAR_PROTECTED );
+		// Make MacOSX also include the base path included with the .app bundle
+		if (fs_apppath->string[0])
+			FS_AddGameDirectory(fs_apppath->string, gameName);
+		#endif
 
-	// check for additional game folder for mods
-	if ( fs_gamedirvar->string[0] && stricmp( fs_gamedirvar->string, gameName ) ) {
-		if (fs_basepath->string[0]) {
-			FS_AddGameDirectory(fs_basepath->string, fs_gamedirvar->string);
+		// check for additional base game so mods can be based upon other mods
+		if ( fs_basegame->string[0] && stricmp( fs_basegame->string, gameName ) ) {
+			if (fs_basepath->string[0]) {
+				FS_AddGameDirectory(fs_basepath->string, fs_basegame->string);
+			}
 		}
-		//if (fs_homepath->string[0] && stricmp(fs_homepath->string,fs_basepath->string)) {
-		//	FS_AddGameDirectory(fs_homepath->string, fs_gamedirvar->string);
-		//}
+
+		// check for additional game folder for mods
+		if ( fs_gamedirvar->string[0] && stricmp( fs_gamedirvar->string, gameName ) ) {
+			if (fs_basepath->string[0]) {
+				FS_AddGameDirectory(fs_basepath->string, fs_gamedirvar->string);
+			}
+		}
 	}
 
 	// add our commands
@@ -3571,6 +3653,9 @@ void FS_InitFilesystem() {
 	Com_StartupVariable("fs_basepath");
 	Com_StartupVariable("fs_homepath");
 	Com_StartupVariable("fs_game");
+	Com_StartupVariable("fs_externalPath");
+	Com_StartupVariable("fs_externalDir");
+	Com_StartupVariable("fs_onlyExternalData");
 
 	if(!FS_FilenameCompare(Cvar_VariableString("fs_game"), com_basegame->string))
 		Cvar_Set("fs_game", "");
@@ -3589,8 +3674,93 @@ void FS_InitFilesystem() {
 
 	Q_strncpyz(lastValidBase, fs_basepath->string, sizeof(lastValidBase));
 	Q_strncpyz(lastValidGame, fs_gamedirvar->string, sizeof(lastValidGame));
+	Q_strncpyz(lastValidExternalPath, fs_externalPath ? fs_externalPath->string : "", sizeof(lastValidExternalPath));
+	Q_strncpyz(lastValidExternalDir, fs_externalDir ? fs_externalDir->string : "", sizeof(lastValidExternalDir));
+	lastValidOnlyExternal = fs_onlyExternalData ? fs_onlyExternalData->integer : 0;
 }
 
+
+static bool FS_HasMountedPakFile(const char *fullPakPath) {
+	for (searchpath_t *sp = fs_searchpaths; sp; sp = sp->next) {
+		if (sp->pack && !FS_FilenameCompare(sp->pack->pakFilename, fullPakPath)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+static bool FS_CanReuseMountedSearchPaths() {
+	if (!fs_searchpaths || fs_reordered) {
+		return false;
+	}
+	if (fs_gamedirvar && fs_gamedirvar->modified) {
+		return false;
+	}
+	if (!fs_basepath || FS_FilenameCompare(fs_basepath->string, lastValidBase) != 0) {
+		return false;
+	}
+	if (!fs_gamedirvar || FS_FilenameCompare(fs_gamedirvar->string, lastValidGame) != 0) {
+		return false;
+	}
+	if (fs_externalPath && FS_FilenameCompare(fs_externalPath->string, lastValidExternalPath) != 0) {
+		return false;
+	}
+	if (fs_externalDir && FS_FilenameCompare(fs_externalDir->string, lastValidExternalDir) != 0) {
+		return false;
+	}
+	if (fs_onlyExternalData && fs_onlyExternalData->integer != lastValidOnlyExternal) {
+		return false;
+	}
+
+	int mountedPakCount = 0;
+	for (searchpath_t *sp = fs_searchpaths; sp; sp = sp->next) {
+		if (sp->pack) {
+			mountedPakCount++;
+		}
+	}
+
+	int diskPakCount = 0;
+	for (searchpath_t *sp = fs_searchpaths; sp; sp = sp->next) {
+		if (!sp->dir) {
+			continue;
+		}
+		int numPkFiles = 0;
+		int numIwdFiles = 0;
+		char **pkFiles = Sys_ListFiles(sp->dir->fullpath, ".pk*", NULL, &numPkFiles, false);
+		char **iwdFiles = Sys_ListFiles(sp->dir->fullpath, ".iwd", NULL, &numIwdFiles, false);
+		if (!pkFiles) numPkFiles = 0;
+		if (!iwdFiles) numIwdFiles = 0;
+
+		bool allFound = true;
+		for (int i = 0; i < numPkFiles && allFound; i++) {
+			const char *pakfile = FS_BuildOSPath(sp->dir->path, sp->dir->gamedir, pkFiles[i]);
+			if (!FS_HasMountedPakFile(pakfile)) {
+				allFound = false;
+			}
+		}
+		for (int i = 0; i < numIwdFiles && allFound; i++) {
+			const char *pakfile = FS_BuildOSPath(sp->dir->path, sp->dir->gamedir, iwdFiles[i]);
+			if (!FS_HasMountedPakFile(pakfile)) {
+				allFound = false;
+			}
+		}
+		diskPakCount += numPkFiles + numIwdFiles;
+		Sys_FreeFileList(pkFiles);
+		Sys_FreeFileList(iwdFiles);
+		if (!allFound) {
+			return false;
+		}
+	}
+
+	if (fs_onlyExternalData && fs_onlyExternalData->integer != 0 && fs_basepath && fs_basepath->string[0] && com_basegame && com_basegame->string[0]) {
+		const char *conbackPak = FS_BuildOSPath(fs_basepath->string, com_basegame->string, "dim_conback.pk3");
+		if (FS_HasMountedPakFile(conbackPak)) {
+			diskPakCount++;
+		}
+	}
+
+	return (diskPakCount == mountedPakCount);
+}
 
 /*
 ================
@@ -3599,6 +3769,25 @@ FS_Restart
 */
 void FS_Restart( int checksumFeed ) {
 	QIO_PROFILE_SCOPE("FS_Restart", Sys_Milliseconds);
+
+	if (FS_CanReuseMountedSearchPaths()) {
+		for (int i = 0; i < MAX_FILE_HANDLES; i++) {
+			if (fsh[i].fileSize) {
+				FS_FCloseFile(i);
+			}
+		}
+		fs_checksumFeed = checksumFeed;
+		FS_ClearPakReferences(0);
+		for (searchpath_t *sp = fs_searchpaths; sp; sp = sp->next) {
+			pack_t *pak = sp->pack;
+			if (pak && pak->headerLongs && pak->numHeaderLongs > 0) {
+				pak->headerLongs[0] = LittleLong(fs_checksumFeed);
+				pak->pure_checksum = LittleLong(Com_BlockChecksum(pak->headerLongs, sizeof(*pak->headerLongs) * pak->numHeaderLongs));
+			}
+		}
+		FS_ReorderPurePaks();
+		return;
+	}
 
 	// free anything we currently have loaded
 	FS_Shutdown(false);
