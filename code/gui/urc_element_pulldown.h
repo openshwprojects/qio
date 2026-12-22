@@ -22,32 +22,40 @@ or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
 // urc_element_pulldown.h
+#ifndef __URC_ELEMENT_PULLDOWN_H__
+#define __URC_ELEMENT_PULLDOWN_H__
+
 #include "urc_element_base.h"
 
-class pullDownOption_c {
-friend class urcElementPullDown_c;
+struct pullDownOption_s {
 	str label;
 	str command;
+	str cvarValue;
 };
+
 class urcElementPullDown_c : public urcElementBase_c {
 	str menuMaterial, selMenuMaterial;
-	arraySTD_c<pullDownOption_c> options;
+	arraySTD_c<pullDownOption_s> options;
+	bool bInlineMultiMode;
 
 	virtual void onURCElementParsed();
+	int findCurrentMultiIndex() const;
+	void computePopupBounds(float &outX, float &outY, float &outW, float &outH, float &outRowH) const;
 public:
 	urcElementPullDown_c();
 
 	virtual bool parseURCProperty(class parser_c &p);
 	virtual void renderURCElement(class urcMgr_c *pMgr);
+	virtual void onElementClicked(int mouseX, int mouseY, class urcMgr_c *pMgr);
 
-	// called later than renderURCElement, so the drop down
-	// contents are drawn on top of everything
-	void drawActivePullDown();
+	void setInlineMultiMode(bool b) { bInlineMultiMode = b; }
+	void addMultiOption(const char *label, const char *cvarVal);
 
-	virtual bool isClickable() const {
-		return true;
-	}
-	virtual bool isPullDown() const {
-		return true;
-	}
+	void drawActivePullDown(class urcMgr_c *pMgr) const;
+	bool handleActivePullDownClick(int mouseX, int mouseY, class urcMgr_c *pMgr);
+
+	virtual bool isClickable() const { return true; }
+	virtual bool isPullDown() const { return true; }
 };
+
+#endif // __URC_ELEMENT_PULLDOWN_H__

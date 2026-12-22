@@ -3026,6 +3026,14 @@ static void CL_GenerateQKey(void)
 static clAPI_s g_staticClientAPI;
 clAPI_s *g_client = &g_staticClientAPI;
 
+static bool CL_IsClientInGame() {
+	return clc.state == CA_ACTIVE;
+}
+
+static const char *CL_KeynumToStringConst(int keynum) {
+	return Key_KeynumToString(keynum);
+}
+
 void CL_InitClientAPI() {
 	g_staticClientAPI.GetCurrentCmdNumber = CL_GetCurrentCmdNumber;
 	g_staticClientAPI.GetGameState = CL_GetGameState;
@@ -3034,6 +3042,10 @@ void CL_InitClientAPI() {
 	g_staticClientAPI.GetServerCommand = CL_GetServerCommand;
 	g_staticClientAPI.GetUserCmd = CL_GetUserCmd;
 	g_staticClientAPI.Key_IsDown = Key_IsDown;
+	g_staticClientAPI.Key_KeynumToString = CL_KeynumToStringConst;
+	g_staticClientAPI.Key_GetBinding = Key_GetBinding;
+	g_staticClientAPI.Key_SetBinding = Key_SetBinding;
+	g_staticClientAPI.IsInGame = CL_IsClientInGame;
 
 	g_iFaceMan->registerInterface(&g_staticClientAPI,CLIENT_API_IDENTSTR);
 }

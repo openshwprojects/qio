@@ -22,26 +22,18 @@ or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
 // urc_element_button.h
+#ifndef __URC_ELEMENT_BUTTON_H__
+#define __URC_ELEMENT_BUTTON_H__
+
 #include "urc_element_base.h"
 
 class urcElementButton_c : public urcElementBase_c {
-	// NOTE: multiple commands can be separated by ;
-	str stuffCommand;
-	// material to use when mouse cursor is inside this element rect
-	str hoverMaterial;
-	// command to execute when cursor enters this element
-	str hoverCommand;
 public:
-	
 	virtual bool parseURCProperty(class parser_c &p);
 	virtual void renderURCElement(class urcMgr_c *pMgr);
 	virtual bool isClickable() const {
-		return true;
-	}
-	virtual const char *getStuffCommand() const {
-		return stuffCommand;
-	}
-	virtual const char *getHoverCommand() const {
-		return hoverCommand;
+		return !bDecoration;
 	}
 };
+
+#endif // __URC_ELEMENT_BUTTON_H__

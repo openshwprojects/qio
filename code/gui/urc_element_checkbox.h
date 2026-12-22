@@ -22,24 +22,30 @@ or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
 // urc_element_checkbox.h
+#ifndef __URC_ELEMENT_CHECKBOX_H__
+#define __URC_ELEMENT_CHECKBOX_H__
+
 #include "urc_element_base.h"
 
 class urcElementCheckbox_c : public urcElementBase_c {
-	// NOTE: multiple commands can be separated by ;
 	str checkCommand, uncheckCommand;
 	str checkedMaterial, uncheckedMaterial;
 	bool checkBoxState;
+	bool bYesNoTextMode;
 
 	virtual void onURCElementParsed();
+	void syncStateFromCvar();
 public:
-	
+	urcElementCheckbox_c();
+
 	virtual bool parseURCProperty(class parser_c &p);
 	virtual void renderURCElement(class urcMgr_c *pMgr);
-	virtual bool isClickable() const {
-		return true;
-	}
-	virtual bool isCheckBox() const {
-		return true;
-	}
+	virtual void onElementClicked(int mouseX, int mouseY, class urcMgr_c *pMgr);
+
+	void setYesNoTextMode(bool b) { bYesNoTextMode = b; }
+	virtual bool isClickable() const { return true; }
+	virtual bool isCheckBox() const { return true; }
 	void toggleCheckBox();
 };
+
+#endif // __URC_ELEMENT_CHECKBOX_H__

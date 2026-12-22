@@ -22,28 +22,34 @@ or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
 // urc_element_label.h
+#ifndef __URC_ELEMENT_LABEL_H__
+#define __URC_ELEMENT_LABEL_H__
+
 #include "urc_element_base.h"
 #include <shared/ePairsList.h>
-// this is used when displaying a CVAR value with label,
-// so you can link an integer to label, so URC label
-// linked to "rf_shadows" with value "1" can display
-// "Stencil shadows" instead of "1".
-//struct linkString_s {
-//	str cvarValue; // eg. "1"
-//	str displayValue; // eg. "Stencil shadows."
-//};
 
 class urcElementLabel_c : public urcElementBase_c {
-	str title;
-	//arraySTD_c<linkString_s> linkStrings;
 	ePairList_c linkStrings;
+	bool bRenderModelPlaceholder;
+	str textFilePath;
+	bool bTextFileLoaded;
+	arraySTD_c<str> textLines;
+	int scrollLine;
+
+	void ensureTextFileLoaded();
 public:
-	
+	urcElementLabel_c();
+
 	virtual bool parseURCProperty(class parser_c &p);
 	virtual void renderURCElement(class urcMgr_c *pMgr);
+	virtual void onElementMouseWheel(int delta, int mouseX, int mouseY, class urcMgr_c *pMgr);
 
-	
+	void setRenderModelPlaceholder(bool b) { bRenderModelPlaceholder = b; }
+	void setTextFilePath(const char *path) { textFilePath = path; bTextFileLoaded = false; }
+
 	virtual bool isLabel() const {
 		return true;
 	}
 };
+
+#endif // __URC_ELEMENT_LABEL_H__

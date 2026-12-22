@@ -938,20 +938,25 @@ void CL_KeyDownEvent( int key, unsigned time )
 			return;
 		}
 
+		if ( Key_GetCatcher( ) & KEYCATCH_CONSOLE ) {
+			Con_ToggleConsole_f();
+			Key_ClearStates();
+			return;
+		}
 		if ( !( Key_GetCatcher( ) & KEYCATCH_UI ) ) {
 			if ( clc.state == CA_ACTIVE && !clc.demoplaying ) {
-//				VM_Call( uivm, UI_SET_ACTIVE_MENU, UIMENU_INGAME );
+				if ( gui ) {
+					gui->toggleIngameMenu();
+				}
 			}
 			else if ( clc.state != CA_DISCONNECTED ) {
 				CL_Disconnect_f();
-		//		S_StopAllSounds();
-//				VM_Call( uivm, UI_SET_ACTIVE_MENU, UIMENU_MAIN );
 			}
 			return;
 		}
 
-//		VM_Call( uivm, UI_KEY_EVENT, key, true );
-		if(gui) {
+		if ( gui ) {
+			gui->onKeyDown( key );
 		}
 		return;
 	}
@@ -1052,7 +1057,9 @@ void CL_CharEvent( int key ) {
 	}
 	else if ( Key_GetCatcher( ) & KEYCATCH_UI )
 	{
-//		VM_Call( uivm, UI_KEY_EVENT, key | K_CHAR_FLAG, true );
+		if ( gui ) {
+			gui->onCharEvent( key );
+		}
 	}
 	else if ( Key_GetCatcher( ) & KEYCATCH_MESSAGE ) 
 	{

@@ -1266,6 +1266,21 @@ Cvar_Init
 Reads in all archived cvars
 ============
 */
+static void Cvar_SetFromCvar_f(void) {
+	if (Cmd_Argc() != 3) {
+		Com_Printf("usage: %s <dst_cvar> <src_cvar>\n", Cmd_Argv(0));
+		return;
+	}
+	const char *dst = Cmd_Argv(1);
+	const char *src = Cmd_Argv(2);
+	Cvar_Set(dst, Cvar_VariableString(src));
+}
+
+static void Cvar_DifficultyEasy_f(void)   { Cvar_Set("g_gameskill", "0"); Cvar_Set("g_spSkill", "1"); }
+static void Cvar_DifficultyMedium_f(void) { Cvar_Set("g_gameskill", "1"); Cvar_Set("g_spSkill", "2"); }
+static void Cvar_DifficultyHard_f(void)   { Cvar_Set("g_gameskill", "2"); Cvar_Set("g_spSkill", "3"); }
+static void Cvar_DifficultyFu_f(void)     { Cvar_Set("g_gameskill", "3"); Cvar_Set("g_spSkill", "4"); }
+
 cvarsAPI_s g_staticCvarsAPI;
 cvarsAPI_s *g_cvars = 0;
 void Cvar_Init (void)
@@ -1293,6 +1308,12 @@ void Cvar_Init (void)
 
 	Cmd_AddCommand ("cvarlist", Cvar_List_f);
 	Cmd_AddCommand ("cvar_restart", Cvar_Restart_f);
+	Cmd_AddCommand ("setfromcvar", Cvar_SetFromCvar_f);
+	Cmd_AddCommand ("setfromdvar", Cvar_SetFromCvar_f);
+	Cmd_AddCommand ("difficultyeasy", Cvar_DifficultyEasy_f);
+	Cmd_AddCommand ("difficultymedium", Cvar_DifficultyMedium_f);
+	Cmd_AddCommand ("difficultyhard", Cvar_DifficultyHard_f);
+	Cmd_AddCommand ("difficultyfu", Cvar_DifficultyFu_f);
 
 	g_staticCvarsAPI.Cvar_VariableIntegerValue = Cvar_VariableIntegerValue;
 	g_staticCvarsAPI.Cvar_VariableStringBuffer = Cvar_VariableStringBuffer;

@@ -22,22 +22,34 @@ or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
 // urc_element_field.h
+#ifndef __URC_ELEMENT_FIELD_H__
+#define __URC_ELEMENT_FIELD_H__
+
 #include "urc_element_base.h"
 
 class urcElementField_c : public urcElementBase_c {
 	str currentText;
 	int currentCursor;
+	int maxChars;
+	bool bNumericOnly;
+	bool bShowInlineLabel;
 
 	virtual void onURCElementParsed();
+	void syncFromCvar();
 public:
 	urcElementField_c();
-	virtual void onKeyDown(int keyCode);
+	virtual void onKeyDown(int keyCode, class urcMgr_c *pMgr);
+	void onCharEvent(int ch);
 	virtual bool parseURCProperty(class parser_c &p);
 	virtual void renderURCElement(class urcMgr_c *pMgr);
-	virtual bool isClickable() const {
-		return true;
-	}
-	virtual bool isField() const {
-		return true;
-	}
+	virtual void onElementClicked(int mouseX, int mouseY, class urcMgr_c *pMgr);
+
+	void setMaxChars(int mc) { maxChars = mc; }
+	void setNumericOnly(bool b) { bNumericOnly = b; }
+	void setShowInlineLabel(bool b) { bShowInlineLabel = b; }
+
+	virtual bool isClickable() const { return true; }
+	virtual bool isField() const { return true; }
 };
+
+#endif // __URC_ELEMENT_FIELD_H__

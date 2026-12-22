@@ -34,10 +34,20 @@ class guiAPI_i : public iFaceBase_i {
 public:
 	virtual void shutdownGUI() = 0;
 
+	// When disconnected: auto-opens main menu once if available, returns true if any menu is open.
+	virtual bool hasActiveMenus() = 0;
+	// Returns true if one or more menus are currently open on the menu stack (does not auto-push main).
+	virtual bool isMenuOpen() const = 0;
+	// Called when entering CA_ACTIVE on map load so pre-game menus close cleanly.
+	virtual void onGameActivated() = 0;
+	// Opens or closes the in-game pause/options menu (bound to ESC / togglemenu).
+	virtual void toggleIngameMenu() = 0;
+
 	virtual void drawGUI() = 0;
 	virtual void onMouseMove(int dX, int dY) = 0;
 	virtual void onKeyDown(int keyCode) = 0;
 	virtual void onKeyUp(int keyCode) = 0;
+	virtual void onCharEvent(int ch) = 0;
 	// this is not the same coordinate as windows mouse
 	virtual int getMouseX() const = 0;
 	virtual int getMouseY() const = 0;
@@ -47,4 +57,3 @@ extern guiAPI_i *gui;
 
 
 #endif // __GUI_API_H__
-

@@ -23,68 +23,153 @@ or simply visit <http://www.gnu.org/licenses/>.
 */
 // urc_element_field.cpp
 #include "urc_element_field.h"
+#include "urc_mgr.h"
 #include <shared/parser.h>
+#include <client/keyCodes.h>
 #include <api/rAPI.h>
 #include <api/guiAPI.h>
 #include <api/fontAPI.h>
 #include <api/cvarAPI.h>
-#include "urc_mgr.h"
 
 urcElementField_c::urcElementField_c() {
 	currentCursor = 0;
+	maxChars = 64;
+	bNumericOnly = false;
+	bShowInlineLabel = false;
 }
-void urcElementField_c::onURCElementParsed() {
-	// get linked cvar value and set field text
-	if(linkCvar.size()) {
+
+void urcElementField_c::syncFromCvar() {
+	if (linkCvar.size()) {
 		char tmp[512];
-		g_cvars->Cvar_VariableStringBuffer(linkCvar,tmp,sizeof(tmp));
-		this->currentText = tmp;
+		tmp[0] = 0;
+		g_cvars->Cvar_VariableStringBuffer(linkCvar.c_str(), tmp, sizeof(tmp));
+		currentText = tmp;
+		if (currentCursor > (int)currentText.size()) {
+			currentCursor = (int)currentText.size();
+		}
 	}
 }
-bool urcElementField_c::parseURCProperty(class parser_c &p) {
 
+void urcElementField_c::onURCElementParsed() {
+	syncFromCvar();
+	currentCursor = (int)currentText.size();
+}
+
+bool urcElementField_c::parseURCProperty(class parser_c &p) {
+	if (p.atWord("maxchars")) {
+		maxChars = p.getInteger();
+		if (maxChars <= 0) maxChars = 64;
+		return true;
+	}
 	return false;
 }
-void urcElementField_c::onKeyDown(int keyCode) {
-	if(keyCode == 127) {
-		if(currentCursor) {
+
+void urcElementField_c::onElementClicked(int mouseX, int mouseY, class urcMgr_c *pMgr) {
+	syncFromCvar();
+	currentCursor = (int)currentText.size();
+	pMgr->setActiveField(this);
+}
+
+void urcElementField_c::onCharEvent(int ch) {
+	if (ch < 32 || ch > 126) {
+		return;
+	}
+	if (bNumericOnly) {
+		if (!((ch >= '0' && ch <= '9') || ch == '.' || ch == '-')) {
+			return;
+		}
+	}
+	if (maxChars > 0 && (int)currentText.size() >= maxChars) {
+		return;
+	}
+	if (currentCursor < 0) {
+		currentCursor = 0;
+	}
+	if (currentCursor > (int)currentText.size()) {
+		currentCursor = (int)currentText.size();
+	}
+	currentText.insertAt(currentCursor, (char)ch);
+	currentCursor++;
+	if (linkCvar.size()) {
+		g_cvars->Cvar_Set(linkCvar.c_str(), currentText.c_str());
+	}
+}
+
+void urcElementField_c::onKeyDown(int keyCode, class urcMgr_c *pMgr) {
+	if (keyCode == K_BACKSPACE || keyCode == 8) {
+		if (currentCursor > 0 && currentText.size() > 0) {
 			currentText.removeCharBefore(currentCursor);
 			currentCursor--;
 		}
-	} else if(keyCode == 135) {
-		if(currentCursor <= currentText.size()) {
+	} else if (keyCode == K_DEL) {
+		if (currentCursor >= 0 && currentCursor < (int)currentText.size()) {
+			currentText.removeCharBefore(currentCursor + 1);
+		}
+	} else if (keyCode == K_RIGHTARROW) {
+		if (currentCursor < (int)currentText.size()) {
 			currentCursor++;
 		}
-	} else if(keyCode == 134) {
-		if(currentCursor) {
+	} else if (keyCode == K_LEFTARROW) {
+		if (currentCursor > 0) {
 			currentCursor--;
 		}
-	} else if(isalnum(keyCode) || keyCode == ' ') {
-		currentText.insertAt(currentCursor,keyCode);
-		currentCursor++;
-	}
-	if(linkCvar.size()) {
-		if(1) {
-			g_core->Print("urcElementField_c::onKeyDown: updating CVar %s\n",linkCvar.c_str());
+	} else if (keyCode == K_HOME) {
+		currentCursor = 0;
+	} else if (keyCode == K_END) {
+		currentCursor = (int)currentText.size();
+	} else if (keyCode == K_ENTER || keyCode == K_KP_ENTER) {
+		pMgr->setActiveField(0);
+		if (stuffCommand.size()) {
+			g_core->Cbuf_AddText(stuffCommand.c_str());
+			g_core->Cbuf_AddText("\n");
 		}
-		g_cvars->Cvar_Set(linkCvar,currentText);
+		return;
 	}
-}
-void urcElementField_c::renderURCElement(class urcMgr_c *pMgr) {
-	const guiRenderer_i *gr = pMgr->getGUIRenderer();
-	const rect_c &r = this->getRect();
-	const char *matName = this->getMatName();
-	if(matName[0]) {
-		if(0) {
-			g_core->Print("Material %s\n",matName);
-		}
-		gr->drawStretchPic(r.getX(),r.getY(),r.getW(),r.getH(),0,0,1,1,matName);
-	}
-	fontAPI_i *f = rf->registerFont("Arial");
-	if(f) {
-		str tmp = currentText;
-		tmp.insertAt(currentCursor,'|');
-		gr->drawString(f,r.getX(),r.getY(),tmp);
+	if (linkCvar.size()) {
+		g_cvars->Cvar_Set(linkCvar.c_str(), currentText.c_str());
 	}
 }
 
+void urcElementField_c::renderURCElement(class urcMgr_c *pMgr) {
+	const bool isActive = (pMgr->getActiveField() == this);
+	if (!isActive) {
+		syncFromCvar();
+	}
+	const guiRenderer_i *gr = pMgr->getGUIRenderer();
+	const bool isHovered = isCurrentlyEnabled() && rect.isInside((int)gr->getMouseX(), (int)gr->getMouseY());
+	renderBackgroundAndBorder(pMgr, isHovered || isActive);
+
+	if (bShowInlineLabel && title.size()) {
+		renderElementText(pMgr, title.c_str(), isHovered || isActive);
+	}
+
+	fontAPI_i *f = rf->registerFont(font.c_str());
+	if (!f) {
+		return;
+	}
+	str disp = currentText;
+	if (isActive && ((g_core->Milliseconds() / 350) & 1) == 0) {
+		int curPos = currentCursor;
+		if (curPos < 0) curPos = 0;
+		if (curPos > (int)disp.size()) curPos = (int)disp.size();
+		disp.insertAt(curPos, '|');
+	}
+	const fcolor4_c &srcCol = ((isHovered || isActive) && bHasFocusColor) ? focusColor : fgColor;
+	float col[4] = { srcCol[0], srcCol[1], srcCol[2], srcCol[3] * fadeAlpha };
+	if (col[3] <= 0.005f) {
+		return;
+	}
+	float fx = rect.getX() + 4.f;
+	float fy = rect.getY();
+	if (bShowInlineLabel && bHasExplicitTextOffset) {
+		fx = rect.getX() + textAlignX + 8.f;
+		float dummyX = 0.f;
+		computeTextPosition(f, "A", rect, dummyX, fy);
+	} else {
+		float strH = f->getStringHeight("A") * textScale;
+		if (rect.getH() > strH) {
+			fy = rect.getY() + (rect.getH() - strH) * 0.5f;
+		}
+	}
+	gr->drawString(f, fx, fy, disp.c_str(), textScale, col, (textStyle == 3 || textStyle == 6));
+}

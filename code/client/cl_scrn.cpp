@@ -159,12 +159,12 @@ void SCR_DrawScreenField() {
 			SCR_DrawCinematic();
 			break;
 		case CA_DISCONNECTED:
-			// force menu up
-	//		S_StopAllSounds();
-//			VM_Call( uivm, UI_SET_ACTIVE_MENU, UIMENU_MAIN );
-			if(gui) {
+			// force menu up when an active URC menu is present; otherwise leave console interactive
+			if(gui && gui->hasActiveMenus()) {
 				Key_SetCatcher(Key_GetCatcher() | KEYCATCH_UI);
 				gui->drawGUI();
+			} else {
+				Key_SetCatcher(Key_GetCatcher() & ~KEYCATCH_UI);
 			}
 			break;
 		case CA_CONNECTING:
@@ -190,6 +190,12 @@ void SCR_DrawScreenField() {
 			// always supply STEREO_CENTER as vieworg offset is now done by the engine.
 			CL_CGameRendering();
 			SCR_DrawDemoRecording();
+			if (gui && gui->isMenuOpen()) {
+				Key_SetCatcher(Key_GetCatcher() | KEYCATCH_UI);
+				gui->drawGUI();
+			} else {
+				Key_SetCatcher(Key_GetCatcher() & ~KEYCATCH_UI);
+			}
 #ifdef USE_VOIP
 			SCR_DrawVoipMeter();
 #endif

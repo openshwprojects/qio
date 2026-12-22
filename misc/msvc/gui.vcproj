@@ -267,6 +267,22 @@
 			>
 		</File>
 		<File
+			RelativePath="..\..\code\gui\urc_element_list.cpp"
+			>
+		</File>
+		<File
+			RelativePath="..\..\code\gui\urc_element_list.h"
+			>
+		</File>
+		<File
+			RelativePath="..\..\code\gui\urc_menu_def_parser.cpp"
+			>
+		</File>
+		<File
+			RelativePath="..\..\code\gui\urc_menu_def_parser.h"
+			>
+		</File>
+		<File
 			RelativePath="..\..\code\gui\urc_mgr.cpp"
 			>
 		</File>

@@ -22,22 +22,40 @@ or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
 // urc_element_slider.h
+#ifndef __URC_ELEMENT_SLIDER_H__
+#define __URC_ELEMENT_SLIDER_H__
+
 #include "urc_element_base.h"
 
 class urcElementSlider_c : public urcElementBase_c {
 	float rangeMin, rangeMax, stepSize;
 	float currentFrac;
+	bool bIntegerSlider;
+	bool bShowInlineLabel;
+	str thumbMaterial;
 
 	virtual void onURCElementParsed();
+	void syncFromCvar();
+	void computeTrackRect(rect_c &outTrack) const;
 public:
 	urcElementSlider_c();
 	virtual bool parseURCProperty(class parser_c &p);
 	virtual void renderURCElement(class urcMgr_c *pMgr);
-	virtual bool isClickable() const {
-		return true;
+	virtual void onElementClicked(int mouseX, int mouseY, class urcMgr_c *pMgr);
+	void updateFromMouseX(float mouseX);
+
+	void setRange(float lo, float hi, float step = 0.f) {
+		rangeMin = lo;
+		rangeMax = hi;
+		if (step > 0.f) {
+			stepSize = step;
+		}
 	}
-	virtual bool isSlider() const {
-		return true;
-	}
+	void setShowInlineLabel(bool b) { bShowInlineLabel = b; }
+
+	virtual bool isClickable() const { return true; }
+	virtual bool isSlider() const { return true; }
 	void setFraction(float f);
 };
+
+#endif // __URC_ELEMENT_SLIDER_H__

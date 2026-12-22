@@ -24,10 +24,14 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 
 #include "client.h"
 #include <api/rAPI.h>
+#include <api/mtrAPI.h>
+#include <api/mtrStageAPI.h>
+#include <api/textureAPI.h>
 #include <api/declManagerAPI.h>
 #include <api/coreAPI.h>
 #include <shared/colorTable.h>
 #include <shared/keyCatchers.h>
+#include <shared/parser.h>
 #include <common/autocompletion.h>
 
 int g_console_field_width = 78;
@@ -828,6 +832,274 @@ void Con_DrawNotify (void)
 
 }
 
+enum consoleStyleMode_e {
+	CON_STYLE_STANDARD = 0,
+	CON_STYLE_TILED_MILITARY,
+	CON_STYLE_SCROLLING_SMOKE
+};
+
+struct consoleTheme_s {
+	consoleStyleMode_e mode;
+	mtrAPI_i *baseFill;
+	mtrAPI_i *borderFill;
+	mtrAPI_i *shadowFill;
+	mtrAPI_i *centerWatermark;
+	mtrAPI_i *backdropLeft;
+	mtrAPI_i *backdropRight;
+	float borderColor[4];
+};
+
+static consoleTheme_s g_conTheme;
+
+static bool Con_IsUsableConsoleMaterial(mtrAPI_i *mat) {
+	if (!mat || !mat->isValidMaterial()) {
+		return false;
+	}
+	const u32 numStages = mat->getNumStages();
+	if (numStages == 0) {
+		return false;
+	}
+	for (u32 i = 0; i < numStages; i++) {
+		const mtrStageAPI_i *stage = mat->getStage(i);
+		if (!stage) {
+			return false;
+		}
+		textureAPI_i *tex = stage->getTexture(0.f);
+		if (!tex) {
+			return false;
+		}
+		const char *texName = tex->getName();
+		if (!texName || !texName[0] || !_stricmp(texName, "default")) {
+			return false;
+		}
+	}
+	return true;
+}
+
+static mtrAPI_i *Con_TryRegisterUsableMaterial(const char *matName) {
+	if (!rf || !matName || !matName[0]) {
+		return 0;
+	}
+	if (!rf->isMaterialOrImagePresent(matName)) {
+		return 0;
+	}
+	mtrAPI_i *mat = rf->registerMaterial(matName);
+	if (!Con_IsUsableConsoleMaterial(mat)) {
+		return 0;
+	}
+	return mat;
+}
+
+static bool Con_HasExternalGameMounted() {
+	const char *extPath = Cvar_VariableString("fs_externalPath");
+	const char *extDir = Cvar_VariableString("fs_externalDir");
+	if (extPath && extPath[0] && extDir && extDir[0]) {
+		return true;
+	}
+	const char *fsGame = Cvar_VariableString("fs_game");
+	const char *baseGame = Cvar_VariableString("com_basegame");
+	if (fsGame && fsGame[0] && (!baseGame || !baseGame[0] || _stricmp(fsGame, baseGame) != 0)) {
+		return true;
+	}
+	FILE *f = fopen("system/gameDirs.cfg", "rb");
+	if (f) {
+		fseek(f, 0, SEEK_END);
+		long len = ftell(f);
+		if (len > 0) {
+			char *tmp = (char *)malloc((size_t)len + 1);
+			if (tmp) {
+				fseek(f, 0, SEEK_SET);
+				fread(tmp, (size_t)len, 1, f);
+				tmp[len] = 0;
+				parser_c p;
+				p.setup(tmp);
+				while (!p.atEOF()) {
+					str path = p.getToken();
+					str dir = p.getToken();
+					if (path.size() && dir.size() && _strnicmp(path.c_str(), "//", 2) != 0) {
+						free(tmp);
+						fclose(f);
+						return true;
+					}
+				}
+				free(tmp);
+			}
+		}
+		fclose(f);
+	}
+	return false;
+}
+
+static void Con_SetBorderAccent(float r, float g, float b) {
+	g_conTheme.borderColor[0] = r;
+	g_conTheme.borderColor[1] = g;
+	g_conTheme.borderColor[2] = b;
+	g_conTheme.borderColor[3] = 1.0f;
+}
+
+static void Con_ResolveTheme() {
+	memset(&g_conTheme, 0, sizeof(g_conTheme));
+	g_conTheme.mode = CON_STYLE_STANDARD;
+	g_conTheme.baseFill = rf->registerMaterial("(0.04 0.04 0.05)");
+	g_conTheme.borderFill = rf->registerMaterial("(1 1 1)");
+	g_conTheme.shadowFill = rf->registerMaterial("(0 0 0)");
+	Con_SetBorderAccent(0.42f, 0.12f, 0.12f);
+
+	const bool preferExternalGame = Con_HasExternalGameMounted();
+	if (!preferExternalGame) {
+		mtrAPI_i *qioCon = Con_TryRegisterUsableMaterial("qioconsole");
+		if (qioCon) {
+			cls.consoleShader = qioCon;
+			Con_SetBorderAccent(0.22f, 0.30f, 0.38f);
+			return;
+		}
+	}
+
+	// 1. Prefer a valid native "console" shader from the mounted game (Q3, RTCW, Elite Force, CoD1, etc.).
+	// Shaders whose stage textures are missing (resolved to "default", e.g. broken loose mod shaders) are rejected.
+	mtrAPI_i *nativeConsole = Con_TryRegisterUsableMaterial("console");
+	if (nativeConsole) {
+		cls.consoleShader = nativeConsole;
+		g_conTheme.centerWatermark = Con_TryRegisterUsableMaterial("console2");
+		if (g_conTheme.centerWatermark) {
+			Con_SetBorderAccent(0.26f, 0.27f, 0.29f);
+		} else {
+			const mtrStageAPI_i *st0 = nativeConsole->getStage(0);
+			const textureAPI_i *tex0 = st0 ? st0->getTexture(0.f) : 0;
+			if (tex0 && tex0->getName() && !_stricmp(tex0->getName(), "$whiteimage")) {
+				Con_SetBorderAccent(0.28f, 0.28f, 0.30f);
+			}
+		}
+		return;
+	}
+
+	// 2. RTCW multiplayer-only installs where mp_pak4's "console" references missing SMOKE.tga
+	// while SMOKE-16bit and "console2" (wolficonback4) exist.
+	mtrAPI_i *wolfWatermark = Con_TryRegisterUsableMaterial("console2");
+	mtrAPI_i *wolfSmoke = Con_TryRegisterUsableMaterial("ui_mp/assets/SMOKE-16bit");
+	if (!wolfSmoke) {
+		wolfSmoke = Con_TryRegisterUsableMaterial("ui/assets/SMOKE-16bit");
+	}
+	if (wolfSmoke && wolfWatermark) {
+		cls.consoleShader = wolfSmoke;
+		g_conTheme.mode = CON_STYLE_SCROLLING_SMOKE;
+		g_conTheme.centerWatermark = wolfWatermark;
+		Con_SetBorderAccent(0.26f, 0.27f, 0.29f);
+		return;
+	}
+
+	// 3. MoHAA / idTech3 native tiled military background ("gfx/2d/backtile") with optional sepia banner.
+	mtrAPI_i *backtile = Con_TryRegisterUsableMaterial("gfx/2d/backtile");
+	mtrAPI_i *sepiaA = Con_TryRegisterUsableMaterial("sepiaload_a");
+	mtrAPI_i *sepiaB = Con_TryRegisterUsableMaterial("sepiaload_b");
+	if (backtile || (sepiaA && sepiaB)) {
+		g_conTheme.mode = CON_STYLE_TILED_MILITARY;
+		g_conTheme.backdropLeft = sepiaA;
+		g_conTheme.backdropRight = sepiaB;
+		cls.consoleShader = backtile ? backtile : g_conTheme.baseFill;
+		Con_SetBorderAccent(0.36f, 0.32f, 0.22f);
+		return;
+	}
+
+	// 4. Fallback to Qio's built-in "qioconsole" (available even under fs_onlyExternalData 1 via dim_conback.pk3).
+	mtrAPI_i *qioFallback = Con_TryRegisterUsableMaterial("qioconsole");
+	if (qioFallback) {
+		cls.consoleShader = qioFallback;
+		Con_SetBorderAccent(0.22f, 0.30f, 0.38f);
+		return;
+	}
+
+	// 5. Final solid dark slate fallback.
+	cls.consoleShader = rf->registerMaterial("(0.08 0.09 0.11)");
+	Con_SetBorderAccent(0.24f, 0.27f, 0.31f);
+}
+
+static void Con_DrawWatermark(mtrAPI_i *watermark, float winW, float winH, float conBottomY) {
+	if (!watermark || winW <= 0.f || winH <= 0.f || conBottomY <= 4.f) {
+		return;
+	}
+	const float logoW = winW * (256.0f / 640.0f);
+	const float logoH = winH * (128.0f / 480.0f);
+	if (logoW <= 1.f || logoH <= 1.f) {
+		return;
+	}
+	const float logoX = 0.5f * (winW - logoW);
+	float logoY = (conBottomY >= logoH + 16.0f) ? (0.5f * (conBottomY - logoH)) : (conBottomY - logoH - 8.0f);
+	float t1 = 0.0f;
+	float drawY = logoY;
+	float drawH = logoH;
+	if (drawY < 0.0f) {
+		t1 = (-drawY) / logoH;
+		drawH += drawY;
+		drawY = 0.0f;
+	}
+	if (drawH > 0.5f && t1 < 1.0f) {
+		rf->set2DColor(NULL);
+		rf->drawStretchPic(logoX, drawY, logoW, drawH, 0.0f, t1, 1.0f, 1.0f, watermark);
+	}
+}
+
+static void Con_DrawBackground(float winW, float winH, int conBottomYInt) {
+	if (!cls.consoleShader) {
+		Con_ResolveTheme();
+	}
+	const float y = (float)conBottomYInt;
+	rf->set2DColor(NULL);
+
+	// Always lay down an opaque dark backing quad so alpha-blended console shaders
+	// (such as Elite Force's starfield) never bleed through transparently.
+	if (g_conTheme.baseFill) {
+		rf->drawStretchPic(0.0f, 0.0f, winW, y, 0.0f, 0.0f, 1.0f, 1.0f, g_conTheme.baseFill);
+	}
+
+	if (g_conTheme.mode == CON_STYLE_TILED_MILITARY) {
+		if (cls.consoleShader && cls.consoleShader != g_conTheme.baseFill) {
+			int imgW = cls.consoleShader->getImageWidth();
+			int imgH = cls.consoleShader->getImageHeight();
+			const float tileW = (float)(imgW >= 16 ? imgW : 64);
+			const float tileH = (float)(imgH >= 16 ? imgH : 64);
+			const float t1 = (winH - y) / tileH;
+			const float t2 = winH / tileH;
+			rf->drawStretchPic(0.0f, 0.0f, winW, y, 0.0f, t1, winW / tileW, t2, cls.consoleShader);
+		}
+		if (g_conTheme.backdropLeft && g_conTheme.backdropRight && winH > 1.0f) {
+			const float tint[4] = { 0.30f, 0.27f, 0.23f, 0.36f };
+			const float vBottom = 480.0f / 512.0f;
+			const float vTop = ((winH - y) / winH) * vBottom;
+			const float splitX = winW * 0.8f;
+			rf->set2DColor(tint);
+			rf->drawStretchPic(0.0f, 0.0f, splitX, y, 0.0f, vTop, 1.0f, vBottom, g_conTheme.backdropLeft);
+			rf->drawStretchPic(splitX, 0.0f, winW - splitX, y, 0.5f, vTop, 1.0f, vBottom, g_conTheme.backdropRight);
+			rf->set2DColor(NULL);
+		}
+	} else if (g_conTheme.mode == CON_STYLE_SCROLLING_SMOKE) {
+		const float tSec = (float)cls.realtime * 0.001f;
+		const float layer1[4] = { 0.30f, 0.30f, 0.30f, 1.0f };
+		const float layer2[4] = { 0.18f, 0.18f, 0.18f, 0.65f };
+		const float uOff1 = tSec * 0.025f;
+		const float vOff1 = tSec * 0.05f;
+		const float vOff2 = tSec * 0.05f;
+		rf->set2DColor(layer1);
+		rf->drawStretchPic(0.0f, 0.0f, winW, y, uOff1, vOff1, uOff1 + 1.5f, vOff1 + 0.75f, cls.consoleShader);
+		rf->set2DColor(layer2);
+		rf->drawStretchPic(0.0f, 0.0f, winW, y, 0.0f, vOff2, 0.5f, vOff2 + 0.25f, cls.consoleShader);
+		rf->set2DColor(NULL);
+		Con_DrawWatermark(g_conTheme.centerWatermark, winW, winH, y);
+	} else {
+		rf->drawStretchPic(0.0f, 0.0f, winW, y, 0.0f, 0.0f, 1.0f, 1.0f, cls.consoleShader);
+		Con_DrawWatermark(g_conTheme.centerWatermark, winW, winH, y);
+	}
+
+	if (g_conTheme.borderFill) {
+		rf->set2DColor(g_conTheme.borderColor);
+		rf->drawStretchPic(0.0f, y - 1.0f, winW, 2.0f, 0.0f, 0.0f, 1.0f, 1.0f, g_conTheme.borderFill);
+		rf->set2DColor(NULL);
+	}
+	if (g_conTheme.shadowFill && y < winH) {
+		rf->drawStretchPic(0.0f, y + 1.0f, winW, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, g_conTheme.shadowFill);
+	}
+}
+
 /*
 ================
 Con_DrawSolidConsole
@@ -843,7 +1115,6 @@ void Con_DrawSolidConsole( float frac ) {
 	int				lines;
 //	qhandle_t		conShader;
 	int				currentColor;
-	vec4_t			color;
 
 	lines = rf->getWinHeight() * frac;
 	if (lines <= 0)
@@ -861,20 +1132,14 @@ void Con_DrawSolidConsole( float frac ) {
 		y = 0;
 	}
 	else {
-		rf->drawStretchPic( 0, 0, rf->getWinWidth(), y, 0, 0, 1,1, cls.consoleShader );
+		Con_DrawBackground( (float)rf->getWinWidth(), (float)rf->getWinHeight(), y );
 	}
-
-	color[0] = 1;
-	color[1] = 0;
-	color[2] = 0;
-	color[3] = 1;
-	rf->drawStretchPic( 0, y, SCREEN_WIDTH, 2, 0, 0,1,1,rf->registerMaterial("(0 0 0)"));
 
 
 	// draw the version number
 
 	rf->set2DColor( g_color_table[ColorIndex(COLOR_RED)] );
-	x = rf->getWinWidth() - rf->getStringWidth(Q3_VERSION);
+	x = rf->getWinWidth() - rf->getStringWidth(Q3_VERSION) - 4;
 	rf->drawString(x,lines - SMALLCHAR_HEIGHT,Q3_VERSION);
 
 

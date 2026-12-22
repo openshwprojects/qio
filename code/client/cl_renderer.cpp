@@ -136,6 +136,7 @@ void CL_InitRenderer() {
 
 	// load character sets
 	QIO_PROFILE_CALL("CL_RegisterBigcharsMaterial", Sys_Milliseconds, cls.charSetShader = rf->registerMaterial("gfx/2d/bigchars"));
-	QIO_PROFILE_CALL("CL_RegisterWhiteMaterial", Sys_Milliseconds, cls.whiteShader = rf->registerMaterial("white"));
-	QIO_PROFILE_CALL("CL_RegisterConsoleMaterial", Sys_Milliseconds, cls.consoleShader = rf->registerMaterial("qioconsole"));
+	QIO_PROFILE_CALL("CL_RegisterWhiteMaterial", Sys_Milliseconds, cls.whiteShader = rf->registerMaterial("(1 1 1)"));
+	// Defer heavy 3-layer console background decode until the drop-down console is actually drawn.
+	cls.consoleShader = 0;
 }
