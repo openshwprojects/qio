@@ -82,6 +82,7 @@ enum alphaGen_e {
 	ALPHAGEN_NOT_SET,
 	ALPHAGEN_VERTEX,
 	ALPHAGEN_AST,
+	ALPHAGEN_PORTAL,
 };
 
 // blend modes; abstracted so they can apply to both opengl and dx

@@ -391,6 +391,15 @@ static void SV_AddEntitiesVisibleFromPoint( vec3_t origin, clientSnapshot_s *fra
 		}
 
 		SV_AddEntToSnapshot( svEnt, ent, eNums );
+
+		// if that's a portal entity with a remote camera, add everything visible from its camera position
+		if ( !portal && ent->s->eType == ET_PORTAL && ( ent->s->animIndex & 1 ) ) {
+			vec3_t camOrigin;
+			camOrigin[0] = ent->s->parentOffset[0];
+			camOrigin[1] = ent->s->parentOffset[1];
+			camOrigin[2] = ent->s->parentOffset[2];
+			SV_AddEntitiesVisibleFromPoint( camOrigin, frame, eNums, true, areaBits );
+		}
 	}	
 	if(sv_procVis) {
 		sv_procVis->FreeCurrentPVS(procVisHandle);		

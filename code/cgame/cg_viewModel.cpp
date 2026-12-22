@@ -176,6 +176,28 @@ public:
 static viewModelAnimator_c viewModelMovement;
 static viewModelAnimationConfig_s viewModelMovementConfig;
 
+// Sets the animation requested by server on the given viewmodel entity.
+// A missing animation is reported only once (and not every frame); nothing is reported if the server
+// hasn't selected any animation or if the model can't be animated at all (eg. Quake3 .md3 weapons).
+static void CG_SetViewModelAnim(const char *label, class rEntityAPI_i *ent, const class rModelAPI_i *model,
+								const char *animName, int animFlags, str &lastWarning) {
+	if(animName == 0 || animName[0] == 0)
+		return;
+	if(ent->hasAnim(animName)) {
+		ent->setAnim(animName,animFlags);
+		return;
+	}
+	if(model == 0 || model->getNumAnims() == 0)
+		return;
+	str warning = ent->getModelName();
+	warning.append(" ");
+	warning.append(animName);
+	if(_stricmp(warning,lastWarning)) {
+		lastWarning = warning;
+		g_core->RedWarning("%s %s has no animation %s\n",label,ent->getModelName(),animName);
+	}
+}
+
 void CG_RunViewModel() {
 	if(cg_printViewWeaponClipSize.getInt()) {
 		if(cg.snap) {
@@ -356,11 +378,8 @@ void CG_RunViewModel() {
 		if(cg_printViewModelAnimName.getInt()) {
 			g_core->Print("ViewModelAnim: %s, flags %i\n",animName,viewModelAnimFlags);
 		}
-		if(cg_viewModelEntity->hasAnim(animName)) {
-			cg_viewModelEntity->setAnim(animName,viewModelAnimFlags);
-		} else {
-			g_core->RedWarning("ViewModel %s has no animation %s\n",cg_viewModelEntity->getModelName(),animName);
-		}
+		static str lastWarning;
+		CG_SetViewModelAnim("ViewModel",cg_viewModelEntity,viewModel,animName,viewModelAnimFlags,lastWarning);
 	}
 
 	if(cg_viewModelEntity2) {
@@ -370,11 +389,8 @@ void CG_RunViewModel() {
 			///g_core->Print("fixing\n");
 			anim2Flags |= AF_LOOP_LAST_FRAME;
 		}
-		if(cg_viewModelEntity2->hasAnim(anim2Name)) {
-			cg_viewModelEntity2->setAnim(anim2Name,anim2Flags);
-		} else {
-			g_core->RedWarning("ViewModel2 %s has no animation %s\n",cg_viewModelEntity2->getModelName(),anim2Name);
-		}
+		static str lastWarning2;
+		CG_SetViewModelAnim("ViewModel2",cg_viewModelEntity2,viewModel2,anim2Name,anim2Flags,lastWarning2);
 	}
 }
 

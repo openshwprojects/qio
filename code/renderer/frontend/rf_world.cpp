@@ -166,6 +166,14 @@ bool RF_LoadWorldMap(const char *name) {
 	RF_CreateEmptyMap();
 	return true; // error
 }
+void RF_UpdateWorldVisibility() {
+	if(rf_skipWorld.getInt())
+		return;
+	if(r_bspTree) {
+		r_bspTree->markAreas();
+		r_bspTree->updateVisibility();
+	}
+}
 void RF_AddWorldDrawCalls() {
 	if(rf_skipWorld.getInt())
 		return;

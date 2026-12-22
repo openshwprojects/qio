@@ -370,7 +370,7 @@ cullType_e rbSharedState_c::resolveCullType(cullType_e requestedCull, bool force
 	if (forceTwoSided || requestedCull == CT_TWO_SIDED) {
 		return CT_TWO_SIDED;
 	}
-	if (portalDepth % 2 == 1) {
+	if (isMirror) {
 		return (requestedCull == CT_BACK_SIDED) ? CT_FRONT_SIDED : CT_BACK_SIDED;
 	}
 	return requestedCull;

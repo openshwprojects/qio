@@ -35,12 +35,23 @@ enum deformType_e {
 	DEFORM_AUTOSPRITE,
 	// "deformVertexes autosprite2"
 	//DEFORM_AUTOSPRITE2,
+	DEFORM_WAVE,
+	DEFORM_MOVE,
 };
 
 class deformArrayAPI_i {
 public:
 	virtual u32 getNumDeforms() const = 0;
 	virtual deformType_e getDeformType(u32 idx) const = 0;
+	virtual float getDeformWaveSpread(u32 idx) const {
+		return 0.01f;
+	}
+	virtual float evaluateDeformWave(u32 idx, float curTimeSec, float phaseOffset) const {
+		return 0.f;
+	}
+	virtual void evaluateDeformMove(u32 idx, float curTimeSec, float *outXYZ) const {
+		outXYZ[0] = outXYZ[1] = outXYZ[2] = 0.f;
+	}
 };
 
 class mtrAPI_i //: public safePtrObject_c 
@@ -71,6 +82,9 @@ public:
 
 	virtual bool isPortalMaterial() const = 0; // returns true if material definition had "portal" keyword
 	virtual bool isMirrorMaterial() const = 0; // returns true if material definition had "mirror" keyword
+	virtual bool hasPortalAlphaGen() const {
+		return false;
+	}
 	virtual bool hasDeforms() const = 0;
 	virtual class deformArrayAPI_i *getDeformsArray() const = 0;
 	virtual bool hasDeformOfType(enum deformType_e type) const = 0;

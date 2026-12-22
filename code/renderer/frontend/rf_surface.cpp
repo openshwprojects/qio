@@ -452,6 +452,7 @@ void r_surface_c::initKeyframedSurfaceInstance(const kfSurfAPI_i *sfApi) {
 }
 void r_surface_c::updateKeyframedSurfInstance(const class kfSurfAPI_i *sfApi, u32 singleFrame) {
 	sfApi->instanceSingleFrame(verts[0].xyz,sizeof(rVert_c),singleFrame);
+	recalcBB();
 }
 void r_surface_c::initSprite(class mtrAPI_i *newSpriteMaterial, float newSpriteRadius, u32 subSpriteNumber) {
 	// set material
@@ -1784,6 +1785,10 @@ void r_model_c::updateKeyframedModelInstance(const class kfModelAPI_i *kf, u32 f
 		const kfSurfAPI_i *sfApi = kf->getSurfAPI(i);
 		sf->updateKeyframedSurfInstance(sfApi,frameNum);
 	}
+	this->bounds.clear();
+	for(u32 i = 0; i < surfs.size(); i++) {
+		this->bounds.addBox(surfs[i].getBB());
+	}
 }
 #include <api/q3PlayerModelDeclAPI.h>
 #include <shared/tagOr.h>
@@ -1876,6 +1881,11 @@ void r_model_c::updateQ3PlayerModelInstance(const q3PlayerModelAPI_i *qp, u32 le
 			const kfSurfAPI_i *sfApi = head->getSurfAPI(i);
 			sf->updateKeyframedSurfInstance(sfApi,0);
 			sf->transform(headInLegsSpace);
+		}
+	}
+	recalcBoundingBoxes();
+	if(0) {
+		if(0) {
 		}
 	}
 }

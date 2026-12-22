@@ -32,11 +32,14 @@ The portal surface nearest this entity will show a view from the targeted misc_p
 This must be within 64 world units of the surface!
 */
 class PortalSurface : public BaseEntity {
-
+public:
 	PortalSurface();
 	virtual ~PortalSurface();
 
 	DECLARE_CLASS( PortalSurface );
+
+	virtual void getLocalBounds(class aabb &out) const;
+	virtual void postSpawn2();
 };
 
 #endif // __PORTALSURFACE_H__

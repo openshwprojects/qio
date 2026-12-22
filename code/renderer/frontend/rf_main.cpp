@@ -82,6 +82,12 @@ bool RF_IsDrawingPrelitGeometry() {
 	return false;
 }
 bool RF_MaterialNeedsCPU(const class mtrAPI_i *mat) {
+	if(mat == 0) {
+		return false;
+	}
+	if(mat->hasDeforms() || mat->hasPortalAlphaGen() || mat->isPortalMaterial() || mat->isMirrorMaterial()) {
+		return true;
+	}
 	if(mat->hasTexGen()) {
 		// see if the texGen effect is supported by renderer backend GPU shaders
 		if(rb->gpuTexGensSupported() == false) {
@@ -273,6 +279,7 @@ void RF_Generate3DSubView() {
 	if(rf_portalOnly.getInt() && (rf_camera.isPortal()==false)) {
 
 	} else {
+		RF_UpdateWorldVisibility();
 		RF_Draw3DSubView(firstDrawCall,numDrawCalls);
 	}
 }

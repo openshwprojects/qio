@@ -144,14 +144,17 @@ static void RB_SyncPermToUniforms(const rbShaderPermutation_s &perm, rbUniformBu
 }
 
 bool RB_ApplyMaterialDeforms(const rbSharedState_c &state, const rVertexBuffer_c &verts, const rIndexBuffer_c &indices, rVertexBuffer_c &outDeformedVerts, rIndexBuffer_c &outDeformedIndices) {
-	if (state.lastMat == 0 || !state.lastMat->hasDeforms() || rb_ignoreAutoSprite.getInt()) {
+	if (state.lastMat == 0 || !state.lastMat->hasDeforms()) {
 		return false;
 	}
-	if (!state.lastMat->hasDeformOfType(DEFORM_AUTOSPRITE)) {
+	const bool hasAutoSprite = !rb_ignoreAutoSprite.getInt() && state.lastMat->hasDeformOfType(DEFORM_AUTOSPRITE);
+	const bool hasWaveOrMove = state.lastMat->hasDeformOfType(DEFORM_WAVE) || state.lastMat->hasDeformOfType(DEFORM_MOVE);
+	if (!hasAutoSprite && !hasWaveOrMove) {
 		return false;
 	}
+	u32 firstIndex = 0;
 	if (verts.size() > indices.getNumIndices()) {
-		u32 firstIndex = indices.getMinIndex();
+		firstIndex = indices.getMinIndex();
 		u32 maxIndex = indices.getMaxIndex() + 1;
 		if (maxIndex > verts.size()) {
 			maxIndex = verts.size();
@@ -167,22 +170,36 @@ bool RB_ApplyMaterialDeforms(const rbSharedState_c &state, const rVertexBuffer_c
 	} else {
 		outDeformedVerts = verts;
 	}
-	vec3_c left = state.camMatrixInEntitySpace.getLeft();
-	vec3_c up = state.camMatrixInEntitySpace.getUp();
-	if (outDeformedVerts.applyDeformAutoSprite(left, up) == false) {
-		u32 numQuads = outDeformedVerts.size() / 4;
-		if (numQuads == 0) {
-			return false;
+	bool appliedAny = false;
+	if (hasWaveOrMove) {
+		appliedAny = outDeformedVerts.applyDeformArray(state.lastMat->getDeformsArray(), state.timeNowSeconds);
+	}
+	if (hasAutoSprite) {
+		vec3_c left = state.camMatrixInEntitySpace.getLeft();
+		vec3_c up = state.camMatrixInEntitySpace.getUp();
+		if (outDeformedVerts.applyDeformAutoSprite(left, up) == false) {
+			u32 numQuads = outDeformedVerts.size() / 4;
+			if (numQuads == 0) {
+				return false;
+			}
+			u16 *pIndices = outDeformedIndices.initU16(numQuads * 6);
+			for (u32 i = 0; i < numQuads * 4; i += 4) {
+				u32 base = 6 * (i >> 2);
+				pIndices[base + 0] = (u16)i;
+				pIndices[base + 1] = (u16)(i + 1);
+				pIndices[base + 2] = (u16)(i + 2);
+				pIndices[base + 3] = (u16)i;
+				pIndices[base + 4] = (u16)(i + 2);
+				pIndices[base + 5] = (u16)(i + 3);
+			}
+			return true;
 		}
-		u16 *pIndices = outDeformedIndices.initU16(numQuads * 6);
-		for (u32 i = 0; i < numQuads * 4; i += 4) {
-			u32 base = 6 * (i >> 2);
-			pIndices[base + 0] = (u16)i;
-			pIndices[base + 1] = (u16)(i + 1);
-			pIndices[base + 2] = (u16)(i + 2);
-			pIndices[base + 3] = (u16)i;
-			pIndices[base + 4] = (u16)(i + 2);
-			pIndices[base + 5] = (u16)(i + 3);
+	}
+	if (appliedAny) {
+		const u32 numIdx = indices.getNumIndices();
+		u16 *pIndices = outDeformedIndices.initU16(numIdx);
+		for (u32 i = 0; i < numIdx; i++) {
+			pIndices[i] = (u16)(indices[i] - firstIndex);
 		}
 		return true;
 	}
@@ -207,7 +224,7 @@ void RB_EvaluateDepthPassDraw(const rbSharedState_c &state, const rVertexBuffer_
 	}
 
 	if (state.bRendererMirrorThisFrame) {
-		if (state.lastMat && state.lastMat->isMirrorMaterial()) {
+		if (state.lastMat && (state.lastMat->isMirrorMaterial() || state.lastMat->isPortalMaterial())) {
 			outDesc.colorMask[0] = outDesc.colorMask[1] = outDesc.colorMask[2] = outDesc.colorMask[3] = false;
 		} else {
 			outDesc.colorMask[0] = outDesc.colorMask[1] = outDesc.colorMask[2] = outDesc.colorMask[3] = true;
@@ -501,7 +518,9 @@ void RB_Evaluate3DStage(rbSharedState_c &state, rAPI_i *rfAPI, u32 stageIndex, b
 	} else if (rgbGen == RGBGEN_VERTEX || rgbGen == RGBGEN_EXACTVERTEX) {
 		useVertexColors = true;
 	} else if (rgbGen == RGBGEN_WAVE) {
-		float val = s->getRGBGenWaveValue(state.timeNowSeconds * 0.001f);
+		float val = s->getRGBGenWaveValue(state.timeNowSeconds);
+		if (val < 0.f) val = 0.f;
+		else if (val > 1.f) val = 1.f;
 		stageColor.set(stageColor[0] * val, stageColor[1] * val, stageColor[2] * val, stageColor[3]);
 		useVertexColors = false;
 	} else if (rgbGen == RGBGEN_CONST || rgbGen == RGBGEN_CONSTLIGHTING) {
@@ -522,6 +541,18 @@ void RB_Evaluate3DStage(rbSharedState_c &state, rAPI_i *rfAPI, u32 stageIndex, b
 		float a = s->evaluateAlphaGen(&state.materialVarList);
 		stageColor.setA(a);
 	} else if (alphaGen == ALPHAGEN_VERTEX) {
+		useVertexColors = true;
+	} else if (alphaGen == ALPHAGEN_PORTAL) {
+		if (outDesc.selectedVerts == &verts) {
+			scratchVerts = verts;
+			outDesc.selectedVerts = &scratchVerts;
+		}
+		float cr = stageColor[0]; if (cr < 0.f) cr = 0.f; else if (cr > 1.f) cr = 1.f;
+		float cg = stageColor[1]; if (cg < 0.f) cg = 0.f; else if (cg > 1.f) cg = 1.f;
+		float cb = stageColor[2]; if (cb < 0.f) cb = 0.f; else if (cb > 1.f) cb = 1.f;
+		scratchVerts.calcPortalAlpha(state.camOriginEntitySpace, s->getPortalRange(),
+			(byte)(cr * 255.f + 0.5f), (byte)(cg * 255.f + 0.5f), (byte)(cb * 255.f + 0.5f));
+		stageColor.setFullBright();
 		useVertexColors = true;
 	}
 

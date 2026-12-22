@@ -39,6 +39,9 @@ class cgEntity_c {
 	bool bInterpolate;	// true if next is valid to interpolate to
 	int snapShotTime;	// last time this entity was found in a snapshot
 	int lastUpdateFrame; // cg.frameNum when entity was updated
+	entityState_s prevSnapState;
+	int prevSnapTime;
+	bool bHasPrevSnapState;
 
 	// results of entity orientation interpolation for the current frame
 	vec3_c lerpOrigin;

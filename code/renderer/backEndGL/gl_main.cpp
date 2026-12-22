@@ -70,9 +70,9 @@ static aCvar_c gl_checkForGLErrors("gl_checkForGLErrors","1");
 static aCvar_c gl_generateMipmaps("gl_generateMipmaps","1");
 static aCvar_c rb_printMemcpyVertexArrayBottleneck("rb_printMemcpyVertexArrayBottleneck","0");
 static aCvar_c rb_gpuTexGens("rb_gpuTexGens","0");
-static aCvar_c rb_ignoreRGBGens("rb_ignoreRGBGens","1");
+static aCvar_c rb_ignoreRGBGens("rb_ignoreRGBGens","0");
 static aCvar_c rb_ignoreRGBGenVertex("rb_ignoreRGBGenVertex","0");
-static aCvar_c rb_ignoreRGBGenWave("rb_ignoreRGBGenWave","1");
+static aCvar_c rb_ignoreRGBGenWave("rb_ignoreRGBGenWave","0");
 static aCvar_c rb_printRGBGenWaveMaterials("rb_printRGBGenWaveMaterials","0");
 static aCvar_c rb_ignoreRGBGenConst("rb_ignoreRGBGenConst","0");
 static aCvar_c rb_ignoreRGBGenAST("rb_ignoreRGBGenAST","0");
@@ -898,7 +898,7 @@ public:
 				glEnable(GL_CULL_FACE);
 			}
 			//if(isMirror) {
-			if(portalDepth % 2 == 1) {
+			if(this->isMirror) {
 				// swap CT_FRONT with CT_BACK for mirror views
 				if(cullType == CT_BACK_SIDED) {
 					glCullFace(GL_FRONT);
@@ -1138,7 +1138,7 @@ public:
 //#define DONT_AVOID_VBO_REBIND
 	void bindVertexBuffer(const class rVertexBuffer_c *verts, bool bindLightmapCoordsToFirstTextureSlot = false) {
 #ifndef DONT_AVOID_VBO_REBIND
-		if(boundVBO == verts) {
+		if(verts->getInternalHandleU32() != 0 && boundVBO == verts) {
 			if(boundVBOVertexColors == bindVertexColors) {
 				if(bBoundLightmapCoordsToFirstTextureSlot == bindLightmapCoordsToFirstTextureSlot) {
 					c_frame_vbsReusedByDifferentDrawCall++;
@@ -1754,7 +1754,7 @@ public:
 		}
 
 		if(bRendererMirrorThisFrame) {
-			if(lastMat->isMirrorMaterial()) {
+			if(lastMat->isMirrorMaterial() || lastMat->isPortalMaterial()) {
 				setColorMask(false, false, false, false);
 			} else {
 				// non-mirrored view should never be blended with mirror view,
@@ -1889,6 +1889,67 @@ public:
 		}
 		// first apply deforms
 		if(bDeformsDone == false && lastMat && lastMat->hasDeforms()) {
+			const bool hasAutoSprite = (rb_ignoreAutoSprite.getInt() == 0) && lastMat->hasDeformOfType(DEFORM_AUTOSPRITE);
+			const bool hasWaveOrMove = lastMat->hasDeformOfType(DEFORM_WAVE) || lastMat->hasDeformOfType(DEFORM_MOVE);
+			if(hasAutoSprite || hasWaveOrMove) {
+				u32 firstIndex = 0;
+				if(verts.size() > indices.getNumIndices()) {
+					firstIndex = indices.getMinIndex();
+					u32 maxIndex = indices.getMaxIndex() + 1;
+					if(maxIndex > verts.size()) {
+						maxIndex = verts.size();
+					}
+					if(maxIndex > firstIndex) {
+						u32 count = maxIndex - firstIndex;
+						vertsCopy.resize(count);
+						for(u32 i = 0; i < count; i++) {
+							vertsCopy[i] = verts[firstIndex + i];
+						}
+					} else {
+						vertsCopy = verts;
+						firstIndex = 0;
+					}
+				} else {
+					vertsCopy = verts;
+				}
+				bool appliedWaveOrMove = false;
+				if(hasWaveOrMove) {
+					appliedWaveOrMove = vertsCopy.applyDeformArray(lastMat->getDeformsArray(), this->timeNowSeconds);
+				}
+				if(hasAutoSprite) {
+					vec3_c left = camMatrixInEntitySpace.getLeft();
+					vec3_c up = camMatrixInEntitySpace.getUp();
+					if(vertsCopy.applyDeformAutoSprite(left, up) == false) {
+						u16 *pIndices = indicesCopy.initU16((vertsCopy.size() / 4) * 6);
+						for(u32 i = 0; i < vertsCopy.size(); i += 4) {
+							pIndices[6 * (i >> 2) + 0] = i;
+							pIndices[6 * (i >> 2) + 1] = i + 1;
+							pIndices[6 * (i >> 2) + 2] = i + 2;
+							pIndices[6 * (i >> 2) + 3] = i;
+							pIndices[6 * (i >> 2) + 4] = i + 2;
+							pIndices[6 * (i >> 2) + 5] = i + 3;
+						}
+						bDeformsDone = true;
+						drawElements(vertsCopy, indicesCopy);
+						return;
+					}
+				}
+				if(appliedWaveOrMove) {
+					bDeformsDone = true;
+					if(firstIndex > 0) {
+						const u32 numIdx = indices.getNumIndices();
+						u16 *pIndices = indicesCopy.initU16(numIdx);
+						for(u32 i = 0; i < numIdx; i++) {
+							pIndices[i] = (u16)(indices[i] - firstIndex);
+						}
+						drawElements(vertsCopy, indicesCopy);
+					} else {
+						drawElements(vertsCopy, indices);
+					}
+					return;
+				}
+			}
+			if(0) {
 			// right now we're only supporting the autoSprite deform
 			if(rb_ignoreAutoSprite.getInt() == 0 && lastMat->hasDeformOfType(DEFORM_AUTOSPRITE)) {
 				if(verts.size() > indices.getNumIndices()) {
@@ -1926,6 +1987,7 @@ public:
 					return;
 				}
 			}
+		}
 		}
 		bDeformsDone = false;
 
@@ -1996,6 +2058,7 @@ public:
 		bindIBO(&indices);
 
 		bool bForceWireframe = false;
+		const fcolor4_c baseSurfaceColor = this->lastSurfaceColor;
 		if(lastMat) {
 			if(lastMat->getPolygonOffset()) {
 				this->setPolygonOffset(-1,-2);
@@ -2348,6 +2411,63 @@ drawOnlyLightmap:
 						}
 					}
 				}
+				fcolor4_c stageColor = baseSurfaceColor;
+				const rgbGen_e rgbGenType = s->getRGBGenType();
+				const alphaGen_e alphaGenType = s->getAlphaGenType();
+				if(s->hasRGBGen() && (rb_ignoreRGBGens.getInt() == 0)) {
+					if(rgbGenType == RGBGEN_IDENTITY || rgbGenType == RGBGEN_IDENTITYLIGHTING) {
+						bindVertexColors = (alphaGenType == ALPHAGEN_VERTEX);
+					} else if((rgbGenType == RGBGEN_VERTEX || rgbGenType == RGBGEN_EXACTVERTEX) && (rb_ignoreRGBGenVertex.getInt() == 0)) {
+						bindVertexColors = true;
+					} else if(rgbGenType == RGBGEN_WAVE && (rb_ignoreRGBGenWave.getInt() == 0)) {
+						float val = s->getRGBGenWaveValue(this->timeNowSeconds);
+						if(val < 0.f) val = 0.f;
+						else if(val > 1.f) val = 1.f;
+						stageColor.set(stageColor[0] * val, stageColor[1] * val, stageColor[2] * val, stageColor[3]);
+						bindVertexColors = (alphaGenType == ALPHAGEN_VERTEX);
+						if(rb_printRGBGenWaveMaterials.getInt()) {
+							g_core->Print("Material %s has rgbGen wave\n", lastMat->getName());
+						}
+					} else if((rgbGenType == RGBGEN_CONST || rgbGenType == RGBGEN_CONSTLIGHTING) && (rb_ignoreRGBGenConst.getInt() == 0)) {
+						vec3_c colFloats;
+						if(!s->getRGBGenConstantColor3f(colFloats)) {
+							stageColor.set(stageColor[0] * colFloats.x, stageColor[1] * colFloats.y, stageColor[2] * colFloats.z, stageColor[3]);
+						}
+						bindVertexColors = (alphaGenType == ALPHAGEN_VERTEX);
+					} else if(rgbGenType == RGBGEN_AST && (rb_ignoreRGBGenAST.getInt() == 0)) {
+						vec3_c colFloats;
+						s->evaluateRGBGen(&materialVarList, colFloats);
+						stageColor.set(stageColor[0] * colFloats.x, stageColor[1] * colFloats.y, stageColor[2] * colFloats.z, stageColor[3]);
+						bindVertexColors = (alphaGenType == ALPHAGEN_VERTEX);
+					}
+				} else {
+					if(rgbGenType == RGBGEN_IDENTITY || rgbGenType == RGBGEN_IDENTITYLIGHTING) {
+						bindVertexColors = (alphaGenType == ALPHAGEN_VERTEX);
+					} else if((rgbGenType == RGBGEN_VERTEX || rgbGenType == RGBGEN_EXACTVERTEX) && (rb_ignoreRGBGenVertex.getInt() == 0)) {
+						bindVertexColors = true;
+					} else if(bHasVertexColors && (lastLightmap == 0) && (curLight == 0)) {
+						bindVertexColors = true;
+					}
+				}
+				if(alphaGenType == ALPHAGEN_AST) {
+					stageColor.setA(s->evaluateAlphaGen(&materialVarList));
+				} else if(alphaGenType == ALPHAGEN_VERTEX) {
+					bindVertexColors = true;
+				} else if(alphaGenType == ALPHAGEN_PORTAL) {
+					if(selectedVertexBuffer == &verts) {
+						stageVerts = verts;
+						selectedVertexBuffer = &stageVerts;
+					}
+					float cr = stageColor[0]; if(cr < 0.f) cr = 0.f; else if(cr > 1.f) cr = 1.f;
+					float cg = stageColor[1]; if(cg < 0.f) cg = 0.f; else if(cg > 1.f) cg = 1.f;
+					float cb = stageColor[2]; if(cb < 0.f) cb = 0.f; else if(cb > 1.f) cb = 1.f;
+					stageVerts.calcPortalAlpha(this->camOriginEntitySpace, s->getPortalRange(),
+						(byte)(cr * 255.f + 0.5f), (byte)(cg * 255.f + 0.5f), (byte)(cb * 255.f + 0.5f));
+					stageColor.setFullBright();
+					bindVertexColors = true;
+				}
+				this->setColor4f(stageColor[0], stageColor[1], stageColor[2], stageColor[3]);
+				if(0) {
 				if(s->hasRGBGen() && (rb_ignoreRGBGens.getInt() == 0)) {
 					if(s->getRGBGenType() == RGBGEN_IDENTITY) {
 						bindVertexColors = false;
@@ -2472,6 +2592,7 @@ drawOnlyLightmap:
 						bindVertexColors = true;
 					}
 					}
+				}
 				}
 				bool modifiedVertexArrayOnCPU = (selectedVertexBuffer != &verts);
 
@@ -2640,6 +2761,9 @@ drawOnlyLightmap:
 				setBlendFunc(BM_ONE,BM_ONE);
 			}
 			drawCurIBO();
+		}
+		if(lastMat) {
+			this->setColor4f(baseSurfaceColor[0], baseSurfaceColor[1], baseSurfaceColor[2], baseSurfaceColor[3]);
 		}
 		if(bForceWireframe) {
 			showTris(true);
@@ -3269,6 +3393,9 @@ drawOnlyLightmap:
 		this->prevCullType = CT_NOT_SET;
 	}
 	virtual void setPortalDepth(u32 nPortalDepth) {
+		if(portalDepth > 0 || nPortalDepth > 0) {
+			bRendererMirrorThisFrame = true;
+		}
 		portalDepth = nPortalDepth;
 	}
 	// used eg. for mirrors

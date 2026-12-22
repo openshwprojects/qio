@@ -240,6 +240,8 @@ public:
 
 	// deforms
 	bool applyDeformAutoSprite(const vec3_c &leftDir, const vec3_c &upDir);
+	bool applyDeformArray(const class deformArrayAPI_i *deforms, float timeNowSeconds);
+	void calcPortalAlpha(const class vec3_c &viewerOriginEntitySpace, float portalRange, byte r, byte g, byte b);
 
 	// returns true if vertices are not on the same plane
 	bool getPlane(class plane_c &pl) const;

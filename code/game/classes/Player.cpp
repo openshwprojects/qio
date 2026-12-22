@@ -28,6 +28,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "../g_local.h"
 #include <api/cmAPI.h>
 #include <api/coreAPI.h>
+#include <api/vfsAPI.h>
 #include <api/serverAPI.h>
 #include <api/physAPI.h>
 #include <api/physObjectAPI.h>
@@ -218,6 +219,25 @@ Player::Player() {
 	st_curStateTorso = "STAND";
 	bPutaway = false;
 	bWantsReload = false;
+	bFPSCheckedWeaponResult = false;
+}
+// Qio's own weapons (models/weapons/*.tik) come with a separate first person gun model called
+// "<weaponModel>_fps.tik", which is drawn along with the animated first person hands model.
+// Other weapons (eg. Quake3 .md3 ones) don't have it, and there are no hands animations for them either.
+// Returns true and sets outFPSModelName if the "_fps.tik" model exists for the given weapon model.
+bool Player::hasFPSViewModel(const char *weaponModelName, str &outFPSModelName) {
+	outFPSModelName = weaponModelName;
+	if(outFPSModelName.length() == 0) {
+		return false;
+	}
+	outFPSModelName.stripExtension();
+	outFPSModelName.append("_fps.tik");
+	// that's called every frame, so don't search the file system unless the weapon model has changed
+	if(_stricmp(fpsCheckedWeaponModel,weaponModelName)) {
+		fpsCheckedWeaponModel = weaponModelName;
+		bFPSCheckedWeaponResult = g_vfs->FS_FileExists(outFPSModelName);
+	}
+	return bFPSCheckedWeaponResult;
 }
 Player::~Player() {
 	if(characterController) {
@@ -317,6 +337,16 @@ void Player::deactivateWeapon(const char *handName) {
 	}
 	nextWeapon = 0;
 }
+// Attaches the weapon to the given tag/bone of player model.
+// The default Quake3-style tag names (tag_weapon_*) are not present in Qio's TIKI player skeletons,
+// so fall back to their hand weapon bone instead of leaving the weapon at player's origin (feet).
+void Player::attachWeaponToHand(class Weapon *weapon, const char *tagName, const char *fallbackBoneName) {
+	int tagNum = this->getBoneNumForName(tagName);
+	if(tagNum == -1) {
+		tagNum = this->getBoneNumForName(fallbackBoneName);
+	}
+	weapon->setParent(this,tagNum);
+}
 void Player::activateNewWeapon() {
 	if(nextWeapon.getPtr() == 0) {
 		g_core->RedWarning("Player::activateNewWeapon: ERROR, nextWeapon not set!\n");
@@ -325,15 +355,15 @@ void Player::activateNewWeapon() {
 	if(nextWeaponHand == WH_LEFT) {
 		curWeaponLeft = nextWeapon;
 		curWeaponLeft->showEntity();
-		curWeaponLeft->setParent(this,"tag_weapon_left");
+		attachWeaponToHand(curWeaponLeft,"tag_weapon_left","t_weapon_L");
 	} else if(nextWeaponHand == WH_RIGHT) {
 		curWeaponRight = nextWeapon;
 		curWeaponRight->showEntity();
-		curWeaponRight->setParent(this,"tag_weapon_right");
+		attachWeaponToHand(curWeaponRight,"tag_weapon_right","t_weapon_R");
 	} else if(nextWeaponHand == WH_DUALHAND) {
 		curWeapon = nextWeapon;
 		curWeapon->showEntity();
-		curWeapon->setParent(this,curWeapon->getDualAttachToTag());
+		attachWeaponToHand(curWeapon,curWeapon->getDualAttachToTag(),"t_weapon_R");
 	} else {
 
 	}
@@ -973,19 +1003,23 @@ void Player::runPlayer() {
 				else
 					ps.curWeaponEntNum = ENTITYNUM_NONE;
 
-				str fpsModelName = this->getRenderModelName();
-				fpsModelName.stripExtension();
-				fpsModelName.append("_fps.tik");
-				this->ps.customViewRModelIndex = G_RenderModelIndex(fpsModelName);
-				if(curWeapon) {
-					fpsModelName = curWeapon->getRenderModelName();
-				} else if(nextWeapon) {
-					fpsModelName = nextWeapon->getRenderModelName();
+				const Weapon *viewWeapon = curWeapon.getPtr();
+				if(viewWeapon == 0) {
+					viewWeapon = nextWeapon.getPtr();
 				}
-				if(fpsModelName.length()) {
+				str gunFPSModelName;
+				if(viewWeapon && hasFPSViewModel(viewWeapon->getRenderModelName(),gunFPSModelName)) {
+					// first person hands model + first person gun model, both animated by state machine
+					str fpsModelName = this->getRenderModelName();
 					fpsModelName.stripExtension();
 					fpsModelName.append("_fps.tik");
-					this->ps.customViewRModelIndex2 = G_RenderModelIndex(fpsModelName);
+					this->ps.customViewRModelIndex = G_RenderModelIndex(fpsModelName);
+					this->ps.customViewRModelIndex2 = G_RenderModelIndex(gunFPSModelName);
+				} else {
+					// No weapon, or a weapon without first person model and hands animations (eg. Quake3 .md3 weapons).
+					// Don't show the hands in their bind pose; cgame will use the weapon model itself as a viewmodel.
+					this->ps.customViewRModelIndex = 0;
+					this->ps.customViewRModelIndex2 = 0;
 				}
 				//this->setViewModelAnim("m249_fps_attack",0);
 				//this->setViewModel2Anim("attack",0);

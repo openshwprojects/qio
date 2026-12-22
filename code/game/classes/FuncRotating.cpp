@@ -36,29 +36,58 @@ FuncRotating::FuncRotating() {
 	//bPhysicsBodyKinematic = true;
 	bRigidBodyPhysicsEnabled = false;
 	// HACK for q3dm0 rotating skeleton models!
-	pvsBoundsSkinWidth = 32.f;
+	pvsBoundsSkinWidth = 96.f;
+	rotateSpeed = 100.f;
+	bAxisSetByKey = false;
 	// default rotation axis
 	rotationAxis = 1; // rotate around Z axis - yaw 
 }
 
 void FuncRotating::setKeyValue(const char *key, const char *value) {
-	if(!_stricmp(key,"y_axis")) {
+	if(!_stricmp(key,"speed")) {
+		rotateSpeed = (float)atof(value);
+		if(rotateSpeed == 0.f) {
+			rotateSpeed = 100.f;
+		}
+	} else if(!_stricmp(key,"x_axis")) {
+		if(atoi(value)) {
+			rotationAxis = 2;
+			bAxisSetByKey = true;
+		}
+	} else if(!_stricmp(key,"y_axis")) {
 		// "y_axis" "1" is used on Prey's maps/game/shuttlea.map
 		int bYAxis = atoi(value);
 		if(bYAxis) {
 			rotationAxis = 0; // rotate around Y
+			bAxisSetByKey = true;
 		}
 	} else {
 		ModelEntity::setKeyValue(key,value);
+		if(!_stricmp(key,"spawnflags") && !bAxisSetByKey) {
+			if(this->spawnFlags & 4) {
+				rotationAxis = 2; // Q3 X_AXIS -> roll
+			} else if(this->spawnFlags & 8) {
+				rotationAxis = 0; // Q3 Y_AXIS -> pitch
+			} else {
+				rotationAxis = 1; // default Z_AXIS -> yaw
+			}
+		}
 	}
 }
 void FuncRotating::runFrame() {
+	float curSpeed = this->rotateSpeed;
+	float delta = curSpeed * g_frameTime;
+	if(0) {
 	float rotateSpeed = 10;
 	float delta = rotateSpeed * g_frameTime;
+	}
 	vec3_c a = this->getAngles();
 	// rotationAxis == 1 -> rotate around Z axis
 	// rotationAxis == 0 -> rotate around Y axis
-	a[rotationAxis] += delta;
+	a[rotationAxis] = fmodf(a[rotationAxis] + delta, 360.f);
+	if(a[rotationAxis] < 0.f) {
+		a[rotationAxis] += 360.f;
+	}
 	this->setAngles(a);
 
 	if(g_funcRotating_printOrientation.getInt()) {

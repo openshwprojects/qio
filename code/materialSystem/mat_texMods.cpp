@@ -122,12 +122,36 @@ bool texMod_c::parse(class parser_c &p) {
 		translate[1] = p.getFloat();
 	} else if(p.atWord("turb")) {
 		type = TCMOD_TURBULENT;
+		this->wave.type = GF_SIN;
+		if(p.atWord("sin")) {
+			this->wave.type = GF_SIN;
+		} else if(p.atWord("triangle")) {
+			this->wave.type = GF_TRIANGLE;
+		} else if(p.atWord("square")) {
+			this->wave.type = GF_SQUARE;
+		} else if(p.atWord("sawtooth")) {
+			this->wave.type = GF_SAWTOOTH;
+		} else if(p.atWord("inversesawtooth")) {
+			this->wave.type = GF_INVERSE_SAWTOOTH;
+		} else if(p.atWord("noise")) {
+			this->wave.type = GF_NOISE;
+		}
 		if(wave.parseParameters(p)) {
 			return true; // error
 		}
 	} else if(p.atWord("rotate")) {
 		type = TCMOD_ROTATE;
 		rotationSpeed = p.getFloat();
+		while(!p.isAtEOL()) {
+			const char *saved = p.getCurDataPtr();
+			if(!p.getNextWordInLine()) {
+				break;
+			}
+			if(!strcmp(p.getLastStoredToken(), "}")) {
+				p.setCurDataPtr(saved);
+				break;
+			}
+		}
 	} else {
 		g_core->RedWarning("texMod_c::parse: unknown tcmod type %s in file %s at line %i\n",p.getToken(),p.getDebugFileName(),p.getCurrentLineNumber());
 		return true; // error
@@ -173,11 +197,22 @@ void texMod_c::appendTransform(class matrix_c &mat, float timeNowSeconds, const 
 		trans[13] = this->translate[1];
 		mat = mat * trans;
 	} else if(type == TCMOD_TURBULENT) {
+		float rad = (this->wave.phase + timeNowSeconds * this->wave.frequency) * (float)(M_PI * 2.0);
+		float amp = this->wave.amplitude * 0.25f;
+		float offS = sinf(rad) * (amp * 0.5f);
+		float offT = cosf(rad * 1.13f + 0.7f) * (amp * 0.5f);
+		float scaleX = 1.f + (this->wave.base * 0.25f) + sinf(rad) * amp;
+		float scaleY = 1.f + (this->wave.base * 0.25f) + cosf(rad + 0.6f) * amp;
+		mat.translate(0.5f + offS, 0.5f + offT, 0.f);
+		mat.scale(scaleX, scaleY, 1.f);
+		mat.translate(-0.5f, -0.5f, 0.f);
+		if(0) {
 		float x = 0.25;
 		float y = this->wave.phase + timeNowSeconds * this->wave.frequency;
 		float scaleX = 1.f + (this->wave.base + sin(y) * this->wave.amplitude) * x;
 		float scaleY = 1.f + (this->wave.base + sin(y + 0.25f) * this->wave.amplitude) * x;
 		mat.scale(scaleX,scaleY,0.f);
+		}
 	} else if(type == TCMOD_ROTATE) {
 		float rot = this->rotationSpeed * timeNowSeconds;
 		rot = -rot;

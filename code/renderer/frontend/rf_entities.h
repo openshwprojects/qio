@@ -113,6 +113,12 @@ class rEntityImpl_c : public rEntityAPI_i {
 	int kfFrameNum;
 	// O(1) stamp used by rLightImpl_c::recalcLightInteractionsWithDynamicEntities
 	u32 lightQueryStamp;
+	bool bHasPortalCamera;
+	vec3_c portalCamOrigin;
+	vec3_c portalCamForward;
+	float portalCamRoll;
+	bool bPortalCamSwing;
+	float portalCamRotateSpeed;
 
 	// this is called when a model skin, or a model itself is changed
 	void updateModelSkin();
@@ -171,6 +177,32 @@ public:
 		bDontUpdateAnimation = b;
 	}
 	virtual void setVertexColorsRGB(const byte *p);
+	virtual void setPortalParms(bool bHasCamera, const class vec3_c &camOrigin, const class vec3_c &camForward, float camRoll, bool bSwing, float rotateSpeed) {
+		bHasPortalCamera = bHasCamera;
+		portalCamOrigin = camOrigin;
+		portalCamForward = camForward;
+		portalCamRoll = camRoll;
+		bPortalCamSwing = bSwing;
+		portalCamRotateSpeed = rotateSpeed;
+	}
+	bool hasPortalCamera() const {
+		return bHasPortalCamera;
+	}
+	const vec3_c &getPortalCamOrigin() const {
+		return portalCamOrigin;
+	}
+	const vec3_c &getPortalCamForward() const {
+		return portalCamForward;
+	}
+	float getPortalCamRoll() const {
+		return portalCamRoll;
+	}
+	bool getPortalCamSwing() const {
+		return bPortalCamSwing;
+	}
+	float getPortalCamRotateSpeed() const {
+		return portalCamRotateSpeed;
+	}
 	//// All rEntities are by default enabled.
 	//// Disabled rEntity is not drawn and not updated.
 	//virtual void setEnabled(bool nbEnabled) {

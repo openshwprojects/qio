@@ -24,13 +24,22 @@ or simply visit <http://www.gnu.org/licenses/>.
 // PortalCamera.cpp - camera class for Quake3 portal
 
 #include "PortalCamera.h"
+#include <stdlib.h>
+#include <string.h>
 
 DEFINE_CLASS(PortalCamera, "BaseEntity");
 DEFINE_CLASS_ALIAS(PortalCamera, misc_portal_camera);
 
 PortalCamera::PortalCamera() {
-
+	roll = 0.f;
 }
 PortalCamera::~PortalCamera() {
 
+}
+void PortalCamera::setKeyValue(const char *key, const char *value) {
+	if(!_stricmp(key, "roll")) {
+		this->roll = (float)atof(value);
+	} else {
+		BaseEntity::setKeyValue(key, value);
+	}
 }

@@ -128,6 +128,7 @@ mtrStage_c::mtrStage_c() {
 	alphaTestAST = 0;
 	cubeMap = 0;
 	alphaGen = ALPHAGEN_NOT_SET;
+	portalRange = 256.f;
 	alphaExp = 0;
 	shininessExp = 0;
 }
@@ -148,6 +149,7 @@ mtrStage_c::mtrStage_c(class textureAPI_i *tex) {
 	alphaTestAST = 0;
 	cubeMap = 0;
 	alphaGen = ALPHAGEN_NOT_SET;
+	portalRange = 256.f;
 	blendChannelBlue = 0;
 	blendChannelRed = 0;
 	blendChannelGreen = 0;
@@ -744,6 +746,18 @@ void mtrIMPL_c::addDeformSprite() {
 	}
 	deforms->addDeformSprite();
 }
+void mtrIMPL_c::addDeformWave(float div, const waveForm_c &w) {
+	if(deforms == 0) {
+		deforms = new deformArray_c;
+	}
+	deforms->addDeformWave(div, w);
+}
+void mtrIMPL_c::addDeformMove(const vec3_c &v, const waveForm_c &w) {
+	if(deforms == 0) {
+		deforms = new deformArray_c;
+	}
+	deforms->addDeformMove(v, w);
+}
 bool mtrIMPL_c::loadFromText(const matTextDef_s &txt) {
 	parser_c p;
 	p.setup(txt.textBase,txt.p);
@@ -904,6 +918,22 @@ bool mtrIMPL_c::loadFromText(const matTextDef_s &txt) {
 				} else if(p.atWord("lightFalloffImage")) {
 					p.skipLine();	
 				} else if(p.atWord("deformVertexes")) {
+					if(p.atWord("wave")) {
+						float div = p.getFloat();
+						waveForm_c w;
+						if(w.parse(p) == false) {
+							this->addDeformWave(div, w);
+						}
+					} else if(p.atWord("move")) {
+						vec3_c moveVec;
+						moveVec.x = p.getFloat();
+						moveVec.y = p.getFloat();
+						moveVec.z = p.getFloat();
+						waveForm_c w;
+						if(w.parse(p) == false) {
+							this->addDeformMove(moveVec, w);
+						}
+					} else
 					// Quake3 vertex deform
 					if(p.atWord("autosprite")) {
 						// in FAKK there is a nice testing map "autosprite.bsp" with two autosprite materials
@@ -1720,6 +1750,16 @@ bool mtrIMPL_c::loadFromText(const matTextDef_s &txt) {
 				} else if(p.atWord("detail")) {
 					// In ET it's used in mp_siwa.shader
 				} else if(p.atWord("alphaGen")) {
+					if(p.atWord("portal")) {
+						float range = 256.f;
+						if(!p.isAtEOL()) {
+							range = p.getFloat();
+						}
+						if(range <= 0.f) {
+							range = 256.f;
+						}
+						stage->setAlphaGenPortal(range);
+					} else
 					// V: it is used in TCQ3b (ET) terrain blending
 					// for example, dim_terrblendtest.bsp
 					if(p.atWord("vertex")) {

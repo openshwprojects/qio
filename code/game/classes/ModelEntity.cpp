@@ -158,6 +158,7 @@ ModelEntity::ModelEntity() {
 	bUseDynamicConvexForTrimeshCMod = false;
 	bPhysicsBodyKinematic = false;
 	bRigidBodyPhysicsEnabled = true;
+	bHasCustomModel2 = false;
 	linearVelocity.set(0,0,0);
 	pvsBoundsSkinWidth = 0.f;
 	mass = 10.f;
@@ -465,11 +466,23 @@ void ModelEntity::setKeyValue(const char *key, const char *value) {
 				value = fixed;
 			}
 		}
+		if(value[0] == '*' && this->bHasCustomModel2) {
+			this->setColModel(value);
+		} else {
+			this->setRenderModel(value);
+			if(value[0] == '*') {
+				this->setColModel(value);
+			}
+		}
+		if(0) {
 		this->setRenderModel(value);
 		if(value[0] == '*') {
 			this->setColModel(value);
 		}
+	} else if(!_stricmp(key,"model2_unused")) {
+		}
 	} else if(!_stricmp(key,"model2")) {
+		this->bHasCustomModel2 = true;
 		this->setRenderModel(value);
 	} else if(!_stricmp(key,"cmodel") || !_stricmp(key,"collisionmodel")) {
 		this->setColModel(value);
@@ -916,6 +929,11 @@ void ModelEntity::getLocalBounds(aabb &out) const {
 		cmod->getBounds(out);
 	} else {
 		out.fromRadius(64.f);
+	}
+	if(bHasCustomModel2) {
+		aabb md3Box;
+		md3Box.fromRadius(96.f);
+		out.addBox(md3Box);
 	}
 	out.extend(pvsBoundsSkinWidth);
 }

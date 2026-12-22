@@ -127,6 +127,9 @@ public:
 	// doom3 alphaTest AST evaluation
 	virtual float evaluateAlphaTestValue(const class astInputAPI_i *in) const = 0;
 	virtual bool isUsingCustomProgram() const = 0;
+	virtual float getPortalRange() const {
+		return 256.f;
+	}
 	// material editing?
 	virtual void setRGBGenVerex() = 0;
 };

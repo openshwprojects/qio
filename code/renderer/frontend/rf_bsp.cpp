@@ -324,6 +324,28 @@ void rBspTree_c::deleteBatches() {
 }
 void rBspTree_c::calcTangentVectors() {
 	QIO_PROFILE_SCOPE("BSP.CalcTangentVectors", g_core->Milliseconds);
+	arraySTD_c<vec3_c> loadedNormals;
+	arraySTD_c<byte> preserveAuthoredNormal;
+	loadedNormals.resize(this->verts.size());
+	preserveAuthoredNormal.resize(this->verts.size());
+	if(this->verts.size() > 0) {
+		memset(preserveAuthoredNormal.getArray(), 0, preserveAuthoredNormal.size());
+		for(u32 i = 0; i < this->verts.size(); i++) {
+			loadedNormals[i] = this->verts[i].normal;
+		}
+		for(u32 i = 0; i < surfs.size(); i++) {
+			const bspSurf_s &sf = surfs[i];
+			if(sf.type == BSPSF_TRIANGLES && sf.sf) {
+				const rIndexBuffer_c &idx = sf.sf->absIndexes;
+				for(u32 j = 0; j < idx.getNumIndices(); j++) {
+					u32 vi = idx[j];
+					if(vi < preserveAuthoredNormal.size()) {
+						preserveAuthoredNormal[vi] = 1;
+					}
+				}
+			}
+		}
+	}
 	this->verts.nullTBN();
 	for(u32 i = 0; i < surfs.size(); i++) {
 		bspSurf_s &sf = surfs[i];
@@ -332,6 +354,13 @@ void rBspTree_c::calcTangentVectors() {
 		}
 	}
 	this->verts.normalizeTBN();
+	for(u32 i = 0; i < this->verts.size(); i++) {
+		if((preserveAuthoredNormal[i] && loadedNormals[i].lenSQ() > 0.25f) ||
+			(this->verts[i].normal.lenSQ() < 0.25f && loadedNormals[i].lenSQ() > 1e-4f)) {
+			this->verts[i].normal = loadedNormals[i];
+			this->verts[i].normal.normalizeFast();
+		}
+	}
 }
 void rBspTree_c::createVBOandIBOs() {
 	QIO_PROFILE_SCOPE("BSP.UploadVertexIndexBuffers", g_core->Milliseconds);

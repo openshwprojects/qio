@@ -201,6 +201,7 @@ BaseEntity::BaseEntity() {
 	wsScript = 0;
 	matrix.identity();
 	bMarkedForDelete = false;
+	spawnFlags = 0;
 }
 BaseEntity::~BaseEntity() {
 	if(attachments.size()) {

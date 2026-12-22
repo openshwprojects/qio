@@ -28,6 +28,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <math/matrix.h>
 #include <math/aabb.h>
 #include <shared/texCoordCalc.h>
+#include <api/mtrAPI.h>
 
 void rVertexBuffer_c::calcTexCoords(const class texCoordCalc_c &tc) {
 	rVert_c *v = this->getArray();
@@ -139,6 +140,52 @@ bool rVertexBuffer_c::applyDeformAutoSprite(const vec3_c &leftDir, const vec3_c 
 		v[3].tc[1] = 1;
 	}
 	return false; // no error
+}
+bool rVertexBuffer_c::applyDeformArray(const class deformArrayAPI_i *deforms, float timeNowSeconds) {
+	if(deforms == 0 || this->numVerts == 0) {
+		return false;
+	}
+	bool applied = false;
+	const u32 numDeforms = deforms->getNumDeforms();
+	for(u32 d = 0; d < numDeforms; d++) {
+		const deformType_e dt = deforms->getDeformType(d);
+		if(dt == DEFORM_WAVE) {
+			const float spread = deforms->getDeformWaveSpread(d);
+			rVert_c *v = this->getArray();
+			for(u32 i = 0; i < this->numVerts; i++, v++) {
+				float off = (v->xyz.x + v->xyz.y + v->xyz.z) * spread;
+				float scale = deforms->evaluateDeformWave(d, timeNowSeconds, off);
+				v->xyz += v->normal * scale;
+			}
+			applied = true;
+		} else if(dt == DEFORM_MOVE) {
+			vec3_c moveOfs(0.f, 0.f, 0.f);
+			deforms->evaluateDeformMove(d, timeNowSeconds, &moveOfs.x);
+			rVert_c *v = this->getArray();
+			for(u32 i = 0; i < this->numVerts; i++, v++) {
+				v->xyz += moveOfs;
+			}
+			applied = true;
+		}
+	}
+	return applied;
+}
+void rVertexBuffer_c::calcPortalAlpha(const class vec3_c &viewerOriginEntitySpace, float portalRange, byte r, byte g, byte b) {
+	const float invRange = (portalRange > 0.001f) ? (1.0f / portalRange) : (1.0f / 256.0f);
+	rVert_c *v = this->getArray();
+	for(u32 i = 0; i < this->numVerts; i++, v++) {
+		float dist = (v->xyz - viewerOriginEntitySpace).len();
+		float a = dist * invRange;
+		if(a < 0.f) {
+			a = 0.f;
+		} else if(a > 1.f) {
+			a = 1.f;
+		}
+		v->color[0] = r;
+		v->color[1] = g;
+		v->color[2] = b;
+		v->color[3] = (byte)(a * 255.f + 0.5f);
+	}
 }
 bool rVertexBuffer_c::getPlane(class plane_c &pl) const {
 	if(size() < 3)

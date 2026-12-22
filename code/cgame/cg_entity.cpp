@@ -45,6 +45,16 @@ static aCvar_c cg_printLightFlags("cg_printLightFlags","0");
 static aCvar_c cg_printAttachedEntities("cg_printAttachedEntities","0");
 static aCvar_c cg_ignoreBakedLights("cg_ignoreBakedLights","0");
 
+static inline float CG_AngleDeltaDeg(float a, float b) {
+	float d = fmodf(a - b, 360.f);
+	if(d > 180.f) {
+		d -= 360.f;
+	} else if(d < -180.f) {
+		d += 360.f;
+	}
+	return d;
+}
+
 void cgEntity_c::resetEntity() {
 	this->lerpOrigin = this->currentState.origin;
 	this->lerpAngles = this->currentState.angles;
@@ -203,6 +213,8 @@ void cgEntity_c::transitionModel() {
 	}
 }
 void cgEntity_c::transitionEntity() {
+	const bool hadValidPrev = this->bCurrentValid;
+	const int oldSnapTime = this->snapShotTime;
 	entityState_s previousState = this->currentState;
 	this->currentState = this->nextState;
 	this->bCurrentValid = true;
@@ -217,6 +229,21 @@ void cgEntity_c::transitionEntity() {
 	// NOTE: some centities might have both rEnt and rLight present
 	if(this->currentState.eType == ET_LIGHT) {
 		this->transitionLight();
+	} else if(this->currentState.eType == ET_PORTAL) {
+		if(this->rEnt == 0) {
+			this->rEnt = rf->allocEntity();
+		}
+		this->rEnt->setOrigin(this->currentState.origin);
+		this->rEnt->setAngles(this->currentState.angles);
+		this->rEnt->setPortalParms(
+			(this->currentState.animIndex & 1) != 0,
+			this->currentState.parentOffset,
+			this->currentState.localAttachmentAngles,
+			this->currentState.spotLightRadius,
+			(this->currentState.animIndex & 2) != 0,
+			(float)this->currentState.torsoAnim
+		);
+		this->rEnt->hideModel();
 	} else {
 		// handle extra entity-light effect as well
 		if(this->currentState.lightRadius > 0.f) {
@@ -241,6 +268,11 @@ void cgEntity_c::transitionEntity() {
 	// clear the next state.  if will be set by the next CG_SetNextSnap
 	this->bInterpolate = false;
 	// remember time of snapshot this entity was last updated in
+	if(hadValidPrev && cg.snap && cg.snap->serverTime > oldSnapTime && oldSnapTime > 0) {
+		this->prevSnapState = previousState;
+		this->prevSnapTime = oldSnapTime;
+		this->bHasPrevSnapState = true;
+	}
 	this->snapShotTime = cg.snap->serverTime;
 }
 
@@ -252,6 +284,8 @@ void cgEntity_c::setupNewEntity(u32 entNum) {
 		this->currentState = this->nextState;
 	}
 #endif
+	this->bHasPrevSnapState = false;
+	this->prevSnapTime = 0;
 	if(cg_printNewSnapEntities.getInt()) {
 		CG_Printf("cgEntity_c::setupNewEntity: entNum %i, eType %i, ptr %i\n",entNum,this->currentState.eType,this);
 	}
@@ -362,7 +396,14 @@ void cgEntity_c::calcEntityLerpOrientation() {
 		// then we can attach current entity to it
 		parent->updateCGEntity();
 		matrix_c mat;
-		parent->rEnt->getBoneWorldOrientation(this->currentState.parentTagNum,mat);
+		// parentTagNum is sent as an unsigned TAGNUM_BITS value, so the "-1" set by game code for entities
+		// attached to parent's origin (and not to any of its bones/tags) arrives here as MAX_BONES-1
+		const int parentTagNum = this->currentState.parentTagNum;
+		if(parentTagNum < 0 || parentTagNum == MAX_BONES-1) {
+			mat = parent->rEnt->getMatrix();
+		} else {
+			parent->rEnt->getBoneWorldOrientation(parentTagNum,mat);
+		}
 		this->lerpAngles = mat.getAngles();
 		this->lerpOrigin = mat.getOrigin();
 		if(this->currentState.parentOffset.isAlmostZero() == false) {
@@ -385,6 +426,39 @@ void cgEntity_c::calcEntityLerpOrientation() {
 		this->interpolateEntityOrientation();
 		return;
 	}
+	if(this->bHasPrevSnapState && this->snapShotTime > this->prevSnapTime && cg.time > this->snapShotTime) {
+		const int snapDt = this->snapShotTime - this->prevSnapTime;
+		const int elapsed = cg.time - this->snapShotTime;
+		if(snapDt > 0 && snapDt <= 250 && elapsed > 0 &&
+			this->currentState.eType == ET_GENERAL &&
+			this->currentState.origin.compare(this->prevSnapState.origin, 0.05f)) {
+			float da[3];
+			bool hasRot = false;
+			bool tooFastJump = false;
+			for(int k = 0; k < 3; k++) {
+				float diff = CG_AngleDeltaDeg(this->currentState.angles[k], this->prevSnapState.angles[k]);
+				da[k] = diff;
+				if(fabsf(diff) > 0.001f) {
+					hasRot = true;
+				}
+				if(fabsf(diff) > 90.f) {
+					tooFastJump = true;
+				}
+			}
+			if(hasRot && !tooFastJump) {
+				float frac = (float)elapsed / (float)snapDt;
+				if(frac > 1.25f) {
+					frac = 1.25f;
+				}
+				this->lerpOrigin = this->currentState.origin;
+				for(int k = 0; k < 3; k++) {
+					this->lerpAngles[k] = this->currentState.angles[k] + da[k] * frac;
+				}
+				this->onEntityOrientationChange();
+				return;
+			}
+		}
+	}
 }
 
 void cgEntity_c::onEntityOrientationChange() {
@@ -399,22 +473,22 @@ void cgEntity_c::onEntityOrientationChange() {
 }
 
 void cgEntity_c::clearEntity() {
-//	if(this->currentState.eType == ET_LIGHT) {
-		if(this->rLight) {
-			rf->removeLight(this->rLight);
-			this->rLight = 0;
-		}
-///	} else {
-		if(this->rEnt) {
-			rf->removeEntity(this->rEnt);
-			this->rEnt = 0;
-		}
+	if(this->rLight) {
+		rf->removeLight(this->rLight);
+		this->rLight = 0;
+	}
+	if(this->rEnt) {
+		rf->removeEntity(this->rEnt);
+		this->rEnt = 0;
+	}
 //	}
 	if(this->emitter) {
 		delete this->emitter;
 		this->emitter = 0;
 	}
 	this->bCurrentValid = false;
+	this->bHasPrevSnapState = false;
+	this->prevSnapTime = 0;
 }
 void cgEntity_c::interpolateEntityOrientation() {
 	if ( cg.nextSnap == NULL ) {

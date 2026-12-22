@@ -91,10 +91,19 @@ void RF_SetupSkySurface() {
 	rf_skyboxSurfaces[5].setVertXYZTC(2,vec3_c(10.f,-10.f,-10.f),0,1);
 	rf_skyboxSurfaces[5].setVertXYZTC(3,vec3_c(10.f,-10.f,10.f),0,0);
 }
+// The sky geometry is just a small shell around the camera drawn with the farthest depth range.
+// In mirror/portal subviews the camera is usually far behind the portal plane, so the portal
+// clip plane would cut the entire sky away (leaving it black). Sky is infinitely far, don't clip it.
+static void RF_SetSkyPortalClipping(bool bEnable) {
+	if(rf_camera.isPortal() == false)
+		return;
+	rb->setPortalClipPlane(rf_camera.getPortalPlane(),bEnable);
+}
 void RF_DrawSingleSkyBox(const skyBoxAPI_i *skyBox) {
 	RF_SetupSkySurface();
 
 	const vec3_c &eye = rf_camera.getOrigin();
+	RF_SetSkyPortalClipping(false);
 	rb->beginDrawingSky();
 	rb->setupEntitySpace2(vec3_c(0,0,0),eye);
 	rf_skyboxSurfaces[0].drawSurfaceWithSingleTexture(skyBox->getUp());
@@ -107,18 +116,21 @@ void RF_DrawSingleSkyBox(const skyBoxAPI_i *skyBox) {
 	//rb->clearDepthBuffer();
 	rb->endDrawingSky();
 	rb->setupWorldSpace();
+	RF_SetSkyPortalClipping(true);
 }
 static r_surface_c r_skyDomeSurface; 
 void RF_DrawSingleSkyDome(mtrAPI_i *mat) {
 	const vec3_c &eye = rf_camera.getOrigin();
 	r_skyDomeSurface.createSphere(eye,16.f,16,16);
 	r_skyDomeSurface.swapIndexes();
+	RF_SetSkyPortalClipping(false);
 	rb->beginDrawingSky();
 	rb->setMaterial(mat);
 	rb->drawElements(r_skyDomeSurface.getVerts(),r_skyDomeSurface.getIndices());
 	// this breaks mirrors, we need to use farthest depth range
 //	rb->clearDepthBuffer();
 	rb->endDrawingSky();
+	RF_SetSkyPortalClipping(true);
 }
 void RF_DrawSky() {
 	if(rf_skyMaterial == 0)

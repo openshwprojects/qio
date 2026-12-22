@@ -30,6 +30,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/coreAPI.h>
 #include <api/rbAPI.h>
 #include <api/mtrAPI.h>
+#include <api/mtrStageAPI.h>
 #include <api/materialSystemAPI.h>
 #include <api/occlusionQueryAPI.h>
 #include <api/rLightAPI.h>
@@ -58,6 +59,8 @@ aCvar_c rf_drawCalls_printSortCompare("rf_drawCalls_printSortCompare","0");
 aCvar_c rf_drawCalls_printTotalTrianglesCount("rf_drawCalls_printTotalTrianglesCount","0");
 aCvar_c rf_drawCalls_printTotalDrawCallsCount("rf_drawCalls_printTotalDrawCallsCount","0");
 aCvar_c rf_printFoundMirrorSurfaces("rf_printFoundMirrorSurfaces","0");
+// set to 1 to render portal subviews even if the viewer is out of "alphaGen portal <range>" range
+aCvar_c rf_ignorePortalRange("rf_ignorePortalRange","0");
 aCvar_c rf_batchDrawCalls("rf_batchDrawCalls","0");
 
 class drawCall_c {
@@ -201,7 +204,7 @@ void RF_AddDrawCall(const rVertexBuffer_c *verts, const rIndexBuffer_c *indices,
 	if(rf_bDrawOnlyOnDepthBuffer) {
 		if(rf_bDrawingSunShadowMapPass) {
 			n->drawOnlyOnDepthBuffer = true;
-		} else if((mat->hasStageWithoutBlendFunc()==false) && mat->isMirrorMaterial() == false) {
+		} else if((mat->hasStageWithoutBlendFunc()==false) && mat->isMirrorMaterial() == false && mat->isPortalMaterial() == false) {
 			sort = DCS_BLEND_AFTER_LIGHTING;
 			n->drawOnlyOnDepthBuffer = false;
 			//return;
@@ -562,6 +565,8 @@ public:
 dcBatcher_c r_dcBatcher;
 
 bool CanBatch(drawCall_c *a, drawCall_c *b) {
+	if(a && a->material && (a->material->isMirrorMaterial() || a->material->isPortalMaterial() || a->material->hasPortalAlphaGen()))
+		return false;
 	if(b == 0)
 		return false;
 	if(a->entity != b->entity)
@@ -709,7 +714,65 @@ void R_MirrorAxis(const axis_c &in, const axis_c &surfaceAxis, const axis_c &cam
 		R_MirrorVector(in[i],surfaceAxis,cameraAxis,out[i]);
 	}
 }
+static void RF_RotatePointAroundVector(vec3_c &dst, const vec3_c &dirUnit, const vec3_c &point, float degrees) {
+	const float rad = DEG2RAD(degrees);
+	const float c = cosf(rad);
+	const float s = sinf(rad);
+	const vec3_c kxp = dirUnit.crossProduct(point);
+	const float kdp = dirUnit.dotProduct(point);
+	dst = point * c - kxp * s + dirUnit * (kdp * (1.f - c));
+}
+// Returns true if the given mirror/portal surface can't show its subview in the current view,
+// so the subview doesn't have to be rendered at all (see SurfIsOffscreen in Quake3 tr_main.c).
+static bool RF_IsPortalSurfaceOffscreen(const rVertexBuffer_c &worldPoints, const mtrAPI_i *mat) {
+	const u32 numPoints = worldPoints.size();
+	if(numPoints == 0) {
+		return true;
+	}
+	// trivially reject surfaces which are entirely behind one of the view frustum planes
+	const frustum_c &fr = rf_camera.getFrustum();
+	for(u32 i = 0; i < FRP_NUM_FRUSTUM_PLANES; i++) {
+		const plane_c &pl = fr.getPlane(i);
+		u32 j;
+		for(j = 0; j < numPoints; j++) {
+			if(pl.distance(worldPoints[j].xyz) >= 0.f) {
+				break;
+			}
+		}
+		if(j == numPoints) {
+			return true;
+		}
+	}
+	if(mat == 0 || rf_ignorePortalRange.getInt()) {
+		return false;
+	}
+	// "alphaGen portal <range>" stage is fully opaque when the viewer is farther than <range>
+	// from the surface, so the subview would be entirely covered by it (eg. q3dm0 teleporter)
+	float portalRange = 0.f;
+	for(u32 i = 0; i < mat->getNumStages(); i++) {
+		const mtrStageAPI_i *s = mat->getStage(i);
+		if(s->getAlphaGenType() == ALPHAGEN_PORTAL && s->getPortalRange() > portalRange) {
+			portalRange = s->getPortalRange();
+		}
+	}
+	if(portalRange <= 0.f) {
+		return false; // no distance fade (mirrors)
+	}
+	// same vertex-distance metric as rVertexBuffer_c::calcPortalAlpha
+	const vec3_c &eye = rf_camera.getOrigin();
+	float shortestSQ = eye.distSQ(worldPoints[0].xyz);
+	for(u32 i = 1; i < numPoints; i++) {
+		float dSQ = eye.distSQ(worldPoints[i].xyz);
+		if(dSQ < shortestSQ) {
+			shortestSQ = dSQ;
+		}
+	}
+	return shortestSQ > portalRange * portalRange;
+}
 void RF_CheckDrawCallsForMirrorsAndPortals(u32 firstDrawCall, u32 numDrawCalls) {
+	if(rf_camera.getPortalDepth() >= 2) {
+		return;
+	}
 	// drawcalls are already sorted
 	// search for DCS_PORTAL
 	for(u32 i = firstDrawCall; i < firstDrawCall+numDrawCalls; i++) {
@@ -733,9 +796,114 @@ void RF_CheckDrawCallsForMirrorsAndPortals(u32 firstDrawCall, u32 numDrawCalls) 
 		}
 		if(rf_ignoreMirrors.getInt())
 			continue;
+		if(RF_IsPortalSurfaceOffscreen(pointsTransformed, dc.material))
+			continue;
 		//g_core->Print("Found DCS_PORTAL drawCall with material %s (abs index %i)\n",dc.material->getName(),i);
 		// do the automatic mirror for now 
-		if(dc.material->isMirrorMaterial() || !_stricmp(dc.material->getName(),"textures/common/mirror2")) {
+		if(dc.material && (dc.material->isMirrorMaterial() || dc.material->isPortalMaterial() || !_stricmp(dc.material->getName(),"textures/common/mirror2"))) {
+			vec3_c polyCenter(0.f, 0.f, 0.f);
+			if(pointsTransformed.size() > 0) {
+				for(u32 pi = 0; pi < pointsTransformed.size(); pi++) {
+					polyCenter += pointsTransformed[pi].xyz;
+				}
+				polyCenter *= (1.f / (float)pointsTransformed.size());
+			} else {
+				polyCenter = surfacePlane.norm * -surfacePlane.dist;
+			}
+			rEntityImpl_c *portalEnt = 0;
+			if(!dc.material->isMirrorMaterial()) {
+				portalEnt = RFE_FindNearestPortalEntity(polyCenter, 128.f);
+			}
+			cameraDef_c prevCamera = rf_camera;
+			const axis_c &prevAxis = prevCamera.getAxis();
+			const vec3_c &prevEye = prevCamera.getOrigin();
+			if(portalEnt && portalEnt->hasPortalCamera()) {
+				// Remote portal camera subview (Quake3 misc_portal_surface -> misc_portal_camera)
+				vec3_c surfaceOrigin = portalEnt->getOrigin() - surfacePlane.norm * surfacePlane.distance(portalEnt->getOrigin());
+				axis_c sAxis;
+				sAxis[0] = -surfacePlane.norm; // outward portal normal facing viewer
+				sAxis[1] = sAxis[0].getPerpendicular();
+				sAxis[2].crossProduct(sAxis[0], sAxis[1]);
+
+				vec3_c ed = portalEnt->getPortalCamForward();
+				if(ed.lenSQ() < 1e-6f) {
+					ed.set(1.f, 0.f, 0.f);
+				} else {
+					ed.normalize();
+				}
+				vec3_c perpEd = ed.getPerpendicular();
+
+				float rollDeg = portalEnt->getPortalCamRoll();
+				if(portalEnt->getPortalCamRotateSpeed() != 0.f) {
+					rollDeg += rf_curTimeSeconds * portalEnt->getPortalCamRotateSpeed();
+				} else if(portalEnt->getPortalCamSwing()) {
+					rollDeg += sinf(rf_curTimeSeconds * 3.0f) * 4.0f;
+				}
+
+				axis_c cAxis;
+				cAxis[0] = -ed;
+				RF_RotatePointAroundVector(cAxis[1], cAxis[0], perpEd, rollDeg);
+				cAxis[2].crossProduct(cAxis[0], cAxis[1]);
+
+				const vec3_c &cameraOrigin = portalEnt->getPortalCamOrigin();
+				vec3_c newEye;
+				axis_c newAxis;
+				R_MirrorPoint(prevEye, surfaceOrigin, cameraOrigin, sAxis, cAxis, newEye);
+				R_MirrorAxis(prevAxis, sAxis, cAxis, newAxis);
+
+				plane_c portalPlane;
+				portalPlane.norm = -ed;
+				portalPlane.dist = -cameraOrigin.dotProduct(portalPlane.norm);
+
+				rf_camera.setup(newEye, newAxis, rf_camera.getProjDef(), true);
+				rf_camera.setPortalPlane(portalPlane);
+				rf_camera.setIsMirror(prevCamera.isMirror());
+				rf_camera.setPVSOrigin(cameraOrigin);
+
+				RF_Generate3DSubView();
+				rf_camera = prevCamera;
+			} else {
+				// Planar mirror subview
+				vec3_c surfaceOrigin = surfacePlane.norm * -surfacePlane.dist;
+				if(rf_printFoundMirrorSurfaces.getInt()) {
+					g_core->Print("Mirror found - origin %f %f %f\n",surfaceOrigin.x,surfaceOrigin.y,surfaceOrigin.z);
+				}
+				axis_c surfaceAxis;
+				surfaceAxis[0] = surfacePlane.norm;
+				surfacePlane.norm.makeNormalVectors(surfaceAxis[1],surfaceAxis[2]);
+				surfaceAxis[2] = -surfaceAxis[2];
+
+				axis_c cameraAxis;
+				cameraAxis[0] = -surfaceAxis[0];
+				cameraAxis[1] = surfaceAxis[1];
+				cameraAxis[2] = surfaceAxis[2];
+
+				vec3_c newEye;
+				axis_c newAxis;
+				R_MirrorPoint(prevEye, surfaceOrigin, surfaceOrigin, surfaceAxis, cameraAxis, newEye);
+
+				plane_c portalPlane;
+				portalPlane.norm = -cameraAxis[0];
+				portalPlane.dist = -surfaceOrigin.dotProduct(portalPlane.norm);
+
+				R_MirrorAxis(prevAxis, surfaceAxis, cameraAxis, newAxis);
+
+				rf_camera.setup(newEye, newAxis, rf_camera.getProjDef(), true);
+				rf_camera.setPortalPlane(portalPlane);
+				rf_camera.setIsMirror(!prevCamera.isMirror());
+				rf_camera.setPVSOrigin(prevCamera.getPVSOrigin());
+
+				RF_Generate3DSubView();
+				rf_camera = prevCamera;
+			}
+			// Every subview is drawn on the entire screen and then the parent view is drawn over it,
+			// so a second subview would overwrite the first one (eg. the remote q3dm0 teleporter
+			// camera view was showing up inside the mirror). Only one mirror/portal subview per view
+			// is supported, just like in Quake3. Drawcalls are sorted by distance, so the nearest wins.
+			// NOTE: "dc" might be invalid here, RF_Generate3DSubView can reallocate rf_drawCalls
+			return;
+		}
+		if(0) {
 			//vec3_c center;
 			//dc.verts->getCenter(*dc.indices, center);
 			vec3_c surfaceOrigin = surfacePlane.norm * -surfacePlane.dist;

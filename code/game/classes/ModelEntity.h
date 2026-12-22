@@ -60,6 +60,7 @@ protected:
 	bool bUseDynamicConvexForTrimeshCMod;
 	bool bPhysicsBodyKinematic;
 	bool bRigidBodyPhysicsEnabled; // if false, this->initRigidBodyPhysics will always fail
+	bool bHasCustomModel2;
 	str animName; // current animation name
 	str torsoAnimName; // torso animation override (for players and monsters)
 	mutable vec3_c linearVelocity;

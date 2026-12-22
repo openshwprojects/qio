@@ -30,6 +30,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/mtrStageAPI.h>
 #include <shared/str.h>
 #include <shared/array.h>
+#include <shared/waveForm.h>
 #include <math/vec3.h>
 #include <renderer/drawCallSort.h>
 #include "mat_public.h"
@@ -133,9 +134,35 @@ public:
 
 class deform_c {
 	deformType_e type;
+	float spread;
+	vec3_c moveVec;
+	waveForm_c wave;
+public:
+	void setWave(float div, const waveForm_c &w) {
+		spread = (div != 0.f) ? (1.f / div) : 0.01f;
+		wave = w;
+	}
+	void setMove(const vec3_c &v, const waveForm_c &w) {
+		moveVec = v;
+		wave = w;
+	}
+	float getSpread() const {
+		return spread;
+	}
+	float evaluateWave(float curTimeSec, float phaseOffset) const {
+		return wave.evaluate(curTimeSec, phaseOffset);
+	}
+	void evaluateMove(float curTimeSec, float *outXYZ) const {
+		float scale = wave.evaluate(curTimeSec, 0.f);
+		outXYZ[0] = moveVec.x * scale;
+		outXYZ[1] = moveVec.y * scale;
+		outXYZ[2] = moveVec.z * scale;
+	}
 public:
 	deform_c(deformType_e newType) {
 		type = newType;
+		spread = 0.01f;
+		moveVec.set(0.f, 0.f, 0.f);
 	}
 	deformType_e getType() const {
 		return type;
@@ -149,12 +176,31 @@ class deformArray_c : public deformArrayAPI_i {
 	virtual u32 getNumDeforms() const {
 		return deforms.size();
 	}
+	virtual float getDeformWaveSpread(u32 idx) const {
+		return deforms[idx]->getSpread();
+	}
+	virtual float evaluateDeformWave(u32 idx, float curTimeSec, float phaseOffset) const {
+		return deforms[idx]->evaluateWave(curTimeSec, phaseOffset);
+	}
+	virtual void evaluateDeformMove(u32 idx, float curTimeSec, float *outXYZ) const {
+		deforms[idx]->evaluateMove(curTimeSec, outXYZ);
+	}
 	virtual deformType_e getDeformType(u32 idx) const {
 		return deforms[idx]->getType();
 	}
 public:
 	void addDeformSprite() {
 		deforms.push_back(new deform_c(DEFORM_AUTOSPRITE));
+	}
+	void addDeformWave(float div, const waveForm_c &w) {
+		deform_c *d = new deform_c(DEFORM_WAVE);
+		d->setWave(div, w);
+		deforms.push_back(d);
+	}
+	void addDeformMove(const vec3_c &v, const waveForm_c &w) {
+		deform_c *d = new deform_c(DEFORM_MOVE);
+		d->setMove(v, w);
+		deforms.push_back(d);
 	}
 	bool hasDeformOfType(enum deformType_e type) const {
 		for(u32 i = 0; i < deforms.size(); i++) {
@@ -180,6 +226,7 @@ class mtrStage_c : public mtrStageAPI_i {
 	enum stageType_e type;
 	class rgbGen_c *rgbGen;
 	enum alphaGen_e alphaGen;
+	float portalRange;
 	class astAPI_i *alphaExp;
 	class astAPI_i *shininessExp; // Qio-specific
 	bool depthWrite; // glDepthMask(stage->depthWrite); (true by default)
@@ -407,6 +454,13 @@ public:
 	void setAlphaGenVertex();
 	// alphaGen constant <value>
 	void setAlphaGenConst(float f);
+	void setAlphaGenPortal(float range) {
+		alphaGen = ALPHAGEN_PORTAL;
+		portalRange = range;
+	}
+	virtual float getPortalRange() const {
+		return portalRange;
+	}
 };
 
 class mtrIMPL_c : public mtrAPI_i { 
@@ -437,6 +491,8 @@ class mtrIMPL_c : public mtrAPI_i {
 	bool bValid;
 
 	void addDeformSprite();
+	void addDeformWave(float div, const waveForm_c &w);
+	void addDeformMove(const vec3_c &v, const waveForm_c &w);
 
 	void removeAllStagesOfType(enum stageType_e type);
 	class mtrStage_c *getFirstStageOfType(enum stageType_e type);
@@ -524,6 +580,13 @@ public:
 	}
 	virtual bool isPortalMaterial() const {
 		return this->bPortalMaterial;
+	}
+	virtual bool hasPortalAlphaGen() const {
+		for(u32 i = 0; i < stages.size(); i++) {
+			if(stages[i]->getAlphaGenType() == ALPHAGEN_PORTAL)
+				return true;
+		}
+		return false;
 	}
 	virtual bool isMirrorMaterial() const {
 		return this->bMirrorMaterial;

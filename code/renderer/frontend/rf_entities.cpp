@@ -120,6 +120,13 @@ rEntityImpl_c::rEntityImpl_c() {
 	scale.set(1,1,1);
 	kfFrameNum = -1;
 	lightQueryStamp = 0;
+	entityType = 0;
+	bHasPortalCamera = false;
+	portalCamOrigin.zero();
+	portalCamForward.set(1.f, 0.f, 0.f);
+	portalCamRoll = 0.f;
+	bPortalCamSwing = false;
+	portalCamRotateSpeed = 0.f;
 	worldBoneMat.identity();
 }
 rEntityImpl_c::~rEntityImpl_c() {
@@ -1349,6 +1356,22 @@ u32 RFE_BoxEntities(const class aabb &absBounds, arraySTD_c<rEntityImpl_c*> &out
 		}
 	}	
 	return out.size();
+}
+rEntityImpl_c *RFE_FindNearestPortalEntity(const class vec3_c &point, float maxDist) {
+	rEntityImpl_c *best = 0;
+	float bestDistSQ = maxDist * maxDist;
+	for(u32 i = 0; i < rf_entities.size(); i++) {
+		rEntityImpl_c *ent = rf_entities[i];
+		if(ent == 0 || ent->getEntityType() != ET_PORTAL) {
+			continue;
+		}
+		float dSQ = ent->getOrigin().distSQ(point);
+		if(dSQ < bestDistSQ) {
+			bestDistSQ = dSQ;
+			best = ent;
+		}
+	}
+	return best;
 }
 bool RF_TraceSceneRay(class trace_c &tr, bool bSkipPlayerModels) {
 	bool bHit = RF_RayTraceWorld(tr);

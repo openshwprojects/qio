@@ -32,11 +32,20 @@ The target for a misc_portal_director.  You can set either angles or target anot
 "roll" an angle modifier to orient the camera around the target vector;
 */
 class PortalCamera : public BaseEntity {
-
+	float roll;
+public:
 	PortalCamera();
 	virtual ~PortalCamera();
 
 	DECLARE_CLASS( PortalCamera );
+
+	virtual void setKeyValue(const char *key, const char *value);
+	float getRoll() const {
+		return roll;
+	}
+	int getPortalSpawnFlags() const {
+		return spawnFlags;
+	}
 };
 
 #endif // __PORTALCAMERA_H__

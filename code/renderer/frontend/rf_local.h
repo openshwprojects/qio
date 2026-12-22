@@ -64,6 +64,7 @@ u32 RFE_BoxEntities(const class aabb &absBounds, arraySTD_c<class rEntityImpl_c*
 void RFE_AddEntity(class rEntityImpl_c *ent, const class frustum_c *customFrustum = 0, bool forceThirdPerson = false);
 void RFE_IterateEntities(void (*callback)(class rEntityImpl_c *ent));
 void RF_GetEntitiesBounds(class aabb &out);
+class rEntityImpl_c *RFE_FindNearestPortalEntity(const class vec3_c &point, float maxDist);
 
 // rf_lights.cpp
 class rLightAPI_i *RFL_AllocLight();

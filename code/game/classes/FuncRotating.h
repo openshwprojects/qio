@@ -29,6 +29,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 class FuncRotating : public ModelEntity {
 	int rotationAxis;
+	float rotateSpeed;
+	bool bAxisSetByKey;
 public:
 	FuncRotating();
 

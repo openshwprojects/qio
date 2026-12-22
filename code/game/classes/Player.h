@@ -112,6 +112,12 @@ friend class testPlayerConditionsHandler_c;
 	bool bLoopFireLeft;
 	// R key
 	bool bWantsReload;
+	// cached "does this weapon model have a first person *_fps.tik model" check (see hasFPSViewModel)
+	str fpsCheckedWeaponModel;
+	bool bFPSCheckedWeaponResult;
+
+	bool hasFPSViewModel(const char *weaponModelName, str &outFPSModelName);
+	void attachWeaponToHand(class Weapon *weapon, const char *tagName, const char *fallbackBoneName);
 
 	void updateCurWeaponAttachment();
 	void setViewModelAnim(const char *animName, int animFlags);

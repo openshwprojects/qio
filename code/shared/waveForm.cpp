@@ -84,6 +84,9 @@ bool waveForm_c::parse(class parser_c &p) {
 	return parseParameters(p);
 }
 const float *waveForm_c::getTable() const {
+	if(!initialized) {
+		initTables();
+	}
 	if(type == GF_SIN) {
 		return sinTable;
 	}
@@ -103,6 +106,15 @@ const float *waveForm_c::getTable() const {
 	return 0;
 }
 float waveForm_c::evaluate(float curTimeSeconds, float extraPhase) const {
+	if(!initialized) {
+		initTables();
+	}
+	if(type == GF_NOISE) {
+		int idx = int((phase + extraPhase + curTimeSeconds * frequency) * BASETABLE_SIZE);
+		u32 n = (u32)(idx * 1103515245u + 12345u);
+		float val = (((n >> 16) & 0x7fff) / 16383.5f) - 1.0f;
+		return base + val * amplitude;
+	}
 	const float *table = getTable();
 	if(table == 0)
 		return 0;
@@ -112,6 +124,9 @@ float waveForm_c::evaluate(float curTimeSeconds, float extraPhase) const {
 	return val;
 }
 float waveForm_c::genericSinValue(float at) {
+	if(!initialized) {
+		initTables();
+	}
 	int off = float( float(BASETABLE_SIZE) / (M_PI*2.f) ) * at;
 	return sinTable[ off & BASETABLE_MASK ];
 }
