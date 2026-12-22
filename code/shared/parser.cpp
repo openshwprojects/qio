@@ -21,7 +21,7 @@ Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA,
 or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
-// parser.h - simple parser class
+// parser.cpp - simple parser class
 #include "parser.h"
 #include <api/vfsAPI.h>
 
@@ -29,11 +29,19 @@ parser_c::parser_c() {
 	base = 0;
 	p = 0;
 	fileData = 0;
+	lineCountPtr = 0;
+	cachedLineNum = 0;
+	lastRawTokenStart = 0;
+	lastRawTokenEnd = 0;
 }
 parser_c::parser_c(const char *rawTextData) {
 	base = rawTextData;
 	p = rawTextData;
 	fileData = 0;
+	lineCountPtr = rawTextData;
+	cachedLineNum = 0;
+	lastRawTokenStart = 0;
+	lastRawTokenEnd = 0;
 }
 parser_c::~parser_c() {
 	clear();
@@ -42,16 +50,26 @@ parser_c::~parser_c() {
 void parser_c::clear() {
 	if(fileData) {
 		g_vfs->FS_FreeFile(fileData);
+		fileData = 0;
 	}
+	base = 0;
+	p = 0;
+	lineCountPtr = 0;
+	cachedLineNum = 0;
+	lastRawTokenStart = 0;
+	lastRawTokenEnd = 0;
 }
 bool parser_c::openFile(const char *fname) {
 	this->clear();
 	int len = g_vfs->FS_ReadFile(fname,(void**)&fileData);
+	(void)len;
 	if(fileData == 0) {
 		return true; // cannot open
 	}
 	base = (const char *)fileData;
 	p = base;
+	lineCountPtr = base;
+	cachedLineNum = 0;
 	debugFileName = fname;
 	return false;
 }
@@ -63,247 +81,248 @@ void parser_c::setup(const char *newText, const char *newP) {
 	} else {
 		p = newP;
 	}
+	lineCountPtr = base;
+	cachedLineNum = 0;
 }
 void parser_c::setDebugFileName(const char *newDebugFileName) {
 	this->debugFileName = newDebugFileName;
 }
 bool parser_c::isNextTokenInQuotationMarks() {
 	const char *savedP = p;
-	skipToNextToken();
-	if(*p == '"') {
+	bool eof = skipToNextToken();
+	if(!eof && *p == '"') {
 		p = savedP;
 		return true;
 	}
 	p = savedP;
 	return false;
 }
-bool parser_c::skipToNextToken() {
-	while(*p) {
-		if(p[0] == '/') {
-			if(p[1] == '*') {
-				p += 2; // skip "/*"
+bool parser_c::skipCommentsAndWS() {
+	const char *cur = p;
+	if(cur == 0)
+		return true;
+	while(*cur) {
+		if((unsigned char)*cur <= ' ') {
+			if(*cur == ' ' || *cur == '\n' || *cur == '\t' || *cur == '\r') {
+				cur++;
+				continue;
+			}
+			break;
+		}
+		if(cur[0] == '/') {
+			if(cur[1] == '*') {
+				cur += 2;
 				while(1) {
-					if(*p == 0) {
-						printf("Error: unexpected end of file hit in multi-line comment\n");
+					if(*cur == 0) {
+						p = cur;
 						return true; // EOF
-					} else if(p[0] == '*' && p[1] == '/') {
+					} else if(cur[0] == '*' && cur[1] == '/') {
+						cur += 2;
 						break;
 					}
-					p++;
+					cur++;
 				}
-				p += 2;  // skip "*/"
-			} else if(p[1] == '/') {
-				p += 2; // skip "//"
-				while(*p != '\n') {
-					if(*p == 0) {
-						printf("Error: unexpected end of file hit in single-line comment\n");
+				continue;
+			} else if(cur[1] == '/') {
+				cur += 2;
+				while(*cur != '\n') {
+					if(*cur == 0) {
+						p = cur;
 						return true; // EOF
 					}
-					p++;
+					cur++;
 				}
-				p++; // skip '\n'
-			} else {
-				break;
+				cur++;
+				continue;
 			}
-		} else if(G_isWS(*p) == false) {
-			break;
-		} else {
-			p++;
 		}
+		break;
 	}
-	if(*p == 0)
-		return true; // EOF
-	return false;
+	p = cur;
+	return (*cur == 0);
 }
 
 const char *parser_c::getToken(str &out, const char *stopSet, bool bAllowStringEscaping) {
+	if(&out == &this->lastToken) {
+		lastRawTokenStart = 0;
+	}
 	if(skipToNextToken()) {
-		printf("parser_c::getToken: EOF reached\n");
 		out.clear();
 		return 0;
 	}
+	const char *cur = p;
 	const char *start, *end;
-	if(*p == '"') {
-		p++;
-		start = p;
-		while(1) {
-			if(*p == '"') {
-				if(bAllowStringEscaping) {
-					if(p[-1] != '\\') {
-						break;
-					}
-				} else {
+	if(*cur == '"') {
+		cur++;
+		start = cur;
+		if(bAllowStringEscaping) {
+			while(1) {
+				if(*cur == '"' && cur[-1] != '\\') {
 					break;
 				}
+				if(*cur == 0) {
+					break;
+				}
+				cur++;
 			}
-			if(*p == 0) {
-				printf("parser_c::getToken: unexpected end of file hit in quoted string\n");
+		} else {
+			while(*cur != '"' && *cur != 0) {
+				cur++;
+			}
+		}
+		end = cur;
+		if(*cur != 0) {
+			cur++;
+		}
+	} else if(stopSet == 0) {
+		start = cur;
+		while(1) {
+			while((unsigned char)*cur > ' ') {
+				cur++;
+			}
+			if(*cur == 0 || TextParse_IsWS(*cur)) {
 				break;
 			}
-			p++;
+			cur++;
 		}
-		end = p;
-		if(*p != 0) {
-			p++;
-		}
+		end = cur;
 	} else {
-		start = p;
-		while((G_isWS(*p) == false) && (*p != 0) && isCharInCharset(stopSet,*p)==false) {
-			p++;
+		start = cur;
+		while(*cur != 0 && !TextParse_IsWS(*cur) && !isCharInCharset(stopSet, *cur)) {
+			cur++;
 		}
-		end = p;
+		end = cur;
 	}
-	out.setFromTo(start,end);
+	p = cur;
+	out.setFromTo(start, end);
 	return out;
 }
+
 const char *parser_c::getLine(str &out, const char *stopSet) {
+	if(&out == &this->lastToken) {
+		lastRawTokenStart = 0;
+	}
 	if(skipToNextToken()) {
-		printf("parser_c::getLine: EOF reached\n");
 		out.clear();
 		return 0;
 	}
-	const char *start, *end;
-	start = p;
-	while(1) {
-		if(*p == '\n')
-			break;
-		if(stopSet && isCharInCharset(stopSet,*p)) {
-			break;
-		}
-		if(*p == 0) {
-			break;
-		}
-		if(p[0] == '/' && p[1] == '/') {
-			// the rest of line is a comment, so ignore it
-			out.setFromTo(start,p);
-			while(*p != '\n') {
-				if(*p == 0)
-					break;
-				p++;
+	const char *cur = p;
+	const char *start = cur;
+	if(stopSet == 0) {
+		while(1) {
+			char c = *cur;
+			if(c == '\n' || c == 0) {
+				break;
 			}
-			return out;
+			if(c == '/' && cur[1] == '/') {
+				out.setFromTo(start, cur);
+				out.stripTrailing("\r");
+				while(*cur != '\n' && *cur != 0) {
+					cur++;
+				}
+				p = cur;
+				return out;
+			}
+			cur++;
 		}
-		p++;
+	} else {
+		while(1) {
+			char c = *cur;
+			if(c == '\n' || c == 0 || isCharInCharset(stopSet, c)) {
+				break;
+			}
+			if(c == '/' && cur[1] == '/') {
+				out.setFromTo(start, cur);
+				out.stripTrailing("\r");
+				while(*cur != '\n' && *cur != 0) {
+					cur++;
+				}
+				p = cur;
+				return out;
+			}
+			cur++;
+		}
 	}
-	end = p;
-	out.setFromTo(start,end);
+	p = cur;
+	out.setFromTo(start, cur);
 	out.stripTrailing("\r");
 	return out;
-}	
+}
+
 const char *parser_c::getD3Token() {
+	lastRawTokenStart = 0;
 	if(skipToNextToken()) {
-		printf("parser_c::getD3Token: EOF reached\n");
+		lastToken.clear();
 		return 0;
 	}
 	if(*p == ',') {
 		p++;
 		if(skipToNextToken()) {
-			printf("parser_c::getD3Token: EOF reached\n");
+			lastToken.clear();
 			return 0;
 		}
 	}
-	if(*p == '"') {
-		p++;
-		const char *start = p;
-		while(*p != '"') {
-			if(*p == 0) {
-				break;
-			}
-			p++;
+	const char *cur = p;
+	if(*cur == '"') {
+		cur++;
+		const char *start = cur;
+		while(*cur != '"' && *cur != 0) {
+			cur++;
 		}
-		lastToken.setFromTo(start,p);
-		p++;
-		if(*p == ',')
-			p++;
+		lastToken.setFromTo(start, cur);
+		if(*cur == '"') {
+			cur++;
+		}
+		if(*cur == ',') {
+			cur++;
+		}
+		p = cur;
 		return lastToken;
 	}
-	const char *end;
-	end = p+1;
-	while(G_isWS(*end) == false) {
-		if(*end == ',') {
-			// hit special character
-			lastToken.setFromTo(p,end);
-			p = end;
-			p++;
+	const char *start = cur;
+	cur++;
+	while(*cur != 0 && !TextParse_IsWS(*cur)) {
+		if(*cur == ',') {
+			lastToken.setFromTo(start, cur);
+			p = cur + 1;
 			return lastToken;
 		}
-		end++;
+		cur++;
 	}
-	lastToken.setFromTo(p,end);
-	p = end;
+	lastToken.setFromTo(start, cur);
+	p = cur;
 	return lastToken;
 }
-float parser_c::getFloat() {
-	const char *t = getToken();
-	if(t == 0)
-		return 0;
-	return atof(t);
-}
-int parser_c::getInteger() {
-	const char *t = getToken();
-	if(t == 0)
-		return 0;
-	return atoi(t);
-}
-bool parser_c::atChar(char ch) {
-	if(skipToNextToken()) {
-		printf("parser_c::atChar: EOF reached\n");
-		return false;
-	}
-	if(*p == ch) {
-		p++;
-		return true;
-	}
-	return false;
-}
-bool parser_c::atWord(const char *word) {
-	if(skipToNextToken()) {
-		printf("parser_c::atChar: EOF reached\n");
-		return false;
-	}
-	u32 checkLen = strlen(word);
-	if(*p == '"') {
-		if(!strnicmp(word,p+1,checkLen) && (p[checkLen+1]=='"')) {
-			p += checkLen + 1 + 1;
-			return true;
-		}
-	} else {
-		if(!strnicmp(word,p,checkLen) && (G_isWS(p[checkLen]) || p[checkLen] == 0)) {
-			p += checkLen;
-			return true;
-		}
-	}
-	return false;
-}
-bool parser_c::atWord_dontNeedWS(const char *word) {
-	if(skipToNextToken()) {
-		printf("parser_c::atChar: EOF reached\n");
-		return false;
-	}
-	u32 checkLen = strlen(word);
-	if(!strnicmp(word,p,checkLen)/* && G_isWS(p[checkLen])*/) {
-		p += checkLen;
-		return true;
-	}
-	return false;
-}
+
 void parser_c::skipLine() {
-	while(*p) {
-		if(*p == '\n') {
+	if(p == 0)
+		return;
+	const char *nl = strchr(p, '\n');
+	if(nl) {
+		p = nl;
+	} else {
+		p += strlen(p);
+	}
+}
+
+u32 parser_c::getCurrentLineNumber() const {
+	if(base == 0 || p == 0)
+		return 0;
+	if(lineCountPtr == 0 || p < lineCountPtr) {
+		lineCountPtr = base;
+		cachedLineNum = 0;
+	}
+	const char *cur = lineCountPtr;
+	u32 lineNum = cachedLineNum;
+	while(cur < p) {
+		const char *nl = (const char *)memchr(cur, '\n', (size_t)(p - cur));
+		if(nl == 0) {
 			break;
 		}
-		p++;
+		lineNum++;
+		cur = nl + 1;
 	}
-}
-u32 parser_c::getCurrentLineNumber() const {
-	const char *t = base;
-	u32 lineNum = 0;
-	while(t != p) {
-		if(*t == '\n') {
-			lineNum++;
-		}
-		t++;
-	}
+	lineCountPtr = p;
+	cachedLineNum = lineNum;
 	return lineNum;
-
 }

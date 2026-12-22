@@ -37,11 +37,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/cvarAPI.h>
 #include <api/clientAPI.h>
 #include <shared/autoCvar.h>
-//#include <api/materialSystemAPI.h>
 #include <shared/autoCmd.h>
-//#include <api/mtrAPI.h>
-//#include <api/mtrStageAPI.h>
-//#include <api/materialSystemAPI.h>
 
 #include <shared/trace.h>
 #include <client/keyCodes.h>
@@ -61,65 +57,15 @@ static aCvar_c rd_build_vertsPerPoly("rd_build_vertsPerPoly","6.0f");
 static aCvar_c rd_build_detailSampleDist("rd_build_detailSampleDist","6.0f");
 static aCvar_c rd_build_detailSampleMaxError("rd_build_detailSampleMaxError","1.0f");
 static aCvar_c rd_debugDraw("rd_debugDraw","0");
-	
+static aCvar_c rd_autoBuild("rd_autoBuild","0");
 
-
-//
-//class rdWorldBase_c {
-//protected:
-//	class InputGeom* m_geom;
-//	class dtNavMesh* m_navMesh;
-//	class dtNavMeshQuery* m_navQuery;
-//	class dtCrowd* m_crowd;
-//
-//	unsigned char m_navMeshDrawFlags;
-//
-//	float m_cellSize;
-//	float m_cellHeight;
-//	float m_agentHeight;
-//	float m_agentRadius;
-//	float m_agentMaxClimb;
-//	float m_agentMaxSlope;
-//	float m_regionMinSize;
-//	float m_regionMergeSize;
-//	float m_edgeMaxLen;
-//	float m_edgeMaxError;
-//	float m_vertsPerPoly;
-//	float m_detailSampleDist;
-//	float m_detailSampleMaxError;
-//	int m_partitionType;
-//	
-//};
-//class rdWorldSimple_c : public rdWorldBase_c {
-//
-//	void cleanup();
-//	void buildRDWorld();
-//};
-//void rdWorldSimple_c::cleanup() {
-//
-//}
-//void rdWorldSimple_c::buildRDWorld() {
-//	if (!m_geom || !m_geom->getMesh())
-//	{
-//		g_core->RedWarning("buildNavigation: Input mesh is not specified.");
-//		return false;
-//	}
-//	
-//	cleanup();
-//	
-//	const float* bmin = m_geom->getNavMeshBoundsMin();
-//	const float* bmax = m_geom->getNavMeshBoundsMax();
-//	const float* verts = m_geom->getMesh()->getVerts();
-//	const int nverts = m_geom->getMesh()->getVertCount();
-//	const int* tris = m_geom->getMesh()->getTris();
-//	const int ntris = m_geom->getMesh()->getTriCount();
-//
-//}
 #include <windows.h>
 #include <gl/gl.h>
 class rdIMPL_c : public rdAPI_i {
 	Sample *s;
 	BuildContext *ctx;
+	InputGeom *ig;
+	bool bWorldDirty;
 	float scale;
 	float scaleInv;
 	matrix_c rd2qio;
@@ -129,11 +75,30 @@ public:
 	rdIMPL_c() {
 		s = 0;
 		ctx = 0;
+		ig = 0;
+		bWorldDirty = false;
 		scale = 0.05f;
 		scaleInv = 1.f / scale;
 		rd2qio.setupXRotation(90);
 		rd2qio.scale(scaleInv,scaleInv,-scaleInv);
 		qio2rd = rd2qio.getInversed();
+	}
+	~rdIMPL_c() {
+		clearNavMesh();
+	}
+	void clearNavMesh() {
+		if(s) {
+			delete s;
+			s = 0;
+		}
+		if(ig) {
+			delete ig;
+			ig = 0;
+		}
+		if(ctx) {
+			delete ctx;
+			ctx = 0;
+		}
 	}
 	virtual void init() {
 		AUTOCVAR_RegisterAutoCvars();
@@ -142,14 +107,15 @@ public:
 	virtual void doDebugDrawing3D() {
 		if(rd_debugDraw.getInt() == 0)
 			return;
+		if(bWorldDirty && s == 0) {
+			buildNavMesh();
+		}
 		if(s) {
 			glPushMatrix();
-			//glRotatef(90,1,0,0);
-			//glScalef(scaleInv,scaleInv,-scaleInv);
 			glMultMatrixf(rd2qio);
 			s->handleRender();
 			glPopMatrix();
-			
+
 			bool lmb = g_client->Key_IsDown(K_MOUSE1);
 			bool rmb = g_client->Key_IsDown(K_MOUSE2);
 			if(lmb || rmb) {
@@ -164,13 +130,21 @@ public:
 		}
 	}
 	virtual void shutdown() {
+		clearNavMesh();
+		bWorldDirty = false;
 		AUTOCVAR_UnregisterAutoCvars();
 		AUTOCMD_UnregisterAutoConsoleCommands();
 	}
 	virtual void onRenderWorldMapLoaded() {
-		buildNavMesh();
+		clearNavMesh();
+		bWorldDirty = true;
+		if(rd_autoBuild.getInt() != 0 || rd_debugDraw.getInt() != 0) {
+			buildNavMesh();
+		}
 	}
 	void buildNavMesh() {
+		clearNavMesh();
+		bWorldDirty = false;
 		rcMeshLoaderObj *obj = new rcMeshLoaderObj();
 		obj->setScale(scale);
 		rf->iterateWorldSolidTriangles(obj);
@@ -195,7 +169,7 @@ public:
 		s->setRegionMinSize(rd_build_regionMinSize.getFloat());
 
 		s->setContext(ctx);
-		InputGeom *ig = new InputGeom();
+		ig = new InputGeom();
 		ig->fromOBJ(ctx,obj);
 		s->handleMeshChanged(ig);
 		s->handleBuild();
@@ -212,7 +186,6 @@ coreAPI_s *g_core = 0;
 rAPI_i *rf = 0;
 rbAPI_i *rb = 0;
 clAPI_s *g_client = 0;
-//declManagerAPI_i *g_declMgr = 0;
 // exports
 static rdIMPL_c g_staticRDAPI;
 rdAPI_i *rd = &g_staticRDAPI;
@@ -227,24 +200,19 @@ static aCmd_c rd_build("rd_build",RD_Build_f);
 
 void ShareAPIs(iFaceMgrAPI_i *iFMA) {
 	g_iFaceMan = iFMA;
-//
-//	// exports
+
+	// exports
 	g_iFaceMan->registerInterface((iFaceBase_i *)(void*)rd,RD_API_IDENTSTR);
-//
-//	// imports
+
+	// imports
 	g_iFaceMan->registerIFaceUser(&g_vfs,VFS_API_IDENTSTR);
 	g_iFaceMan->registerIFaceUser(&g_cvars,CVARS_API_IDENTSTR);
 	g_iFaceMan->registerIFaceUser(&g_core,CORE_API_IDENTSTR);
 	g_iFaceMan->registerIFaceUser(&rf,RENDERER_API_IDENTSTR);
 	g_iFaceMan->registerIFaceUser(&rb,RENDERER_BACKEND_API_IDENTSTR);
 	g_iFaceMan->registerIFaceUser(&g_client,CLIENT_API_IDENTSTR);
-//	g_iFaceMan->registerIFaceUser(&g_declMgr,DECL_MANAGER_API_IDENTSTR);
-//
-//	g_declMgr->loadAllEntityDecls();
-//	g_core->Print("Editor detected %i ent defs\n",g_declMgr->getNumLoadedEntityDecls());
 }
 
 qioModule_e IFM_GetCurModule() {
 	return QMD_RECASTNAVIGATION;
 }
-

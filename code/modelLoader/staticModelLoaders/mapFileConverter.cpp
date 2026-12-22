@@ -202,6 +202,8 @@ static bool MOD_ConvertBrushD3(class parser_c &p, staticModelCreatorAPI_i *out) 
 	// 2. convert brush to triangle soup
 	//
 	u32 c_badSides = 0;
+	const char *lastSideMatName = 0;
+	mtrAPI_i *lastSideMaterial = 0;
 	for(u32 i = 0; i < sides.size(); i++) {
 		const r_brushSide_s &bs = sides[i];
 		if(MOD_NeedsMaterial(bs.matName,out) == false)
@@ -223,27 +225,24 @@ static bool MOD_ConvertBrushD3(class parser_c &p, staticModelCreatorAPI_i *out) 
 		if(outVerts.size() < winding.size()) {
 			outVerts.resize(winding.size());
 		}
-		// unfortunatelly I need to access brushSide's material here,
-		// because its image dimensions (width and height)
-		// are needed to calculate valid texcoords 
-		// from q3 texVecs
-		mtrAPI_i *material = g_ms->registerMaterial(bs.matName);
-		// now we have XYZ positions of brush vertices
-		// next step is to calculate the texture coordinates for each vertex
+		// Precompute D3 brush-side texture axis matrix once per side instead of per vertex
+		vec3_c texX, texY;
+		vec4_t newVecs[2];
+		MOD_TextureAxisFromNormal(bs.plane.norm, texX, texY);
+		for(u32 axis = 0; axis < 2; axis++) {
+			newVecs[axis][0] = texX[0] * bs.texMat[axis][0] + texY[0] * bs.texMat[axis][1];
+			newVecs[axis][1] = texX[1] * bs.texMat[axis][0] + texY[1] * bs.texMat[axis][1];
+			newVecs[axis][2] = texX[2] * bs.texMat[axis][0] + texY[2] * bs.texMat[axis][1];
+			newVecs[axis][3] = bs.texMat[axis][2];
+		}
 		simpleVert_s *o = outVerts.getArray();
 		for(u32 j = 0; j < winding.size(); j++, o++) {
-			const vec3_c &p = winding[j];
-			o->xyz = p;
-			// calculate o->tc
-			bs.calcTexCoordsForPointNEW(o->xyz,material,o->tc,sides[i].plane);
+			const vec3_c &pt = winding[j];
+			o->xyz = pt;
+			o->tc.x = pt.dotProduct(newVecs[0]) + newVecs[0][3];
+			o->tc.y = pt.dotProduct(newVecs[1]) + newVecs[1][3];
 		}
-		// now we have a valid polygon with texcoords
-		// let's triangulate it
-		u32 prev = 1;
-		for(u32 j = 2; j < winding.size(); j++) {
-			out->addTriangle(bs.matName,outVerts[0],outVerts[prev],outVerts[j]);
-			prev = j;
-		}
+		out->addPolygon(bs.matName, outVerts.getArray(), winding.size());
 	}
 	return false; // no error
 }
@@ -613,6 +612,8 @@ static bool MOD_ConvertBrushQ3(class parser_c &p, staticModelCreatorAPI_i *out) 
 	// 2. convert brush to triangle soup
 	//
 	u32 c_badSides = 0;
+	const char *lastSideMatName = 0;
+	mtrAPI_i *lastSideMaterial = 0;
 	for(u32 i = 0; i < sides.size(); i++) {
 		const r_brushSide_s &bs = sides[i];
 		if(MOD_NeedsMaterial(bs.matName,out) == false)
@@ -674,27 +675,24 @@ static bool MOD_ConvertBrushQ3(class parser_c &p, staticModelCreatorAPI_i *out) 
 		if(outVerts.size() < winding.size()) {
 			outVerts.resize(winding.size());
 		}
-		// unfortunatelly I need to access brushSide's material here,
-		// because its image dimensions (width and height)
-		// are needed to calculate valid texcoords 
-		// from q3 texVecs
-		mtrAPI_i *material = g_ms->registerMaterial(bs.matName);
-		// now we have XYZ positions of brush vertices
-		// next step is to calculate the texture coordinates for each vertex
+		mtrAPI_i *material;
+		if(lastSideMatName && !_stricmp(lastSideMatName, bs.matName.c_str())) {
+			material = lastSideMaterial;
+		} else {
+			material = g_ms->registerMaterial(bs.matName);
+			lastSideMatName = bs.matName.c_str();
+			lastSideMaterial = material;
+		}
+		const float invW = (material && material->getImageWidth() > 0) ? (1.0f / (float)material->getImageWidth()) : (1.0f / 64.0f);
+		const float invH = (material && material->getImageHeight() > 0) ? (1.0f / (float)material->getImageHeight()) : (1.0f / 64.0f);
 		simpleVert_s *o = outVerts.getArray();
 		for(u32 j = 0; j < winding.size(); j++, o++) {
-			const vec3_c &p = winding[j];
-			o->xyz = p;
-			// calculate o->tc
-			bs.calcTexCoordsForPoint(o->xyz,material,o->tc);
+			const vec3_c &pt = winding[j];
+			o->xyz = pt;
+			o->tc.x = (bs.oldVecs[0][3] + pt.dotProduct(bs.oldVecs[0])) * invW;
+			o->tc.y = (bs.oldVecs[1][3] + pt.dotProduct(bs.oldVecs[1])) * invH;
 		}
-		// now we have a valid polygon with texcoords
-		// let's triangulate it
-		u32 prev = 1;
-		for(u32 j = 2; j < winding.size(); j++) {
-			out->addTriangle(bs.matName,outVerts[0],outVerts[prev],outVerts[j]);
-			prev = j;
-		}
+		out->addPolygon(bs.matName, outVerts.getArray(), winding.size());
 	}
 	return false; // no error
 }
@@ -760,12 +758,9 @@ bool MOD_LoadConvertMapFileToStaticTriMesh(const char *fname, staticModelCreator
 						}
 					}
 				} else {
-					// parse key pair
-					str key, val;
-					p.getToken(key);
-					p.getToken(val);
-					// 
-					//out->onMapEntityKeyValue(entityNum,key,val);
+					// skip entity key/value pair without heap allocations
+					p.getToken();
+					p.getToken();
 				}
 			}
 			entityNum++;

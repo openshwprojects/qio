@@ -230,8 +230,27 @@ bool skelAnimGeneric_c::loadSMDAnim(const char *fname) {
 				this->addFrameRelative(frameRelative);
 			}
 		} else if(p.atWord("triangles")) {
-			while(p.atWord("end") == false && p.atEOF() == false) {
-				const char *dummy = p.getToken();
+			const char *cur = p.getCurDataPtr();
+			if(cur) {
+				while(*cur) {
+					while(*cur == ' ' || *cur == '\t' || *cur == '\r') {
+						cur++;
+					}
+					if((cur[0] == 'e' || cur[0] == 'E') &&
+						(cur[1] == 'n' || cur[1] == 'N') &&
+						(cur[2] == 'd' || cur[2] == 'D') &&
+						(unsigned char)cur[3] <= ' ') {
+						cur += 3;
+						break;
+					}
+					while(*cur && *cur != '\n') {
+						cur++;
+					}
+					if(*cur == '\n') {
+						cur++;
+					}
+				}
+				p.setCurDataPtr(cur);
 			}
 		} else {
 			g_core->Print("Unknown token %s in smd file %s\n",p.getToken(),fname);

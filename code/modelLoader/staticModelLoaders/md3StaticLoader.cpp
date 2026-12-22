@@ -27,9 +27,11 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 #include <api/coreAPI.h>
 #include <api/staticModelCreatorAPI.h>
+#include <api/colMeshBuilderAPI.h>
 #include <api/vfsAPI.h>
 #include <fileFormats/md3_file_format.h>
 #include <shared/str.h>
+#include <shared/array.h>
 
 bool MOD_LoadStaticMD3(const char *fname, staticModelCreatorAPI_i *out) {
 	byte *fileData;
@@ -80,7 +82,9 @@ bool MOD_LoadStaticMD3(const char *fname, staticModelCreatorAPI_i *out) {
 			out->setSurfaceMaterial(i,matName);
 		}
 	} else {
-		for(u32 i = 0; i < h->numSurfaces; i++) {
+		colMeshBuilderAPI_i *cmOut = dynamic_cast<colMeshBuilderAPI_i*>(out);
+		arraySTD_c<vec3_c> vertsXYZ;
+		for(u32 i = 0; i < (u32)h->numSurfaces; i++) {
 			const md3Surface_s *sf = h->pSurf(i);
 			if(sf->ident != MD3_IDENT) {
 				g_core->RedWarning("MOD_LoadStaticMD3: %s has bad surface %i ident %i (should be %i)\n",fname,i,sf->ident,MD3_IDENT);
@@ -88,30 +92,33 @@ bool MOD_LoadStaticMD3(const char *fname, staticModelCreatorAPI_i *out) {
 				g_vfs->FS_FreeFile(fileData);
 				return true;
 			}
-			out->resizeSurfaceVerts(i,sf->numVerts);
 			const md3Shader_s *sh = sf->getShader(0);
 			const md3XyzNormal_s *xyz = sf->getXYZNormal(0);
 			const md3St_s *st = sf->getSt(0);
 			const u32 *indices = sf->getFirstIndex();
-			for(u32 j = 0; j < sf->numTriangles; j++) {
-				u32 i0 = indices[j*3+0];
-				u32 i1 = indices[j*3+1];
-				u32 i2 = indices[j*3+2];
-				simpleVert_s v0;
-				v0.xyz = xyz[i0].getPos();
-				v0.tc = st[i0].st;
-				simpleVert_s v1;
-				v1.xyz = xyz[i1].getPos();
-				v1.tc = st[i1].st;
-				simpleVert_s v2;
-				v2.xyz = xyz[i2].getPos();
-				v2.tc = st[i2].st;
-				out->addTriangle(sh->name,v0,v1,v2);
+			if(cmOut && sf->numVerts > 0 && sf->numTriangles > 0) {
+				vertsXYZ.resize(sf->numVerts);
+				for(u32 v = 0; v < (u32)sf->numVerts; v++) {
+					vertsXYZ[v] = xyz[v].getPos();
+				}
+				cmOut->addMesh(&vertsXYZ[0].x, sizeof(vec3_c), (u32)sf->numVerts, indices, true, (u32)sf->numTriangles * 3);
+			} else {
+				for(u32 j = 0; j < (u32)sf->numTriangles; j++) {
+					u32 i0 = indices[j*3+0];
+					u32 i1 = indices[j*3+1];
+					u32 i2 = indices[j*3+2];
+					simpleVert_s v0;
+					v0.xyz = xyz[i0].getPos();
+					v0.tc = st[i0].st;
+					simpleVert_s v1;
+					v1.xyz = xyz[i1].getPos();
+					v1.tc = st[i1].st;
+					simpleVert_s v2;
+					v2.xyz = xyz[i2].getPos();
+					v2.tc = st[i2].st;
+					out->addTriangle(sh->name,v0,v1,v2);
+				}
 			}
-			str matName = sh->name;
-			// avoid using image directly - always prefer material
-			matName.stripExtension();
-			out->setSurfaceMaterial(i,matName);
 		}
 	}
 	out->recalcBoundingBoxes();

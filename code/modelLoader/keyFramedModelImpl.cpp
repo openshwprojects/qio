@@ -31,6 +31,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/vfsAPI.h>
 #include <api/materialSystemAPI.h>
 #include <api/staticModelCreatorAPI.h>
+#include <api/colMeshBuilderAPI.h>
 #include "modelLoaderLocal.h"
 #include <shared/autoCmd.h>
 #include <float.h>
@@ -175,6 +176,7 @@ bool kfModelImpl_c::loadMD3(const byte *buf, const u32 fileLen, const char *fnam
 			kfVert_c *v = f->verts.getArray();
 			for(u32 k = 0; k < is->numVerts; k++, v++) {
 				v->xyz = xyzNormal->getPos();
+				v->normal = xyzNormal->getNormal();
 				xyzNormal++;
 			}
 		}
@@ -287,11 +289,23 @@ bool kfModelImpl_c::loadMD2(const byte *buf, const u32 fileLen, const char *fnam
 				v[k] = f->pVertex(t->vertex[k]);
 				//tc[k] = h->pTC(t->st[k]);
 			}
-			for(u32 k = 0; k < 3; k++, ov++) {
-				ov->xyz.set(v[k]->v[0],v[k]->v[1],v[k]->v[2]);
-				ov->xyz.scaleXYZ(frameScale);
-				ov->xyz += frameTranslate;
+			for(u32 k = 0; k < 3; k++) {
+				ov[k].xyz.set(v[k]->v[0],v[k]->v[1],v[k]->v[2]);
+				ov[k].xyz.scaleXYZ(frameScale);
+				ov[k].xyz += frameTranslate;
 			}
+			vec3_c e1 = ov[1].xyz - ov[0].xyz;
+			vec3_c e2 = ov[2].xyz - ov[0].xyz;
+			vec3_c fn = e2.crossProduct(e1);
+			if(fn.lenSQ() > 1e-12f) {
+				fn.normalize();
+			} else {
+				fn.set(0.f, 0.f, 1.f);
+			}
+			ov[0].normal = fn;
+			ov[1].normal = fn;
+			ov[2].normal = fn;
+			ov += 3;
 		}
 	}
 
@@ -321,6 +335,7 @@ bool kfModelImpl_c::loadMDC(const byte *buf, const u32 fileLen, const char *fnam
 	for(u32 i = 0; i < surfs.size(); i++, sf++) {
 		const mdcSurface_s *is = h->pSurf(i);
 		//if(is->ident != MD3_SURF_IDENT)
+		sf->name = is->name;
 		u32 numIndices = is->numTriangles*3;
 		u16 *indices = sf->indices.initU16(numIndices);
 		const u32 *firstIndex = is->getFirstIndex();
@@ -336,75 +351,71 @@ bool kfModelImpl_c::loadMDC(const byte *buf, const u32 fileLen, const char *fnam
 		}
 		// read baseframe verts
 		arraySTD_c<kfSurfFrame_c> baseFrames;
-		baseFrames.resize(h->numFrames);
+		baseFrames.resize(is->numBaseFrames > 0 ? is->numBaseFrames : 1);
 		kfSurfFrame_c *f = baseFrames.getArray();
 		const md3XyzNormal_s *xyzNormal = is->getXYZNormal(0);
-		for(u32 j = 0; j < is->numBaseFrames; j++, f++) {
+		for(u32 j = 0; j < (u32)is->numBaseFrames; j++, f++) {
 			f->verts.resize(is->numVerts);
 			kfVert_c *v = f->verts.getArray();
-			for(u32 k = 0; k < is->numVerts; k++, v++) {
+			for(u32 k = 0; k < (u32)is->numVerts; k++, v++) {
 				v->xyz = xyzNormal->getPos();
 				v->normal = xyzNormal->getNormal();
 				xyzNormal++;
 			}
 		}
-		// read compressed verts
-		//arraySTD_c<kfSurfFrame_c> compFrames;
-		//baseFrames.resize(h->numFrames);
-		//kfSurfFrame_c *f = baseFrames.getArray();
-		//const mdcXyzCompressed_s *xyzComp = is->getXYZCompressed(0);
-		//for(u32 j = 0; j < is->numBaseFrames; j++, f++) {
-		//	f->verts.resize(is->numVerts);
-		//	kfVert_c *v = f->verts.getArray();
-		//	for(u32 k = 0; k < is->numVerts; k++, v++) {
-		//		v->xyz = xyzNormal->getPos();
-		//		xyzNormal++;
-		//	}
-		//}
-		// read frames (finally)
+		// read frames using baseFrame + indexed compressed delta frame (comp * numVerts)
 		const short *frameBaseFrames = is->getFrameBaseFrames();
 		const short *frameCompFrames = is->getFrameCompFrames();
 		sf->xyzFrames.resize(h->numFrames);
-		u32 compVertOfs = 0;
-		for(u32 j = 0; j < h->numFrames; j++) {
+		for(u32 j = 0; j < (u32)h->numFrames; j++) {
 			short base = frameBaseFrames[j];
 			short comp = frameCompFrames[j];
+			if(base < 0 || base >= is->numBaseFrames) {
+				base = 0;
+			}
 			sf->xyzFrames[j] = baseFrames[base];
 			// check for no compression
-			if(comp == -1) {
+			if(comp < 0 || comp >= is->numCompFrames) {
 				continue;
 			}
-			// add compressed vertex offsets
-			for(u32 l = 0; l < is->numVerts; l++) {
-				const mdcXyzCompressed_s *cv = is->getXYZCompressed(compVertOfs);
+			// add compressed vertex offsets from frame `comp`
+			const u32 compBaseOfs = (u32)comp * (u32)is->numVerts;
+			for(u32 l = 0; l < (u32)is->numVerts; l++) {
+				const mdcXyzCompressed_s *cv = is->getXYZCompressed(compBaseOfs + l);
 				vec3_c ofs;
 				R_MDC_DecodeXyzCompressed(cv->ofsVec,ofs);
 				sf->xyzFrames[j].verts[l].xyz += ofs;
-				compVertOfs++;
 			}
-
 		}
-		for(u32 j = 0; j < is->numShaders; j++) {
+		for(u32 j = 0; j < (u32)is->numShaders; j++) {
 			const md3Shader_s *shi = is->getShader(j);
 			if(j == 0) {
 				sf->matName = shi->name;
+				sf->matName.stripExtension();
 			}			
 		}
 	}
 	frames.resize(h->numFrames);
 	kfFrame_c *of = frames.getArray();
-	for(u32 i = 0; i < h->numFrames; i++, of++) {
+	for(u32 i = 0; i < (u32)h->numFrames; i++, of++) {
 		const md3Frame_s *f = h->pFrame(i);
 		of->name = f->name;
 		of->bounds.fromTwoPoints(f->bounds[0],f->bounds[1]);
 		of->localOrigin = f->localOrigin;
 		of->radius = f->radius;
 	}
-	// load tags
-	if(h->numTags) {
+	// load tag names and per-frame tag orientations
+	if(h->numTags > 0) {
+		tagNames.resize(h->numTags);
+		if(h->ofsTagNames > 0 && (u32)h->ofsTagNames + (u32)h->numTags * sizeof(mdcTagName_s) <= fileLen) {
+			const mdcTagName_s *tn = (const mdcTagName_s *)(buf + h->ofsTagNames);
+			for(u32 j = 0; j < (u32)h->numTags; j++, tn++) {
+				tagNames[j] = tn->name;
+			}
+		}
 		tagFrames.resize(h->numFrames);
 		kfTagFrame_c *ktf = tagFrames.getArray();
-		for(u32 i = 0; i < h->numFrames; i++, ktf++) {
+		for(u32 i = 0; i < (u32)h->numFrames; i++, ktf++) {
 			ktf->tags.resize(h->numTags);
 			const mdcTag_s *t = h->getFrameTags(i);
 			for(u32 j = 0; j < h->numTags; j++, t++) {
@@ -705,25 +716,34 @@ bool MOD_LoadStaticTAN(const char *fname, staticModelCreatorAPI_i *out) {
 			out->setSurfaceMaterial(i, sf.matName);
 		}
 	} else {
+		colMeshBuilderAPI_i *cmOut = dynamic_cast<colMeshBuilderAPI_i*>(out);
+		arraySTD_c<vec3_c> vertsXYZ;
 		for(u32 i = 0; i < kf.surfs.size(); i++) {
 			const kfSurf_c &sf = kf.surfs[i];
 			const kfSurfFrame_c &f0 = sf.xyzFrames[0];
 			const u16 *idx16 = sf.indices.getU16Ptr();
-			u32 numTris = sf.indices.getNumIndices() / 3;
-			for(u32 t = 0; t < numTris; t++) {
-				u16 i0 = idx16[t * 3 + 0];
-				u16 i1 = idx16[t * 3 + 1];
-				u16 i2 = idx16[t * 3 + 2];
-				simpleVert_s v0, v1, v2;
-				v0.xyz = f0.verts[i0].xyz;
-				v0.tc = sf.texCoords[i0];
-				v1.xyz = f0.verts[i1].xyz;
-				v1.tc = sf.texCoords[i1];
-				v2.xyz = f0.verts[i2].xyz;
-				v2.tc = sf.texCoords[i2];
-				out->addTriangle(sf.matName, v0, v1, v2);
+			if(cmOut && idx16 && f0.verts.size() > 0) {
+				vertsXYZ.resize(f0.verts.size());
+				for(u32 v = 0; v < f0.verts.size(); v++) {
+					vertsXYZ[v] = f0.verts[v].xyz;
+				}
+				cmOut->addMesh(&vertsXYZ[0].x, sizeof(vec3_c), vertsXYZ.size(), idx16, false, sf.indices.getNumIndices());
+			} else {
+				u32 numTris = sf.indices.getNumIndices() / 3;
+				for(u32 t = 0; t < numTris; t++) {
+					u16 i0 = idx16[t * 3 + 0];
+					u16 i1 = idx16[t * 3 + 1];
+					u16 i2 = idx16[t * 3 + 2];
+					simpleVert_s v0, v1, v2;
+					v0.xyz = f0.verts[i0].xyz;
+					v0.tc = sf.texCoords[i0];
+					v1.xyz = f0.verts[i1].xyz;
+					v1.tc = sf.texCoords[i1];
+					v2.xyz = f0.verts[i2].xyz;
+					v2.tc = sf.texCoords[i2];
+					out->addTriangle(sf.matName, v0, v1, v2);
+				}
 			}
-			out->setSurfaceMaterial(i, sf.matName);
 		}
 	}
 	out->recalcBoundingBoxes();

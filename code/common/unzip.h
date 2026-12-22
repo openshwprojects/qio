@@ -346,6 +346,24 @@ extern uLong ZEXPORT unzGetOffset (unzFile file);
 /* Set the current file offset */
 extern int ZEXPORT unzSetOffset (unzFile file, uLong pos);
 
+typedef struct unz_central_dir_entry_s
+{
+    uLong pos_in_central_dir;
+    uLong uncompressed_size;
+    uLong crc;
+    uLong size_filename;
+    const char *filename_ptr;
+} unz_central_dir_entry;
+
+/* Read and parse the entire central directory in a single bulk I/O operation.
+   Caller must free(*out_raw_buf) when finished using filename_ptr slices. */
+extern int ZEXPORT unzReadAllCentralDirEntries OF((
+    unzFile file,
+    unz_central_dir_entry *entries,
+    uLong max_entries,
+    unsigned char **out_raw_buf,
+    uLong *out_total_name_bytes));
+
 
 
 #ifdef __cplusplus

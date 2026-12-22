@@ -81,22 +81,53 @@ bool skelSurfIMPL_c::compareVertexWeights(u32 i0, u32 i1) const {
 	return true;
 }
 void skelSurfIMPL_c::calcEqualPointsMapping(arraySTD_c<u16> &mapping) {
-	mapping.resize(verts.size());
-	mapping.setMemory(0xff);
-	u32 c_aliases = 0;
-	for(u32 i = 0; i < verts.size(); i++) {
-		if(mapping[i] != 0xffff)
-			continue;
-		for(u32 j = i + 1; j < verts.size(); j++) {
-			if(compareVertexWeights(i,j)) {
-				mapping[j] = i;
-				//g_core->Print("skelSurfIMPL_c::calcEqualPointsMapping: vertex %i is an alias of %i\n",j,i);
-				c_aliases++;
+	const u32 numVerts = verts.size();
+	mapping.resize(numVerts);
+	if(numVerts == 0) {
+		return;
+	}
+	u32 hashSize = 64;
+	while(hashSize < numVerts * 2) {
+		hashSize <<= 1;
+	}
+	const u32 hashMask = hashSize - 1;
+	arraySTD_c<int> hashHeads;
+	hashHeads.resize(hashSize);
+	hashHeads.setMemory(0xff); // -1
+	arraySTD_c<int> hashNext;
+	hashNext.resize(numVerts);
+
+	const skelVert_s *vArr = verts.getArray();
+	const skelWeight_s *wArr = weights.getArray();
+	for(u32 i = 0; i < numVerts; i++) {
+		const skelVert_s &v = vArr[i];
+		u32 h = (u32)v.numWeights * 2654435761u;
+		if(v.numWeights > 0) {
+			const skelWeight_s &w0 = wArr[v.firstWeight];
+			const u32 *ofsBits = (const u32 *)&w0.ofs.x;
+			const u32 wBits = *(const u32 *)&w0.weight;
+			h ^= ((u32)(u16)w0.boneIndex * 2246822519u) ^
+				(ofsBits[0] * 73856093u) ^ (ofsBits[1] * 19349663u) ^ (ofsBits[2] * 83492791u) ^ wBits;
+		}
+		h &= hashMask;
+
+		int matched = -1;
+		for(int cur = hashHeads[h]; cur >= 0; cur = hashNext[cur]) {
+			if(compareVertexWeights((u32)cur, i)) {
+				if(matched < 0 || cur < matched) {
+					matched = cur;
+				}
 			}
 		}
-		mapping[i] = i;
+		if(matched >= 0) {
+			mapping[i] = (u16)matched;
+			hashNext[i] = -1;
+		} else {
+			mapping[i] = (u16)i;
+			hashNext[i] = hashHeads[h];
+			hashHeads[h] = (int)i;
+		}
 	}
-	//g_core->Print("skelSurfIMPL_c::calcEqualPointsMapping: %i verts, %i alias\n",verts.size(),c_aliases);
 }
 u32 skelSurfIMPL_c::addVertex(const class texturedVertex_c &a) {
 	skelVert_s &v = verts.pushBack();
@@ -122,6 +153,7 @@ void skelSurfIMPL_c::calcEdges() {
 		delete edgesData;
 	}
 	edgesData = new extraSurfEdgesData_s;
+	edgesData->reserveEdges(indices.size());
 	for(u32 i = 0; i < indices.size(); i+=3, triNum++) {
 		u32 i0 = indices[i+0];
 		u32 i1 = indices[i+1];
@@ -813,6 +845,39 @@ struct smdLink_s {
 	float weight;
 };
 
+struct smdSurfaceWelder_s {
+	arraySTD_c<int> hashHeads;
+	arraySTD_c<int> hashNext;
+	arraySTD_c<u32> vertHashes;
+
+	void ensureCapacity(u32 numVerts) {
+		if(hashHeads.size() == 0) {
+			hashHeads.resize(4096);
+			hashHeads.setMemory(0xff);
+			return;
+		}
+		if(numVerts * 2 <= hashHeads.size()) {
+			return;
+		}
+		u32 newSize = hashHeads.size() * 2;
+		hashHeads.resize(newSize);
+		hashHeads.setMemory(0xff);
+		const u32 mask = newSize - 1;
+		for(u32 i = 0; i < vertHashes.size(); i++) {
+			u32 bucket = vertHashes[i] & mask;
+			hashNext[i] = hashHeads[bucket];
+			hashHeads[bucket] = (int)i;
+		}
+	}
+};
+
+static inline u32 SMD_HashFloatBits(u32 h, float f) {
+	u32 bits = (f == 0.0f) ? 0u : *(const u32 *)&f;
+	h ^= bits;
+	h *= 16777619u;
+	return h;
+}
+
 
 bool skelModelIMPL_c::loadSMD(const char *fname) {
 	this->name = fname;
@@ -888,21 +953,44 @@ bool skelModelIMPL_c::loadSMD(const char *fname) {
 			baseFrameInv = baseFrameABS;
 			baseFrameInv.inverse();
 		} else if(p.atWord("triangles")) {
-			while(p.atWord("end") == false && p.atEOF() == false) {
-				str materialName = p.getToken();
-				skelSurfIMPL_c *sf = this->registerSurface(materialName.c_str());
+			arraySTD_c<smdSurfaceWelder_s> welders;
+			arraySTD_c<smdLink_s> links;
+			arraySTD_c<skelWeight_s> candWeights;
+			links.reserve(16);
+			candWeights.reserve(16);
+			str lastMatName;
+			int curSurfIdx = -1;
+			u32 numIgnoredLowWeights = 0;
+			const u32 numInvBones = baseFrameInv.size();
 
-				skelVert_s tri[3];
-				// 0 -328.499207 -69.337677 1692.571899 -0.216319 1.422574 1.000000 0.000000 0.000000 0
-				// <int|Parent bone> <float|PosX PosY PosZ> <normal|NormX NormY NormZ> <normal|U V> <int|links> <int|Bone ID> <normal|Weight> [...]
-				// The final three values are optional: they override
-				// <Parent bone> to define a series of weightmap links. 
-				// Bone ID and Weight are repeated for each link.
-				// If the weights do not add up to 1,
-				// any remaining value is placed on <Parent bone>.
+			while(p.atWord("end") == false && p.atEOF() == false) {
+				const char *matTok = p.getToken();
+				if(curSurfIdx < 0 || _stricmp(lastMatName.c_str(), matTok) != 0) {
+					lastMatName = matTok;
+					skelSurfIMPL_c *regSf = this->registerSurface(lastMatName.c_str());
+					curSurfIdx = (int)(regSf - this->surfs.getArray());
+					if((u32)curSurfIdx >= welders.size()) {
+						welders.resize(this->surfs.size());
+					}
+					if(this->surfs[curSurfIdx].verts.size() + 3 > 65535 || this->surfs[curSurfIdx].weights.size() + 48 > 65535) {
+						skelSurfIMPL_c &cont = this->surfs.pushBack();
+						cont.matName = lastMatName;
+						cont.surfName = lastMatName;
+						curSurfIdx = (int)this->surfs.size() - 1;
+						welders.resize(this->surfs.size());
+					}
+				} else if(this->surfs[curSurfIdx].verts.size() + 3 > 65535 || this->surfs[curSurfIdx].weights.size() + 48 > 65535) {
+					skelSurfIMPL_c &cont = this->surfs.pushBack();
+					cont.matName = lastMatName;
+					cont.surfName = lastMatName;
+					curSurfIdx = (int)this->surfs.size() - 1;
+					welders.resize(this->surfs.size());
+				}
+
+				skelSurfIMPL_c *sf = &this->surfs[curSurfIdx];
+				u16 triVertIdx[3];
+
 				for(u32 i = 0; i < 3; i++) {
-					skelVert_s &ov = tri[i];
-					ov.firstWeight = sf->weights.size();
 					int parentBone = p.getInteger();
 					vec3_c pos;
 					p.getFloatMat(pos,3);
@@ -910,68 +998,160 @@ bool skelModelIMPL_c::loadSMD(const char *fname) {
 					p.getFloatMat(norm,3);
 					vec2_c tc;
 					p.getFloatMat(tc,2);
-					// there is no "numLinks" token in airboat_LOD_1.smd from source sdk,
-					// it looks like that keyword is optional
-					u32 numLinks = 0;
-					arraySTD_c<smdLink_s> links;
-					float linksWSum = 0;
+
+					links.clear();
+					float linksWSum = 0.f;
 					if(p.isAtEOL() == false) {
-						numLinks = p.getInteger();
-						if(numLinks) {
-							for(u32 l = 0; l < numLinks; l++) {
-								smdLink_s link;
-								link.bone = p.getInteger();
-								link.weight = p.getFloat();
-								linksWSum += link.weight;
-								links.push_back(link);
-							}
+						u32 parsedLinks = (u32)p.getInteger();
+						for(u32 l = 0; l < parsedLinks; l++) {
+							smdLink_s link;
+							link.bone = p.getInteger();
+							link.weight = p.getFloat();
+							linksWSum += link.weight;
+							links.push_back(link);
 						}
 					}
-					if(numLinks == 0) {
+					if(links.size() == 0) {
 						smdLink_s missing;
 						missing.weight = 1.f;
 						missing.bone = parentBone;
 						links.push_back(missing);
-						numLinks++;
-					} else if(abs(linksWSum-1.f) > 0.05) {
+					} else if(fabs(linksWSum - 1.f) > 0.05f) {
 						smdLink_s missing;
 						missing.weight = 1.f - linksWSum;
 						missing.bone = parentBone;
 						links.push_back(missing);
-						numLinks++;
 					}
-					for(u32 l = 0; l < numLinks; l++) {
-						int boneIndex = links[l].bone;
-						vec3_c posLocal;
-						const matrix_c &m = baseFrameInv[boneIndex].mat;
-						posLocal = pos;
-						m.transformPoint(posLocal);
 
-						skelWeight_s sw;
-						sw.boneIndex = boneIndex;
-						sw.ofs = posLocal;
-						sw.weight = links[l].weight;
-						if(sw.weight < 0.0001) {
-							g_core->Print("skelModel_c::loadSMD: bone weight lower than 0.00001, ignoring\n");
+					candWeights.clear();
+					for(u32 l = 0; l < links.size(); l++) {
+						if(links[l].weight < 0.0001f) {
+							numIgnoredLowWeights++;
 							continue;
 						}
-						sf->weights.push_back(sw);
+						int boneIndex = links[l].bone;
+						if(boneIndex < 0 || (u32)boneIndex >= numInvBones) {
+							boneIndex = 0;
+						}
+						vec3_c posLocal = pos;
+						if(numInvBones > 0) {
+							baseFrameInv[boneIndex].mat.transformPoint(posLocal);
+						}
+						skelWeight_s sw;
+						sw.boneIndex = (short)boneIndex;
+						sw.ofs = posLocal;
+						sw.weight = links[l].weight;
+						candWeights.push_back(sw);
 					}
-					// calc normal
-				
-					int boneIndex = links[0].bone;
-					vec3_c normLocal;
-					const matrix_c &m = baseFrameInv[boneIndex].mat;
-					m.transformNormal(norm,normLocal);
-					ov.n = normLocal;
+					if(candWeights.size() == 0) {
+						int boneIndex = parentBone;
+						if(boneIndex < 0 || (u32)boneIndex >= numInvBones) {
+							boneIndex = 0;
+						}
+						vec3_c posLocal = pos;
+						if(numInvBones > 0) {
+							baseFrameInv[boneIndex].mat.transformPoint(posLocal);
+						}
+						skelWeight_s sw;
+						sw.boneIndex = (short)boneIndex;
+						sw.ofs = posLocal;
+						sw.weight = 1.f;
+						candWeights.push_back(sw);
+					}
 
-					ov.tc = tc;
-					tri[i].numWeights = sf->weights.size()-tri[i].firstWeight;
+					if(sf->weights.size() + candWeights.size() > 65535 && i == 0) {
+						skelSurfIMPL_c &cont = this->surfs.pushBack();
+						cont.matName = lastMatName;
+						cont.surfName = lastMatName;
+						curSurfIdx = (int)this->surfs.size() - 1;
+						welders.resize(this->surfs.size());
+						sf = &this->surfs[curSurfIdx];
+					}
+
+					smdSurfaceWelder_s &curWelder = welders[curSurfIdx];
+					int normBone = candWeights[0].boneIndex;
+					vec3_c normLocal = norm;
+					if(numInvBones > 0) {
+						baseFrameInv[normBone].mat.transformNormal(norm, normLocal);
+					}
+
+					u32 h = 2166136261u;
+					h = SMD_HashFloatBits(h, tc.x);
+					h = SMD_HashFloatBits(h, tc.y);
+					h = SMD_HashFloatBits(h, normLocal.x);
+					h = SMD_HashFloatBits(h, normLocal.y);
+					h = SMD_HashFloatBits(h, normLocal.z);
+					h ^= candWeights.size();
+					h *= 16777619u;
+					for(u32 w = 0; w < candWeights.size(); w++) {
+						const skelWeight_s &cw = candWeights[w];
+						h ^= (u32)(u16)cw.boneIndex;
+						h *= 16777619u;
+						h = SMD_HashFloatBits(h, cw.weight);
+						h = SMD_HashFloatBits(h, cw.ofs.x);
+						h = SMD_HashFloatBits(h, cw.ofs.y);
+						h = SMD_HashFloatBits(h, cw.ofs.z);
+					}
+
+					curWelder.ensureCapacity(sf->verts.size() + 1);
+					const u32 bucketMask = curWelder.hashHeads.size() - 1;
+					const u32 bucket = h & bucketMask;
+					int matchedVert = -1;
+					const skelVert_s *vArr = sf->verts.getArray();
+					const skelWeight_s *wArr = sf->weights.getArray();
+					const u32 numCW = candWeights.size();
+
+					for(int cur = curWelder.hashHeads[bucket]; cur >= 0; cur = curWelder.hashNext[cur]) {
+						if(curWelder.vertHashes[cur] != h)
+							continue;
+						const skelVert_s &ev = vArr[cur];
+						if(ev.numWeights != numCW)
+							continue;
+						if(ev.tc.x != tc.x || ev.tc.y != tc.y)
+							continue;
+						if(ev.n.x != normLocal.x || ev.n.y != normLocal.y || ev.n.z != normLocal.z)
+							continue;
+						bool weightsEq = true;
+						const skelWeight_s *ew = wArr + ev.firstWeight;
+						for(u32 w = 0; w < numCW; w++) {
+							const skelWeight_s &cw = candWeights[w];
+							if(ew[w].boneIndex != cw.boneIndex || ew[w].weight != cw.weight ||
+								ew[w].ofs.x != cw.ofs.x || ew[w].ofs.y != cw.ofs.y || ew[w].ofs.z != cw.ofs.z) {
+								weightsEq = false;
+								break;
+							}
+						}
+						if(weightsEq) {
+							matchedVert = cur;
+							break;
+						}
+					}
+
+					if(matchedVert >= 0) {
+						triVertIdx[i] = (u16)matchedVert;
+					} else {
+						u16 newVertIdx = (u16)sf->verts.size();
+						skelVert_s &ov = sf->verts.pushBack();
+						ov.tc = tc;
+						ov.n = normLocal;
+						ov.firstWeight = (u16)sf->weights.size();
+						ov.numWeights = (u16)numCW;
+						for(u32 w = 0; w < numCW; w++) {
+							sf->weights.push_back(candWeights[w]);
+						}
+						curWelder.hashNext.push_back(curWelder.hashHeads[bucket]);
+						curWelder.vertHashes.push_back(h);
+						curWelder.hashHeads[bucket] = (int)newVertIdx;
+						triVertIdx[i] = newVertIdx;
+					}
 				}
-				for(int idx = 2; idx >= 0; idx--) {
-					sf->indices.push_back(sf->verts.size());
-					sf->verts.push_back(tri[idx]);
-				}
+
+				sf->indices.push_back(triVertIdx[2]);
+				sf->indices.push_back(triVertIdx[1]);
+				sf->indices.push_back(triVertIdx[0]);
+			}
+			if(numIgnoredLowWeights > 0) {
+				g_core->Print("skelModel_c::loadSMD: ignored %u near-zero bone weights in %s\n", numIgnoredLowWeights, fname);
 			}
 		} else {
 			g_core->Print("Unknown token %s in smd file %s\n",p.getToken(),fname);

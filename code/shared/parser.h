@@ -27,14 +27,19 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 #include "typedefs.h"
 #include "str.h"
+#include "textNumericParse.h"
 #include <api/coreAPI.h>
 
 class parser_c {
 	const char *base; // start of the text
 	const char *p; // current position in the text
 	char *fileData; // alloced by filesystem in parser_c::openFile
+	mutable const char *lineCountPtr;
+	mutable u32 cachedLineNum;
+	mutable const char *lastRawTokenStart;
+	mutable const char *lastRawTokenEnd;
 	str debugFileName;
-	str lastToken;
+	mutable str lastToken;
 
 	static bool isCharInCharset(const char *set, char c) {
 		if(set == 0)
@@ -46,6 +51,7 @@ class parser_c {
 		}
 		return false;
 	}
+	bool skipCommentsAndWS();
 public:
 	parser_c();
 	parser_c(const char *rawTextData);
@@ -55,61 +61,165 @@ public:
 	void clear();
 	void setDebugFileName(const char *newDebugFileName);
 
-	// retusn true if next token is inside a pair of "
+	// returns true if next token is inside a pair of "
 	bool isNextTokenInQuotationMarks();
 
 	// returns true if eof is reached
-	bool skipToNextToken();
+	inline bool skipToNextToken() {
+		const char *cur = p;
+		if(cur == 0)
+			return true;
+		if((unsigned char)*cur > ' ') {
+			if(cur[0] == '/' && (cur[1] == '/' || cur[1] == '*')) {
+				return skipCommentsAndWS();
+			}
+			return false;
+		}
+		while((unsigned char)*cur <= ' ') {
+			if(*cur == 0) {
+				p = cur;
+				return true;
+			}
+			if(*cur == ' ' || *cur == '\n' || *cur == '\t' || *cur == '\r') {
+				cur++;
+			} else {
+				break;
+			}
+		}
+		p = cur;
+		if(cur[0] == '/' && (cur[1] == '/' || cur[1] == '*')) {
+			return skipCommentsAndWS();
+		}
+		return (*cur == 0);
+	}
 	bool tryToGetNextToken(const char *stopSet = 0) {
+		lastRawTokenStart = 0;
 		getToken(this->lastToken, stopSet);
 		if(this->lastToken.size())
 			return false;
 		return true;
-	}	
+	}
 	const char *getToken(str &out, const char *stopSet = 0, bool bAllowStringEscaping = false);
 	const char *getToken(const char *stopSet = 0) {
+		lastRawTokenStart = 0;
 		return getToken(this->lastToken, stopSet);
-	}	
+	}
 	const char *getLine(str &out, const char *stopSet = 0);
 	const char *getLine(const char *stopSet = 0) {
-		return getLine(this->lastToken,stopSet);
+		lastRawTokenStart = 0;
+		return getLine(this->lastToken, stopSet);
 	}
 	const char *getLastStoredToken() const {
+		if(lastRawTokenStart) {
+			lastToken.setFromTo(lastRawTokenStart, lastRawTokenEnd);
+			lastRawTokenStart = 0;
+		}
 		return lastToken;
 	}
 	// allows token to be separated by ','
 	const char *getD3Token(); // (q3 CommaParse equivalent)
-	float getFloat();
-	int getInteger();
+
+	inline float getFloat() {
+		if(skipToNextToken()) {
+			lastRawTokenStart = 0;
+			lastToken.clear();
+			return 0.0f;
+		}
+		const char *cur = p;
+		if(*cur == '"') {
+			cur++;
+			const char *tokStart = cur;
+			const char *afterNum = cur;
+			float val = TextParse_ParseFloatCString(cur, &afterNum);
+			cur = afterNum;
+			while(*cur && *cur != '"') {
+				cur++;
+			}
+			lastRawTokenStart = tokStart;
+			lastRawTokenEnd = cur;
+			if(*cur == '"') {
+				cur++;
+			}
+			p = cur;
+			return val;
+		}
+		const char *tokStart = cur;
+		const char *afterNum = cur;
+		float val = TextParse_ParseFloatCString(cur, &afterNum);
+		cur = afterNum;
+		if(*cur != ' ') {
+			while(*cur != 0 && !TextParse_IsWS(*cur)) {
+				cur++;
+			}
+		}
+		lastRawTokenStart = tokStart;
+		lastRawTokenEnd = cur;
+		p = cur;
+		return val;
+	}
+
+	inline int getInteger() {
+		if(skipToNextToken()) {
+			lastRawTokenStart = 0;
+			lastToken.clear();
+			return 0;
+		}
+		const char *cur = p;
+		if(*cur == '"') {
+			cur++;
+			const char *tokStart = cur;
+			const char *afterNum = cur;
+			int val = TextParse_ParseIntCString(cur, &afterNum);
+			cur = afterNum;
+			while(*cur && *cur != '"') {
+				cur++;
+			}
+			lastRawTokenStart = tokStart;
+			lastRawTokenEnd = cur;
+			if(*cur == '"') {
+				cur++;
+			}
+			p = cur;
+			return val;
+		}
+		const char *tokStart = cur;
+		const char *afterNum = cur;
+		int val = TextParse_ParseIntCString(cur, &afterNum);
+		cur = afterNum;
+		if(*cur != ' ') {
+			while(*cur != 0 && !TextParse_IsWS(*cur)) {
+				cur++;
+			}
+		}
+		lastRawTokenStart = tokStart;
+		lastRawTokenEnd = cur;
+		p = cur;
+		return val;
+	}
+
 	// eg "0 0 0 128"
-	bool getFloatMat(float *out, u32 dims) {
-		const char *s;
+	inline bool getFloatMat(float *out, u32 dims) {
 		for(u32 i = 0; i < dims; i++) {
-			s = getToken();
-			//if(isNotANumber(s))
-			//return true; // error
-			out[i] = atof(s);
+			out[i] = getFloat();
 		}
 		return false; // OK
 	}
 	// eg "( 0 0 1 128 )"
-	bool getFloatMat_braced(float *out, u32 dims) {
+	inline bool getFloatMat_braced(float *out, u32 dims) {
 		if(atWord("(") == false)
 			return true; // error
-		const char *s;
 		for(u32 i = 0; i < dims; i++) {
-			s = getToken();
-			out[i] = atof(s);
+			out[i] = getFloat();
 		}
 		if(atWord(")") == false)
 			return true; // error
 		return false; // OK
 	}
-	bool getFloatMat2D_braced(int y, int x, float *m) {
+	inline bool getFloatMat2D_braced(int y, int x, float *m) {
 		if(atWord("(") == false)
 			return true; // error
-		for(u32 i = 0; i < y; i++ ) {
-			if (getFloatMat_braced(m + i * x, x)) {
+		for(u32 i = 0; i < (u32)y; i++) {
+			if(getFloatMat_braced(m + i * x, x)) {
 				return true;
 			}
 		}
@@ -117,70 +227,240 @@ public:
 			return true; // error
 		return false; // OK
 	}
-	// numbers might be separatede by ','
-	bool getFloatMatD3(float *out, u32 dims) {
-		const char *s;
+	// numbers might be separated by ','
+	inline bool getFloatMatD3(float *out, u32 dims) {
 		for(u32 i = 0; i < dims; i++) {
-			s = getD3Token();
-			out[i] = atof(s);
+			out[i] = getD3Float();
 		}
 		return false;
 	}
 	// eg "( 0, 0, 1, 128 )"
-	bool getFloatMatD3_braced(float *out, u32 dims) {
+	inline bool getFloatMatD3_braced(float *out, u32 dims) {
 		if(atWord_dontNeedWS("(") == false)
 			return true; // error
-		const char *s;
 		for(u32 i = 0; i < dims; i++) {
-			s = getD3Token();
-			out[i] = atof(s);
+			out[i] = getD3Float();
 		}
 		if(atWord_dontNeedWS(")") == false)
 			return true; // error
-		// skip optional (?) ','
+		// skip optional ','
 		if(atWord_dontNeedWS(",")) {
 
 		}
 		return false; // OK
 	}
-	bool atChar(char ch);
-	bool atWord(const char *word);
-	bool atWord_dontNeedWS(const char *word);
-	int getD3Integer() {
-		const char *w = getD3Token();
-		if(w == 0)
-			return 0;
-		return atoi(w);
+
+	inline bool atChar(char ch) {
+		if(skipToNextToken()) {
+			return false;
+		}
+		if(*p == ch) {
+			p++;
+			return true;
+		}
+		return false;
 	}
-	float getD3Float() {
-		const char *w = getD3Token();
-		if(w == 0)
-			return 0;
-		return atof(w);
-	}
-	const char *getNextWordInLine() {
-		// see if we're at the end of the line
-		while(1) {
-			if(*p == '\n') {
-				return 0;
-			} else if(p[0] == '/' && p[1] == '/') {
-				return 0;
-			} else if(p[0] == '/' && p[1] == '*') {
-				p+=2;
-				while((p[0] == '*' && p[1] == '/') == false) {
-					if(*p == 0) {
-						return 0;
-					}
-					p++;
+
+	inline bool atWord(const char *word) {
+		if(skipToNextToken()) {
+			return false;
+		}
+		const char *cur = p;
+		if(*cur == '"') {
+			const char *s = cur + 1;
+			u32 i = 0;
+			while(word[i]) {
+				char cs = s[i];
+				char cw = word[i];
+				if(cs != cw && TextParse_AsciiLower(cs) != TextParse_AsciiLower(cw)) {
+					return false;
 				}
-			} else if(G_isWS(*p)==false) {
-				break;
-			} else {
-				p++;
+				i++;
+			}
+			if(s[i] == '"') {
+				p = s + i + 1;
+				return true;
+			}
+			return false;
+		}
+		char c0 = cur[0];
+		char w0 = word[0];
+		if(c0 != w0 && TextParse_AsciiLower(c0) != TextParse_AsciiLower(w0)) {
+			return false;
+		}
+		if(w0 == 0) {
+			return false;
+		}
+		u32 i = 1;
+		while(word[i]) {
+			char cs = cur[i];
+			char cw = word[i];
+			if(cs != cw && TextParse_AsciiLower(cs) != TextParse_AsciiLower(cw)) {
+				return false;
+			}
+			i++;
+		}
+		if(cur[i] == 0 || TextParse_IsWS(cur[i])) {
+			p = cur + i;
+			return true;
+		}
+		return false;
+	}
+
+	inline bool atWord_dontNeedWS(const char *word) {
+		if(skipToNextToken()) {
+			return false;
+		}
+		const char *cur = p;
+		char w0 = word[0];
+		if(w0 == 0) {
+			return true;
+		}
+		char c0 = cur[0];
+		if(c0 != w0 && TextParse_AsciiLower(c0) != TextParse_AsciiLower(w0)) {
+			return false;
+		}
+		u32 i = 1;
+		while(word[i]) {
+			char cs = cur[i];
+			char cw = word[i];
+			if(cs != cw && TextParse_AsciiLower(cs) != TextParse_AsciiLower(cw)) {
+				return false;
+			}
+			i++;
+		}
+		p = cur + i;
+		return true;
+	}
+
+	inline int getD3Integer() {
+		if(skipToNextToken()) {
+			lastRawTokenStart = 0;
+			lastToken.clear();
+			return 0;
+		}
+		if(*p == ',') {
+			p++;
+			if(skipToNextToken()) {
+				lastRawTokenStart = 0;
+				lastToken.clear();
+				return 0;
 			}
 		}
-		if(*p == 0)
-			return 0;
+		const char *cur = p;
+		if(*cur == '"') {
+			cur++;
+			const char *tokStart = cur;
+			const char *afterNum = cur;
+			int val = TextParse_ParseIntCString(cur, &afterNum);
+			cur = afterNum;
+			while(*cur && *cur != '"') {
+				cur++;
+			}
+			lastRawTokenStart = tokStart;
+			lastRawTokenEnd = cur;
+			if(*cur == '"') {
+				cur++;
+			}
+			if(*cur == ',') {
+				cur++;
+			}
+			p = cur;
+			return val;
+		}
+		const char *tokStart = cur;
+		const char *afterNum = cur;
+		int val = TextParse_ParseIntCString(cur, &afterNum);
+		cur = afterNum;
+		while(*cur != 0 && !TextParse_IsWS(*cur) && *cur != ',' && !(cur > tokStart && (*cur == '}' || *cur == ')'))) {
+			cur++;
+		}
+		lastRawTokenStart = tokStart;
+		lastRawTokenEnd = cur;
+		if(*cur == ',') {
+			cur++;
+		}
+		p = cur;
+		return val;
+	}
+
+	inline float getD3Float() {
+		if(skipToNextToken()) {
+			lastRawTokenStart = 0;
+			lastToken.clear();
+			return 0.0f;
+		}
+		if(*p == ',') {
+			p++;
+			if(skipToNextToken()) {
+				lastRawTokenStart = 0;
+				lastToken.clear();
+				return 0.0f;
+			}
+		}
+		const char *cur = p;
+		if(*cur == '"') {
+			cur++;
+			const char *tokStart = cur;
+			const char *afterNum = cur;
+			float val = TextParse_ParseFloatCString(cur, &afterNum);
+			cur = afterNum;
+			while(*cur && *cur != '"') {
+				cur++;
+			}
+			lastRawTokenStart = tokStart;
+			lastRawTokenEnd = cur;
+			if(*cur == '"') {
+				cur++;
+			}
+			if(*cur == ',') {
+				cur++;
+			}
+			p = cur;
+			return val;
+		}
+		const char *tokStart = cur;
+		const char *afterNum = cur;
+		float val = TextParse_ParseFloatCString(cur, &afterNum);
+		cur = afterNum;
+		while(*cur != 0 && !TextParse_IsWS(*cur) && *cur != ',' && !(cur > tokStart && (*cur == '}' || *cur == ')'))) {
+			cur++;
+		}
+		lastRawTokenStart = tokStart;
+		lastRawTokenEnd = cur;
+		if(*cur == ',') {
+			cur++;
+		}
+		p = cur;
+		return val;
+	}
+
+	const char *getNextWordInLine() {
+		const char *cur = p;
+		while(1) {
+			if(*cur == '\n' || *cur == 0) {
+				p = cur;
+				return 0;
+			} else if(cur[0] == '/' && cur[1] == '/') {
+				p = cur;
+				return 0;
+			} else if(cur[0] == '/' && cur[1] == '*') {
+				cur += 2;
+				while(!(cur[0] == '*' && cur[1] == '/')) {
+					if(*cur == 0) {
+						p = cur;
+						return 0;
+					}
+					cur++;
+				}
+				cur += 2;
+			} else if(!TextParse_IsWS(*cur)) {
+				break;
+			} else {
+				cur++;
+			}
+		}
+		p = cur;
 		getToken();
 		return lastToken;
 	}
@@ -200,34 +480,37 @@ public:
 
 	inline bool atEOF() const {
 		const char *tmp = p;
+		if(tmp == 0)
+			return true;
+		if((unsigned char)*tmp > ' ' && *tmp != '/')
+			return false;
 		while(*tmp) {
 			if(tmp[0] == '/') {
 				if(tmp[1] == '/') {
-					// skip single line comment
 					tmp += 2;
 					while(*tmp != '\n') {
 						if(*tmp == 0) {
-							return true; // EOF hit
+							return true;
 						}
 						tmp++;
 					}
+					tmp++;
+					continue;
 				} else if(tmp[1] == '*') {
 					tmp += 2;
 					while(1) {
 						if(*tmp == 0) {
-							return true; // EOF hit
+							return true;
 						} else if(tmp[0] == '*' && tmp[1] == '/') {
 							tmp += 2;
-							if(*tmp == 0)
-								return true; // is at eof
 							break;
-						} else {
-							tmp++;
 						}
+						tmp++;
 					}
+					continue;
 				}
 			}
-			if(G_isWS(*tmp) == false) {
+			if(!TextParse_IsWS(*tmp)) {
 				return false;
 			}
 			tmp++;
@@ -240,10 +523,9 @@ public:
 			if(*tmp == '\n') {
 				return true;
 			}
-			if(G_isWS(*tmp) == false) {
-				// skip comments
+			if(!TextParse_IsWS(*tmp)) {
 				if(tmp[0] == '/' && tmp[1] == '/')
-					return true; // single line comment is a end of line
+					return true;
 				return false;
 			}
 			tmp++;
@@ -252,30 +534,40 @@ public:
 	}
 	bool skipCurlyBracedBlock(bool needFirstBrace = true) {
 		skipToNextToken();
-		if(*p == 0)
+		const char *cur = p;
+		if(cur == 0 || *cur == 0)
 			return true;
 		if(needFirstBrace) {
-			if(*p != '{') {
+			if(*cur != '{') {
 				return true;
 			}
+			cur++;
 		}
 		int level = 1;
-		p++;
-		while(*p) {
-			if(*p == '{') {
+		while(1) {
+			// All ASCII bytes 0x01..0x7A ('z' == 122) are strictly below '{' (123) and '}' (125) and non-NUL!
+			while((unsigned char)(*cur - 1) < (unsigned char)('{' - 1)) {
+				cur++;
+			}
+			char c = *cur;
+			if(c == 0) {
+				p = cur;
+				return true;
+			}
+			cur++;
+			if(c == '{') {
 				level++;
-			} else if(*p == '}') {
+			} else if(c == '}') {
 				level--;
 				if(level == 0) {
-					p++;
-					return false; // OK
+					p = cur;
+					return false;
 				}
 			}
-			p++;
 		}
-		return true; // unexpected end of file hit
 	}
 	bool getBracedBlock() {
+		lastRawTokenStart = 0;
 		skipToNextToken();
 		if(*p != '(') {
 			return true; // error
@@ -294,28 +586,23 @@ public:
 				return true; // error
 			} else if(p[0] == '/') {
 				if(p[1] == '*') {
-					str tmp;
-					tmp.setFromTo(start,p);
-					lastToken.append(tmp);
-					// skip multi-line comment
-					p+=2;
+					lastToken.append(start, p);
+					p += 2;
 					while(1) {
 						if(*p == 0) {
 							g_core->RedWarning("parser_c::getBracedBlock: unexpected end of file found in multiline comment\n");
 							return true; // error
 						} else if(p[0] == '*' && p[1] == '/') {
-							p+=2;
+							p += 2;
 							break;
 						}
+						p++;
 					}
 					start = p;
 					continue;
 				} else if(p[1] == '/') {
-					str tmp;
-					tmp.setFromTo(start,p);
-					lastToken.append(tmp);
-					// skip single-line comment
-					p+=2;
+					lastToken.append(start, p);
+					p += 2;
 					while(*p != '\n') {
 						if(*p == 0) {
 							g_core->RedWarning("parser_c::getBracedBlock: unexpected end of file found in comment\n");
@@ -330,9 +617,7 @@ public:
 			p++;
 		}
 		if(start != p) {
-			str tmp;
-			tmp.setFromTo(start,p);
-			lastToken.append(tmp);
+			lastToken.append(start, p);
 		}
 		return false; // OK
 	}
@@ -340,10 +625,12 @@ public:
 		return p;
 	}
 	void setCurDataPtr(const char *newP) {
+		if(newP < lineCountPtr) {
+			lineCountPtr = base;
+			cachedLineNum = 0;
+		}
 		p = newP;
 	}
 };
 
-
 #endif // __SHARED_PARSER_H__
-

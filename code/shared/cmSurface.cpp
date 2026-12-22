@@ -58,22 +58,14 @@ bool cmSurface_c::parseDoom3ProcModelData(class parser_c &p, const char *fname) 
 					return true; // error
 				}
 				p.getFloatMat(sfVerts[i],3);
-				vec2_c tc;
-				vec3_c normal;
-				p.getFloatMat(tc,2);
-				p.getFloatMat(normal,3);
-				if(p.atWord(")")==false) {
-					// for Q4 vertex colors
-					p.getFloat();
-					p.getFloat();
-					p.getFloat();
-					p.getFloat();
-					if(p.atWord(")")==false) {
-						g_core->RedWarning("cmSurface_c::loadDoom3ProcFileWorldModel: expected '(' after vertex %i in file %s at line %i, found %s\n",
-							i,p.getDebugFileName(),p.getCurrentLineNumber(),p.getToken());
-						return true; // error
-					}
+				const char *curPtr = p.getCurDataPtr();
+				const char *closeParen = curPtr ? strchr(curPtr, ')') : 0;
+				if(closeParen == 0) {
+					g_core->RedWarning("cmSurface_c::loadDoom3ProcFileWorldModel: expected ')' after vertex %i in file %s at line %i\n",
+						i,p.getDebugFileName(),p.getCurrentLineNumber());
+					return true; // error
 				}
+				p.setCurDataPtr(closeParen + 1);
 			}
 			// read triangles
 			indices.resize(numPrevIndices+numSurfIndices);
@@ -137,6 +129,54 @@ bool cmSurface_c::loadDoom3ProcFileWorldModel(const char *fname) {
 			p.skipCurlyBracedBlock();
 		} else {
 			g_core->RedWarning("cmSurface_c::loadDoom3ProcFileWorldModel: skipping unknown token %s in file %s at line %i\n",p.getToken(),fname,p.getCurrentLineNumber());
+		}
+	}
+	// Weld duplicate vertices across _area* surfaces to accelerate Bullet BVH construction
+	if(verts.size() > 0 && indices.size() > 0) {
+		const u32 numRawVerts = verts.size();
+		u32 hashSize = 64;
+		while(hashSize < numRawVerts * 2) {
+			hashSize <<= 1;
+		}
+		const u32 hashMask = hashSize - 1;
+		arraySTD_c<int> hashBuckets;
+		hashBuckets.resize(hashSize);
+		hashBuckets.setMemory(0xff); // -1
+
+		arraySTD_c<u32> remap;
+		remap.resize(numRawVerts);
+		arraySTD_c<vec3_c> welded;
+		welded.reserve(numRawVerts);
+
+		const vec3_c *rawV = verts.getArray();
+		for(u32 i = 0; i < numRawVerts; i++) {
+			const vec3_c &v = rawV[i];
+			const u32 *bits = (const u32 *)&v.x;
+			u32 slot = ((bits[0] * 73856093u) ^ (bits[1] * 19349663u) ^ (bits[2] * 83492791u)) & hashMask;
+			u32 mapped;
+			for(;;) {
+				int existing = hashBuckets[slot];
+				if(existing < 0) {
+					mapped = welded.size();
+					welded.push_back(v);
+					hashBuckets[slot] = (int)mapped;
+					break;
+				}
+				const u32 *ebits = (const u32 *)&welded[(u32)existing].x;
+				if(ebits[0] == bits[0] && ebits[1] == bits[1] && ebits[2] == bits[2]) {
+					mapped = (u32)existing;
+					break;
+				}
+				slot = (slot + 1) & hashMask;
+			}
+			remap[i] = mapped;
+		}
+		if(welded.size() < numRawVerts) {
+			u32 *idxArr = indices.getArray();
+			for(u32 i = 0; i < indices.size(); i++) {
+				idxArr[i] = remap[idxArr[i]];
+			}
+			verts = welded;
 		}
 	}
 	g_core->Print("cmSurface_c::loadDoom3ProcFileWorldModel: loaded %i tris from %s\n",getNumTris(),fname);

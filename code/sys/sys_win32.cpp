@@ -397,81 +397,83 @@ void Sys_ListFilteredFiles( const char *basedir, char *subdirs, const char *filt
 	_findclose (findhandle);
 }
 
-/*
-==============
-strgtr
-==============
-*/
-static bool strgtr(const char *s0, const char *s1)
-{
-	int l0, l1, i;
-
-	l0 = strlen(s0);
-	l1 = strlen(s1);
-
-	if (l1<l0) {
-		l0 = l1;
-	}
-
-	for(i=0;i<l0;i++) {
-		if (s1[i] > s0[i]) {
-			return true;
-		}
-		if (s1[i] < s0[i]) {
-			return false;
-		}
-	}
-	return false;
+static int Sys_CompareFileNamesDesc(const void *v0, const void *v1) {
+	const char *s0 = *(const char * const *)v0;
+	const char *s1 = *(const char * const *)v1;
+	return strcmp(s1, s0);
 }
 
-void ListFilesIn(const char *dir, const char *ext, int &nfiles, char *list[MAX_FOUND_FILES], int baseDirLen) {
+void ListFilesIn(const char *dir, const char *ext, int extLen, bool extHasWildcard, bool recurseSubdirs, int &nfiles, char *list[MAX_FOUND_FILES], int baseDirLen) {
 	char		search[MAX_OSPATH];
 	struct _finddata_t findinfo;
 	intptr_t		findhandle;
 
-	Com_sprintf( search, sizeof(search), "%s\\*%s", dir, ext );
-
-	// search
-	findhandle = _findfirst (search, &findinfo);
-	if (findhandle != -1) {
-
-		do {
-			if ( nfiles == MAX_FOUND_FILES - 1 ) {
-				break;
-			}
-			if(baseDirLen) {
-				char fullPath[MAX_OSPATH];
-				Com_sprintf( fullPath, sizeof(fullPath), "%s\\%s", dir, findinfo.name );
-				list[ nfiles ] = _strdup( fullPath+baseDirLen+1 );
-			} else {
-				list[ nfiles ] = _strdup( findinfo.name );
-			}
-			nfiles++;
-		} while ( _findnext (findhandle, &findinfo) != -1 );
-
-		_findclose (findhandle);
+	if (!recurseSubdirs || extHasWildcard) {
+		Com_sprintf( search, sizeof(search), "%s\\*%s", dir, ext );
+		findhandle = _findfirst (search, &findinfo);
+		if (findhandle != -1) {
+			do {
+				if (findinfo.attrib & _A_SUBDIR) {
+					continue;
+				}
+				if ( nfiles == MAX_FOUND_FILES - 1 ) {
+					break;
+				}
+				if(baseDirLen) {
+					char fullPath[MAX_OSPATH];
+					Com_sprintf( fullPath, sizeof(fullPath), "%s\\%s", dir, findinfo.name );
+					char *relCopy = _strdup( fullPath+baseDirLen+1 );
+					for(char *s = relCopy; *s; s++) {
+						if(*s == '\\') *s = '/';
+					}
+					list[ nfiles ] = relCopy;
+				} else {
+					list[ nfiles ] = _strdup( findinfo.name );
+				}
+				nfiles++;
+			} while ( _findnext (findhandle, &findinfo) != -1 );
+			_findclose (findhandle);
+		}
+		if (!recurseSubdirs) {
+			return;
+		}
 	}
 
-	// check subdirs
+	// Single-pass directory scan for recursion (and non-wildcard file matching)
 	Com_sprintf( search, sizeof(search), "%s\\*", dir );
 	findhandle = _findfirst (search, &findinfo);
 	if (findhandle != -1) {
 		do {
 			if(findinfo.attrib & _A_SUBDIR) {
-				if(findinfo.name[0] != '.') {
-					//printf("subdir: %s\n",findinfo.name);
-					char newDir[MAX_OSPATH];
-					strcpy(newDir,dir);
-					strcat(newDir,"\\");
-					strcat(newDir,findinfo.name);
-					ListFilesIn(newDir,ext,nfiles,list,baseDirLen);
+				if(findinfo.name[0] == '.' && (findinfo.name[1] == '\0' || (findinfo.name[1] == '.' && findinfo.name[2] == '\0'))) {
+					continue;
 				}
+				char newDir[MAX_OSPATH];
+				Com_sprintf( newDir, sizeof(newDir), "%s\\%s", dir, findinfo.name );
+				ListFilesIn(newDir, ext, extLen, extHasWildcard, true, nfiles, list, baseDirLen);
+			} else if (!extHasWildcard && nfiles < MAX_FOUND_FILES - 1) {
+				if (extLen > 0) {
+					int nameLen = (int)strlen(findinfo.name);
+					if (nameLen < extLen || _stricmp(findinfo.name + nameLen - extLen, ext) != 0) {
+						continue;
+					}
+				}
+				if(baseDirLen) {
+					char fullPath[MAX_OSPATH];
+					Com_sprintf( fullPath, sizeof(fullPath), "%s\\%s", dir, findinfo.name );
+					char *relCopy = _strdup( fullPath+baseDirLen+1 );
+					for(char *s = relCopy; *s; s++) {
+						if(*s == '\\') *s = '/';
+					}
+					list[ nfiles ] = relCopy;
+				} else {
+					list[ nfiles ] = _strdup( findinfo.name );
+				}
+				nfiles++;
 			}
 		} while ( _findnext (findhandle, &findinfo) != -1 );
 		_findclose (findhandle);
 	}
-
-
 }
 /*
 ==============
@@ -486,7 +488,6 @@ char **Sys_ListFiles( const char *directory, const char *extension, const char *
 	char		*list[MAX_FOUND_FILES];
 	struct _finddata_t findinfo;
 	intptr_t		findhandle;
-	int			flag;
 	int			i;
 
 	if (filter) {
@@ -509,16 +510,31 @@ char **Sys_ListFiles( const char *directory, const char *extension, const char *
 		return listCopy;
 	}
 
-	if ( !extension) {
-		extension = "";
-	}
-
 	nfiles = 0;
-	ListFilesIn(directory,extension,nfiles,list,strlen(directory));
-
-
-
-
+	if ( wantsubs && extension == NULL ) {
+		// List top-level subdirectories only (used by FS_GetModList)
+		Com_sprintf( search, sizeof(search), "%s\\*", directory );
+		findhandle = _findfirst( search, &findinfo );
+		if ( findhandle != -1 ) {
+			do {
+				if ( ( findinfo.attrib & _A_SUBDIR ) &&
+					!( findinfo.name[0] == '.' && ( findinfo.name[1] == '\0' || ( findinfo.name[1] == '.' && findinfo.name[2] == '\0' ) ) ) ) {
+					if ( nfiles == MAX_FOUND_FILES - 1 ) {
+						break;
+					}
+					list[ nfiles++ ] = _strdup( findinfo.name );
+				}
+			} while ( _findnext( findhandle, &findinfo ) != -1 );
+			_findclose( findhandle );
+		}
+	} else {
+		if ( !extension ) {
+			extension = "";
+		}
+		int extLen = (int)strlen( extension );
+		bool extHasWildcard = ( strchr( extension, '*' ) != NULL || strchr( extension, '?' ) != NULL );
+		ListFilesIn( directory, extension, extLen, extHasWildcard, wantsubs, nfiles, list, wantsubs ? (int)strlen(directory) : 0 );
+	}
 
 	// return a copy of the list
 	*numfiles = nfiles;
@@ -533,17 +549,9 @@ char **Sys_ListFiles( const char *directory, const char *extension, const char *
 	}
 	listCopy[i] = NULL;
 
-	do {
-		flag = 0;
-		for(i=1; i<nfiles; i++) {
-			if (strgtr(listCopy[i-1], listCopy[i])) {
-				char *temp = listCopy[i];
-				listCopy[i] = listCopy[i-1];
-				listCopy[i-1] = temp;
-				flag = 1;
-			}
-		}
-	} while(flag);
+	if ( nfiles > 1 ) {
+		qsort( listCopy, nfiles, sizeof( char * ), Sys_CompareFileNamesDesc );
+	}
 
 	return listCopy;
 }
@@ -702,20 +710,9 @@ void Sys_GLimpInit()
 #ifndef DEDICATED
 	if( !SDL_VIDEODRIVER_externallySet )
 	{
-		// It's a little bit weird having in_mouse control the
-		// video driver, but from ioq3's point of view they're
-		// virtually the same except for the mouse input anyway
-		if( Cvar_VariableIntegerValue( "in_mouse" ) == -1 )
-		{
-			// Use the windib SDL backend, which is closest to
-			// the behaviour of idq3 with in_mouse set to -1
-			_putenv( "SDL_VIDEODRIVER=windib" );
-		}
-		else
-		{
-			// Use the DirectX SDL backend
-			_putenv( "SDL_VIDEODRIVER=directx" );
-		}
+		// SDL 1.2's legacy DirectDraw 5 ("directx") driver is unavailable in our SDL build
+		// and incompatible with modern Windows / OpenGL / D3D / Vulkan HWNDs; use "windib".
+		_putenv( "SDL_VIDEODRIVER=windib" );
 	}
 #endif
 }

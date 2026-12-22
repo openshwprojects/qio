@@ -2067,6 +2067,9 @@ void Com_WriteConfiguration() {
 	}
 	cvar_modifiedFlags &= ~CVAR_ARCHIVE;
 
+	if ( Cvar_VariableIntegerValue( "fs_onlyExternalData" ) != 0 ) {
+		return;
+	}
 	Com_WriteConfigToFile( QIOCONFIG_CFG );
 }
 

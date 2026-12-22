@@ -561,17 +561,18 @@ const char *fileTextDataCache_c::findDeclInText(const char *declName, const char
 }
 
 bool fileTextDataCache_c::findDeclText(const char *declName, const char *declType, declTextDef_s &out) {
-	if(declName == 0 || declName[0] == 0)
+	if(declName == 0 || declName[0] == 0 || declType == 0 || declType[0] == 0)
 		return false;
-	for(u32 i = 0; i < defFiles.size(); i++) {
-		defFile_s *mf = defFiles[i];
-		const char *p = findDeclInText(declName,declType,mf->text);
-		if(p) {
-			out.p = p;
-			out.textBase = mf->text;
-			out.sourceFile = mf->fname;
-			return true;
-		}
+	str lookupKey = declType;
+	lookupKey.appendChar(':');
+	lookupKey.append(declName);
+	declTextIndexEntry_c *entry = declIndex.getEntry(lookupKey.c_str());
+	if(entry && entry->defFile) {
+		const char *base = entry->defFile->text.c_str();
+		out.p = base + entry->bodyOffset;
+		out.textBase = base;
+		out.sourceFile = entry->defFile->fname;
+		return true;
 	}
 	return false;
 }
@@ -853,14 +854,168 @@ void declManagerIMPL_c::iterateParticleDefNames(void (*callback)(const char *s))
 	cacheParticleDefNamesList();
 	particleDefNamesList.iterateStringList(callback);
 }
+static const char *DECL_SkipCommentsAndWS(const char *p) {
+	if(p == 0)
+		return 0;
+	while(*p) {
+		if((unsigned char)*p <= ' ') {
+			p++;
+			continue;
+		}
+		if(p[0] == '/' && p[1] == '/') {
+			p += 2;
+			while(*p && *p != '\n') {
+				p++;
+			}
+			if(*p == '\n') {
+				p++;
+			}
+			continue;
+		}
+		if(p[0] == '/' && p[1] == '*') {
+			p += 2;
+			while(*p && !(p[0] == '*' && p[1] == '/')) {
+				p++;
+			}
+			if(p[0] == '*' && p[1] == '/') {
+				p += 2;
+			}
+			continue;
+		}
+		break;
+	}
+	return p;
+}
+
+static const char *DECL_SkipBracedBlock(const char *p) {
+	u32 depth = 1;
+	while(p && *p && depth > 0) {
+		if(p[0] == '/' && p[1] == '/') {
+			p += 2;
+			while(*p && *p != '\n') {
+				p++;
+			}
+			if(*p == '\n') {
+				p++;
+			}
+			continue;
+		}
+		if(p[0] == '/' && p[1] == '*') {
+			p += 2;
+			while(*p && !(p[0] == '*' && p[1] == '/')) {
+				p++;
+			}
+			if(p[0] == '*' && p[1] == '/') {
+				p += 2;
+			}
+			continue;
+		}
+		if(*p == '"') {
+			p++;
+			while(*p && *p != '"') {
+				if(p[0] == '\\' && p[1] != 0) {
+					p += 2;
+					continue;
+				}
+				p++;
+			}
+			if(*p == '"') {
+				p++;
+			}
+			continue;
+		}
+		if(*p == '{') {
+			depth++;
+		} else if(*p == '}') {
+			depth--;
+		}
+		p++;
+	}
+	return p;
+}
+
+static const char *DECL_ReadHeaderToken(const char *p, str &out) {
+	if(*p == '"') {
+		p++;
+		const char *start = p;
+		while(*p && *p != '"') {
+			p++;
+		}
+		out.setFromTo(start, p);
+		if(*p == '"') {
+			p++;
+		}
+		return p;
+	}
+	const char *start = p;
+	while(*p && (unsigned char)*p > ' ' && *p != '{' && *p != '}' && !(p[0] == '/' && (p[1] == '/' || p[1] == '*'))) {
+		p++;
+	}
+	out.setFromTo(start, p);
+	return p;
+}
+
 fileTextDataCache_c::fileTextDataCache_c() {
 	totalDefBytes = 0;
 }
 fileTextDataCache_c::~fileTextDataCache_c() {
+	for(u32 i = 0; i < declIndex.size(); i++) {
+		delete declIndex[i];
+	}
+	declIndex.clear();
 	for(u32 i = 0; i < defFiles.size(); i++) {
 		delete defFiles[i];
 	}
 	defFiles.clear();
+}
+void fileTextDataCache_c::indexDefFile(defFile_s *df) {
+	if(df == 0)
+		return;
+	const char *base = df->text.c_str();
+	if(base == 0 || base[0] == 0)
+		return;
+	const char *p = base;
+	if((unsigned char)p[0] == 0xEF && (unsigned char)p[1] == 0xBB && (unsigned char)p[2] == 0xBF) {
+		p += 3;
+	}
+	str token1, token2, lookupKey;
+	while(p && *p) {
+		p = DECL_SkipCommentsAndWS(p);
+		if(p == 0 || *p == 0)
+			break;
+		if(*p == '{') {
+			p = DECL_SkipBracedBlock(p + 1);
+			continue;
+		}
+		if(*p == '}') {
+			p++;
+			continue;
+		}
+		p = DECL_ReadHeaderToken(p, token1);
+		p = DECL_SkipCommentsAndWS(p);
+		if(p == 0 || *p == 0)
+			break;
+		if(*p == '{') {
+			p = DECL_SkipBracedBlock(p + 1);
+			continue;
+		}
+		p = DECL_ReadHeaderToken(p, token2);
+		p = DECL_SkipCommentsAndWS(p);
+		if(p == 0 || *p == 0)
+			break;
+		if(*p == '{') {
+			if(token1.length() > 0 && token2.length() > 0) {
+				lookupKey = token1;
+				lookupKey.appendChar(':');
+				lookupKey.append(token2);
+				if(declIndex.getEntry(lookupKey.c_str()) == 0) {
+					u32 bodyOfs = (u32)((p + 1) - base);
+					declIndex.addObject(new declTextIndexEntry_c(token1.c_str(), token2.c_str(), df, bodyOfs));
+				}
+			}
+			p = DECL_SkipBracedBlock(p + 1);
+		}
+	}
 }
 void fileTextDataCache_c::cacheDefFileText(const char *fname) {
 	char *data;
@@ -875,6 +1030,7 @@ void fileTextDataCache_c::cacheDefFileText(const char *fname) {
 	df->text = data;
 	g_vfs->FS_FreeFile(data);
 	defFiles.push_back(df);
+	indexDefFile(df);
 }
 u32 fileTextDataCache_c::cacheFileList(const char *path, const char *ext) {
 	int numFiles;
@@ -890,30 +1046,12 @@ u32 fileTextDataCache_c::cacheFileList(const char *path, const char *ext) {
 	return numFiles;
 }
 void fileTextDataCache_c::listDeclNames(class stringList_c &out, const char *declType) const {
-	u32 typeLen = strlen(declType);
-	for(u32 i = 0; i < defFiles.size(); i++) {
-		const defFile_s *f = defFiles[i];
-		const char *fileText = f->text.c_str();
-		const char *p = fileText;
-		while(*p) {
-			if(!_strnicmp(p,declType,typeLen) && G_isWS(p[typeLen])) {
-				if(p != fileText && G_isWS(p[-1]) == false) {
-					p ++;
-					continue;
-				}
-				p += typeLen;
-				while(G_isWS(*p)) {
-					p++;
-				}
-				const char *nameStart = p;
-				while(G_isWS(*p) == false) {
-					p++;
-				}
-				str name;
-				name.setFromTo(nameStart,p);
-				out.addString(name);
-			}
-			p++;
+	if(declType == 0 || declType[0] == 0)
+		return;
+	for(u32 i = 0; i < declIndex.size(); i++) {
+		const declTextIndexEntry_c *entry = declIndex.objectAt(i);
+		if(!_stricmp(entry->declType.c_str(), declType)) {
+			out.addString(entry->declName.c_str());
 		}
 	}
 	out.sortStrings();

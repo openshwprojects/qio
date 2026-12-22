@@ -165,116 +165,153 @@ void tsOctTreeHeader_s::boxTriangles(const class aabb &bounds, class boxTriangle
 //	tsOctTreeHeader_s "compiler"
 //
 // ======================================
+enum { TS_OCTTREE_MAX_DEPTH = 10 };
 static arraySTD_c<tsOctTreeNode_s> ts_nodes;
-static const cmSurface_c *ts_sourceSurf;
 static arraySTD_c<u32> ts_leafTris;
-static u32 ts_maxDepth = 10;
-static u32 ts_minTrisForNode = 32;
+static arraySTD_c<aabb> ts_triBounds;
+static arraySTD_c<u32> ts_frontScratch[TS_OCTTREE_MAX_DEPTH + 2];
+static arraySTD_c<u32> ts_backScratch[TS_OCTTREE_MAX_DEPTH + 2];
+static const u32 ts_minTrisForNode = 32;
 
-u16 CMU_BuildNode(const arraySTD_c<u32> &triNums, const aabb &prevBB, u32 depth) {
-	u16 nodeNum = ts_nodes.size();
+static u32 CMU_BuildNode(const u32 *triNums, u32 numTris, const aabb &prevBB, u32 depth) {
+	u32 nodeNum = ts_nodes.size();
 	ts_nodes.pushBack();
 	aabb bb = prevBB;
-	// try to tighten the bounds
-#if 1
-	aabb exactBounds;
-	ts_sourceSurf->calcTriListBounds(triNums,exactBounds);
-	for(u32 i = 0; i < 3; i++) {
-		if(exactBounds.mins[i] > bb.mins[i]) {
-			bb.mins[i] = exactBounds.mins[i];
+
+	// Tighten node bounds using precomputed per-triangle AABBs
+	if(numTris > 0) {
+		const aabb *tBounds = ts_triBounds.getArray();
+		aabb exactBounds = tBounds[triNums[0]];
+		for(u32 i = 1; i < numTris; i++) {
+			const aabb &tb = tBounds[triNums[i]];
+			if(tb.mins.x < exactBounds.mins.x) exactBounds.mins.x = tb.mins.x;
+			if(tb.mins.y < exactBounds.mins.y) exactBounds.mins.y = tb.mins.y;
+			if(tb.mins.z < exactBounds.mins.z) exactBounds.mins.z = tb.mins.z;
+			if(tb.maxs.x > exactBounds.maxs.x) exactBounds.maxs.x = tb.maxs.x;
+			if(tb.maxs.y > exactBounds.maxs.y) exactBounds.maxs.y = tb.maxs.y;
+			if(tb.maxs.z > exactBounds.maxs.z) exactBounds.maxs.z = tb.maxs.z;
 		}
-		if(exactBounds.maxs[i] < bb.maxs[i]) {
-			bb.maxs[i] = exactBounds.maxs[i];
+		for(u32 i = 0; i < 3; i++) {
+			if(exactBounds.mins[i] > bb.mins[i]) {
+				bb.mins[i] = exactBounds.mins[i];
+			}
+			if(exactBounds.maxs[i] < bb.maxs[i]) {
+				bb.maxs[i] = exactBounds.maxs[i];
+			}
 		}
 	}
-#endif
+
 	ts_nodes[nodeNum].bounds = bb;
-	if(depth > ts_maxDepth) {
+	if(depth > TS_OCTTREE_MAX_DEPTH || numTris < ts_minTrisForNode) {
 		ts_nodes[nodeNum].plane.axis = -1;
 		ts_nodes[nodeNum].firstTri = ts_leafTris.size();
-		ts_nodes[nodeNum].numTris = triNums.size();
-		ts_leafTris.addArray(triNums);
+		ts_nodes[nodeNum].numTris = numTris;
+		if(numTris > 0) {
+			u32 oldSize = ts_leafTris.size();
+			ts_leafTris.resize(oldSize + numTris);
+			memcpy(ts_leafTris.getArray() + oldSize, triNums, numTris * sizeof(u32));
+		}
 		return nodeNum;
 	}
-	if(triNums.size() < ts_minTrisForNode) {
-		ts_nodes[nodeNum].plane.axis = -1;
-		ts_nodes[nodeNum].firstTri = ts_leafTris.size();
-		ts_nodes[nodeNum].numTris = triNums.size();
-		ts_leafTris.addArray(triNums);
-		return nodeNum;
-	}
+
 	aaPlane_s pl;
 	pl.axis = bb.getLargestAxis();
 	float axLen = bb.getLargestAxisLen();
 	if(axLen < 8.f) {
 		ts_nodes[nodeNum].plane.axis = -1;
 		ts_nodes[nodeNum].firstTri = ts_leafTris.size();
-		ts_nodes[nodeNum].numTris = triNums.size();
-		ts_leafTris.addArray(triNums);
+		ts_nodes[nodeNum].numTris = numTris;
+		u32 oldSize = ts_leafTris.size();
+		ts_leafTris.resize(oldSize + numTris);
+		memcpy(ts_leafTris.getArray() + oldSize, triNums, numTris * sizeof(u32));
 		return nodeNum;
 	}
-	pl.dist = -(bb.mins[pl.axis] + axLen*0.5f);
-	arraySTD_c<u32> front, back;
+
+	const float splitCoord = bb.mins[pl.axis] + axLen * 0.5f;
+	pl.dist = -splitCoord;
+	const float frontThresh = splitCoord + 0.01f;
+	const float backThresh = splitCoord - 0.01f;
+	const int axis = pl.axis;
+	const aabb *tBounds = ts_triBounds.getArray();
+
+	arraySTD_c<u32> &front = ts_frontScratch[depth];
+	arraySTD_c<u32> &back = ts_backScratch[depth];
+	front.clear();
+	back.clear();
+	if(front.capacity() < numTris) {
+		front.reserve(numTris);
+	}
+	if(back.capacity() < numTris) {
+		back.reserve(numTris);
+	}
+
 	u32 c_front = 0;
 	u32 c_back = 0;
-	u32 c_split = 0;
-	for(u32 i = 0; i < triNums.size(); i++) {
+	for(u32 i = 0; i < numTris; i++) {
 		u32 triangleIndex = triNums[i];
-		u32 i0 = ts_sourceSurf->getIndex(triangleIndex*3+0);
-		u32 i1 = ts_sourceSurf->getIndex(triangleIndex*3+1);
-		u32 i2 = ts_sourceSurf->getIndex(triangleIndex*3+2);
-		const vec3_c &p0 = ts_sourceSurf->getVert(i0);
-		const vec3_c &p1 = ts_sourceSurf->getVert(i1);
-		const vec3_c &p2 = ts_sourceSurf->getVert(i2);
-		float d0 = pl.distance(p0);
-		float d1 = pl.distance(p1);
-		float d2 = pl.distance(p2);
-		const float eps = 0.01f;
-		if(d0 > eps && d1 > eps && d2 > eps) {
+		const aabb &tb = tBounds[triangleIndex];
+		if(tb.mins[axis] > frontThresh) {
 			front.push_back(triangleIndex);
 			c_front++;
-		} else if(d0 < -eps && d1 < -eps && d2 < -eps) {
+		} else if(tb.maxs[axis] < backThresh) {
 			back.push_back(triangleIndex);
 			c_back++;
 		} else {
 			front.push_back(triangleIndex);
 			back.push_back(triangleIndex);
-			c_split++;
 		}
 	}
+
 	if(c_front == 0 && c_back == 0) {
 		ts_nodes[nodeNum].plane.axis = -1;
 		ts_nodes[nodeNum].firstTri = ts_leafTris.size();
-		ts_nodes[nodeNum].numTris = triNums.size();
-		ts_leafTris.addArray(triNums);
+		ts_nodes[nodeNum].numTris = numTris;
+		u32 oldSize = ts_leafTris.size();
+		ts_leafTris.resize(oldSize + numTris);
+		memcpy(ts_leafTris.getArray() + oldSize, triNums, numTris * sizeof(u32));
 		return nodeNum;
 	}
 	ts_nodes[nodeNum].plane = pl;
 
 	aabb frontBB = bb;
 	aabb backBB = bb;
-	frontBB.mins[pl.axis] = backBB.maxs[pl.axis] = -pl.dist;
+	frontBB.mins[axis] = backBB.maxs[axis] = splitCoord;
 
-	u16 children[2];
-	children[0] = CMU_BuildNode(front,frontBB,depth+1);
-	children[1] = CMU_BuildNode(back,backBB,depth+1);
-	ts_nodes[nodeNum].children[0] = children[0];
-	ts_nodes[nodeNum].children[1] = children[1];
+	// Copy back slice counts/pointers safely before recursing on front (which only touches depth+1..MAX)
+	u32 c0 = CMU_BuildNode(front.getArray(), front.size(), frontBB, depth + 1);
+	u32 c1 = CMU_BuildNode(back.getArray(), back.size(), backBB, depth + 1);
+	ts_nodes[nodeNum].children[0] = c0;
+	ts_nodes[nodeNum].children[1] = c1;
 	return nodeNum;
 }
+
 tsOctTreeHeader_s *CMU_BuildTriSoupOctTree(const class cmSurface_c &in) {
 	if(in.getNumVerts() == 0) {
 		g_core->RedWarning("CMU_BuildTriSoupOctTree: input surface has 0 vertices\n");
 		return 0;
 	}
-	ts_sourceSurf = &in;
+	const u32 numTris = in.getNumTris();
+	const u32 *indices = in.getIndices();
+	const vec3_c *verts = in.getVerts();
+
+	ts_triBounds.resize(numTris);
+	aabb *tBounds = ts_triBounds.getArray();
+	arraySTD_c<u32> triNums;
+	triNums.resize(numTris);
+	u32 *triNumsPtr = triNums.getArray();
+	for(u32 i = 0; i < numTris; i++) {
+		triNumsPtr[i] = i;
+		const vec3_c &p0 = verts[indices[i * 3 + 0]];
+		const vec3_c &p1 = verts[indices[i * 3 + 1]];
+		const vec3_c &p2 = verts[indices[i * 3 + 2]];
+		tBounds[i].fromThreePoints(p0, p1, p2);
+	}
+
+	ts_nodes.reserve(numTris / 8 + 64);
+	ts_leafTris.reserve(numTris * 2);
 
 	aabb baseBounds = in.getAABB();
-	arraySTD_c<u32> triNums;
-	for(u32 i = 0; i < in.getNumTris(); i++) {
-		triNums.push_back(i);
-	}
-	CMU_BuildNode(triNums,baseBounds,0);
+	CMU_BuildNode(triNums.getArray(), numTris, baseBounds, 0);
 
 	u32 neededMemory = sizeof(tsOctTreeHeader_s) +
 		ts_nodes.getSizeInBytes() +
@@ -289,7 +326,7 @@ tsOctTreeHeader_s *CMU_BuildTriSoupOctTree(const class cmSurface_c &in) {
 	ret->numVerts = in.getNumVerts();
 	ret->numNodes = ts_nodes.size();
 	ret->checkCount = 0;
-	ret->triCheckCounts = (u32*)malloc((ret->numIndexes/3)*sizeof(u32));
+	ret->triCheckCounts = (u32*)calloc((numTris > 0 ? numTris : 1), sizeof(u32));
 	memcpy(ret->getNodes(),ts_nodes.getArray(),ts_nodes.getSizeInBytes());
 	memcpy(ret->getLeafTriIndexes(),ts_leafTris.getArray(),ts_leafTris.getSizeInBytes());
 	memcpy(ret->getTriIndexes(),in.getIndices(),in.getNumIndices()*sizeof(u32));
@@ -301,7 +338,7 @@ tsOctTreeHeader_s *CMU_BuildTriSoupOctTree(const class cmSurface_c &in) {
 
 	ts_nodes.clear();
 	ts_leafTris.clear();
-	ts_sourceSurf = 0;
+	ts_triBounds.clear();
 	return ret;
 }
 

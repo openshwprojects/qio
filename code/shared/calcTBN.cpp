@@ -24,71 +24,53 @@ or simply visit <http://www.gnu.org/licenses/>.
 // calcTBN.cpp
 #include <math/vec3.h>
 #include <math/vec2.h>
+#include <math.h>
 
 void R_CalcTBN(const vec3_c &v0, const vec3_c &v1, const vec3_c &v2,
 	const vec2_c &st0, const vec2_c &st1, const vec2_c &st2,
 	vec3_c &outNorm, vec3_c &outTan, vec3_c &outBin) {
 
-	vec3_c edge0 = v2 - v0;
-	vec3_c edge1 = v1 - v0;
-	outNorm.crossProduct(edge0,edge1);
+	const float dx1 = v1.x - v0.x;
+	const float dy1 = v1.y - v0.y;
+	const float dz1 = v1.z - v0.z;
+
+	const float dx2 = v2.x - v0.x;
+	const float dy2 = v2.y - v0.y;
+	const float dz2 = v2.z - v0.z;
+
+	// outNorm = normalize((v2 - v0) x (v1 - v0))
+	outNorm.x = dy2 * dz1 - dz2 * dy1;
+	outNorm.y = dz2 * dx1 - dx2 * dz1;
+	outNorm.z = dx2 * dy1 - dy2 * dx1;
 	outNorm.normalizeFast();
 
-	vec3_c e0(v1[0] - v0[0], st1[0] - st0[0], st1[1] - st0[1]);
-	vec3_c e1(v2[0] - v0[0], st2[0] - st0[0], st2[1] - st0[1]);
+	const float du1 = st1.x - st0.x;
+	const float dv1 = st1.y - st0.y;
+	const float du2 = st2.x - st0.x;
+	const float dv2 = st2.y - st0.y;
 
-	vec3_c cp;
-	cp.crossProduct(e0,e1);
-	
-	vec3_c tangent;
-	vec3_c binormal;
-	vec3_c normal;
-	
-		
-	if(fabs(cp[0]) > 10e-6) {
-		tangent[0]	= -cp[1] / cp[0];
-		binormal[0]	= -cp[2] / cp[0];
+	// UV determinant (cp[0] = du1 * dv2 - dv1 * du2), computed once instead of 3 cross products + 6 divisions
+	const float det = du1 * dv2 - dv1 * du2;
+	vec3_c tangent(0.0f, 0.0f, 0.0f);
+	vec3_c binormal(0.0f, 0.0f, 0.0f);
+	if(fabsf(det) > 1e-5f) {
+		const float invDet = 1.0f / det;
+		tangent.x  = (dx1 * dv2 - dx2 * dv1) * invDet;
+		tangent.y  = (dy1 * dv2 - dy2 * dv1) * invDet;
+		tangent.z  = (dz1 * dv2 - dz2 * dv1) * invDet;
+		binormal.x = (dx2 * du1 - dx1 * du2) * invDet;
+		binormal.y = (dy2 * du1 - dy1 * du2) * invDet;
+		binormal.z = (dz2 * du1 - dz1 * du2) * invDet;
 	}
 
-	e0[0] = v1[1] - v0[1];
-	e1[0] = v2[1] - v0[1];
-
-	cp.crossProduct(e0,e1);
-	if(fabs(cp[0]) > 10e-6) {
-		tangent[1]	= -cp[1] / cp[0];        
-		binormal[1]	= -cp[2] / cp[0];
-	}
-
-	e0[0] = v1[2] - v0[2];
-	e1[0] = v2[2] - v0[2];
-
-	cp.crossProduct(e0,e1);
-	if(fabs(cp[0]) > 10e-6) {
-		tangent[2]	= -cp[1] / cp[0];        
-		binormal[2]	= -cp[2] / cp[0];
-	}
-
-
-	// tangent...
 	tangent.normalizeFast();
-		
-	// binormal...
 	binormal.normalizeFast();
-	
-	//// normal...
-	//// compute the cross product TxB
-	normal.crossProduct(tangent, binormal);
-	//normal.crossProduct(tangent, binormal);
 
+	vec3_c normal;
+	normal.crossProduct(tangent, binormal);
 	normal.normalizeFast();
 
-	
-	// Gram-Schmidt orthogonalization process for B
-	// compute the cross product B=NxT to obtain 
-	// an orthogonal basis
-	binormal.crossProduct(normal, tangent);
-
+	// Gram-Schmidt orthogonalization B = N x T
+	outBin.crossProduct(normal, tangent);
 	outTan = tangent;
-	outBin = binormal;
-//	outNorm = normal;
 }

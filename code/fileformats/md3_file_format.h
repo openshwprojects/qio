@@ -72,9 +72,22 @@ struct md3XyzNormal_s {
 		return ret;
 	}
 	inline vec3_c getNormal() const {
-		float lng = normal[0] * (2 * M_PI) / 255.0f;
-		float lat = normal[1] * (2 * M_PI) / 255.0f;
-		return vec3_c (cos(lat) * sin(lng), sin(lat) * sin(lng),cos(lng));
+		static float s_sinTable[256];
+		static float s_cosTable[256];
+		static bool s_lutReady = false;
+		if(!s_lutReady) {
+			const float scale = (float)(2.0 * M_PI / 255.0);
+			for(u32 i = 0; i < 256; i++) {
+				float a = (float)i * scale;
+				s_sinTable[i] = (float)sin(a);
+				s_cosTable[i] = (float)cos(a);
+			}
+			s_lutReady = true;
+		}
+		const byte lngIdx = normal[0];
+		const byte latIdx = normal[1];
+		const float sinLng = s_sinTable[lngIdx];
+		return vec3_c(s_cosTable[latIdx] * sinLng, s_sinTable[latIdx] * sinLng, s_cosTable[lngIdx]);
 	}
 };
 

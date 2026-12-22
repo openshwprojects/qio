@@ -1,6 +1,6 @@
 /*
 ============================================================================
-Copyright (C) 2016 V.
+Copyright (C) 2012 V.
 
 This file is part of Qio source code.
 
@@ -21,346 +21,348 @@ Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA,
 or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
-// 3dsLoader.cpp - .3ds file format loader. Gothic models file format.
-#include <shared/array.h>
-#include <shared/str.h>
-#include <shared/readStream.h>
-#include <shared/hashTableTemplate.h>
-#include <math/aabb.h>
-#include <math/vec3.h>
-#include <math/vec2.h>
+// 3dsLoader.cpp - Autodesk .3ds model files loader
 #include <api/coreAPI.h>
 #include <api/staticModelCreatorAPI.h>
-#include <fileFormats/3ds_file_format.h>
+#include <api/vfsAPI.h>
+#include <shared/readStream.h>
+#include <shared/str.h>
+#include <shared/array.h>
+#include <shared/autoCvar.h>
+#include <shared/hashTableTemplate.h>
+#include <math/aabb.h>
+#include "staticModelLoadHelper.h"
 
-vec3_c MOD_Read3DSColor(class readStream_c &s, struct g3dsChunk_s &parentChunk) {
-	vec3_c ret;
-	u32 end = s.getPos() + parentChunk.len-6;
-	while(end > s.getPos()) {
+#pragma pack(push, 1)
+struct g3dsChunk_s {
+	u16 ident;
+	u32 len;
+};
+#pragma pack(pop)
+
+static aCvar_c g3ds_verbose("3ds_verbose", "0");
+
+namespace {
+
+static vec3_c MOD_Read3DSColor(readStream_c &s, const g3dsChunk_s &parentChunk) {
+	vec3_c ret(0, 0, 0);
+	u32 end = s.getPos() + parentChunk.len - 6;
+	while(s.getPos() < end) {
 		g3dsChunk_s c;
-		s.readData(&c,sizeof(c));
-		if(c.ident == 0x0010) {
+		s.readData(&c, sizeof(c));
+		u32 cEnd = s.getPos() + c.len - 6;
+		if(c.ident == 0x0010 || c.ident == 0x0013) {
 			ret.x = s.readFloat();
 			ret.y = s.readFloat();
 			ret.z = s.readFloat();
-		} else if(c.ident == 0x0011) {
-			ret.x = float(s.readByte())/255.f;
-			ret.y = float(s.readByte())/255.f;
-			ret.z = float(s.readByte())/255.f;
-		} else {
-			g_core->Print("skelModel_c::MOD_Read3DSColor: Unknown chunk id - %i\n",c.ident);
+		} else if(c.ident == 0x0011 || c.ident == 0x0012) {
+			ret.x = float((unsigned char)s.readByte()) / 255.f;
+			ret.y = float((unsigned char)s.readByte()) / 255.f;
+			ret.z = float((unsigned char)s.readByte()) / 255.f;
 		}
-
+		if(s.getPos() != cEnd) {
+			s.setPos(cEnd);
+		}
 	}
 	return ret;
 }
-float MOD_Read3DSPercent(class readStream_c &s, struct g3dsChunk_s &parentChunk) {
-	float ret;
-	u32 end = s.getPos() + parentChunk.len-6;
-	while(end > s.getPos()) {
+
+static float MOD_Read3DSPercent(readStream_c &s, const g3dsChunk_s &parentChunk) {
+	float ret = 0.0f;
+	u32 end = s.getPos() + parentChunk.len - 6;
+	while(s.getPos() < end) {
 		g3dsChunk_s c;
-		s.readData(&c,sizeof(c));
+		s.readData(&c, sizeof(c));
+		u32 cEnd = s.getPos() + c.len - 6;
 		if(c.ident == 0x0030) {
-			ret = s.readU16();
+			ret = float(s.readS16());
 		} else if(c.ident == 0x0031) {
 			ret = s.readFloat();
-		} else {
-			g_core->Print("skelModel_c::MOD_Read3DSPercent: Unknown chunk id - %i\n",c.ident);
 		}
-
+		if(s.getPos() != cEnd) {
+			s.setPos(cEnd);
+		}
 	}
 	return ret;
 }
+
 struct tmp3DSMaterial_s {
 	str name;
 	str diffuseName;
 	str qioMaterial;
-
 	tmp3DSMaterial_s *hashNext;
 
 	const char *getName() const {
 		return name;
 	}
-	tmp3DSMaterial_s *getHashNext() {
+	tmp3DSMaterial_s *getHashNext() const {
 		return hashNext;
 	}
-	void setHashNext(tmp3DSMaterial_s*n) {
-		hashNext = n;
+	void setHashNext(tmp3DSMaterial_s *nhn) {
+		hashNext = nhn;
 	}
 };
-bool MOD_Load3DS(const char *fname, class staticModelCreatorAPI_i *out) {
-	readStream_c s;
-	if(s.loadFromFile(fname)) {
-		g_core->RedWarning("MOD_Load3DS: cannot open %s\n",fname);
-		return true;
-	}	
-	const g3dsChunk_s *h = (const g3dsChunk_s *)s.getDataPtr();
-	if(h->ident != IDENT_3DS) {
-		g_core->RedWarning("MOD_Load3DS: %s has bad ident %i, should be %i\n",fname,h->ident,IDENT_3DS);
-		return true;
+
+struct g3dsParsedGeometry_s {
+	str fname;
+	u32 fileLen;
+	u64 contentHash;
+	bool valid;
+	arraySTD_c<vec3_c> positions;
+	arraySTD_c<vec2_c> texCoords;
+	arraySTD_c<str> rawMtlNames;
+	arraySTD_c<staticModelTri_s> tris;
+
+	g3dsParsedGeometry_s() : fileLen(0), contentHash(0), valid(false) {}
+
+	void reset() {
+		fname.clear();
+		fileLen = 0;
+		contentHash = 0;
+		valid = false;
+		positions.clear();
+		texCoords.clear();
+		rawMtlNames.clear();
+		tris.clear();
 	}
-	aabb allPointsBounds;
+};
+
+static g3dsParsedGeometry_s g_cached3dsGeometry;
+
+static bool MOD_Parse3DSStream(const char *fname, readStream_c &s, u64 contentHash, g3dsParsedGeometry_s &outGeom) {
+	outGeom.reset();
 	str dir = fname;
 	dir.toDir();
+
+	const g3dsChunk_s *h = (const g3dsChunk_s *)s.getCurDataPtr();
+	if(h->ident != 0x4d4d) {
+		g_core->RedWarning("MOD_Load3DS: %s has bad ident %i\n", fname, h->ident);
+		return true;
+	}
+	if(h->len != s.getTotalLen()) {
+		g_core->RedWarning("MOD_Load3DS: %s has bad len in header (%i, total file size is %i)\n", fname, h->len, s.getTotalLen());
+		return true;
+	}
+	s.skipBytes(6);
+
 	hashTableTemplateExt_c<tmp3DSMaterial_s> readMats;
-	s.skipBytes(sizeof(g3dsChunk_s));
+	const bool verbose = (g3ds_verbose.getInt() != 0);
+
 	g3dsChunk_s c;
-	int version;
-	float oneUnit = 1.f;
 	u32 headerEnd = s.getPos() + h->len - 6;
 	while(s.getPos() < headerEnd) {
-		s.readData(&c,sizeof(c));
+		s.readData(&c, sizeof(c));
 		if(c.ident == 0x0002) {
-			version = s.readU32();
-			g_core->Print("MOD_Load3DS: version %i\n",version);
+			u32 version = s.readU32();
+			if(verbose) {
+				g_core->Print("MOD_Load3DS: version %i\n", version);
+			}
 		} else if(c.ident == 0x3D3D) {
-			u32 meshVersion;
 			u32 editorChunkEnd = s.getPos() + c.len - 6;
 			while(editorChunkEnd > s.getPos()) {
 				g3dsChunk_s ec;
-				s.readData(&ec,sizeof(ec));
+				s.readData(&ec, sizeof(ec));
 				u32 ecChunkEnd = s.getPos() + ec.len - 6;
 				if(ec.ident == 0x3D3E) {
-					meshVersion = s.readU32();
-					//g_core->Print("mesh version chunk - v %i\n",meshVersion);
+					s.readU32();
 				} else if(ec.ident == 0xAFFF) {
-					//g_core->Print("material block chunk - %i bytes at %i\n",ec.len,s.getPos());
 					str lastMatName;
 					str lastDiffMapName;
-					vec3_c lastDiffColor;
-					bool bHasColor = false;
 					u32 materialBlockEnd = s.getPos() + ec.len - 6;
 					while(materialBlockEnd > s.getPos()) {
 						g3dsChunk_s mc;
-						s.readData(&mc,sizeof(mc));	
+						s.readData(&mc, sizeof(mc));
 						u32 mcEnd = s.getPos() + mc.len - 6;
 						if(mc.ident == 0xA000) {
-							const char *matName = s.readByteString();
-							g_core->Print("Mat name %s\n",matName);
-							lastMatName = matName;
+							lastMatName = s.readByteString();
 						} else if(mc.ident == 0xA020) {
-							//g_core->Print("diffuse color\n");
-							lastDiffColor = MOD_Read3DSColor(s,mc);
-							bHasColor = true;
+							MOD_Read3DSColor(s, mc);
 						} else if(mc.ident == 0xA200) {
-							//g_core->Print("diffuse map\n");
 							u32 diffuseMapEnd = s.getPos() + mc.len - 6;
 							while(diffuseMapEnd > s.getPos()) {
 								g3dsChunk_s dmc;
-								s.readData(&dmc,sizeof(dmc));	
+								s.readData(&dmc, sizeof(dmc));
 								u32 dmcEnd = s.getPos() + dmc.len - 6;
 								if(dmc.ident == 0xA300) {
-									const char *diffMapName = s.readByteString();
-									g_core->Print("diffMapName %s\n",diffMapName);
-									lastDiffMapName = diffMapName;
-								} else {
-									g_core->Print("Unknown diffuse map chunk %i\n",dmc.ident);
+									lastDiffMapName = s.readByteString();
+									lastDiffMapName.backSlashesToSlashes();
 								}
 								if(s.getPos() != dmcEnd) {
 									s.setPos(dmcEnd);
 								}
 							}
-						} else if(mc.ident == 0xA010) {
-							//g_core->Print("ambColor map\n");
-							MOD_Read3DSColor(s,mc);
-						} else if(mc.ident == 0xA030) {
-							//g_core->Print("specColor\n");
-							MOD_Read3DSColor(s,mc);
-						} else if(mc.ident == 0xA040) {
-							//g_core->Print("shininessPercent\n");
-							MOD_Read3DSPercent(s,mc);
-						} else if(mc.ident == 0xA041) {
-						//	g_core->Print("shininessStrengthPercent\n");
-							MOD_Read3DSPercent(s,mc);
-						} else if(mc.ident == 0xA050) {
-							//g_core->Print("transparencyPercent\n");
-							MOD_Read3DSPercent(s,mc);
-						} else if(mc.ident == 0xA052) {
-							///g_core->Print("transparencyFalloffPercent\n");
-							MOD_Read3DSPercent(s,mc);
-						} else if(mc.ident == 0xA053) {
-							//g_core->Print("reflectionBlurPercent\n");
-							MOD_Read3DSPercent(s,mc);
-						} else {
-							g_core->Print("unknown chunk in material block - %i\n", mc.ident);
+						} else if(mc.ident == 0xA010 || mc.ident == 0xA030) {
+							MOD_Read3DSColor(s, mc);
+						} else if(mc.ident == 0xA040 || mc.ident == 0xA041 || mc.ident == 0xA050 || mc.ident == 0xA052 || mc.ident == 0xA053) {
+							MOD_Read3DSPercent(s, mc);
 						}
 						if(s.getPos() != mcEnd) {
 							s.setPos(mcEnd);
 						}
 					}
 					if(lastMatName.length() && lastDiffMapName.length()) {
-						g_core->Print("3ds mat pair: %s, %s\n",lastMatName.c_str(),lastDiffMapName.c_str());
 						tmp3DSMaterial_s *n = new tmp3DSMaterial_s;
 						n->name = lastMatName;
 						n->diffuseName = lastDiffMapName;
 						n->qioMaterial = dir;
 						n->qioMaterial.append(n->diffuseName);
+						n->qioMaterial.backSlashesToSlashes();
 						readMats.addObject(n);
-					} else if(bHasColor && 0) {
-						g_core->Print("3ds mat pair: %s, color %f %f %f\n",lastMatName.c_str(),lastDiffColor.x,lastDiffColor.y,lastDiffColor.z);
-						tmp3DSMaterial_s *n = new tmp3DSMaterial_s;
-						n->name = lastMatName;
-						//n->diffuseName = g_ms->registerColorMat(lastDiffColor)->getName();
-						readMats.addObject(n);
-					} else {
-						g_core->Print("Incomplete 3ds material %s..\n",lastMatName.c_str());
 					}
 				} else if(ec.ident == 0x0100) {
-					oneUnit = s.readFloat();
-					//g_core->Print("one unit chunk - %f\n",oneUnit);
+					s.readFloat();
 				} else if(ec.ident == 0x4000) {
-					const char *objFname = s.readByteString();
-					//g_core->Print("boject blockchunk - %s\n",objFname);
-					u32 bObjectEnd = s.getPos() + ec.len - 6;
+					s.readByteString();
+					u32 bObjectEnd = ecChunkEnd;
 					while(s.getPos() < bObjectEnd) {
 						g3dsChunk_s boc;
-						s.readData(&boc,sizeof(boc));	
-						if(boc.ident == 0x4010) { // objecthidden
-						//	g_core->Print("Object hidden\n");
-						} else if(boc.ident == 0x4100) { // mesh
-						//	g_core->Print("Reading mesh!\n");
+						s.readData(&boc, sizeof(boc));
+						u32 bocEnd = s.getPos() + boc.len - 6;
+						if(boc.ident == 0x4100) {
 							arraySTD_c<u32> indices;
-							arraySTD_c<vec3_c> xyzs;
-							arraySTD_c<vec2_c> tcs;
-						//	skelSurface_c *lastSF = 0;
-							//sf.setMaterial(lastDiffMapName);
-							u32 bMeshEnd = s.getPos() + boc.len - 6;
+							u32 basePos = outGeom.positions.size();
+							u32 numLocalPos = 0;
+							s32 baseTC = -1;
+							u32 numLocalTC = 0;
+							u32 bMeshEnd = bocEnd;
 							while(s.getPos() < bMeshEnd) {
 								g3dsChunk_s meshc;
-								const float *xyzAt = 0;
-								const float *tcAt = 0;
-								s.readData(&meshc,sizeof(meshc));
+								s.readData(&meshc, sizeof(meshc));
 								u32 meshChunkEnd = s.getPos() + meshc.len - 6;
 								if(meshc.ident == 0x4110) {
 									u16 numVerts = s.readU16();
-									xyzAt = s.getDataPtrAsFloat();
-								//	g_core->Print("NumVerts: %i\n",numVerts);
-									xyzs.resize(numVerts);
-									for(u32 i = 0; i < numVerts; i++) {
-										vec3_c xyz;
-										xyz.x = s.readFloat();
-										xyz.y = s.readFloat();
-										xyz.z = s.readFloat();
-										xyzs[i] = xyz;
-										allPointsBounds.addPoint(xyz);
-										//g_core->Print("Vert %i of %i - %f %f %f\n",i,numVerts,xyz.x,xyz.y,xyz.z);
-									}
+									numLocalPos = numVerts;
+									outGeom.positions.resize(basePos + numVerts);
+									s.readData(outGeom.positions.getArray() + basePos, numVerts * sizeof(vec3_c));
 								} else if(meshc.ident == 0x4140) {
 									u16 numTexCoords = s.readU16();
-									tcAt = s.getDataPtrAsFloat();
-									tcs.resize(numTexCoords);
-								//	g_core->Print("numTexCoords: %i\n",numTexCoords);
-									if(xyzs.size()) {
-										if(xyzs.size() != numTexCoords) {
-											g_core->Print("MOD_Load3DS: Texcoords count: %i, vertex count: %i\n",numTexCoords,xyzs.size());
-										//	return true; // error
-										}
-									}
-									for(u32 i = 0; i < numTexCoords; i++) {
-										vec2_c tc;
-										tc.x = s.readFloat();
-										tc.y = s.readFloat();
-										//g_core->Print("TC %i of %i - %f %f\n",i,numTexCoords,tc.x,tc.y);
-										tcs[i] = tc;
-									}
+									baseTC = (s32)outGeom.texCoords.size();
+									numLocalTC = numTexCoords;
+									outGeom.texCoords.resize((u32)baseTC + numTexCoords);
+									s.readData(outGeom.texCoords.getArray() + baseTC, numTexCoords * sizeof(vec2_c));
 								} else if(meshc.ident == 0x4120) {
-									u32 triDataEnd = s.getPos() + meshc.len - 6;
-
+									u32 triDataEnd = meshChunkEnd;
 									u16 numFaces = s.readU16();
-									indices.resize(numFaces*3);
-									//g_core->Print("NumFAces: %i\n",numFaces);
+									indices.resize((u32)numFaces * 3);
 									for(u32 i = 0; i < numFaces; i++) {
-										u16 v0 = s.readU16();
-										u16 v1 = s.readU16();
-										u16 v2 = s.readU16();
-
-										indices[i*3+0] = v0;
-										indices[i*3+1] = v1;
-										indices[i*3+2] = v2;
-
-										u16 flags = s.readU16();
-									//	g_core->Print("Face %i of %i - %i %i %i flags %i\n",i,numFaces,v0,v1,v2,flags);
+										indices[i * 3 + 0] = s.readU16();
+										indices[i * 3 + 1] = s.readU16();
+										indices[i * 3 + 2] = s.readU16();
+										s.readU16(); // face flags
 									}
-
 									while(s.getPos() < triDataEnd) {
 										g3dsChunk_s tric;
-										s.readData(&tric,sizeof(tric));	
+										s.readData(&tric, sizeof(tric));
 										u32 tricEnd = s.getPos() + tric.len - 6;
 										if(tric.ident == 0x4130) {
 											const char *mtlName = s.readByteString();
-											// HACK - todo - per tri materials
 											tmp3DSMaterial_s *f = readMats.getEntry(mtlName);
 											u16 numEntries = s.readU16();
-											
-											str qioMatName;
-											if(f) {
-												qioMatName = f->qioMaterial;
-											} else {
-												qioMatName = "noMaterial";
-											}
-											if(tcs.size() == 0) {
-												g_core->RedWarning("3DS surface without texcoords - numTris %i, mtlName %s\n",numEntries,mtlName);
-											}
-											//g_core->Print("mtllist - numEtnries %i, mtlName %s\n",numEntries,mtlName);
+											const char *qioMatName = f ? f->qioMaterial.c_str() : "noMaterial";
+											u32 mtlIdx = StaticModel_FindOrAddMaterial(outGeom.rawMtlNames, qioMatName);
+											outGeom.tris.reserve(outGeom.tris.size() + numEntries);
 											for(u32 i = 0; i < numEntries; i++) {
 												u16 faceIndex = s.readU16();
-												u32 v0 = indices[faceIndex*3+0];
-												u32 v1 = indices[faceIndex*3+1];
-												u32 v2 = indices[faceIndex*3+2];
-												simpleVert_s sv0;
-												sv0.xyz = xyzs[v0];
-												simpleVert_s sv1;
-												sv1.xyz = xyzs[v1];
-												simpleVert_s sv2;
-												sv2.xyz = xyzs[v2];
-												if(tcs.size()) {
-													sv2.tc = tcs[v2];
-													sv0.tc = tcs[v0];
-													sv1.tc = tcs[v1];
-												} else {
-													sv2.tc = vec2_c(0,0);
-													sv0.tc = vec2_c(0,0);
-													sv1.tc = vec2_c(0,0);
+												if(faceIndex >= numFaces) {
+													continue;
 												}
-												out->addTriangle(qioMatName,sv2,sv1,sv0);
-											//	g_core->Print("mtlist faceIndex - %i\n",faceIndex);
+												u32 v0 = indices[faceIndex * 3 + 0];
+												u32 v1 = indices[faceIndex * 3 + 1];
+												u32 v2 = indices[faceIndex * 3 + 2];
+												if(v0 >= numLocalPos || v1 >= numLocalPos || v2 >= numLocalPos) {
+													continue;
+												}
+												staticModelTri_s tri;
+												// Preserve legacy (v2, v1, v0) winding
+												tri.posIdx[0] = basePos + v2;
+												tri.posIdx[1] = basePos + v1;
+												tri.posIdx[2] = basePos + v0;
+												if(baseTC >= 0 && v0 < numLocalTC && v1 < numLocalTC && v2 < numLocalTC) {
+													tri.tcIdx[0] = baseTC + (s32)v2;
+													tri.tcIdx[1] = baseTC + (s32)v1;
+													tri.tcIdx[2] = baseTC + (s32)v0;
+												} else {
+													tri.tcIdx[0] = -1;
+													tri.tcIdx[1] = -1;
+													tri.tcIdx[2] = -1;
+												}
+												tri.rawMtlIdx = mtlIdx;
+												outGeom.tris.push_back(tri);
 											}
-										} else if(tric.ident == 0x4150) {
-											//g_core->Print("smoothsn\n");
-											for(u32 i = 0; i < numFaces; i++) {
-												u32 sm = s.readU32();
-												//g_core->Print("smooth for face %i - %i\n",i,sm);
-											}
-										//	g_core->Print("Smooth groups read\n");
-										} else {
-									//		g_core->Print("unkown fchunk id %i in tris block\n",tric.ident);
 										}
 										if(s.getPos() != tricEnd) {
 											s.setPos(tricEnd);
 										}
 									}
-								} else {
-									g_core->Print("Unknown mesh chunktype %i\n",meshc.ident);
 								}
 								if(s.getPos() != meshChunkEnd) {
 									s.setPos(meshChunkEnd);
 								}
 							}
 						}
+						if(s.getPos() != bocEnd) {
+							s.setPos(bocEnd);
+						}
 					}
-				} else {
-					g_core->Print("Unknown editor chunktype %i\n",ec.ident);
 				}
 				if(s.getPos() != ecChunkEnd) {
 					s.setPos(ecChunkEnd);
 				}
 			}
+		} else {
+			u32 cEnd = s.getPos() + c.len - 6;
+			s.setPos(cEnd);
 		}
 	}
-	vec3_c sizes = allPointsBounds.getSizes();
-	g_core->Print("3DS model %s sizes %f %f %f\n",fname,sizes.x,sizes.y,sizes.z);
+
 	for(u32 i = 0; i < readMats.size(); i++) {
 		delete readMats[i];
+	}
+
+	outGeom.fname = fname;
+	outGeom.fileLen = s.getTotalLen();
+	outGeom.contentHash = contentHash;
+	outGeom.valid = true;
+	return false;
+}
+
+} // namespace
+
+bool MOD_Load3DS(const char *fname, class staticModelCreatorAPI_i *out) {
+	if(fname == 0 || fname[0] == 0 || out == 0) {
+		return true;
+	}
+	readStream_c s;
+	if(s.loadFromFile(fname)) {
+		g_core->RedWarning("MOD_Load3DS: cannot open %s\n", fname);
+		return true;
+	}
+
+	str normalizedName = fname;
+	normalizedName.backSlashesToSlashes();
+	const u32 fileLen = s.getTotalLen();
+	const u64 contentHash = StaticModel_ComputeBytesHash64((const byte*)s.getDataPtr(), fileLen);
+
+	if(!g_cached3dsGeometry.valid ||
+		g_cached3dsGeometry.fileLen != fileLen ||
+		g_cached3dsGeometry.contentHash != contentHash ||
+		_stricmp(g_cached3dsGeometry.fname.c_str(), normalizedName.c_str()) != 0) {
+		if(MOD_Parse3DSStream(normalizedName.c_str(), s, contentHash, g_cached3dsGeometry)) {
+			g_cached3dsGeometry.reset();
+			return true;
+		}
+	}
+
+	if(!out->hasPerSurfaceFunctionsImplemented()) {
+		StaticModel_EmitWeldedCollisionMesh(g_cached3dsGeometry.positions, g_cached3dsGeometry.tris, out);
+	} else {
+		StaticModel_EmitDirectRenderSurfaces(
+			g_cached3dsGeometry.positions,
+			g_cached3dsGeometry.texCoords,
+			g_cached3dsGeometry.tris,
+			g_cached3dsGeometry.rawMtlNames,
+			out,
+			true);
 	}
 	return false;
 }

@@ -360,27 +360,42 @@ public:
 		return -1;
 	}
 	virtual void applyMaterialRemapsTo(class modelPostProcessFuncs_i *out) const {
+		if(remaps.size() == 0)
+			return;
+		arraySTD_c<int> sfIndices;
+		arraySTD_c<str> resolvedMats;
+		arraySTD_c<const char *> matPtrs;
+		sfIndices.reserve(remaps.size());
+		resolvedMats.reserve(remaps.size());
+		matPtrs.reserve(remaps.size());
+
+		const char *refModelName = skelModel ? skelModel->getName() : (getAnimKFModel(0) ? getAnimKFModel(0)->getName() : 0);
 		for(u32 i = 0; i < remaps.size(); i++) {
 			const char *s, *m;
 			remaps.getKeyValue(i,&s,&m);
 			int sfIndex = out->findSurface(s);
-			if(sfIndex != -1) {
-				// fix TIKI material names
-				// (only for FAKK?)
-				str tmp;
-				if(g_ms) {
-					const char *refModelName = skelModel ? skelModel->getName() : (getAnimKFModel(0) ? getAnimKFModel(0)->getName() : 0);
-					if(refModelName && refModelName[0] && g_ms->isMaterialOrImagePresent(m)==false) {
-						tmp = refModelName;
-						tmp.toDir();
-						tmp.append(m);
-						if(g_ms->isMaterialOrImagePresent(tmp)) {
-							m = tmp;
-						}
+			if(sfIndex != -1 && m && m[0]) {
+				str resolved = m;
+				if(g_ms && refModelName && refModelName[0] && g_ms->isMaterialOrImagePresent(m)==false) {
+					str tmp = refModelName;
+					tmp.toDir();
+					tmp.append(m);
+					if(g_ms->isMaterialOrImagePresent(tmp)) {
+						resolved = tmp;
 					}
 				}
-				out->setSurfaceMaterial(sfIndex,m);
+				sfIndices.push_back(sfIndex);
+				resolvedMats.pushBack() = resolved;
 			}
+		}
+		if(g_ms && resolvedMats.size() >= 2) {
+			for(u32 i = 0; i < resolvedMats.size(); i++) {
+				matPtrs.push_back(resolvedMats[i].c_str());
+			}
+			g_ms->prefetchMaterials(matPtrs.getArray(), matPtrs.size());
+		}
+		for(u32 i = 0; i < sfIndices.size(); i++) {
+			out->setSurfaceMaterial(sfIndices[i], resolvedMats[i].c_str());
 		}
 	}
 	virtual class skelAnimAPI_i *getSkelAnim(u32 animNum) const {
@@ -446,41 +461,63 @@ public:
 	}
 };
 class tikiAnimSkeletal_c : public tikiAnimBase_c {
-	class skelAnimAPI_i *skelAnim;
+	mutable class skelAnimAPI_i *skelAnim;
+	mutable bool bLoadAttempted;
+	mutable float pendingScale;
+
+	void ensureLoaded() const {
+		if(bLoadAttempted) {
+			return;
+		}
+		bLoadAttempted = true;
+		skelAnim = g_modelLoader->loadSkelAnimFile(this->fileName.c_str());
+		if(skelAnim == 0) {
+			g_core->RedWarning("tikiAnimSkeletal_c::ensureLoaded: failed to load %s\n",this->fileName.c_str());
+		} else if(pendingScale != 1.f) {
+			skelAnim->scaleAnimation(pendingScale);
+		}
+	}
 public:
 	tikiAnimSkeletal_c(const char *fname) {
 		this->fileName = fname;
-		skelAnim = g_modelLoader->loadSkelAnimFile(fname);
-		if(skelAnim == 0) {
-			g_core->RedWarning("tikiAnimSkeletal_c::tikiAnimSkeletal_c: failed to load %s\n",fname);
-		}
+		this->skelAnim = 0;
+		this->bLoadAttempted = false;
+		this->pendingScale = 1.f;
 	}
 	virtual ~tikiAnimSkeletal_c() {
 		delete skelAnim;
 	}	
 	virtual void scaleAnimation(float s) {
-		if(skelAnim) {
-			skelAnim->scaleAnimation(s);
+		if(bLoadAttempted) {
+			if(skelAnim) {
+				skelAnim->scaleAnimation(s);
+			}
+		} else {
+			pendingScale *= s;
 		}
 	}
 
 	virtual int getTotalTimeMs() const {
+		ensureLoaded();
 		if(skelAnim == 0)
 			return 0;
 		return skelAnim->getTotalTimeSec() * 1000;
 	}
 	virtual int getNumFrames() const {
+		ensureLoaded();
 		if(skelAnim == 0)
 			return 0;
 		return skelAnim->getNumFrames();
 	}
 	virtual int getFrameTimeMs() const {
+		ensureLoaded();
 		if(skelAnim == 0)
 			return 0;
 		return skelAnim->getFrameTime()*1000;
 	}
 
 	virtual class skelAnimAPI_i *getSkelAnim() const {
+		ensureLoaded();
 		return skelAnim;
 	}
 	virtual class kfModelAPI_i *getKFModel() const {
@@ -488,38 +525,56 @@ public:
 	}
 };
 class tikiAnimKeyFramed_c : public tikiAnimBase_c {
-	class kfModelAPI_i *kfModel;
+	mutable class kfModelAPI_i *kfModel;
+	mutable bool bLoadAttempted;
+	mutable float pendingScale;
+
+	void ensureLoaded() const {
+		if(bLoadAttempted) {
+			return;
+		}
+		bLoadAttempted = true;
+		kfModel = g_modelLoader->loadKeyFramedModelFile(this->fileName.c_str());
+		if(kfModel == 0) {
+			g_core->RedWarning("tikiAnimKeyFramed_c::ensureLoaded: failed to load %s\n",this->fileName.c_str());
+		} else if(pendingScale != 1.f) {
+			kfModel->scale(pendingScale);
+		}
+	}
 public:
 	tikiAnimKeyFramed_c(const char *fname) {
 		this->fileName = fname;
-		kfModel = g_modelLoader->loadKeyFramedModelFile(fname);
-		if(kfModel == 0) {
-			g_core->RedWarning("tikiAnimKeyFramed_c::tikiAnimKeyFramed_c: failed to load %s\n",fname);
-		}
+		this->kfModel = 0;
+		this->bLoadAttempted = false;
+		this->pendingScale = 1.f;
 	}
 	virtual ~tikiAnimKeyFramed_c() {
 		delete kfModel;
 	}
 	virtual void scaleAnimation(float s) {
-		if(kfModel) {
-			kfModel->scale(s);
+		if(bLoadAttempted) {
+			if(kfModel) {
+				kfModel->scale(s);
+			}
+		} else {
+			pendingScale *= s;
 		}
 	}
 
-
-
-
 	virtual int getTotalTimeMs() const {
+		ensureLoaded();
 		if(kfModel == 0)
 			return 0;
 		return getNumFrames() * getFrameTimeMs();
 	}
 	virtual int getNumFrames() const {
+		ensureLoaded();
 		if(kfModel == 0)
 			return 0;
 		return kfModel->getNumFrames();
 	}
 	virtual int getFrameTimeMs() const {
+		ensureLoaded();
 		if(kfModel == 0)
 			return 0;
 		return kfModel->getFrameTime() * 1000;
@@ -529,6 +584,7 @@ public:
 		return 0;
 	}
 	virtual class kfModelAPI_i *getKFModel() const {
+		ensureLoaded();
 		return kfModel;
 	}
 };

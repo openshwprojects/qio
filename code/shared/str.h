@@ -34,7 +34,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 // returns true if a given char is whitespace
 inline bool G_isWS(char c) {
-	return (c == ' ' || c == '\n' || c == '\t' || c == '\r');
+	return ((unsigned char)c <= ' ') && (c == ' ' || c == '\n' || c == '\t' || c == '\r');
 }
 // returns pointer to the extension of file path (first character afer '.')
 inline const char* G_strgetExt(const char *str) {

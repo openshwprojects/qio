@@ -34,10 +34,39 @@ struct defFile_s {
 	str text;
 };
 
+class declTextIndexEntry_c {
+	str key; // "<declType>:<declName>"
+	declTextIndexEntry_c *hashNext;
+public:
+	str declType;
+	str declName;
+	defFile_s *defFile;
+	u32 bodyOffset; // offset to character right after opening '{'
+
+	declTextIndexEntry_c(const char *typeStr, const char *nameStr, defFile_s *df, u32 ofs)
+		: declType(typeStr), declName(nameStr), hashNext(0), defFile(df), bodyOffset(ofs) {
+		key = typeStr;
+		key.appendChar(':');
+		key.append(nameStr);
+	}
+	const char *getName() const {
+		return key.c_str();
+	}
+	declTextIndexEntry_c *getHashNext() {
+		return hashNext;
+	}
+	void setHashNext(declTextIndexEntry_c *next) {
+		hashNext = next;
+	}
+};
+
 class fileTextDataCache_c {
 	// raw .def files text
 	arraySTD_c<defFile_s*> defFiles;
+	hashTableTemplateExt_c<declTextIndexEntry_c> declIndex;
 	u32 totalDefBytes;
+
+	void indexDefFile(defFile_s *df);
 public:
 	fileTextDataCache_c();
 	~fileTextDataCache_c();
@@ -112,4 +141,3 @@ class declManagerIMPL_c : public declManagerAPI_i {
 		return entityDecls.size();
 	}
 };
-
