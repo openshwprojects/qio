@@ -39,14 +39,9 @@ class Actor : public ModelEntity {
 	class stateMachineAPI_i *st;
 	genericConditionsHandler_t<Actor> *st_handler;
 	class bhBase_c *behaviour;
-	class ModelEntity *enemy;
-	u32 painTime;
 
 	class ModelEntity *nearestSentient;
 	float nearestSentientDist;
-
-	class physCharacterControllerAPI_i *characterController;
-	vec3_c characterControllerOffset;
 
 	void findNearestSentient();
 	float getDistanceToEnemy() const;
@@ -54,6 +49,15 @@ class Actor : public ModelEntity {
 	void runActorStateMachines();
 	void loadAIStateMachine(const char *fname);
 	void setBehaviour(const char *behaviourName, const char *args);
+
+protected:
+	class ModelEntity *enemy;
+	u32 painTime;
+	class physCharacterControllerAPI_i *characterController;
+	// from entity origin to character controller center
+	vec3_c characterControllerOffset;
+	// height of entity origin above the feet (0 for most models, 24 for RTCW characters)
+	float characterOriginHeight;
 
 	bool canSee(BaseEntity *other) const;
 public:

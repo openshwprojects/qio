@@ -36,6 +36,14 @@ bool wolfAnimCfg_c::findWolfAnimData(const char *animName, int *firstFrame, int 
 	}
 	return true;
 }
+const wolfAnimDef_s *wolfAnimCfg_c::findAnim(const char *animName) const {
+	for(u32 i = 0; i < anims.size(); i++) {
+		if(!stricmp(anims[i].name,animName)) {
+			return &anims[i];
+		}
+	}
+	return 0;
+}
 bool wolfAnimCfg_c::parse(const char *fileName) {
 	parser_c p;
 	if(p.openFile(fileName)) {

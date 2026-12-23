@@ -64,7 +64,8 @@ static const char *G_DefaultBulletMark(const char *markMaterial) {
 static bool G_BulletTrace(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, int damage, float range) {
 	trace_c tr;
 	tr.setupRay(muzzle,muzzle + dir * range);
-	g_physWorld->traceRay(tr);
+	// don't hit the shooter's own body (character controller capsule)
+	g_physWorld->traceRay(tr,baseSkip);
 	if(g_printBulletAttackCalls.getInt()) {
 		g_core->Print("G_BulletAttack: hit %f %f %f\n",tr.getHitPos().x,tr.getHitPos().y,tr.getHitPos().z);
 	}

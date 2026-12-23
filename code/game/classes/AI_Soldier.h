@@ -4,7 +4,7 @@ Copyright (C) 2016 V.
 
 This file is part of Qio source code.
 
-Qio source code is free software; you can redistribute it 
+Qio source code is free software; you can redistribute it
 and/or modify it under the terms of the GNU General Public License
 as published by the Free Software Foundation; either version 2
 of the License, or (at your option) any later version.
@@ -21,7 +21,7 @@ Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA,
 or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
-// AI_Soldier.h
+// AI_Soldier.h - RTCW ai_soldier (German soldier with MP40)
 #ifndef __AI_SOLDIER_H__
 #define __AI_SOLDIER_H__
 
@@ -29,9 +29,9 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 class AI_Soldier : public AI_RTCW_Base {
 public:
-	DECLARE_CLASS( AI_Soldier );
-
 	AI_Soldier();
+
+	DECLARE_CLASS( AI_Soldier );
 };
 
 #endif // __AI_SOLDIER_H__

@@ -65,6 +65,7 @@ DEFINE_CLASS_ALIAS(ModelEntity, idFuncSplat);
 DEFINE_CLASS_ALIAS(ModelEntity, idAI);
 
 static aCvar_c g_verboseSetAnimationCalls("g_verboseSetAnimationCalls","0");
+static aCvar_c g_printEntityDamage("g_printEntityDamage","0");
 static aCvar_c g_verboseSetDamageZoneCalls("g_verboseSetDamageZoneCalls","0");
 static aCvar_c g_verboseInitRigidBodyPhysicsCalls("g_verboseInitRigidBodyPhysicsCalls","0");
 
@@ -982,7 +983,9 @@ void ModelEntity::damage(int damageCount) {
 	if(bTakeDamage) {
 		int prevHealth = health;
 		health -= damageCount;
-		g_core->Print("ModelEntity::damage: prev health %i, health now %i\n",prevHealth,health);
+		if(g_printEntityDamage.getInt()) {
+			g_core->Print("ModelEntity::damage: %s %i: prev health %i, health now %i\n",getClassName(),getEntNum(),prevHealth,health);
+		}
 		if(prevHealth > 0 && health <= 0) {
 			this->onDeath();
 		}

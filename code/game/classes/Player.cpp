@@ -26,6 +26,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "VehicleCar.h"
 #include "Weapon.h"
 #include "../g_local.h"
+#include <shared/cgMessage.h>
 #include <api/cmAPI.h>
 #include <api/coreAPI.h>
 #include <api/vfsAPI.h>
@@ -1820,10 +1821,12 @@ void Player::postSpawn() {
 void Player::onBulletHit(const vec3_c &hitPosWorld, const vec3_c &dirWorld, int damageCount) {
 	// apply hit damage
 	this->damage(damageCount);
-	// add clientside effect		
-	g_server->SendServerCommand(
-		-1,va("doExplosionEffect %f %f %f %f %s",hitPosWorld.x,hitPosWorld.y,hitPosWorld.z,
-		32.f,"bloodExplosion"));
+	// add clientside effect
+	cgMessageWriter_c m(CGM_EXPLOSION);
+	m.writeVec3(hitPosWorld);
+	m.writeFloat(32.f);
+	m.writeString("bloodExplosion");
+	G_SendCGMessage(m);
 }
 
 void Player::onDeath() {

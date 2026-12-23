@@ -363,6 +363,8 @@ Actor::Actor() {
 	st_curState = "IDLE";
 	st_handler = 0;
 	this->characterController = 0;
+	this->characterControllerOffset.set(0,0,0);
+	this->characterOriginHeight = 0.f;
 	this->enemy = 0;
 	painTime = 0;
 
@@ -388,6 +390,8 @@ void Actor::enableCharacterController() {
 		cmCapsule_i *c = this->cmod->getCapsule();
 		h = c->getHeight();
 		r = c->getRadius();
+		// capsule is centered on the controller, origin is characterOriginHeight above the feet
+		characterControllerOffset.set(0,0,h*0.5f+r-characterOriginHeight);
 	} else if(this->cmod->isBBMinsMaxs()) {
 		aabb cb;
 		cmod->getBounds(cb);

@@ -872,6 +872,94 @@
 				Name="RTCW"
 				>
 				<File
+					RelativePath="..\..\code\game\classes\AI_American.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_American.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_BlackGuard.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_BlackGuard.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_Boss_Heinrich.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_Boss_Heinrich.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_Civilian.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_Civilian.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_EliteGuard.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_EliteGuard.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_Frogman.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_Frogman.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_Partisan.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_Partisan.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_StimSoldier_Dual.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_StimSoldier_Dual.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_StimSoldier_Rocket.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_StimSoldier_Rocket.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_StimSoldier_Tesla.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_StimSoldier_Tesla.h"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_Venom.cpp"
+					>
+				</File>
+				<File
+					RelativePath="..\..\code\game\classes\AI_Venom.h"
+					>
+				</File>
+				<File
 					RelativePath="..\..\code\game\classes\AI_Boss_Helga.cpp"
 					>
 				</File>
@@ -1142,6 +1230,14 @@
 			</File>
 			<File
 				RelativePath="..\..\code\shared\aasFile.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\shared\wolfAnimCfg.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\shared\wolfAnimCfg.h"
 				>
 			</File>
 			<File

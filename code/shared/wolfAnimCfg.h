@@ -57,6 +57,8 @@ protected:
 public:
 	bool parse(const char *fileName);
 	bool findWolfAnimData(const char *animName, int *firstFrame, int *lastFrame, float *fps) const;
+	// returns 0 if there is no such animation
+	const struct wolfAnimDef_s *findAnim(const char *animName) const;
 
 	const struct wolfAnimDef_s *getAnimCFGForIndex(u32 localAnimIndex) const {
 		if(anims.size() <= localAnimIndex)

@@ -4,7 +4,7 @@ Copyright (C) 2016 V.
 
 This file is part of Qio source code.
 
-Qio source code is free software; you can redistribute it 
+Qio source code is free software; you can redistribute it
 and/or modify it under the terms of the GNU General Public License
 as published by the Free Software Foundation; either version 2
 of the License, or (at your option) any later version.
@@ -21,7 +21,7 @@ Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA,
 or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
-// AI_Boss_Helga.h
+// AI_Boss_Helga.h - RTCW ai_boss_helga (Helga (beast) boss, melee attacks)
 #ifndef __AI_BOSS_HELGA_H__
 #define __AI_BOSS_HELGA_H__
 
@@ -29,11 +29,9 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 class AI_Boss_Helga : public AI_RTCW_Base {
 public:
-	DECLARE_CLASS( AI_Boss_Helga );
+	AI_Boss_Helga();
 
-	virtual bool isBossHelga() const {
-		return true;
-	}
+	DECLARE_CLASS( AI_Boss_Helga );
 };
 
 #endif // __AI_BOSS_HELGA_H__

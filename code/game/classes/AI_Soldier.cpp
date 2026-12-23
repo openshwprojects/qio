@@ -4,7 +4,7 @@ Copyright (C) 2016 V.
 
 This file is part of Qio source code.
 
-Qio source code is free software; you can redistribute it 
+Qio source code is free software; you can redistribute it
 and/or modify it under the terms of the GNU General Public License
 as published by the Free Software Foundation; either version 2
 of the License, or (at your option) any later version.
@@ -21,13 +21,13 @@ Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA,
 or simply visit <http://www.gnu.org/licenses/>.
 ============================================================================
 */
-// AI_Soldier.cpp
+// AI_Soldier.cpp - RTCW ai_soldier
 #include "AI_Soldier.h"
-#include <api/serverAPI.h>
 
+// map classname ai_soldier (class lookup is case insensitive)
 DEFINE_CLASS(AI_Soldier, "AI_RTCW_Base");
- 
 
 AI_Soldier::AI_Soldier() {
-	setKeyValue("skin","infantryss/assault1");
+	setDefaultSkin("infantryss/default");
+	// numbers from RTCW character table: run 220, walk 90, fov 90, yaw 200, aim 0.5, reaction 0.5, health 100
 }
