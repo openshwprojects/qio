@@ -66,12 +66,13 @@ bool wsScript_c::parseEntity(class parser_c &p, const char *entityName) {
 	entities.addObject(e);
 	while(!p.atChar('}')) {
 		if(p.atWord("attributes")) {
-			wsScriptBlock_c *sb = new wsScriptBlock_c();
+			wsScriptBlockNamed_c *sb = new wsScriptBlockNamed_c();
 			if(parseScriptBlock(sb,p)) {
 				delete sb;
 				return true;
 			}
-			delete sb;
+			sb->name = "attributes";
+			e->events.push_back(sb);
 		} else if(p.atWord("spawn")) {
 			wsScriptBlock_c *sb = new wsScriptBlock_c();
 			if(parseScriptBlock(sb,p)) {

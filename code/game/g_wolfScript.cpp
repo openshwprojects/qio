@@ -96,6 +96,24 @@ void G_WolfScript_StartAIEvent(BaseEntity *ent, const char *aiName, const char *
 		return;
 	ent->startWolfScript(b);
 }
+void G_WolfScript_ApplyAIAttributes(BaseEntity *ent, const char *aiName) {
+	if(g_aiScript == 0 || ent == 0 || aiName == 0 || aiName[0] == 0)
+		return;
+	const wsEntity_c *e = g_aiScript->findEntity(aiName);
+	if(e == 0)
+		return;
+	const wsScriptBlock_c *b = e->findEvent("attributes");
+	if(b == 0)
+		return;
+	for(u32 i = 0; i < b->getNumStatements(); i++) {
+		str txt = b->getStatement(i)->getText();
+		str key;
+		const char *p = txt.getToken(key);
+		str args = p ? p : "";
+		args.stripTrailing(" \n\r\t");
+		ent->executeWolfScriptCommand(key,args);
+	}
+}
 void G_WolfScript_OnPlayerSpawn(BaseEntity *player) {
 	G_WolfScript_StartAIEvent(player,"player","spawn");
 	// "playerstart" runs after the spawn block (which usually has no waits)

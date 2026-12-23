@@ -211,6 +211,8 @@ void G_WolfScript_StartSpawnScript(class BaseEntity *ent);
 // RTCW .ai scripts: starts event block ("spawn", "playerstart", "death", "enemysight"...) of entity with ainame
 void G_WolfScript_StartAIEvent(class BaseEntity *ent, const char *aiName, const char *eventName);
 void G_WolfScript_OnPlayerSpawn(class BaseEntity *player);
+// runs .ai "attributes" block commands (starting_health, aim_accuracy, fov...) right away
+void G_WolfScript_ApplyAIAttributes(class BaseEntity *ent, const char *aiName);
 void G_WolfScript_RunFrame();
 // alertentity: triggers entities with given targetname (spawns RTCW TRIGGERSPAWN characters)
 void G_WolfScript_AlertEntity(const char *targetName, class BaseEntity *activator);

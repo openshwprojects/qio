@@ -33,6 +33,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/physCharacterControllerAPI.h>
 #include <shared/wolfAnimCfg.h>
 #include <shared/autoCvar.h>
+#include <shared/trace.h>
+#include <api/physAPI.h>
 #include <shared/autoCmd.h>
 #include <api/sndAPI.h>
 
@@ -145,6 +147,7 @@ AI_RTCW_Base::AI_RTCW_Base() {
 	bEnemySightEventDone = false;
 	noSightUntil = 0;
 	bHasWeapon = true;
+	lastMoveProgressTime = 0;
 	defaultSkin = "infantryss/default";
 }
 void AI_RTCW_Base::setSkin(const char *skinName) {
@@ -277,6 +280,7 @@ void AI_RTCW_Base::postSpawn() {
 		return;
 	}
 	Actor::postSpawn();
+	G_WolfScript_ApplyAIAttributes(this,aiName);
 	G_WolfScript_StartAIEvent(this,aiName,"spawn");
 }
 void AI_RTCW_Base::spawnNow() {
@@ -286,6 +290,7 @@ void AI_RTCW_Base::spawnNow() {
 	bTakeDamage = true;
 	showEntity();
 	Actor::postSpawn();
+	G_WolfScript_ApplyAIAttributes(this,aiName);
 	G_WolfScript_StartAIEvent(this,aiName,"spawn");
 	if(g_ai_rtcw_debug.getInt()) {
 		g_core->Print("AI_RTCW_Base::spawnNow: %s (%s) spawned\n",getClassName(),aiName.c_str());
@@ -404,6 +409,11 @@ void AI_RTCW_Base::followPathTo(const vec3_c &goal, vec3_c &outMoveDir) {
 		}
 		if(g_ai_rtcw_debug.getInt() > 1) {
 			g_core->Print("AI_RTCW_Base::followPathTo: %s %i: %i points%s\n",getClassName(),getEntNum(),path.size(),bPartial ? " (partial)" : "");
+			if(g_ai_rtcw_debug.getInt() > 2) {
+				for(u32 i = 0; i < path.size(); i++) {
+					g_core->Print("   %i: %.0f %.0f %.0f\n",i,path[i].x,path[i].y,path[i].z);
+				}
+			}
 		}
 	}
 	const vec3_c &o = getOrigin();
@@ -615,6 +625,43 @@ static BaseEntity *AI_FindScriptMarker(const char *name) {
 	}
 	return ents[0];
 }
+void AI_RTCW_Base::checkBlockedByDoor(const vec3_c &moveDir) {
+	if(getOrigin().dist(lastMovePos) > 8.f) {
+		lastMovePos = getOrigin();
+		lastMoveProgressTime = g_time;
+		return;
+	}
+	if(g_time - lastMoveProgressTime < 500)
+		return;
+	lastMoveProgressTime = g_time;
+	// look for a closed door in front of us
+	vec3_c start = getOrigin() + vec3_c(0,0,16);
+	trace_c tr;
+	tr.setupRay(start,start + moveDir * (ch.capsuleRadius + 40.f));
+	BaseEntity *hit = 0;
+	if(g_physWorld->traceRay(tr,this)) {
+		hit = tr.getHitEntity();
+	}
+	if(hit && hit->isClosedDoor()) {
+		if(g_ai_rtcw_debug.getInt()) {
+			g_core->Print("AI_RTCW_Base: %s %i opens blocking door %s\n",getClassName(),getEntNum(),hit->getTargetName());
+		}
+		hit->triggerBy(this,this);
+		return;
+	}
+	// The character controller sometimes sticks on stairs at walking speed.
+	// If the next waypoint is a bit higher, lift the character onto the step.
+	if(pathIndex < path.size()) {
+		// RTCW AAS points are at bounding box center height (24 above the feet, like our origin)
+		float dz = path[pathIndex].z - getOrigin().z;
+		if(dz > 2.f && dz <= 32.f) {
+			if(g_ai_rtcw_debug.getInt()) {
+				g_core->Print("AI_RTCW_Base: %s %i stuck below a step (%.0f units), lifting\n",getClassName(),getEntNum(),dz);
+			}
+			setOrigin(getOrigin() + vec3_c(0,0,dz + 2.f) + moveDir * 8.f);
+		}
+	}
+}
 // RTCW .ai script commands of characters (basic set)
 bool AI_RTCW_Base::executeWolfScriptCommand(const char *cmd, const char *args) {
 	str a0;
@@ -736,6 +783,13 @@ void AI_RTCW_Base::runFrame() {
 	// don't run sideways - turn first
 	if(speed > 0.f && fabs(AI_AngleNormalize180(idealYaw - getAngles().y)) > 60.f) {
 		speed *= 0.25f;
+	}
+	// doors without trigger_aidoor: open them when they block the way
+	if(speed > 0.f && moveDir.lenSQ() > 0.f) {
+		checkBlockedByDoor(moveDir);
+	} else {
+		lastMoveProgressTime = g_time;
+		lastMovePos = getOrigin();
 	}
 	// trigger_aidoor: open doors on the way
 	if(speed > 0.f) {

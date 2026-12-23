@@ -133,6 +133,10 @@ class AI_RTCW_Base : public Actor {
 	bool bScriptMoveRun;
 	vec3_c scriptMoveGoal;
 	bool bEnemySightEventDone;
+	// blocked movement detection (opens doors in the way)
+	vec3_c lastMovePos;
+	u32 lastMoveProgressTime;
+	void checkBlockedByDoor(const vec3_c &moveDir);
 	// .ai script "nosight <msec>"
 	u32 noSightUntil;
 	// .ai script "takeweapon all" leaves ranged characters without weapon
