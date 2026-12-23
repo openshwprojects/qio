@@ -36,6 +36,8 @@ class bulletRigidBody_c : public physObjectAPI_i {
 	class btRigidBody *bulletRigidBody;
 	class BaseEntity *myEntity;
 	arraySTD_c<class btpConstraintBase_c*> constraints;
+
+	void updateBounds();
 public:
 	bulletRigidBody_c();
 	~bulletRigidBody_c();

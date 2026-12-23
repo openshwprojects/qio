@@ -36,6 +36,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/coreAPI.h>
 
 static aCvar_c bt_verbose("bt_verbose", "0");
+// prints Bullet profiler tree of physics frames slower than this (in msec), 0 = never
+static aCvar_c bt_profileSlowFrames("bt_profileSlowFrames", "0");
 
 #ifdef _DEBUG
 #pragma comment( lib, "BulletCollision_debug.lib" )
@@ -76,6 +78,10 @@ void bulletPhysicsWorld_c::init(const vec3_c &newGravity) {
 	dynamicsWorld = new btDiscreteDynamicsWorld(dispatcher,broadphase,solver,collisionConfiguration);
 	dynamicsWorld->setGravity((newGravity*QIO_TO_BULLET).floatPtr());
 
+	// maps have thousands of static bodies, don't recalculate their bounds in every step
+	// (bulletRigidBody_c updates them when they are moved)
+	dynamicsWorld->setForceUpdateAllAabbs(false);
+
 	// add ghostPairCallback for character controller collision detection
 	dynamicsWorld->getPairCache()->setInternalGhostPairCallback(new btGhostPairCallback());
 	
@@ -85,13 +91,47 @@ void bulletPhysicsWorld_c::init(const vec3_c &newGravity) {
 bool bulletPhysicsWorld_c::loadMap(const char *mapName) {
 	return staticWorld.loadMap(mapName,this);
 }
+static void BT_PrintProfileTree(CProfileIterator *it, int depth) {
+	it->First();
+	int numChildren = 0;
+	while(it->Is_Done() == false) {
+		numChildren++;
+		if(it->Get_Current_Total_Time() >= 1.f) {
+			g_core->Print("%*s%s: %.1f ms, %i calls\n",depth * 2,"",it->Get_Current_Name(),it->Get_Current_Total_Time(),it->Get_Current_Total_Calls());
+		}
+		it->Next();
+	}
+	for(int i = 0; i < numChildren; i++) {
+		it->Enter_Child(i);
+		if(it->Get_Current_Parent_Total_Time() >= 1.f) {
+			g_core->Print("%*s[%s]\n",depth * 2,"",it->Get_Current_Parent_Name());
+			BT_PrintProfileTree(it,depth + 1);
+		}
+		it->Enter_Parent();
+	}
+}
 void bulletPhysicsWorld_c::runFrame(float frameTime) {
 	if(dynamicsWorld == 0)
 		return;
 	for(u32 i = 0; i < vehicles.size(); i++) {
 		vehicles[i]->runFrame();
 	}
+	int startTime = g_core->Milliseconds();
 	dynamicsWorld->stepSimulation(frameTime,2);
+	int msec = g_core->Milliseconds() - startTime;
+	if(bt_profileSlowFrames.getInt() > 0 && msec >= bt_profileSlowFrames.getInt()) {
+		int numActive = 0;
+		const btCollisionObjectArray &objs = dynamicsWorld->getCollisionObjectArray();
+		for(int i = 0; i < objs.size(); i++) {
+			if(objs[i]->isStaticOrKinematicObject() == false && objs[i]->isActive())
+				numActive++;
+		}
+		g_core->Print("bulletPhysicsWorld_c::runFrame: %i ms, %i objects, %i active bodies, %i pairs, %i manifolds, %i characters\n",
+			msec,objs.size(),numActive,broadphase->getOverlappingPairCache()->getNumOverlappingPairs(),dispatcher->getNumManifolds(),characters.size());
+		CProfileIterator *it = CProfileManager::Get_Iterator();
+		BT_PrintProfileTree(it,1);
+		CProfileManager::Release_Iterator(it);
+	}
 }
 void bulletPhysicsWorld_c::shutdown() {
 	g_core->Print("bulletPhysicsWorld_c::shutdown: freeing Bullet Physics allocated memory...\n");

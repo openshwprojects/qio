@@ -73,12 +73,19 @@ void bulletRigidBody_c::init(class bulletColShape_c *newShape, const struct phys
 	bulletRigidBody->setRestitution(def.bounciness);
 	bulletRigidBody->setUserPointer(myEntity);
 }
+// static (and sleeping) bodies don't get new bounds during the simulation
+void bulletRigidBody_c::updateBounds() {
+	if(bulletRigidBody->getBroadphaseHandle() == 0)
+		return; // not added to the world yet
+	myWorld->getBTDynamicsWorld()->updateSingleAabb(bulletRigidBody);
+}
 void bulletRigidBody_c::setOrigin(const class vec3_c &newPos) {
 	btTransform trans;
 	trans = bulletRigidBody->getWorldTransform();
 	btVector3 posScaled(newPos.x*QIO_TO_BULLET,newPos.y*QIO_TO_BULLET,newPos.z*QIO_TO_BULLET);
 	trans.setOrigin(posScaled);
 	bulletRigidBody->setWorldTransform(trans);
+	updateBounds();
 }
 const class vec3_c bulletRigidBody_c::getRealOrigin() const {
 	btTransform trans;
@@ -97,6 +104,7 @@ void bulletRigidBody_c::setMatrix(const class matrix_c &newMatrix) {
 	btTransform trans;
 	trans.setFromOpenGLMatrix(m);
 	bulletRigidBody->setWorldTransform(trans);
+	updateBounds();
 }
 void bulletRigidBody_c::getCurrentMatrix(class matrix_c &out) const {
 	btTransform trans;
