@@ -1089,6 +1089,10 @@ void Player::runPlayer() {
 					fpsModelName.append("_fps.tik");
 					this->ps.customViewRModelIndex = G_RenderModelIndex(fpsModelName);
 					this->ps.customViewRModelIndex2 = G_RenderModelIndex(gunFPSModelName);
+				} else if(viewWeapon && viewWeapon->hasCustomViewModel()) {
+					// weapon with its own first person model (eg. RTCW v_*_hand.mdc)
+					this->ps.customViewRModelIndex = G_RenderModelIndex(viewWeapon->getCustomViewModelName());
+					this->ps.customViewRModelIndex2 = 0;
 				} else {
 					// No weapon, or a weapon without first person model and hands animations (eg. Quake3 .md3 weapons).
 					// Don't show the hands in their bind pose; cgame will use the weapon model itself as a viewmodel.

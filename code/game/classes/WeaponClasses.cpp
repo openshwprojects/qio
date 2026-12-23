@@ -72,12 +72,31 @@ QIO_Q3WEAPON_CLASS(Weapon_Chaingun, "WP_CHAINGUN", "models/weapons/vulcan/vulcan
 //
 // RTCW weapons, hitscan by default (Weapon::doWeaponAttack)
 //
+// RTCW first person model: models/weapons2/luger/luger -> models/weapons2/luger/v_luger_hand.mdc
+// (cgame attaches v_luger.mdc to its tag_weapon)
+static void G_SetRTCWViewModel(Weapon *w, const char *worldModelBase) {
+	str base = worldModelBase;
+	const char *slash = strrchr(worldModelBase,'/');
+	if(slash == 0)
+		return;
+	str dir = base;
+	dir.capLen(slash - worldModelBase + 1);
+	str hand = dir;
+	hand.append("v_");
+	hand.append(slash + 1);
+	hand.append("_hand.mdc");
+	if(g_vfs->FS_FileExists(hand)) {
+		w->setKeyValue("model_view",hand);
+	}
+}
+#define setRTCWViewModel(model) G_SetRTCWViewModel(this,model)
 #define QIO_RTCWWEAPON_CLASS(className, model, delayMsec, clip, bAutoFire)		\
 class className : public Weapon {													\
 public:																				\
 	DECLARE_CLASS( className );														\
 	className() {																	\
 		setKeyValue("world_model",G_FirstExistingModel(model ".mdc",model ".md3"));	\
+		setRTCWViewModel(model);													\
 		setDelayBetweenShots(delayMsec);											\
 		setKeyValue("clipSize",#clip);												\
 		setKeyValue("autoFire",bAutoFire ? "1" : "0");								\
