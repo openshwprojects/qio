@@ -60,7 +60,8 @@ public:
 	void freeMemory();
 
 	// creates a static convex hull object used for world collision detection
-	void createWorldBrush(const btAlignedObjectArray<btVector3> &vertices);
+	// bPlayerClip: brush with only CONTENTS_PLAYERCLIP, it's skipped by ray traces (bullets, sight)
+	void createWorldBrush(const btAlignedObjectArray<btVector3> &vertices, bool bPlayerClip = false);
 	// creates a static trisurf object used for world collision detection
 	void createWorldSurface(class cmSurface_c *sf);
 	// adds a trisurf to main world mesh

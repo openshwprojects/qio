@@ -293,6 +293,8 @@ const vec3_c &bulletPhysicsWorld_c::getGravity() const {
 	return gravity;
 }
 #include <shared/trace.h>
+// user pointer of player clip brushes (btp_staticMapLoader.cpp)
+extern char g_btPlayerClipMarker;
 class btRayCallback_c : public btCollisionWorld::RayResultCallback {
 public:
 	btRayCallback_c(const btVector3&	rayFromWorld,const btVector3&	rayToWorld, const BaseEntity *skips)
@@ -311,6 +313,10 @@ public:
 		
 	virtual	btScalar	addSingleResult(btCollisionWorld::LocalRayResult& rayResult,bool normalInWorldSpace)
 	{
+		// player clip brushes block only movement (Quake3 MASK_SHOT / MASK_SOLID don't have CONTENTS_PLAYERCLIP)
+		if(rayResult.m_collisionObject && rayResult.m_collisionObject->getUserPointer() == &g_btPlayerClipMarker) {
+			return m_closestHitFraction;
+		}
 		// we can skip certain entities while doing raycast
 		if(skip) {
 			if(rayResult.m_collisionObject) {

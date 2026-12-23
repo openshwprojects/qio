@@ -62,7 +62,8 @@ void BT_ConvertWorldBrush(u32 brushNum, u32 contentFlags) {
 	btAlignedObjectArray<btVector3>	vertices;
 	btGeometryUtil::getVerticesFromPlaneEquations(planeEquations,vertices);
 	BT_ConvertVerticesArrayFromQioToBullet(vertices);
-	g_staticMap->createWorldBrush(vertices);
+	// Quake3 CONTENTS_PLAYERCLIP (0x10000) without CONTENTS_SOLID (1) blocks movement but not bullets
+	g_staticMap->createWorldBrush(vertices,(contentFlags & 1) == 0);
 }
 void BT_ConvertWorldPoly(u32 surfNum, u32 contentFlags) {
 	if(BT_NeedsContentFlags(contentFlags)==false)
@@ -174,12 +175,17 @@ bool btpStaticMapLoader_c::loadFromMAPFile(const char *fname) {
 	myPhysWorld->getBTDynamicsWorld()->addRigidBody(mainWorldBody);
 	return false;
 }
-void btpStaticMapLoader_c::createWorldBrush(const btAlignedObjectArray<btVector3> &vertices) {
+// user pointer of player clip brush bodies, see bulletPhysicsWorld_c::traceRay
+char g_btPlayerClipMarker;
+void btpStaticMapLoader_c::createWorldBrush(const btAlignedObjectArray<btVector3> &vertices, bool bPlayerClip) {
 	// create convex hull shape; static brushes build polyhedral features on first use
 	class btConvexHullShape *shape = BT_ConvexHullShapeFromVerticesArray(vertices,true);
 	this->shapes.push_back(shape);
 	// create static body
-	btRigidBody* body = new btRigidBody(0,0,shape,btVector3(0,0,0));	
+	btRigidBody* body = new btRigidBody(0,0,shape,btVector3(0,0,0));
+	if(bPlayerClip) {
+		body->setUserPointer(&g_btPlayerClipMarker);
+	}
 	myPhysWorld->getBTDynamicsWorld()->addRigidBody(body);
 	this->bodies.push_back(body);
 }
