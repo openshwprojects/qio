@@ -49,6 +49,8 @@ class RotatingDoor : public ModelEntity {
 	int openedTime;
 	vec3_c centerOffset; // from origin (hinge) to model center when closed
 	safePtr_c<BaseEntity> lastActivator;
+	int doorKey;
+	u32 nextLockedSoundTime;
 
 	void rtcwStartOpening(BaseEntity *activator);
 	void rtcwRunFrame();
@@ -66,6 +68,7 @@ public:
 	virtual bool doUse(class Player *activator);
 	virtual void triggerBy(class BaseEntity *from, class BaseEntity *activator);
 	virtual bool isClosedDoor() const;
+	virtual void setDoorKey(int newKey);
 };
 
 #endif // __ROTATINGDOOR_H__

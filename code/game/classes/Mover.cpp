@@ -46,6 +46,9 @@ Mover::Mover() {
 	mass = 0.f;
 	direction.set(1,0,0);
 	bScriptedMove = false;
+	bScriptRotation = false;
+	rotationStartTime = 0;
+	rotationDuration = 0;
 }
 void Mover::startMovementToEntity(const char *entName, float speed) {
 	BaseEntity *te = G_FindFirstEntityWithTargetName(entName);
@@ -97,7 +100,37 @@ void Mover::postSpawn() {
 		direction *= -1;
 	ModelEntity::postSpawn();
 }
+bool Mover::executeWolfScriptCommand(const char *cmd, const char *args) {
+	if(!_stricmp(cmd,"faceangles")) {
+		// faceangles <pitch> <yaw> <roll> <msec>
+		str txt(args), token;
+		const char *p = txt.c_str();
+		float v[4] = { 0, 0, 0, 0 };
+		for(u32 i = 0; i < 4 && p; i++) {
+			p = txt.getToken(token,p);
+			v[i] = atof(token);
+		}
+		rotationStart = getAngles();
+		rotationEnd.set(v[0],v[1],v[2]);
+		rotationStartTime = g_time;
+		rotationDuration = v[3] > 0.f ? u32(v[3]) : 1;
+		bScriptRotation = true;
+		return true;
+	}
+	return ModelEntity::executeWolfScriptCommand(cmd,args);
+}
+void Mover::runScriptRotation() {
+	float f = float(g_time - rotationStartTime) / float(rotationDuration);
+	if(f >= 1.f) {
+		f = 1.f;
+		bScriptRotation = false;
+	}
+	setAngles(rotationStart + (rotationEnd - rotationStart) * f);
+}
 void Mover::runFrame() {
+	if(bScriptRotation) {
+		runScriptRotation();
+	}
 	if(moverState != MOVER_1TO2 && moverState != MOVER_2TO1)
 		return;
 	float delta = g_frameTime * speed;

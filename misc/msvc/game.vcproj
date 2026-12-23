@@ -741,6 +741,14 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\code\game\classes\Targets_RTCW.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\classes\Props_RTCW.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\game\classes\Targets.h"
 				>
 			</File>

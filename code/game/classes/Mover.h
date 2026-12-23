@@ -57,6 +57,14 @@ protected:
 	// true if movement is scripted, otherwise default mover logic is applied
 	bool bScriptedMove;
 
+	// RTCW .script "faceangles"
+	bool bScriptRotation;
+	u32 rotationStartTime;
+	u32 rotationDuration;
+	vec3_c rotationStart;
+	vec3_c rotationEnd;
+	void runScriptRotation();
+
 	// who used the mover last (its targets are fired with this activator when it opens)
 	safePtr_c<BaseEntity> lastActivator;
 
@@ -81,6 +89,11 @@ public:
 	virtual void triggerBy(class BaseEntity *from, class BaseEntity *activator);
 
 	void startMovementToEntity(const char *entName, float speed);
+
+	virtual bool executeWolfScriptCommand(const char *cmd, const char *args);
+	virtual bool isWolfScriptMoveInProgress() const {
+		return isMoverMoving() || bScriptRotation;
+	}
 
 	virtual bool isMover() const {
 		return true;

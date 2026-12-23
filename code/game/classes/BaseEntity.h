@@ -39,6 +39,20 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/keyValueSetter.h>
 
 
+// see BaseEntity::takeWolfScriptMove
+struct wsMoveState_s {
+	bool bActive;
+	bool bRun;
+	vec3_c goal;
+	int busyUntil; // playanim, fireattarget
+
+	wsMoveState_s() {
+		bActive = false;
+		bRun = false;
+		busyUntil = 0;
+	}
+};
+
 class BaseEntity : public safePtrObject_c, public eventReceiverBaseAPI_i, public keyValueSetter_i {
 	struct entityState_s *_myEntityState; // this is NULL only for players !!! (they are using playerState_s instead)
 	matrix_c matrix;
@@ -254,7 +268,11 @@ public:
 	bool closeAreaPortalIfPossible();
 
 	// RTCW / ET scripting
-	void startWolfScript(const class wsScriptBlock_c *block);
+	// bRunNow - run it immediately (events, triggers); a block that ends without waiting
+	// doesn't stop the block that was running before
+	void startWolfScript(const class wsScriptBlock_c *block, bool bRunNow = true);
+	// "deny" command: script event wants to stop the default action
+	bool wasWolfScriptActionDenied() const;
 
 	// for lua wrapper
 	virtual bool addLuaEventHandler(struct lua_State *L, const char *eventName, int func);
@@ -287,10 +305,18 @@ public:
 	virtual bool executeWolfScriptCommand(const char *cmd, const char *args) {
 		return false;
 	}
+	// "wait <msec> [range] <target>": character looks at the target while the script waits
+	virtual void wolfScriptLookAt(const char *targetName, int msec) { }
+	// Movement (or animation) started by a script block. It's taken away from the entity when
+	// another block starts and given back if the new one ends at once.
+	virtual void takeWolfScriptMove(struct wsMoveState_s &out) { }
+	virtual void restoreWolfScriptMove(const struct wsMoveState_s &in) { }
 	// script waits for this (gotomarker ... wait, AI runtomarker)
 	virtual bool isWolfScriptMoveInProgress() const {
 		return isMoverMoving();
 	}
+	// RTCW doors: 0 = not locked, -1 = locked until target_lock changes it, other = number of the needed key
+	virtual void setDoorKey(int newKey) { }
 	virtual bool doUse(class Player *activator) {
 		return false;
 	}

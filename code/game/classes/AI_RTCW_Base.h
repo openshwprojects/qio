@@ -139,14 +139,34 @@ class AI_RTCW_Base : public Actor {
 	void checkBlockedByDoor(const vec3_c &moveDir);
 	// .ai script "nosight <msec>"
 	u32 noSightUntil;
+	// .ai script "noattack <msec>"
+	u32 noAttackUntil;
 	// .ai script "takeweapon all" leaves ranged characters without weapon
 	bool bHasWeapon;
+	// .ai script "playanim" and "fireattarget" block the script until this time
+	int scriptBusyUntil;
+	bool bScriptAnim;
+	u32 scriptFireUntil;
+	vec3_c scriptFireTarget;
+	// .ai script "wait <msec> <target>"
+	str scriptLookTarget;
+	u32 scriptLookUntil;
+	// going to look at a noise or a place of fight
+	bool bInspecting;
+	vec3_c inspectPos;
+	u32 nextSoundEventTime;
+	float hearingScale;
+	float hearingScaleNotVisible;
+	float sightRange;
 
 	void resolveAnimations();
 	const char *getAnim(aiRTCWAnim_e role) const;
 	const char *getRandomAnim(aiRTCWAnim_e role) const;
 	int getAnimTimeMs(const char *animName) const;
-	void setState(aiRTCWState_e newState);
+	void setState(aiRTCWState_e newState, bool bScriptEvent = true);
+	void startInspecting(const vec3_c &pos);
+	void onFriendlyCombat(AI_RTCW_Base *other);
+	void fireBullet(const vec3_c &target);
 	class Player *findTarget() const;
 	bool isEnemyStillPlayer() const;
 	bool canSeeTarget(class Player *target) const;
@@ -192,9 +212,14 @@ public:
 		return aiName;
 	}
 	virtual bool executeWolfScriptCommand(const char *cmd, const char *args);
-	virtual bool isWolfScriptMoveInProgress() const {
-		return bScriptMove;
-	}
+	virtual bool isWolfScriptMoveInProgress() const;
+	virtual void wolfScriptLookAt(const char *targetName, int msec);
+	virtual void takeWolfScriptMove(struct wsMoveState_s &out);
+	virtual void restoreWolfScriptMove(const struct wsMoveState_s &in);
+
+	// player weapon was fired / bullet hit something (called for every living character)
+	void onWeaponSound(const vec3_c &pos);
+	void onBulletImpact(const vec3_c &pos);
 
 	aiRTCWState_e getAIState() const {
 		return aiState;

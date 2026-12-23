@@ -230,6 +230,7 @@ void CG_RegisterSound(u32 index, const char *name);
 void CG_ParseCGM_Sound(class cgMessageReader_c &m);
 void CG_BeginSoundFrame();
 void CG_UpdateSounds();
+void CG_SetMusic(const char *name);
 
 //
 // cg_testEmitter.cpp

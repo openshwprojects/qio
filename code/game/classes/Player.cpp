@@ -1852,9 +1852,55 @@ void Player::onBulletHit(const vec3_c &hitPosWorld, const vec3_c &dirWorld, int 
 	G_SendCGMessage(m);
 }
 
-// RTCW .ai script commands of the player block (weapons, cameras, music, objectives)
-// are not supported yet; they are accepted so they don't end up as entity keys
+// RTCW .ai script commands of the player block
 bool Player::executeWolfScriptCommand(const char *cmd, const char *args) {
+	str a0;
+	str txt = args;
+	const char *p = txt.getToken(a0);
+	if(!_stricmp(cmd,"giveweapon")) {
+		BaseEntity *e = G_SpawnClass(a0);
+		Weapon *w = dynamic_cast<Weapon*>(e);
+		if(w == 0) {
+			g_core->RedWarning("Player: giveweapon: %s is not a weapon\n",a0.c_str());
+			if(e) {
+				e->removeAfterDelay(0);
+			}
+			return true;
+		}
+		w->setOrigin(getOrigin());
+		if(w->doUse(this) == false) {
+			w->removeAfterDelay(0);
+		}
+		return true;
+	}
+	if(!_stricmp(cmd,"changelevel")) {
+		// changelevel <map> [persistent]
+		// TODO: keep weapons and health
+		g_core->Print("changelevel: %s\n",a0.c_str());
+		g_core->Cbuf_ExecuteText(EXEC_APPEND,va("devmap %s\n",a0.c_str()));
+		return true;
+	}
+	if(!_stricmp(cmd,"mu_start") || !_stricmp(cmd,"mu_play") || !_stricmp(cmd,"mu_queue")) {
+		// TODO: fades, mu_queue should wait for the end of the current track
+		if(a0.length() && strstr(a0.c_str(),".wav") == 0) {
+			a0.append(".wav");
+		}
+		G_SetMusic(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"mu_stop")) {
+		G_SetMusic(0);
+		return true;
+	}
+	if(!_stricmp(cmd,"objectivemet")) {
+		g_server->SendServerCommand(getEntNum(),va("cp \"Objective %s completed\"",a0.c_str()));
+		return true;
+	}
+	if(!_stricmp(cmd,"foundsecret")) {
+		g_server->SendServerCommand(getEntNum(),"cp \"You found a secret area\"");
+		return true;
+	}
+	// cameras, objectives... are not supported yet; they are accepted so they don't end up as entity keys
 	return true;
 }
 void Player::onDeath() {

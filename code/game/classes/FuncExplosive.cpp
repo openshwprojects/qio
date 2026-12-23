@@ -23,6 +23,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 */
 // FuncExplosive.cpp
 #include "FuncExplosive.h"
+#include "../g_local.h"
+#include "../explosionInfo.h"
 #include <api/coreAPI.h>
 #include <math/aabb.h>
 
@@ -34,11 +36,14 @@ DEFINE_CLASS_ALIAS(FuncExplosive, func_explosive);
 FuncExplosive::FuncExplosive() {
 	health = 100;
 	bTakeDamage = true;
-
+	blastRadius = 0.f;
 }
 void FuncExplosive::setKeyValue(const char *key, const char *value) {
 	if(!_stricmp(key,"type")) {
 		this->type = value;
+	} else if(!_stricmp(key,"dmg")) {
+		// explosion damages everything around
+		this->blastRadius = atof(value);
 	} else {
 		ModelEntity::setKeyValue(key,value);
 	}
@@ -54,6 +59,41 @@ void FuncExplosive::postSpawn() {
 	} else {
 		ModelEntity::postSpawn();
 	}
+}
+void FuncExplosive::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
+	if(spawnFlags & RTCW_STARTINVIS) {
+		// first activation shows it
+		spawnFlags &= ~RTCW_STARTINVIS;
+		this->showEntity();
+		ModelEntity::postSpawn();
+		return;
+	}
+	if(health > 0) {
+		health = 0;
+		onDeath();
+	}
+}
+void FuncExplosive::onDeath() {
+	if(bTakeDamage == false)
+		return; // already broken
+	bTakeDamage = false;
+	health = -1;
+	vec3_c center = getAbsBounds().getCenter();
+	if(type.length()) {
+		G_StartSoundAtPoint(G_GetBreakSound(type),center);
+	}
+	if(blastRadius > 1.f) {
+		explosionInfo_s ex;
+		ex.radius = blastRadius;
+		ex.force = 100.f;
+		ex.spriteRadius = blastRadius * 0.5f;
+		ex.materialName = "rocketExplosion";
+		G_Explosion(center,ex);
+	}
+	activateTargets(this);
+	hideEntity();
+	destroyPhysicsObject();
+	removeAfterDelay(0);
 }
 void FuncExplosive::printInfo() const {
 	g_core->Print("FuncExplosive::type: %s\n",type.c_str());

@@ -57,6 +57,8 @@ public:
 };
 
 extern aasWorld_c g_aasWorld;
+// number and total time of path searches since the last G_AAS_GetSearchStats call
+void G_AAS_GetSearchStats(u32 &outCount, u32 &outMsec);
 
 void G_LoadAAS(const char *mapName);
 void G_ShutdownAAS();

@@ -146,7 +146,17 @@ AI_RTCW_Base::AI_RTCW_Base() {
 	bScriptMoveRun = true;
 	bEnemySightEventDone = false;
 	noSightUntil = 0;
+	noAttackUntil = 0;
 	bHasWeapon = true;
+	scriptBusyUntil = 0;
+	bScriptAnim = false;
+	scriptFireUntil = 0;
+	scriptLookUntil = 0;
+	bInspecting = false;
+	nextSoundEventTime = 0;
+	hearingScale = 1.f;
+	hearingScaleNotVisible = 1.f;
+	sightRange = 0.f;
 	lastMoveProgressTime = 0;
 	defaultSkin = "infantryss/default";
 }
@@ -281,7 +291,8 @@ void AI_RTCW_Base::postSpawn() {
 	}
 	Actor::postSpawn();
 	G_WolfScript_ApplyAIAttributes(this,aiName);
-	G_WolfScript_StartAIEvent(this,aiName,"spawn");
+	// other map entities (markers) might be not spawned yet, run it on the first frame
+	G_WolfScript_StartAIEvent(this,aiName,"spawn",0,false);
 }
 void AI_RTCW_Base::spawnNow() {
 	if(bWaitingForTriggerSpawn == false)
@@ -315,9 +326,10 @@ void AI_RTCW_Base::triggerBy(class BaseEntity *from, class BaseEntity *activator
 	}
 	Actor::triggerBy(from,activator);
 }
-void AI_RTCW_Base::setState(aiRTCWState_e newState) {
+void AI_RTCW_Base::setState(aiRTCWState_e newState, bool bScriptEvent) {
 	if(aiState == newState)
 		return;
+	aiRTCWState_e oldState = aiState;
 	if(g_ai_rtcw_debug.getInt()) {
 		g_core->Print("AI_RTCW_Base: %s %i (%s): %s -> %s at %i\n",getClassName(),getEntNum(),aiName.c_str(),
 			g_aiStateNames[aiState],g_aiStateNames[newState],g_time);
@@ -327,6 +339,118 @@ void AI_RTCW_Base::setState(aiRTCWState_e newState) {
 	if(newState == AIRTCW_COMBAT) {
 		// force path recalculation
 		nextPathTime = 0;
+		bInspecting = false;
+		if(bScriptAnim) {
+			// no more scripted idle animations
+			bScriptAnim = false;
+			actionEndTime = 0;
+			scriptBusyUntil = 0;
+		}
+	}
+	if(newState == AIRTCW_DEAD || oldState == AIRTCW_DEAD || bScriptEvent == false)
+		return;
+	static const char *scriptNames[] = { "relaxed", "query", "combat", "alert" };
+	str param = scriptNames[oldState];
+	param.append(" ");
+	param.append(scriptNames[newState]);
+	G_WolfScript_StartAIEvent(this,aiName,"statechange",param);
+	if(newState == AIRTCW_COMBAT) {
+		// friends that see us fighting come to help
+		for(u32 i = MAX_CLIENTS; i < g_numEdicts; i++) {
+			edict_s *ed = &g_entities[i];
+			if(ed->s == 0 || ed->ent == 0 || ed->ent == this)
+				continue;
+			AI_RTCW_Base *ai = dynamic_cast<AI_RTCW_Base*>(ed->ent);
+			if(ai && ai->ch.team == ch.team) {
+				ai->onFriendlyCombat(this);
+			}
+		}
+	}
+}
+// RTCW: weapon fire is heard from about 1000 units
+#define AIRTCW_WEAPON_HEAR_RANGE 1000.f
+#define AIRTCW_BULLET_IMPACT_RANGE 128.f
+#define AIRTCW_FRIENDLY_COMBAT_RANGE 768.f
+
+void AI_RTCW_Base::startInspecting(const vec3_c &pos) {
+	if(ch.team == AIRTCW_TEAM_NEUTRAL)
+		return;
+	setState(AIRTCW_ALERT);
+	if(aiState != AIRTCW_ALERT)
+		return; // the script changed it
+	stateTime = g_time;
+	bInspecting = true;
+	inspectPos = pos;
+	nextPathTime = 0;
+}
+void AI_RTCW_Base::onWeaponSound(const vec3_c &pos) {
+	if(bWaitingForTriggerSpawn || aiState == AIRTCW_DEAD || aiState == AIRTCW_COMBAT || g_time < nextSoundEventTime)
+		return;
+	if(g_time < noSightUntil)
+		return;
+	float dist = pos.dist(getOrigin());
+	float maxScale = (hearingScale > hearingScaleNotVisible) ? hearingScale : hearingScaleNotVisible;
+	if(dist > AIRTCW_WEAPON_HEAR_RANGE * maxScale)
+		return;
+	trace_c tr;
+	tr.setupRay(getOrigin() + vec3_c(0,0,32),pos);
+	bool bVisible = g_physWorld->traceRay(tr,this) == false || tr.getHitPos().dist(pos) < 64.f;
+	if(dist > AIRTCW_WEAPON_HEAR_RANGE * (bVisible ? hearingScale : hearingScaleNotVisible))
+		return;
+	nextSoundEventTime = g_time + 3000;
+	if(g_ai_rtcw_debug.getInt()) {
+		g_core->Print("AI_RTCW_Base: %s (%s) heard weapon %.0f units away\n",getClassName(),aiName.c_str(),dist);
+	}
+	if(G_WolfScript_StartAIEvent(this,aiName,"inspectsoundstart","player"))
+		return; // denied
+	if(aiState != AIRTCW_COMBAT) {
+		startInspecting(pos);
+	}
+}
+void AI_RTCW_Base::onBulletImpact(const vec3_c &pos) {
+	if(bWaitingForTriggerSpawn || aiState == AIRTCW_DEAD || aiState == AIRTCW_COMBAT)
+		return;
+	if(g_time < noSightUntil || pos.dist(getOrigin()) > AIRTCW_BULLET_IMPACT_RANGE)
+		return;
+	if(G_WolfScript_StartAIEvent(this,aiName,"bulletimpact"))
+		return; // denied
+	if(aiState == AIRTCW_RELAXED || aiState == AIRTCW_QUERY) {
+		startInspecting(pos);
+	}
+}
+void AI_RTCW_Base::onFriendlyCombat(AI_RTCW_Base *other) {
+	if(bWaitingForTriggerSpawn || aiState == AIRTCW_DEAD || aiState == AIRTCW_COMBAT)
+		return;
+	if(g_time < noSightUntil || other->getOrigin().dist(getOrigin()) > AIRTCW_FRIENDLY_COMBAT_RANGE)
+		return;
+	if(canSee(other) == false)
+		return;
+	if(G_WolfScript_StartAIEvent(this,aiName,"inspectfriendlycombatstart",other->getAIName()))
+		return; // denied
+	if(aiState != AIRTCW_COMBAT) {
+		startInspecting(other->enemy ? other->enemy->getOrigin() : other->getOrigin());
+	}
+}
+void G_AI_PlayerWeaponSound(const vec3_c &pos) {
+	for(u32 i = MAX_CLIENTS; i < g_numEdicts; i++) {
+		edict_s *ed = &g_entities[i];
+		if(ed->s == 0 || ed->ent == 0)
+			continue;
+		AI_RTCW_Base *ai = dynamic_cast<AI_RTCW_Base*>(ed->ent);
+		if(ai) {
+			ai->onWeaponSound(pos);
+		}
+	}
+}
+void G_AI_PlayerBulletImpact(const vec3_c &pos) {
+	for(u32 i = MAX_CLIENTS; i < g_numEdicts; i++) {
+		edict_s *ed = &g_entities[i];
+		if(ed->s == 0 || ed->ent == 0)
+			continue;
+		AI_RTCW_Base *ai = dynamic_cast<AI_RTCW_Base*>(ed->ent);
+		if(ai) {
+			ai->onBulletImpact(pos);
+		}
 	}
 }
 // closest living player, if this character is hostile to players
@@ -359,7 +483,7 @@ bool AI_RTCW_Base::canSeeTarget(Player *target) const {
 		return false;
 	vec3_c d = target->getOrigin() - getOrigin();
 	float dist = d.len();
-	if(dist > g_ai_rtcw_sightRange.getFloat())
+	if(dist > (sightRange > 0.f ? sightRange : g_ai_rtcw_sightRange.getFloat()))
 		return false;
 	// relaxed characters see only in front of them, unless the enemy is very close
 	if(aiState == AIRTCW_RELAXED && dist > ch.detectionRadius * 0.25f) {
@@ -463,7 +587,7 @@ void AI_RTCW_Base::startMeleeAttack() {
 	}
 }
 void AI_RTCW_Base::fireAtEnemy() {
-	if(enemy == 0 || g_time < nextAttackTime)
+	if(enemy == 0 || g_time < nextAttackTime || g_time < noAttackUntil)
 		return;
 	if(burstLeft <= 0) {
 		burstLeft = AI_RandomInt(ch.burstMin,ch.burstMax);
@@ -471,19 +595,21 @@ void AI_RTCW_Base::fireAtEnemy() {
 			g_core->Print("AI_RTCW_Base: %s %i fires burst of %i at %i\n",getClassName(),getEntNum(),burstLeft,g_time);
 		}
 	}
+	fireBullet(enemy->getCenter());
+	burstLeft--;
+	if(burstLeft <= 0) {
+		nextAttackTime = g_time + AI_RandomInt(ch.burstPauseMin,ch.burstPauseMax);
+	}
+}
+void AI_RTCW_Base::fireBullet(const vec3_c &target) {
 	vec3_c muzzle = getMuzzlePos();
-	vec3_c dir = enemy->getCenter() - muzzle;
+	vec3_c dir = target - muzzle;
 	dir.normalize();
 	// worse aim gives bigger spread (in units at 100 units distance)
 	float spread = (1.f - ch.aimAccuracy) * 12.f + 1.f;
 	G_MultiBulletAttack(muzzle,dir,this,1,spread,100.f,"gfx/damage/bullet_mrk",ch.attackDamage,ch.tracerMaterial);
 	G_StartSound(ch.fireSound,this,0,SND_CHAN_WEAPON);
-	burstLeft--;
-	if(burstLeft <= 0) {
-		nextAttackTime = g_time + AI_RandomInt(ch.burstPauseMin,ch.burstPauseMax);
-	} else {
-		nextAttackTime = g_time + ch.attackDelay;
-	}
+	nextAttackTime = g_time + ch.attackDelay;
 	firingAnimEndTime = g_time + ch.attackDelay + 150;
 }
 void AI_RTCW_Base::combatThink(vec3_c &outMoveDir, float &outSpeed) {
@@ -520,7 +646,7 @@ void AI_RTCW_Base::combatThink(vec3_c &outMoveDir, float &outSpeed) {
 	if(bSeen && dist < ch.attackRange) {
 		faceTowards(enemy->getOrigin());
 		if(ch.bMelee) {
-			if(g_time >= nextAttackTime && getYawErrorTo(enemy->getOrigin()) < 45.f) {
+			if(g_time >= nextAttackTime && g_time >= noAttackUntil && getYawErrorTo(enemy->getOrigin()) < 45.f) {
 				startMeleeAttack();
 			}
 			return;
@@ -569,8 +695,7 @@ void AI_RTCW_Base::think(vec3_c &outMoveDir, float &outSpeed) {
 				setState(AIRTCW_QUERY);
 				if(bEnemySightEventDone == false) {
 					bEnemySightEventDone = true;
-					bScriptMove = false;
-					G_WolfScript_StartAIEvent(this,aiName,"enemysight");
+					G_WolfScript_StartAIEvent(this,aiName,"enemysight","player");
 				}
 			}
 			break;
@@ -590,6 +715,16 @@ void AI_RTCW_Base::think(vec3_c &outMoveDir, float &outSpeed) {
 		case AIRTCW_ALERT:
 			if(bSeen) {
 				setState(AIRTCW_COMBAT);
+			} else if(bInspecting && bScriptMove == false) {
+				followPathTo(inspectPos,outMoveDir);
+				outSpeed = ch.runSpeed;
+				stateTime = g_time;
+				vec3_c d = inspectPos - getOrigin();
+				d.z = 0;
+				if(outMoveDir.lenSQ() == 0.f || d.len() < 64.f) {
+					// nothing here, look around
+					bInspecting = false;
+				}
 			} else if(g_time - stateTime > 10000) {
 				setState(AIRTCW_RELAXED);
 			} else if(((g_time - stateTime) / 2000) % 2) {
@@ -600,21 +735,71 @@ void AI_RTCW_Base::think(vec3_c &outMoveDir, float &outSpeed) {
 		default:
 			break;
 	}
-	if(bScriptMove) {
-		if(aiState == AIRTCW_COMBAT) {
-			// fighting cancels scripted movement
+	if(g_time < scriptFireUntil) {
+		// "fireattarget"
+		faceTowards(scriptFireTarget);
+		outMoveDir.clear();
+		outSpeed = 0.f;
+		if(g_time >= nextAttackTime && getYawErrorTo(scriptFireTarget) < 10.f) {
+			fireBullet(scriptFireTarget);
+		}
+		return;
+	}
+	if(bScriptMove && g_time >= actionEndTime) {
+		vec3_c d = scriptMoveGoal - getOrigin();
+		d.z = 0;
+		if(d.len() < 24.f) {
 			bScriptMove = false;
 		} else {
-			vec3_c d = scriptMoveGoal - getOrigin();
-			d.z = 0;
-			if(d.len() < 24.f) {
-				bScriptMove = false;
-			} else {
-				followPathTo(scriptMoveGoal,outMoveDir);
-				outSpeed = bScriptMoveRun ? ch.runSpeed : ch.walkSpeed;
+			// when fighting, ranged characters shoot while they run to the marker
+			outMoveDir.clear();
+			followPathTo(scriptMoveGoal,outMoveDir);
+			outSpeed = bScriptMoveRun ? ch.runSpeed : ch.walkSpeed;
+			if(aiState == AIRTCW_COMBAT && bSeen && ch.bMelee == false && bHasWeapon) {
+				faceTowards(enemy->getOrigin());
 			}
 		}
+	} else if(g_time < scriptLookUntil && aiState != AIRTCW_COMBAT && outMoveDir.lenSQ() == 0.f) {
+		// "wait <msec> <player/ainame/marker>"
+		BaseEntity *lookAt = 0;
+		if(!_stricmp(scriptLookTarget,"player")) {
+			lookAt = G_GetPlayer(0);
+		} else {
+			arraySTD_c<BaseEntity*> ents;
+			G_GetEntitiesWithAIName(scriptLookTarget,ents);
+			if(ents.size() == 0) {
+				G_GetEntitiesWithTargetName(scriptLookTarget,ents);
+			}
+			if(ents.size()) {
+				lookAt = ents[0];
+			}
+		}
+		if(lookAt) {
+			faceTowards(lookAt->getOrigin());
+		}
 	}
+}
+void AI_RTCW_Base::wolfScriptLookAt(const char *targetName, int msec) {
+	scriptLookTarget = targetName;
+	scriptLookUntil = g_time + msec;
+}
+bool AI_RTCW_Base::isWolfScriptMoveInProgress() const {
+	return bScriptMove || int(g_time) < scriptBusyUntil;
+}
+void AI_RTCW_Base::takeWolfScriptMove(wsMoveState_s &out) {
+	out.bActive = bScriptMove;
+	out.bRun = bScriptMoveRun;
+	out.goal = scriptMoveGoal;
+	out.busyUntil = scriptBusyUntil;
+	bScriptMove = false;
+	scriptBusyUntil = 0;
+}
+void AI_RTCW_Base::restoreWolfScriptMove(const wsMoveState_s &in) {
+	bScriptMove = in.bActive;
+	bScriptMoveRun = in.bRun;
+	scriptMoveGoal = in.goal;
+	scriptBusyUntil = in.busyUntil;
+	nextPathTime = 0;
 }
 static BaseEntity *AI_FindScriptMarker(const char *name) {
 	arraySTD_c<BaseEntity*> ents;
@@ -691,23 +876,117 @@ bool AI_RTCW_Base::executeWolfScriptCommand(const char *cmd, const char *args) {
 		return true;
 	}
 	if(!_stricmp(cmd,"playanim")) {
+		// playanim <name> <legs/torso/both> [holdframe] [<loops>/forever]
 		if(animCfg && animCfg->findAnim(a0)) {
-			startAction(a0,10000);
+			str rest = args;
+			int loops = 1;
+			const char *lastSpace = strrchr(rest.c_str(),' ');
+			if(lastSpace && atoi(lastSpace + 1) > 0) {
+				loops = atoi(lastSpace + 1);
+			}
+			int t = getAnimTimeMs(a0) * loops;
+			if(strstr(rest,"forever") || strstr(rest,"FOREVER")) {
+				t = 0x3FFFFFFF;
+			}
+			actionAnim = a0;
+			actionEndTime = g_time + t;
+			setAnimation(a0);
+			// the script continues when the animation ends
+			bScriptAnim = true;
+			scriptBusyUntil = actionEndTime;
+		} else {
+			g_core->RedWarning("playanim: %s has no animation %s\n",aiName.c_str(),a0.c_str());
 		}
 		return true;
 	}
 	if(!_stricmp(cmd,"clearanim")) {
-		actionEndTime = 0;
+		if(bScriptAnim) {
+			bScriptAnim = false;
+			actionEndTime = 0;
+			scriptBusyUntil = 0;
+		}
 		return true;
 	}
 	if(!_stricmp(cmd,"statetype")) {
-		if(!_stricmp(a0,"relaxed")) {
-			setState(AIRTCW_RELAXED);
+		// this doesn't start "statechange" events
+		if(aiState == AIRTCW_COMBAT) {
+			// already fighting
+		} else if(!_stricmp(a0,"relaxed")) {
+			setState(AIRTCW_RELAXED,false);
 		} else if(!_stricmp(a0,"query")) {
-			setState(AIRTCW_QUERY);
+			setState(AIRTCW_QUERY,false);
 		} else if(!_stricmp(a0,"alert")) {
-			setState(AIRTCW_ALERT);
+			setState(AIRTCW_ALERT,false);
 		}
+		return true;
+	}
+	if(!_stricmp(cmd,"attack")) {
+		noAttackUntil = 0;
+		return true;
+	}
+	if(!_stricmp(cmd,"noattack")) {
+		noAttackUntil = g_time + atoi(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"fireattarget")) {
+		// fireattarget <targetname> [msec]
+		BaseEntity *m = AI_FindScriptMarker(a0);
+		if(m && bHasWeapon) {
+			int t = atoi(args + a0.length());
+			if(t < 500)
+				t = 500;
+			ModelEntity *me = dynamic_cast<ModelEntity*>(m);
+			scriptFireTarget = me ? me->getCenter() : m->getOrigin();
+			scriptFireUntil = g_time + t;
+			scriptBusyUntil = scriptFireUntil;
+		}
+		return true;
+	}
+	if(!_stricmp(cmd,"teleport")) {
+		BaseEntity *m = AI_FindScriptMarker(a0);
+		if(m) {
+			setOrigin(m->getOrigin());
+			vec3_c a = getAngles();
+			a.y = m->getAngles().y;
+			setAngles(a);
+			idealYaw = a.y;
+		}
+		return true;
+	}
+	if(!_stricmp(cmd,"attrib")) {
+		// attrib <attribute> <value>
+		const char *v = args + a0.length();
+		while(*v == ' ' || *v == '\t')
+			v++;
+		return executeWolfScriptCommand(a0,v);
+	}
+	if(!_stricmp(cmd,"hearing_scale")) {
+		hearingScale = atof(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"hearing_scale_not_pvs")) {
+		hearingScaleNotVisible = atof(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"alertness")) {
+		// distance at which enemies are noticed
+		sightRange = atof(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"reaction_time")) {
+		ch.reactionTime = atof(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"running_speed")) {
+		ch.runSpeed = atof(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"walking_speed")) {
+		ch.walkSpeed = atof(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"inner_detection_radius")) {
+		ch.detectionRadius = atof(a0);
 		return true;
 	}
 	if(!_stricmp(cmd,"nosight")) {

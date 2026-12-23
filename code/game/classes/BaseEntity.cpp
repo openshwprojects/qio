@@ -91,16 +91,19 @@ static const char *WS_GetToken(str &out, const char *p) {
 	return *p ? p : 0;
 }
 // Runs RTCW .script / .ai script blocks on an entity. Like in RTCW, an entity runs one block
-// at a time: starting a new trigger or event replaces the running one.
+// at a time. A new trigger or event is executed immediately. If it ends without waiting for anything,
+// the interrupted block continues, otherwise the interrupted block is dropped.
 class wsEntityInstance_c {
 	class BaseEntity *ent;
 	const class wsScriptBlock_c *block;
 	u32 statement;
 	int waitUntil;
 	bool bWaitingForMove;
-	// incremented every time a block is started, so a statement that starts another block
+	// changes when the running block was replaced, so a statement that starts another block
 	// on this entity (eg. "trigger self ...") ends the old one
 	u32 generation;
+	u32 depth;
+	bool bDenied;
 	int accum[WS_NUM_ACCUMS];
 
 	// returns true if the accum command aborts the block
@@ -153,15 +156,47 @@ public:
 		waitUntil = 0;
 		bWaitingForMove = false;
 		generation = 0;
+		depth = 0;
+		bDenied = false;
 		for(u32 i = 0; i < WS_NUM_ACCUMS; i++)
 			accum[i] = 0;
 	}
-	void startWolfScript(const class wsScriptBlock_c *b) {
+	bool wasDenied() const {
+		return bDenied;
+	}
+	void startWolfScript(const class wsScriptBlock_c *b, bool bRunNow) {
+		if(depth >= 16) {
+			g_core->RedWarning("wolfScript: %s: too many nested triggers\n",ent->getWolfScriptName());
+			return;
+		}
+		const class wsScriptBlock_c *oldBlock = block;
+		u32 oldStatement = statement;
+		int oldWaitUntil = waitUntil;
+		bool bOldWaitingForMove = bWaitingForMove;
+		u32 oldGeneration = generation;
+		wsMoveState_s oldMove;
+		ent->takeWolfScriptMove(oldMove);
+
 		block = b;
 		statement = 0;
 		waitUntil = 0;
 		bWaitingForMove = false;
-		generation++;
+		bDenied = false;
+		u32 newGeneration = ++generation;
+		if(bRunNow == false)
+			return;
+		depth++;
+		runWolfScript();
+		depth--;
+		if(block == 0 && generation == newGeneration) {
+			// finished at once - continue the old one
+			block = oldBlock;
+			statement = oldStatement;
+			waitUntil = oldWaitUntil;
+			bWaitingForMove = bOldWaitingForMove;
+			generation = oldGeneration;
+			ent->restoreWolfScriptMove(oldMove);
+		}
 	}
 	void runWolfScript() {
 		if(block == 0)
@@ -185,13 +220,21 @@ public:
 				g_core->Print("wolfScript: %s (%s) at %i: %s %s\n",ent->getWolfScriptName(),ent->getClassName(),g_time,key.c_str(),args.c_str());
 			}
 			if(!_stricmp(key,"wait")) {
-				str waitVal;
-				WS_GetToken(waitVal,args);
-				if(!_stricmp(waitVal,"forever")) {
-					// until another block is started on this entity
-					waitUntil = 0x7FFFFFFF;
-				} else {
-					waitUntil = g_time + atoi(waitVal);
+				// wait <msec/forever> [range] [face target]
+				str waitVal, range, faceTarget;
+				p = WS_GetToken(waitVal,args);
+				p = WS_GetToken(range,p);
+				p = WS_GetToken(faceTarget,p);
+				if(range.length() && (range[0] < '0' || range[0] > '9')) {
+					faceTarget = range;
+				}
+				int msec = 0x3FFFFFFF; // until another block is started on this entity
+				if(_stricmp(waitVal,"forever")) {
+					msec = atoi(waitVal);
+				}
+				waitUntil = g_time + msec;
+				if(faceTarget.length()) {
+					ent->wolfScriptLookAt(faceTarget,msec);
 				}
 				return; // stop and wait
 			} else if(!_stricmp(key,"trigger")) {
@@ -221,7 +264,11 @@ public:
 			} else if(!_stricmp(key,"print")) {
 				g_core->Print("%s\n",args.c_str());
 			} else if(!_stricmp(key,"resetscript")) {
-				// starting a block already stops the previous one on this entity
+				// waits one frame, so the interrupted block won't be continued
+				waitUntil = g_time + 1;
+				return;
+			} else if(!_stricmp(key,"deny")) {
+				bDenied = true;
 			} else if(!_stricmp(key,"playsound")) {
 				str soundName, flag;
 				p = WS_GetToken(soundName,args);
@@ -764,10 +811,13 @@ bool BaseEntity::closeAreaPortalIfPossible() {
 	}
 	return false;
 }
-void BaseEntity::startWolfScript(const class wsScriptBlock_c *block) {
+void BaseEntity::startWolfScript(const class wsScriptBlock_c *block, bool bRunNow) {
 	if(wsScript == 0)
-		wsScript = new wsEntityInstance_c(this);;
-	wsScript->startWolfScript(block);
+		wsScript = new wsEntityInstance_c(this);
+	wsScript->startWolfScript(block,bRunNow);
+}
+bool BaseEntity::wasWolfScriptActionDenied() const {
+	return wsScript && wsScript->wasDenied();
 }
 void BaseEntity::runWolfScript() {
 	if(wsScript == 0)

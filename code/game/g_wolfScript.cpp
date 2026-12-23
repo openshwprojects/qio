@@ -29,6 +29,9 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/coreAPI.h>
 #include <api/vfsAPI.h>
 #include <shared/autoCmd.h>
+#include <shared/autoCvar.h>
+
+static aCvar_c g_printScriptEvents("g_printScriptEvents","0");
 
 // maps/<map>.script (entities by scriptname) and maps/<map>.ai (characters by ainame)
 static wsScript_c *g_script = 0;
@@ -65,7 +68,7 @@ void G_InitWolfScripts(const char *mapName) {
 	}
 }
 // RTCW characters (by ainame) and players ("player")
-static void G_GetEntitiesWithAIName(const char *aiName, arraySTD_c<BaseEntity*> &out) {
+void G_GetEntitiesWithAIName(const char *aiName, arraySTD_c<BaseEntity*> &out) {
 	for(u32 i = 0; i < g_numEdicts; i++) {
 		edict_s *ed = &g_entities[i];
 		if(ed->s == 0 || ed->ent == 0)
@@ -80,21 +83,34 @@ static void G_GetEntitiesWithAIName(const char *aiName, arraySTD_c<BaseEntity*> 
 			out.push_back(ai);
 	}
 }
-void G_WolfScript_StartAIEvent(BaseEntity *ent, const char *aiName, const char *eventName) {
+bool G_WolfScript_StartAIEvent(BaseEntity *ent, const char *aiName, const char *eventName, const char *param, bool bRunNow) {
 	if(g_aiScript == 0 || ent == 0 || aiName == 0 || aiName[0] == 0)
-		return;
+		return false;
 	const wsEntity_c *e = g_aiScript->findEntity(aiName);
 	if(e == 0)
-		return;
-	const wsScriptBlock_c *b;
+		return false;
+	const wsScriptBlock_c *b = 0;
 	if(!_stricmp(eventName,"spawn")) {
 		b = e->getSpawnScript();
 	} else {
-		b = e->findEvent(eventName);
+		if(param && param[0]) {
+			// "enemysight player", "statechange relaxed alert"
+			str full = eventName;
+			full.append(" ");
+			full.append(param);
+			b = e->findEvent(full);
+		}
+		if(b == 0) {
+			b = e->findEvent(eventName);
+		}
 	}
 	if(b == 0)
-		return;
-	ent->startWolfScript(b);
+		return false;
+	if(g_printScriptEvents.getInt()) {
+		g_core->Print("G_WolfScript_StartAIEvent: %s: %s %s at %i\n",aiName,eventName,param ? param : "",g_time);
+	}
+	ent->startWolfScript(b,bRunNow);
+	return bRunNow && ent->wasWolfScriptActionDenied();
 }
 void G_WolfScript_ApplyAIAttributes(BaseEntity *ent, const char *aiName) {
 	if(g_aiScript == 0 || ent == 0 || aiName == 0 || aiName[0] == 0)
@@ -115,7 +131,7 @@ void G_WolfScript_ApplyAIAttributes(BaseEntity *ent, const char *aiName) {
 	}
 }
 void G_WolfScript_OnPlayerSpawn(BaseEntity *player) {
-	G_WolfScript_StartAIEvent(player,"player","spawn");
+	G_WolfScript_StartAIEvent(player,"player","spawn",0,false);
 	// "playerstart" runs after the spawn block (which usually has no waits)
 	wsPendingEvent_s ev;
 	ev.time = g_time + 100;
@@ -222,7 +238,8 @@ void G_WolfScript_StartSpawnScript(BaseEntity *ent) {
 	const wsScriptBlock_c *b = e->getSpawnScript();
 	if(b == 0)
 		return;
-	ent->startWolfScript(b);
+	// wait for the next frame, other entities might be not spawned yet
+	ent->startWolfScript(b,false);
 }
 
 // debug commands

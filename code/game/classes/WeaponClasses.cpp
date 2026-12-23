@@ -90,6 +90,10 @@ static void G_SetRTCWViewModel(Weapon *w, const char *worldModelBase) {
 	}
 }
 #define setRTCWViewModel(model) G_SetRTCWViewModel(this,model)
+// knife and silencer are not heard by RTCW characters
+static bool G_IsSilentRTCWWeapon(const char *model) {
+	return strstr(model,"/knife") || strstr(model,"/silencer") || strstr(model,"/sten");
+}
 #define QIO_RTCWWEAPON_CLASS(className, model, delayMsec, clip, bAutoFire)		\
 class className : public Weapon {													\
 public:																				\
@@ -100,6 +104,7 @@ public:																				\
 		setDelayBetweenShots(delayMsec);											\
 		setKeyValue("clipSize",#clip);												\
 		setKeyValue("autoFire",bAutoFire ? "1" : "0");								\
+		setSilent(G_IsSilentRTCWWeapon(model));										\
 	}																				\
 	virtual void postSpawn() {														\
 		Weapon::postSpawn();														\

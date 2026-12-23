@@ -195,6 +195,46 @@ TriggerUseOnce::TriggerUseOnce() {
 }
 
 //
+// AITrigger
+//
+DEFINE_CLASS(AITrigger, "Trigger");
+DEFINE_CLASS_ALIAS(AITrigger, ai_trigger);
+
+#define AITRIGGER_STARTOFF 1
+
+AITrigger::AITrigger() {
+	delayBetweenTriggers = -1;
+}
+void AITrigger::setKeyValue(const char *key, const char *value) {
+	if(!_stricmp(key,"ainame")) {
+		aiName = value;
+	} else {
+		Trigger::setKeyValue(key,value);
+	}
+}
+void AITrigger::postSpawn() {
+	Trigger::postSpawn();
+	if(spawnFlags & AITRIGGER_STARTOFF) {
+		setTriggerEnabled(false);
+	}
+}
+void AITrigger::onTriggerContact(class ModelEntity *ent) {
+	if(ent->getEntNum() < MAX_CLIENTS) {
+		tryToFire(ent);
+	}
+}
+void AITrigger::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
+	// "alertentity" and targets only turn it on, it must be touched
+	setTriggerEnabled(true);
+}
+void AITrigger::onTriggerFired(class BaseEntity *activator) {
+	if(g_printTriggerActivations.getInt()) {
+		g_core->Print("AITrigger::onTriggerFired: ainame %s, target %s\n",aiName.c_str(),getTarget());
+	}
+	G_WolfScript_StartScript(aiName,getTarget());
+}
+
+//
 // TriggerSpeaker
 //
 DEFINE_CLASS(TriggerSpeaker, "BaseEntity");

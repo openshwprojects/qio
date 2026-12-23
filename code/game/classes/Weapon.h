@@ -58,6 +58,8 @@ class Weapon : public ModelEntity {
 	u32 lastShotTime;
 	// incremented with every shot, used to restart the first person fire animation
 	u32 shotCount;
+	// not heard by AI (knife, silenced pistol)
+	bool bSilent;
 	class entityDeclAPI_i *invWeaponDecl;
 	int clipSize;
 	int curClipSize;
@@ -90,6 +92,9 @@ class Weapon : public ModelEntity {
 protected:
 	safePtr_c<Player> owner;
 
+	void setSilent(bool b) {
+		bSilent = b;
+	}
 	void setDelayBetweenShots(u32 newDelayInMsec) {
 		this->delayBetweenShots = newDelayInMsec;
 	}

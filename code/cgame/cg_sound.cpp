@@ -33,6 +33,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 sndAPI_i *g_sound = 0;
 
 static aCvar_c cg_printSounds("cg_printSounds","0");
+static aCvar_c s_musicVolume("s_musicVolume","0.4");
 
 void CG_RegisterSound(u32 index, const char *name) {
 	if(index >= MAX_SOUNDS)
@@ -67,6 +68,20 @@ void CG_ParseCGM_Sound(cgMessageReader_c &m) {
 		return;
 	g_sound->startSound(bHasOrigin ? &origin : 0,entityNum,channel,sfx,volume,attenuation);
 }
+// background music (CS_MUSIC), played as a looping sound at the listener position
+static int cg_musicSfx = 0;
+#define MUSIC_ENTITYNUM -2
+
+void CG_SetMusic(const char *name) {
+	if(g_sound == 0 || name == 0 || name[0] == 0) {
+		cg_musicSfx = 0;
+		return;
+	}
+	cg_musicSfx = g_sound->registerSound(name);
+	if(cg_printSounds.getInt()) {
+		CG_Printf("CG_SetMusic: %s (sfx %i)\n",name,cg_musicSfx);
+	}
+}
 // called every frame before entities are updated (they add their looping sounds again)
 void CG_BeginSoundFrame() {
 	if(g_sound == 0)
@@ -81,5 +96,8 @@ void CG_UpdateSounds() {
 	axis[0] = cg.refdefViewAxis.getForward();
 	axis[1] = cg.refdefViewAxis.getLeft();
 	axis[2] = cg.refdefViewAxis.getUp();
+	if(cg_musicSfx && s_musicVolume.getFloat() > 0.f) {
+		g_sound->addLoopingSound(MUSIC_ENTITYNUM,cg.refdefViewOrigin,cg_musicSfx,s_musicVolume.getFloat(),0.f);
+	}
 	g_sound->respatialize(cg.clientNum,cg.refdefViewOrigin,axis);
 }

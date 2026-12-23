@@ -78,6 +78,9 @@ static bool G_BulletTrace(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *b
 	if(h) {
 		h->onBulletHit(tr.getHitPos(), dir, damage);
 	}
+	if(baseSkip && baseSkip->getEntNum() < MAX_CLIENTS) {
+		G_AI_PlayerBulletImpact(tr.getHitPos());
+	}
 	return true;
 }
 // one CGM_BULLET message per shot, cgame recomputes bullet directions from seed

@@ -91,6 +91,21 @@ public:
 	TriggerUseOnce();
 	DECLARE_CLASS( TriggerUseOnce );
 };
+// ai_trigger (RTCW): when the player touches it, runs "trigger <target>" block of the character
+// (or player) named by "ainame". Works once by default.
+class AITrigger : public Trigger {
+	str aiName;
+protected:
+	virtual void onTriggerFired(class BaseEntity *activator);
+public:
+	AITrigger();
+	DECLARE_CLASS( AITrigger );
+
+	virtual void setKeyValue(const char *key, const char *value);
+	virtual void postSpawn();
+	virtual void onTriggerContact(class ModelEntity *ent);
+	virtual void triggerBy(class BaseEntity *from, class BaseEntity *activator);
+};
 // trigger_aidoor (RTCW): RTCW characters touching it open the targeted doors; players don't trigger it
 class TriggerAIDoor : public Trigger {
 public:

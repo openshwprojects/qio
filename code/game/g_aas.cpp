@@ -28,6 +28,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/coreAPI.h>
 #include <api/vfsAPI.h>
 #include <api/simplePathAPI.h>
+#include <api/physAPI.h>
+#include <shared/trace.h>
 #include <shared/autoCvar.h>
 #include <shared/autoCmd.h>
 #include <float.h>
@@ -250,6 +252,15 @@ public:
 	}
 };
 static aasSearch_c g_aasSearch;
+static u32 g_aasNumSearches = 0;
+static u32 g_aasSearchMsec = 0;
+
+void G_AAS_GetSearchStats(u32 &outCount, u32 &outMsec) {
+	outCount = g_aasNumSearches;
+	outMsec = g_aasSearchMsec;
+	g_aasNumSearches = 0;
+	g_aasSearchMsec = 0;
+}
 
 bool aasWorld_c::findPath(const vec3_c &from, const vec3_c &to, aasSize_e size, arraySTD_c<vec3_c> &outPoints, bool bAllowPartial, bool *bOutPartial) const {
 	if(bOutPartial)
@@ -258,8 +269,11 @@ bool aasWorld_c::findPath(const vec3_c &from, const vec3_c &to, aasSize_e size, 
 	const aasFile_c *aas = getFile(size);
 	if(aas == 0)
 		return false;
+	int startTime = g_core->Milliseconds();
 	int startArea = aas->pointAreaNumNear(from);
 	int goalArea = aas->pointAreaNumNear(to);
+	g_aasNumSearches++;
+	g_aasSearchMsec += g_core->Milliseconds() - startTime;
 	if(startArea <= 0 || goalArea <= 0) {
 		if(g_aas_printPaths.getInt()) {
 			g_core->Print("aasWorld_c::findPath: no area for start (%i) or goal (%i)\n",startArea,goalArea);
@@ -269,7 +283,9 @@ bool aasWorld_c::findPath(const vec3_c &from, const vec3_c &to, aasSize_e size, 
 	arraySTD_c<int> reachs;
 	bool bPartial = false;
 	if(startArea != goalArea) {
+		startTime = g_core->Milliseconds();
 		int res = g_aasSearch.run(*aas,startArea,goalArea,to,reachs,bAllowPartial);
+		g_aasSearchMsec += g_core->Milliseconds() - startTime;
 		if(res == AAS_SEARCH_FAILED) {
 			if(g_aas_printPaths.getInt()) {
 				g_core->Print("aasWorld_c::findPath: no path from area %i to %i\n",startArea,goalArea);
@@ -351,6 +367,13 @@ static arraySTD_c<vec3_c> g_walkPath;
 static u32 g_walkIndex = 0;
 static float g_walkSpeed = 320.f;
 static bool g_walkActive = false;
+// goals added by aas_walkAdd, visited in order
+static arraySTD_c<vec3_c> g_walkQueue;
+// closed door on the way: time when the walker used it (0 if it doesn't wait)
+static u32 g_walkDoorTime = 0;
+static const BaseEntity *g_walkIgnoredDoor = 0;
+// path segment that was already checked for obstacles
+static u32 g_walkCheckedIndex = 0;
 
 static void G_AAS_StartWalk(const vec3_c &goal, float speed) {
 	vec3_c from = G_GetPlayerOrigin(0);
@@ -363,7 +386,12 @@ static void G_AAS_StartWalk(const vec3_c &goal, float speed) {
 		g_walkPath.push_back(from);
 		g_walkPath.push_back(goal);
 	}
+	if(bPartial) {
+		// the rest of the way isn't connected in .aas
+		g_walkPath.push_back(goal);
+	}
 	g_walkIndex = 1;
+	g_walkCheckedIndex = 0;
 	g_walkSpeed = speed > 0.f ? speed : 320.f;
 	g_walkActive = true;
 	g_core->Print("aas_walk: %i points%s\n",g_walkPath.size(),bPartial ? " (partial)" : "");
@@ -389,18 +417,78 @@ static void G_AAS_WalkToEntity_f() {
 	}
 	G_AAS_StartWalk(ents[0]->getOrigin(),g_core->Argc() > 2 ? atof(g_core->Argv(2)) : 320.f);
 }
+// aas_walkAdd x y z: goes there after all of the previous goals
+static void G_AAS_WalkAdd_f() {
+	if(g_core->Argc() < 4) {
+		g_core->Print("usage: aas_walkAdd x y z\n");
+		return;
+	}
+	g_walkQueue.push_back(vec3_c(atof(g_core->Argv(1)),atof(g_core->Argv(2)),atof(g_core->Argv(3))));
+}
+static aCmd_c aas_walkAdd("aas_walkAdd",G_AAS_WalkAdd_f);
 static aCmd_c aas_walkTo("aas_walkTo",G_AAS_WalkTo_f);
 static aCmd_c aas_walkToEntity("aas_walkToEntity",G_AAS_WalkToEntity_f);
 
+// returns true if the walker must wait for a door
+static bool G_AAS_WalkCheckDoor(Player *pl, const vec3_c &pos, const vec3_c &target) {
+	vec3_c dir = target - pos;
+	dir.z = 0;
+	float len = dir.len();
+	if(len < 1.f)
+		return false;
+	dir *= 1.f / len;
+	trace_c tr;
+	vec3_c start = pos + vec3_c(0,0,32);
+	tr.setupRay(start,start + dir * 48.f);
+	if(g_physWorld->traceRay(tr,pl) == false)
+		return false;
+	BaseEntity *door = tr.getHitEntity();
+	if(door == 0 || door == g_walkIgnoredDoor || door->isClosedDoor() == false)
+		return false;
+	if(g_walkDoorTime == 0) {
+		g_walkDoorTime = g_time;
+		g_core->Print("aas_walk: using door %s at %f %f %f\n",door->getTargetName(),pos.x,pos.y,pos.z);
+		door->triggerBy(pl,pl);
+	} else if(g_time - g_walkDoorTime > 1500) {
+		g_core->Print("aas_walk: door %s is LOCKED, walking through it\n",door->getTargetName());
+		g_walkIgnoredDoor = door;
+		return false;
+	}
+	return true;
+}
 void G_AAS_RunWalk() {
-	if(g_walkActive == false)
-		return;
 	Player *pl = G_GetPlayer(0);
 	if(pl == 0) {
 		g_walkActive = false;
+		g_walkQueue.clear();
 		return;
 	}
+	if(g_walkActive == false) {
+		if(g_walkQueue.size() == 0)
+			return;
+		vec3_c goal = g_walkQueue[0];
+		g_walkQueue.erase(0);
+		g_core->Print("aas_walk: next goal %f %f %f\n",goal.x,goal.y,goal.z);
+		G_AAS_StartWalk(goal,0.f);
+	}
 	vec3_c pos = pl->getOrigin();
+	if(g_walkIndex < g_walkPath.size() && G_AAS_WalkCheckDoor(pl,pos,g_walkPath[g_walkIndex]))
+		return;
+	g_walkDoorTime = 0;
+	if(g_walkIndex < g_walkPath.size() && g_walkCheckedIndex != g_walkIndex) {
+		// the walker goes through everything, but tell about places where a real player would stop
+		g_walkCheckedIndex = g_walkIndex;
+		vec3_c target = g_walkPath[g_walkIndex];
+		trace_c tr;
+		tr.setupRay(pos + vec3_c(0,0,40),target + vec3_c(0,0,40));
+		if(g_physWorld->traceRay(tr,pl)) {
+			BaseEntity *hit = tr.getHitEntity();
+			if(hit == 0 || hit->isClosedDoor() == false) {
+				g_core->Print("aas_walk: BLOCKED between (%.0f %.0f %.0f) and (%.0f %.0f %.0f) by %s '%s'\n",
+					pos.x,pos.y,pos.z,target.x,target.y,target.z,hit ? hit->getClassName() : "world",hit ? hit->getTargetName() : "");
+			}
+		}
+	}
 	float step = g_walkSpeed * g_frameTime;
 	while(step > 0.f && g_walkIndex < g_walkPath.size()) {
 		// AAS points are bbox centers in RTCW (24 above the feet), Qio player origin is at the feet

@@ -38,6 +38,8 @@ or simply visit <http://www.gnu.org/licenses/>.
 #define CS_WORLD_WATERLEVEL		23
 // zFar value (far clip plane)
 #define CS_WORLD_FARPLANE		24
+// looping background music, empty = none
+#define CS_MUSIC				25
 
 // renderer models and TIKIs
 #define	CS_MODELS				32

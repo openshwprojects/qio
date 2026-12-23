@@ -74,6 +74,12 @@ u32 G_SoundIndex(const char *name);
 void G_StartSound(const char *soundName, class BaseEntity *ent, const class vec3_c *origin = 0, int channel = 0, float volume = 1.f, float attenuation = 1.f);
 void G_StartSoundIndex(u32 soundIndex, class BaseEntity *ent, const class vec3_c *origin = 0, int channel = 0, float volume = 1.f, float attenuation = 1.f);
 // returns first of the sound files that exists in the mounted game data (0 if none)
+// sound at a fixed point, not attached to any entity (it may be deleted right after)
+void G_StartSoundAtPoint(const char *soundName, const class vec3_c &origin, float volume = 1.f, float attenuation = 1.f);
+// sound of breaking material (RTCW "type" key: glass, wood, metal, ceramic...)
+const char *G_GetBreakSound(const char *materialType);
+// background music, played by clients in a loop (0 or "" stops it)
+void G_SetMusic(const char *musicName);
 const char *G_FirstExistingSound(const char *s0, const char *s1 = 0, const char *s2 = 0);
 u32 G_AnimationIndex(const char *name);
 u32 G_RagdollDefIndex(const char *name);
@@ -209,7 +215,14 @@ void G_WolfScript_StartScript_Spawn(const char *scriptName);
 // starts .script "spawn" block of one entity (by its scriptname)
 void G_WolfScript_StartSpawnScript(class BaseEntity *ent);
 // RTCW .ai scripts: starts event block ("spawn", "playerstart", "death", "enemysight"...) of entity with ainame
-void G_WolfScript_StartAIEvent(class BaseEntity *ent, const char *aiName, const char *eventName);
+// Starts event block of .ai script, eg. "statechange" with param "relaxed alert". bRunNow = false waits for the next
+// frame (used while the map is spawning). Returns true if the script used "deny" to stop the default action.
+// RTCW characters (and the player) by "ainame"
+void G_GetEntitiesWithAIName(const char *aiName, arraySTD_c<class BaseEntity*> &out);
+// AI_RTCW_Base.cpp - characters hear player weapons and notice bullets hitting near them
+void G_AI_PlayerWeaponSound(const class vec3_c &pos);
+void G_AI_PlayerBulletImpact(const class vec3_c &pos);
+bool G_WolfScript_StartAIEvent(class BaseEntity *ent, const char *aiName, const char *eventName, const char *param = 0, bool bRunNow = true);
 void G_WolfScript_OnPlayerSpawn(class BaseEntity *player);
 // runs .ai "attributes" block commands (starting_health, aim_accuracy, fov...) right away
 void G_WolfScript_ApplyAIAttributes(class BaseEntity *ent, const char *aiName);

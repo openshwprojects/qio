@@ -225,6 +225,9 @@ void G_ProcessEntityEvents() {
 	}
 }
 
+// print times of game frames slower than this (in msec), 0 = never
+static aCvar_c g_printSlowFrames("g_printSlowFrames","0");
+
 void G_RunFrame(int levelTime) {
 	g_previousTime = g_time;
 	g_time = levelTime;
@@ -233,7 +236,9 @@ void G_RunFrame(int levelTime) {
 
 	//G_TestSafePtrs();
 
+	int timeStart = g_core->Milliseconds();
 	G_RunPhysics();
+	int timePhysics = g_core->Milliseconds();
 	G_ProcessEntityEvents();
 	// RTCW scripts: delayed events ("playerstart")
 	G_WolfScript_RunFrame();
@@ -244,6 +249,7 @@ void G_RunFrame(int levelTime) {
 
 	g_world.runWorldFrame();
 
+	int timeScripts = g_core->Milliseconds();
 	//
 	// go through all allocated objects
 	//
@@ -287,6 +293,14 @@ void G_RunFrame(int levelTime) {
 		if(ed->ent == 0)
 			continue; // fried during runWolfScript
 		e->runLuaFrameHandlers();
+	}
+
+	int timeEntities = g_core->Milliseconds();
+	u32 numSearches, searchMsec;
+	G_AAS_GetSearchStats(numSearches,searchMsec);
+	if(g_printSlowFrames.getInt() > 0 && timeEntities - timeStart >= g_printSlowFrames.getInt()) {
+		g_core->Print("G_RunFrame: %i ms at %i: physics %i, scripts %i, entities %i (%i path searches %i)\n",timeEntities-timeStart,g_time,
+			timePhysics-timeStart,timeScripts-timePhysics,timeEntities-timeScripts,numSearches,searchMsec);
 	}
 
 	// perform final fixups on the players

@@ -100,6 +100,8 @@ static void CG_ConfigStringModified() {
 		rf->setWaterLevel(str);
 	} else if(num == CS_WORLD_FARPLANE) {
 		cg.farPlane = atof(str);
+	} else if(num == CS_MUSIC) {
+		CG_SetMusic(str);
 	} else if ( num >= CS_MODELS && num < CS_MODELS+MAX_MODELS ) {
 		cgs.gameModels[ num-CS_MODELS ] = rf->registerModel( str );
 	} else if ( num >= CS_ANIMATIONS && num < CS_ANIMATIONS+MAX_ANIMATIONS ) {

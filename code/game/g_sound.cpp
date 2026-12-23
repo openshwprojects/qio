@@ -171,3 +171,22 @@ const char *G_FirstExistingSound(const char *s0, const char *s1, const char *s2)
 	}
 	return 0;
 }
+void G_StartSoundAtPoint(const char *soundName, const vec3_c &origin, float volume, float attenuation) {
+	if(soundName == 0 || soundName[0] == 0)
+		return;
+	G_StartSound(soundName,0,&origin,0,volume,attenuation);
+}
+const char *G_GetBreakSound(const char *materialType) {
+	if(!_stricmp(materialType,"glass"))
+		return G_FirstExistingSound("sound/world/glassbreak.wav");
+	if(!_stricmp(materialType,"metal"))
+		return G_FirstExistingSound("sound/world/metalbreak.wav");
+	if(!_stricmp(materialType,"ceramic") || !_stricmp(materialType,"brick") || !_stricmp(materialType,"rock") || !_stricmp(materialType,"rubble"))
+		return G_FirstExistingSound("sound/world/ceramicbreak.wav");
+	return G_FirstExistingSound("sound/world/boardbreak.wav");
+}
+void G_SetMusic(const char *musicName) {
+	if(musicName == 0)
+		musicName = "";
+	g_server->SetConfigstring(CS_MUSIC,musicName);
+}

@@ -29,15 +29,18 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 class FuncExplosive : public ModelEntity {
 	str type;
+	float blastRadius;
 public:
 	FuncExplosive();
 
-	DECLARE_CLASS( AI_RTCW_Base );
+	DECLARE_CLASS( FuncExplosive );
 
 
 	virtual void setKeyValue(const char *key, const char *value);
 
 	virtual void postSpawn();
+	virtual void triggerBy(class BaseEntity *from, class BaseEntity *activator);
+	virtual void onDeath();
 	virtual void printInfo() const;
 };
 

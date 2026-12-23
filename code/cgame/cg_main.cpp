@@ -182,6 +182,7 @@ void CG_Init( int serverMessageNum, int serverCommandSequence, int clientNum ) {
 	if(s && s[0]) {
 		cg.farPlane = atof(s);
 	}
+	CG_SetMusic(CG_ConfigString(CS_MUSIC));
 	CG_ParseServerinfo();
 
 	// clear any references to old media

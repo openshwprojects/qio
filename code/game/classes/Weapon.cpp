@@ -46,6 +46,7 @@ Weapon::Weapon() {
 	delayBetweenShots = 250;
 	lastShotTime = 0;
 	shotCount = 0;
+	bSilent = false;
 	invWeaponDecl = 0;
 	clipSize = 1;
 	curClipSize = 1;
@@ -302,6 +303,9 @@ void Weapon::doWeaponAttack() {
 		skip = this;
 		muzzlePos = this->getOrigin();
 		muzzleDir = this->getForward();
+	}
+	if(bSilent == false && owner && owner->getEntNum() < MAX_CLIENTS) {
+		G_AI_PlayerWeaponSound(muzzlePos);
 	}
 	if(flashRadius > 0.f) {
 #if 0

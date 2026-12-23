@@ -50,6 +50,8 @@ RotatingDoor::RotatingDoor() {
 	curOffset = 0.f;
 	openOffset = 0.f;
 	openedTime = 0;
+	doorKey = 0;
+	nextLockedSoundTime = 0;
 }
 RotatingDoor::~RotatingDoor() {
 	if(this->hinge) {
@@ -67,6 +69,8 @@ void RotatingDoor::setKeyValue(const char *key, const char *value) {
 			bPhysicsBodyKinematic = true;
 		}
 		ModelEntity::setKeyValue(key,value);
+	} else if(!_stricmp(key,"key")) {
+		doorKey = atoi(value);
 	} else if(!_stricmp(key,"degrees")) {
 		degrees = atof(value);
 	} else if(!_stricmp(key,"wait")) {
@@ -108,6 +112,14 @@ void RotatingDoor::triggerBy(class BaseEntity *from, class BaseEntity *activator
 		ModelEntity::triggerBy(from,activator);
 		return;
 	}
+	if(doorKey != 0 && rtcwState == RTCWDOOR_CLOSED) {
+		// TODO: keys carried by the player
+		if(g_time >= nextLockedSoundTime) {
+			nextLockedSoundTime = g_time + 500;
+			G_StartSoundAtPoint(G_FirstExistingSound("sound/movers/doors/default_door_locked.wav"),getAbsBounds().getCenter());
+		}
+		return;
+	}
 	if(rtcwState == RTCWDOOR_CLOSED || rtcwState == RTCWDOOR_CLOSING) {
 		rtcwStartOpening(activator);
 	} else if(rtcwState == RTCWDOOR_OPEN && ((spawnFlags & 2) || waitMs < 0)) {
@@ -117,6 +129,12 @@ void RotatingDoor::triggerBy(class BaseEntity *from, class BaseEntity *activator
 }
 bool RotatingDoor::isClosedDoor() const {
 	return bRTCW && rtcwState == RTCWDOOR_CLOSED;
+}
+void RotatingDoor::setDoorKey(int newKey) {
+	if(g_printDoors.getInt()) {
+		g_core->Print("RotatingDoor::setDoorKey: %s key %i -> %i\n",getTargetName(),doorKey,newKey);
+	}
+	doorKey = newKey;
 }
 void RotatingDoor::rtcwRunFrame() {
 	if(rtcwState == RTCWDOOR_OPENING || rtcwState == RTCWDOOR_CLOSING) {

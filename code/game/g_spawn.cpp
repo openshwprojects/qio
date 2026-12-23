@@ -226,6 +226,11 @@ BaseEntity *G_SpawnEntDef(const class entDefAPI_i *entDef) {
 				}
 			} else {
 				mEnt = (ModelEntity *)G_SpawnClassDef("ModelEntity");
+				if(entDef->getKeyValue("model")[0] == '*') {
+					// brush model of an unknown class (might be a trigger, not a solid object)
+					g_core->Print("G_SpawnEntDef: Failed to spawn class %s, using ModelEntity for its model %s\n",
+						className,entDef->getKeyValue("model"));
+				}
 			}
 			// make them immobile
 			mEnt->setRigidBodyPhysicsEnabled(false);
@@ -305,6 +310,10 @@ void G_SpawnMapEntities(const char *mapName) {
 		// (we also support direct .map loading)
 		if(bIsWorldBSP) {
 			if(entDef->hasClassName("misc_model")) {
+				continue;
+			}
+			// RTCW: used only by the map compiler
+			if(entDef->hasClassName("lightJunior") || entDef->hasClassName("misc_vis_dummy")) {
 				continue;
 			}
 		}
