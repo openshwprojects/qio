@@ -117,6 +117,11 @@ rEntityImpl_c::rEntityImpl_c() {
 	networkingEntityNumber = -1;
 	bHasGlobalColor = false;
 	bDontUpdateAnimation = false;
+	bRagdollOrientationDirty = true;
+	// never equal to a real rf_draw3DViewCount, so the first updateAnimatedEntity() call always runs
+	// (static models call it once at map load, when rf_draw3DViewCount is still 0)
+	animatedEntityUpdateFrame = 0xFFFFFFFF;
+	lastAnimatedEntityUpdateFrame = 0xFFFFFFFF;
 	scale.set(1,1,1);
 	kfFrameNum = -1;
 	lightQueryStamp = 0;
