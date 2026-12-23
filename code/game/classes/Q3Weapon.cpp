@@ -148,7 +148,7 @@ void Q3Weapon::doWeaponAttack() {
 		G_MultiBulletAttack(eye, forward, owner, 11, 5, 100, 0, 10);
 	} else if(q3WeaponType == EQ3WPN_MACHINEGUN || q3WeaponType == EQ3WPN_CHAINGUN) {
 		// Quake3 machinegun: 7 damage (team games use 5), small spread
-		G_MultiBulletAttack(eye, forward, owner, 1, 2, 100, 0, 7);
+		G_MultiBulletAttack(eye, forward, owner, 1, 2, 100, 0, 7, "gfx/misc/tracer");
 	} else if(q3WeaponType == EQ3WPN_LIGHTNING) {
 		// lightning gun is a short continuous hitscan beam
 		G_BulletAttack(eye, forward, owner, 0, 8, 768.f);

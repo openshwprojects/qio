@@ -23,6 +23,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 */
 // Projectile.cpp
 #include "Projectile.h"
+#include <shared/cgMessage.h>
 #include "../g_local.h"
 #include <api/serverAPI.h>
 #include <api/physAPI.h>
@@ -141,8 +142,12 @@ void Projectile::runFrame() {
 		if(explosionInfo.explosionMark.length()) {
 			vec3_c pos = tr.getHitPos();
 			vec3_c dir = linearVelocity.getNormalized();
-			g_server->SendServerCommand(-1,va("createDecal %f %f %f %f %f %f %f %s",pos.x,pos.y,pos.z,dir.x,dir.y,dir.z,
-				explosionInfo.markRadius,explosionInfo.explosionMark.c_str()));
+			cgMessageWriter_c m(CGM_DECAL);
+			m.writeVec3(pos);
+			m.writeVec3(dir);
+			m.writeFloat(explosionInfo.markRadius);
+			m.writeString(explosionInfo.explosionMark);
+			G_SendCGMessage(m);
 		}
 		collisionTime = g_time;
 		this->linearVelocity.clear();

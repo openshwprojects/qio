@@ -23,6 +23,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 */
 // Weapon.cpp
 #include "../g_local.h"
+#include <shared/cgMessage.h>
 #include "Weapon.h"
 #include "Player.h"
 #include "Light.h"
@@ -293,7 +294,9 @@ void Weapon::doWeaponAttack() {
 		l->setRadius(flashRadius);
 		l->removeAfterDelay(100);
 #else
-		g_server->SendServerCommand(-1,va("doLocalMuzzleFlash %f",flashRadius));
+		cgMessageWriter_c m(CGM_MUZZLEFLASH);
+		m.writeFloat(flashRadius);
+		G_SendCGMessage(m);
 #endif
 	}
 	if(def_projectile.size()) {

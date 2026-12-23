@@ -33,12 +33,35 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/physAPI.h>
 #include <api/declManagerAPI.h>
 #include <api/coreAPI.h>
+#include <shared/cgMessage.h>
 
 static aCvar_c g_showBulletTraces("g_showBulletTraces","0");
 static aCvar_c g_printBulletAttackCalls("g_printBulletAttackCalls","0");
 static aCvar_c g_printRailgunAttackCalls("g_printRailgunAttackCalls","0");
 
-void G_BulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, const char *markMaterial, int damage, float range) {
+void G_SendCGMessage(const cgMessageWriter_c &msg, int clientNum) {
+	if(msg.hasOverflowed()) {
+		g_core->RedWarning("G_SendCGMessage: message overflowed\n");
+		return;
+	}
+	char buf[4 + CGM_MAX_MESSAGE_BYTES * 2 + 1];
+	strcpy(buf,"cgm ");
+	msg.toHex(buf + 4);
+	g_server->SendServerCommand(clientNum,buf);
+}
+static const char *G_DefaultBulletMark(const char *markMaterial) {
+	if(markMaterial)
+		return markMaterial;
+#if 0
+	// default Q3 mark material
+	return "gfx/damage/bullet_mrk";
+#else
+	// default our mark material
+	return "xrealBulletMark";
+#endif
+}
+// traces single bullet and applies damage; returns true if something was hit
+static bool G_BulletTrace(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, int damage, float range) {
 	trace_c tr;
 	tr.setupRay(muzzle,muzzle + dir * range);
 	g_physWorld->traceRay(tr);
@@ -48,27 +71,37 @@ void G_BulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSki
 	if(rf && g_showBulletTraces.getInt()) {
 		rf->addDebugLine(tr.getStartPos(),tr.getHitPos(),vec3_c(1,0,0),5.f);
 	}
-	if(markMaterial == 0) {
-#if 0
-		// default Q3 mark material
-		markMaterial = "gfx/damage/bullet_mrk"
-#else
-		// default our mark material
-		markMaterial = "xrealBulletMark";
-#endif
+	if(tr.hasHit() == false)
+		return false;
+	BaseEntity *h = tr.getHitEntity();
+	if(h) {
+		h->onBulletHit(tr.getHitPos(), dir, damage);
 	}
+	return true;
+}
+// one CGM_BULLET message per shot, cgame recomputes bullet directions from seed
+static void G_SendBulletMessage(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, u32 numBullets, float spread, float spreadDist,
+								float range, unsigned int seed, const char *markMaterial, const char *tracerMaterial) {
+	cgMessageWriter_c m(CGM_BULLET);
+	m.writeVec3(muzzle);
+	m.writeVec3(dir);
+	m.writeShort(baseSkip ? baseSkip->getEntNum() : ENTITYNUM_NONE);
+	m.writeByte(numBullets);
+	m.writeFloat(spread);
+	m.writeFloat(spreadDist);
+	m.writeFloat(range);
+	m.writeLong(seed);
+	m.writeString(G_DefaultBulletMark(markMaterial));
+	m.writeString(tracerMaterial);
+	G_SendCGMessage(m);
+}
+void G_BulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, const char *markMaterial, int damage, float range, const char *tracerMaterial) {
+	bool bHit = G_BulletTrace(muzzle,dir,baseSkip,damage,range);
 	// short range attacks (gauntlet, lightning gun) leave marks only when they hit something
-	if(tr.hasHit() || range >= 10000.f) {
-		g_server->SendServerCommand(-1,va("test_bulletAttack %s %f %f %f %f %f %f %i",markMaterial,muzzle.x,muzzle.y,muzzle.z,
-			dir.x,dir.y,dir.z,baseSkip->getEntNum()));
+	if(bHit || range >= 10000.f) {
+		G_SendBulletMessage(muzzle,dir,baseSkip,1,0.f,0.f,range,0,markMaterial,tracerMaterial);
 	}
-	if(tr.hasHit()) {
-		BaseEntity *h = tr.getHitEntity();
-		if(h) {
-			h->onBulletHit(tr.getHitPos(), dir, damage);
-		}
-	}
-} 
+}
 void G_RailGunAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, const railgunAttackMaterials_s *mats) {
 	trace_c tr;
 	tr.setupRay(muzzle,muzzle + dir * 10000.f);
@@ -82,10 +115,15 @@ void G_RailGunAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSk
 		mats = &defaultMats;
 	}
 
-	//g_server->SendServerCommand(-1,va("doRailgunEffect railCore railDisc railExplosion gfx/damage/plasma_mrk %f %f %f %f %f %f %i",muzzle.x,muzzle.y,muzzle.z,
-	g_server->SendServerCommand(-1,va("doRailgunEffect %s %s %s %s %f %f %f %f %f %f %i",
-		mats->railCore.c_str(),mats->railDisc.c_str(),mats->railExplosion.c_str(),mats->markMaterial.c_str(),muzzle.x,muzzle.y,muzzle.z,	
-		dir.x,dir.y,dir.z,baseSkip->getEntNum()));
+	cgMessageWriter_c m(CGM_RAILGUN);
+	m.writeVec3(muzzle);
+	m.writeVec3(dir);
+	m.writeShort(baseSkip ? baseSkip->getEntNum() : ENTITYNUM_NONE);
+	m.writeString(mats->railCore);
+	m.writeString(mats->railDisc);
+	m.writeString(mats->railExplosion);
+	m.writeString(mats->markMaterial);
+	G_SendCGMessage(m);
 	if(tr.hasHit()) {
 		BaseEntity *h = tr.getHitEntity();
 		if(h) {
@@ -121,18 +159,16 @@ float G_randomFloat(float min, float max) {
     float range = max - min;  
     return (random*range) + min;
 }
-void G_MultiBulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, u32 numBullets, float maxSpread, float spreadDist, const char *markMaterial, int damage) {
-	vec3_c u, r;
-	u = dir.getPerpendicular();
-	r.crossProduct(u,dir);
-	u.normalize();
-	r.normalize();
+void G_MultiBulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, u32 numBullets, float maxSpread, float spreadDist, const char *markMaterial, int damage, const char *tracerMaterial) {
+	if(numBullets > 255)
+		numBullets = 255;
+	unsigned int seed = (unsigned int)(rand() ^ (rand() << 15));
+	unsigned int s = seed;
 	for(u32 i = 0; i < numBullets; i++) {
-		vec3_c end = muzzle + dir * spreadDist + u * G_randomFloat(-maxSpread,maxSpread) + r * G_randomFloat(-maxSpread,maxSpread);
-		vec3_c newDir = (end - muzzle);
-		newDir.normalize();
-		G_BulletAttack(muzzle,newDir,baseSkip,markMaterial,damage);
+		vec3_c newDir = CGM_BulletSpreadDir(dir,maxSpread,spreadDist,s);
+		G_BulletTrace(muzzle,newDir,baseSkip,damage,10000.f);
 	}
+	G_SendBulletMessage(muzzle,dir,baseSkip,numBullets,maxSpread,spreadDist,10000.f,seed,markMaterial,tracerMaterial);
 }
 
 void G_Explosion(const vec3_c &pos, const struct explosionInfo_s &explosionInfo, const char *extraDamageDefName) {
@@ -162,8 +198,11 @@ void G_Explosion(const vec3_c &pos, const struct explosionInfo_s &explosionInfo,
 	}
 	// add clientside effect
 	if(explosionInfo.materialName.length()) {
-		g_server->SendServerCommand(-1,va("doExplosionEffect %f %f %f %f %s",pos.x,pos.y,pos.z,
-			explosionInfo.spriteRadius,explosionInfo.materialName.c_str()));
+		cgMessageWriter_c m(CGM_EXPLOSION);
+		m.writeVec3(pos);
+		m.writeFloat(explosionInfo.spriteRadius);
+		m.writeString(explosionInfo.materialName);
+		G_SendCGMessage(m);
 	}
 }
 

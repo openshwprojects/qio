@@ -140,148 +140,183 @@ static void CG_MapRestart() {
 #include <shared/trace.h>
 #include <shared/autoCvar.h>
 #include <api/rEntityAPI.h>
+#include <shared/cgMessage.h>
 
 aCvar_c cg_debugDrawBulletAttack("cg_debugDrawBulletAttack","0");
+aCvar_c cg_printCGMessages("cg_printCGMessages","0");
+aCvar_c cg_bulletTracerWidth("cg_bulletTracerWidth","1.5");
+aCvar_c cg_bulletTracerLife("cg_bulletTracerLife","60");
 
-static void CG_TestBulletAttack() {
-	vec3_c p, d;
-	str decalMaterialName = CG_Argv(1);
-	p.x = atof(CG_Argv(2));
-	p.y = atof(CG_Argv(3));
-	p.z = atof(CG_Argv(4));
-	d.x = atof(CG_Argv(5));
-	d.y = atof(CG_Argv(6));
-	d.z = atof(CG_Argv(7));
-	int skipEntityNum = atoi(CG_Argv(8));
-	CG_Printf("CG_TestBulletAttack: from %f %f %f, dir %f %f %f\n",p.x,p.y,p.z,d.x,d.y,d.z);
-	trace_c tr;
-	tr.setupRay(p,p + d*100000.f);
-	if(CG_RayTrace(tr,skipEntityNum) == false) {
-		CG_Printf("CG_TestBulletAttack: no hit\n");
-		return; // no hit
-	}
-	//mtrAPI_i *decalMaterial = g_ms->registerMaterial("qiotests/testdecalmaterial");
-	mtrAPI_i *decalMaterial = g_ms->registerMaterial(decalMaterialName);
-	float radius = 8.f;
+// adds decal on world or entity surface hit by trace
+static void CG_AddDecalForTrace(const trace_c &tr, float radius, mtrAPI_i *decalMaterial, const char *debugName) {
 	cgEntity_c *hit = tr.getHitCGEntity();
-	if(hit == 0) {
-		CG_Printf("CG_TestBulletAttack: hit is NULL\n");
-	} else if(hit == &cg_entities[ENTITYNUM_WORLD]) {
-		CG_Printf("CG_TestBulletAttack: hit Worldspawn\n");
+	if(hit == 0 || hit == &cg_entities[ENTITYNUM_WORLD]) {
+		if(cg_printCGMessages.getInt()) {
+			CG_Printf("%s: hit world at %f %f %f\n",debugName,tr.getHitPos().x,tr.getHitPos().y,tr.getHitPos().z);
+		}
 		if(cg_debugDrawBulletAttack.getInt()) {
 			rf->addDebugLine(tr.getHitPos(),tr.getHitPos() + radius * tr.getHitPlaneNormal(),vec3_c(1,0,0),5.f);
 		}
 		rf->addWorldMapDecal(tr.getHitPos(),tr.getHitPlaneNormal(),radius,decalMaterial);
 		return;
-	} else {
-		CG_Printf("CG_TestBulletAttack: hit entity\n");
-		if(hit->getRenderEntity()) {
-			hit->getRenderEntity()->addDecalWorldSpace(tr.getHitPos(),tr.getHitPlaneNormal(),radius,decalMaterial);
-		} else {
-			CG_Printf("CG_TestBulletAttack: hit centity has NULL rEnt\n");
+	}
+	if(cg_printCGMessages.getInt()) {
+		CG_Printf("%s: hit entity %i\n",debugName,int(hit - cg_entities));
+	}
+	if(hit->getRenderEntity()) {
+		hit->getRenderEntity()->addDecalWorldSpace(tr.getHitPos(),tr.getHitPlaneNormal(),radius,decalMaterial);
+	}
+}
+// tracers of the local player start below the view, so they are visible
+static vec3_c CG_GetTracerStart(const vec3_c &muzzle, int skipEntityNum) {
+	if(skipEntityNum == cg.clientNum) {
+		return muzzle - vec3_c(0,0,12);
+	}
+	return muzzle;
+}
+static void CG_ParseCGM_Bullet(cgMessageReader_c &m) {
+	vec3_c muzzle, dir;
+	m.readVec3(muzzle);
+	m.readVec3(dir);
+	int skipEntityNum = m.readShort();
+	u32 numBullets = m.readByte();
+	float spread = m.readFloat();
+	float spreadDist = m.readFloat();
+	float range = m.readFloat();
+	unsigned int seed = m.readLong();
+	char markMaterialName[256];
+	char tracerMaterialName[256];
+	m.readString(markMaterialName,sizeof(markMaterialName));
+	m.readString(tracerMaterialName,sizeof(tracerMaterialName));
+	if(m.hasError())
+		return;
+	mtrAPI_i *decalMaterial = markMaterialName[0] ? g_ms->registerMaterial(markMaterialName) : 0;
+	mtrAPI_i *tracerMaterial = tracerMaterialName[0] ? g_ms->registerMaterial(tracerMaterialName) : 0;
+	if(cg_printCGMessages.getInt()) {
+		CG_Printf("CGM_BULLET: from %f %f %f, dir %f %f %f, %i bullets\n",muzzle.x,muzzle.y,muzzle.z,dir.x,dir.y,dir.z,numBullets);
+	}
+	for(u32 i = 0; i < numBullets; i++) {
+		// same directions as on server
+		vec3_c bulletDir = CGM_BulletSpreadDir(dir,spread,spreadDist,seed);
+		trace_c tr;
+		tr.setupRay(muzzle,muzzle + bulletDir * range);
+		bool bHit = CG_RayTrace(tr,skipEntityNum);
+		if(tracerMaterial) {
+			vec3_c end = bHit ? tr.getHitPos() : (muzzle + bulletDir * range);
+			CG_AddBulletTracer(CG_GetTracerStart(muzzle,skipEntityNum),end,cg_bulletTracerWidth.getFloat(),tracerMaterial,cg_bulletTracerLife.getInt());
+		}
+		if(bHit && decalMaterial) {
+			CG_AddDecalForTrace(tr,8.f,decalMaterial,"CGM_BULLET");
 		}
 	}
 }
-
-static void CG_DoExplosionEffect() {
-	vec3_c p;
-	float radius;
-	str matName;
-	p.x = atof(CG_Argv(1));
-	p.y = atof(CG_Argv(2));
-	p.z = atof(CG_Argv(3));
-	radius = atof(CG_Argv(4));
-	matName = CG_Argv(5);
-
-	rf->addExplosion(p,radius,matName);
-}
-static void CG_DoRailgunEffect() {
-//	va("doRailgunEffect railCore railDisc railExplosion gfx/damage/plasma_mrk %f %f %f %f %f %f %i",muzzle.x,muzzle.y,muzzle.z,
+static void CG_ParseCGM_Railgun(cgMessageReader_c &m) {
 	vec3_c p, d;
-	str coreMaterialName = CG_Argv(1);
-	str discMaterialName = CG_Argv(2);
-	str explosionMaterialName = CG_Argv(3);
-	str decalMaterialName = CG_Argv(4);
-	p.x = atof(CG_Argv(5));
-	p.y = atof(CG_Argv(6));
-	p.z = atof(CG_Argv(7));
-	d.x = atof(CG_Argv(8));
-	d.y = atof(CG_Argv(9));
-	d.z = atof(CG_Argv(10));
-	int skipEntityNum = atoi(CG_Argv(11));
-	CG_Printf("CG_DoRailgunEffect: from %f %f %f, dir %f %f %f\n",p.x,p.y,p.z,d.x,d.y,d.z);
+	m.readVec3(p);
+	m.readVec3(d);
+	int skipEntityNum = m.readShort();
+	char coreMaterialName[256];
+	char discMaterialName[256];
+	char explosionMaterialName[256];
+	char decalMaterialName[256];
+	m.readString(coreMaterialName,sizeof(coreMaterialName));
+	m.readString(discMaterialName,sizeof(discMaterialName));
+	m.readString(explosionMaterialName,sizeof(explosionMaterialName));
+	m.readString(decalMaterialName,sizeof(decalMaterialName));
+	if(m.hasError())
+		return;
+	if(cg_printCGMessages.getInt()) {
+		CG_Printf("CGM_RAILGUN: from %f %f %f, dir %f %f %f\n",p.x,p.y,p.z,d.x,d.y,d.z);
+	}
 	trace_c tr;
 	tr.setupRay(p,p + d*100000.f);
 	if(CG_RayTrace(tr,skipEntityNum) == false) {
-		CG_Printf("CG_DoRailgunEffect: no hit\n");
 		return; // no hit
 	}
 	mtrAPI_i *coreMaterial = g_ms->registerMaterial(coreMaterialName);
-	mtrAPI_i *diskMaterial = g_ms->registerMaterial(discMaterialName);
-
-	CG_AddBulletTracer(tr.getStartPos()-vec3_c(0,0,12),tr.getHitPos(),32.f,coreMaterial,1000);
-
+	CG_AddBulletTracer(CG_GetTracerStart(tr.getStartPos(),skipEntityNum),tr.getHitPos(),32.f,coreMaterial,1000);
 	mtrAPI_i *decalMaterial = g_ms->registerMaterial(decalMaterialName);
-	float radius = 32.f;
-	cgEntity_c *hit = tr.getHitCGEntity();
-	if(hit == 0 || hit == &cg_entities[ENTITYNUM_WORLD]) {
-		CG_Printf("CG_DoRailgunEffect: hit Worldspawn\n");
-		if(cg_debugDrawBulletAttack.getInt()) {
-			rf->addDebugLine(tr.getHitPos(),tr.getHitPos() + radius * tr.getHitPlaneNormal(),vec3_c(1,0,0),5.f);
-		}
-		rf->addWorldMapDecal(tr.getHitPos(),tr.getHitPlaneNormal(),radius,decalMaterial);
-	} else {
-		CG_Printf("CG_DoRailgunEffect: hit entity\n");
-		if(hit->getRenderEntity()) {
-			hit->getRenderEntity()->addDecalWorldSpace(tr.getHitPos(),tr.getHitPlaneNormal(),radius,decalMaterial);
-		} else {
-			CG_Printf("CG_DoRailgunEffect: hit centity has NULL rEnt\n");
-		}
+	CG_AddDecalForTrace(tr,32.f,decalMaterial,"CGM_RAILGUN");
+}
+static void CG_ParseCGM_Explosion(cgMessageReader_c &m) {
+	vec3_c p;
+	m.readVec3(p);
+	float radius = m.readFloat();
+	char matName[256];
+	m.readString(matName,sizeof(matName));
+	if(m.hasError())
+		return;
+	if(cg_printCGMessages.getInt()) {
+		CG_Printf("CGM_EXPLOSION: at %f %f %f, radius %f, material %s\n",p.x,p.y,p.z,radius,matName);
 	}
+	rf->addExplosion(p,radius,matName);
 }
 void CG_CreateDecal(const vec3_c &p, const vec3_c &dir, float radius, const char *matName) {
+	// project from a bit in front of the hit point along the direction
 	trace_c tr;
-	tr.setupRay(p,dir*100000.f);
+	tr.setupRay(p - dir * 16.f,p + dir * 64.f);
 	if(CG_RayTrace(tr,-1) == false) {
-		CG_Printf("CG_DoRailgunEffect: no hit\n");
+		if(cg_printCGMessages.getInt()) {
+			CG_Printf("CG_CreateDecal: no hit\n");
+		}
 		return; // no hit
 	}
 	mtrAPI_i *decalMaterial = g_ms->registerMaterial(matName);
-	cgEntity_c *hit = tr.getHitCGEntity();
-	if(hit == 0 || hit == &cg_entities[ENTITYNUM_WORLD]) {
-		CG_Printf("CG_CreateDecal: creating world decal\n");
-		rf->addWorldMapDecal(tr.getHitPos(),tr.getHitPlaneNormal(),radius,decalMaterial);
-		return;
-	} else {
-		CG_Printf("CG_CreateDecal: creating entity decal\n");
-		if(hit->getRenderEntity()) {
-			hit->getRenderEntity()->addDecalWorldSpace(tr.getHitPos(),tr.getHitPlaneNormal(),radius,decalMaterial);
-		} else {
-			CG_Printf("CG_CreateDecal: hit centity has NULL rEnt\n");
-		}
-	}
+	CG_AddDecalForTrace(tr,radius,decalMaterial,"CG_CreateDecal");
 }
-static void CG_CreateDecalCommand() {
+static void CG_ParseCGM_Decal(cgMessageReader_c &m) {
 	vec3_c p, d;
-	p.x = atof(CG_Argv(1));
-	p.y = atof(CG_Argv(2));
-	p.z = atof(CG_Argv(3));
-	d.x = atof(CG_Argv(4));
-	d.y = atof(CG_Argv(5));
-	d.z = atof(CG_Argv(6));
-	float radius = atof(CG_Argv(7));
-	const char *matName = CG_Argv(8);
+	m.readVec3(p);
+	m.readVec3(d);
+	float radius = m.readFloat();
+	char matName[256];
+	m.readString(matName,sizeof(matName));
+	if(m.hasError())
+		return;
 	CG_CreateDecal(p,d,radius,matName);
 }
-
-static void CG_DoMuzzleFlashCommand() {
+static void CG_ParseCGM_MuzzleFlash(cgMessageReader_c &m) {
+	float radius = m.readFloat();
+	if(m.hasError())
+		return;
 	vec3_c p;
-	// weapon_xreal_machinegun has "barrel" bone
-	if(CG_GetViewModelBonePos("flash",p)) {
-
+	// weapon_xreal_machinegun has "flash" bone
+	if(CG_GetViewModelBonePos("flash",p) == false) {
+		p = cg.refdefViewOrigin;
 	}
-	float radius = atof(CG_Argv(1));
 	CG_CreateTempLight(p,radius,100);
+}
+// "cgm <hex>" server command - binary effect message (shared/cgMessage.h)
+static void CG_ParseCGMessage() {
+	cgMessageReader_c m;
+	if(m.fromHex(CG_Argv(1)) == false) {
+		CG_Printf("CG_ParseCGMessage: bad message\n");
+		return;
+	}
+	int type = m.readByte();
+	switch(type) {
+		case CGM_BULLET:
+			CG_ParseCGM_Bullet(m);
+			break;
+		case CGM_RAILGUN:
+			CG_ParseCGM_Railgun(m);
+			break;
+		case CGM_EXPLOSION:
+			CG_ParseCGM_Explosion(m);
+			break;
+		case CGM_DECAL:
+			CG_ParseCGM_Decal(m);
+			break;
+		case CGM_MUZZLEFLASH:
+			CG_ParseCGM_MuzzleFlash(m);
+			break;
+		default:
+			CG_Printf("CG_ParseCGMessage: unknown message type %i\n",type);
+			return;
+	}
+	if(m.hasError()) {
+		CG_Printf("CG_ParseCGMessage: message type %i was too short\n",type);
+	}
 }
 
 
@@ -312,20 +347,8 @@ static void CG_ServerCommand() {
 	} else if ( !strcmp( cmd, "map_restart" ) ) {
 		CG_MapRestart();
 		return;
-	} else if ( !strcmp( cmd, "test_bulletAttack" ) ) {
-		CG_TestBulletAttack();
-		return;
-	} else if ( !strcmp( cmd, "doExplosionEffect" ) ) {
-		CG_DoExplosionEffect();
-		return;
-	} else if ( !strcmp( cmd, "doRailgunEffect" ) ) {
-		CG_DoRailgunEffect();
-		return;
-	} else if ( !strcmp( cmd, "createDecal" ) ) {
-		CG_CreateDecalCommand();
-		return;
-	} else if ( !strcmp( cmd, "doLocalMuzzleFlash" ) ) {
-		CG_DoMuzzleFlashCommand();
+	} else if ( !strcmp( cmd, "cgm" ) ) {
+		CG_ParseCGMessage();
 		return;
 	} else if( !strcmp( cmd, "chat" ) ) {
 		char buff[8192];
