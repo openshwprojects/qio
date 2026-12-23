@@ -121,18 +121,20 @@ void Projectile::runFrame() {
 	if(g_physWorld->traceRay(tr)) {
 		if(tr.getHitEntity()) {
 			BaseEntity *hit = tr.getHitEntity();
+			if(g_projectile_printHit.getInt()) {
+				g_core->Print("Projectile %s hit entity %i (%s)\n",
+					getRenderModelName(),hit->getEntNum(),hit->getRenderModelName());
+			}
+			// damage must be the last thing done with 'hit',
+			// it may delete the entity (ModelEntity::onDeath)
 			if(def_damage.length()){
 				// apply direct hit damage
 				hit->applyDamageFromDef(def_damage,&tr);
 			} else {
+				hit->applyPointImpulse(linearVelocity,tr.getHitPos());
 				if(directDamage) {
 					hit->damage(directDamage);
 				}
-				hit->applyPointImpulse(linearVelocity,tr.getHitPos());
-			}
-			if(g_projectile_printHit.getInt()) {
-				g_core->Print("Projectile %s hit entity %i (%s)\n",
-					getRenderModelName(),hit->getEntNum(),hit->getRenderModelName());
 			}
 		} else {
 			if(g_projectile_printHit.getInt()) {

@@ -1010,8 +1010,8 @@ void ModelEntity::applyDamageFromDef(const char *defName, const class trace_c *t
 	}
 }
 void ModelEntity::onBulletHit(const vec3_c &hitPosWorld, const vec3_c &dirWorld, int damageCount) {
-	// apply hit damage
-	this->damage(damageCount);
 	// apply hit force
 	this->applyPointImpulse(dirWorld.getNormalized() * 250.f, hitPosWorld);
+	// apply hit damage (last, it may delete this entity)
+	this->damage(damageCount);
 }

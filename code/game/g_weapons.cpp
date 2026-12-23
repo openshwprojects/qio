@@ -128,9 +128,9 @@ void G_RailGunAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSk
 	if(tr.hasHit()) {
 		BaseEntity *h = tr.getHitEntity();
 		if(h) {
-			h->onBulletHit(tr.getHitPos(), dir, 100);
-			// apply extra impulse
+			// apply extra impulse (before damage, which may delete the entity)
 			h->applyPointImpulse(dir*500.f,tr.getHitPos());
+			h->onBulletHit(tr.getHitPos(), dir, 100);
 		}
 	}
 }
@@ -190,12 +190,13 @@ void G_Explosion(const vec3_c &pos, const struct explosionInfo_s &explosionInfo,
 			continue;
 		float frac = 1.f - dist / explosionInfo.radius;
 		int damageScaled = int(float(damage)*frac);
+		if(be->hasPhysicsObject()) {
+			dir.normalize();
+			dir *= (explosionInfo.force * frac);
+			be->applyCentralForce(dir);
+		}
+		// last, damage may delete the entity
 		be->damage(damageScaled);
-		if(be->hasPhysicsObject() == false)
-			continue;
-		dir.normalize();
-		dir *= (explosionInfo.force * frac);
-		be->applyCentralForce(dir);
 	}
 	// add clientside effect
 	if(explosionInfo.materialName.length()) {

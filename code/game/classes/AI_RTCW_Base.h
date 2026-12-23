@@ -135,6 +135,7 @@ class AI_RTCW_Base : public Actor {
 	int getAnimTimeMs(const char *animName) const;
 	void setState(aiRTCWState_e newState);
 	class Player *findTarget() const;
+	bool isEnemyStillPlayer() const;
 	bool canSeeTarget(class Player *target) const;
 	void think(vec3_c &outMoveDir, float &outSpeed);
 	void combatThink(vec3_c &outMoveDir, float &outSpeed);

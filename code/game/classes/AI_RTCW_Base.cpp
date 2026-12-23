@@ -508,9 +508,22 @@ void AI_RTCW_Base::combatThink(vec3_c &outMoveDir, float &outSpeed) {
 		setState(AIRTCW_ALERT);
 	}
 }
+// enemy is a raw pointer; players are deleted when they disconnect
+bool AI_RTCW_Base::isEnemyStillPlayer() const {
+	if(enemy == 0)
+		return false;
+	for(u32 i = 0; i < MAX_CLIENTS; i++) {
+		if((ModelEntity*)G_GetPlayer(i) == enemy)
+			return true;
+	}
+	return false;
+}
 void AI_RTCW_Base::think(vec3_c &outMoveDir, float &outSpeed) {
 	outMoveDir.clear();
 	outSpeed = 0.f;
+	if(enemy && isEnemyStillPlayer() == false) {
+		enemy = 0;
+	}
 	Player *target = findTarget();
 	if(canSeeTarget(target)) {
 		enemy = target;

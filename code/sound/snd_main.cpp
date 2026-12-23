@@ -306,7 +306,12 @@ int SND_RegisterSound(const char *name) {
 	s->data = 0;
 	s->numFrames = 0;
 	s->bFailed = false;
+	// the audio thread reads snd_sfx, push_back may reallocate it
+	if(snd_bStarted)
+		SDL_LockAudio();
 	snd_sfx.push_back(s);
+	if(snd_bStarted)
+		SDL_UnlockAudio();
 	if(snd_bStarted)
 		SND_LoadSfx(s);
 	return s->bFailed ? 0 : int(snd_sfx.size());
