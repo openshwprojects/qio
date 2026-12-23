@@ -72,6 +72,8 @@ public:
 	virtual void setKeyValue(const char *key, const char *value);
 
 	virtual bool doUse(class Player *activator);
+	// doors and other movers can be opened by triggers (Quake3 Use_BinaryMover)
+	virtual void triggerBy(class BaseEntity *from, class BaseEntity *activator);
 
 	void startMovementToEntity(const char *entName, float speed);
 

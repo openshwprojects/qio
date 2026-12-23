@@ -85,6 +85,11 @@ public:
 	void applyKeyValues(const class entDefAPI_i *list);
 	void postEvent(int execTime, const char *eventName, const char *arg0 = 0, const char *arg1 = 0, const char *arg2 = 0, const char *arg3 = 0);
 	void removeAfterDelay(int delay);
+	// calls triggerBy(this,activator) on every entity whose targetname equals our "target" key
+	// (FAKK/MoHAA Entity::ActivateTargets, Quake3 G_UseTargets)
+	void activateTargets(class BaseEntity *activator);
+	// same, but after delayInMsec
+	void activateTargetsDelayed(class BaseEntity *activator, int delayInMsec);
 	virtual const char *getRenderModelName() const {
 		return "";
 	}

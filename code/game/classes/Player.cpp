@@ -556,7 +556,7 @@ void Player::createCharacterControllerCapsule(float cHeight, float cRadius) {
 	this->setColModel(m);
 	enableCharacterController();
 }
-#include "Trigger.h"
+#include "Triggers.h"
 void Player::touchTriggers() {
 	arraySTD_c<class Trigger*> triggers;
 	G_BoxTriggers(this->getAbsBounds(), triggers);
@@ -1153,6 +1153,21 @@ void Player::onUseKeyDown() {
 		this->enableCharacterController();
 		this->showEntity();
 		return;
+	}
+	// MoHAA trigger_use: activated by pressing use while standing inside
+	{
+		arraySTD_c<class Trigger*> triggers;
+		G_BoxTriggers(this->getAbsBounds(), triggers);
+		bool bUsedTrigger = false;
+		for(u32 i = 0; i < triggers.size(); i++) {
+			if(triggers[i]->isUseTrigger()) {
+				((TriggerUse*)triggers[i])->onUsedBy(this);
+				bUsedTrigger = true;
+			}
+		}
+		if(bUsedTrigger) {
+			return;
+		}
 	}
 	vec3_c eye = this->getEyePos();
 	trace_c tr;

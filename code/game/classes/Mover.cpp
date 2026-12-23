@@ -23,6 +23,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 */
 // Mover.cpp
 #include "Mover.h"
+#include "Player.h"
 #include <api/serverAPI.h>
 #include <api/coreAPI.h>
 #include <math/aabb.h>
@@ -126,6 +127,9 @@ void Mover::runFrame() {
 	vec3_c p = this->getOrigin();
 	p += direction * delta;
 	this->setOrigin(p);
+}
+void Mover::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
+	doUse(dynamic_cast<class Player*>(activator));
 }
 bool Mover::doUse(class Player *activator) {
 	// also activate all other objects with the same team field value,

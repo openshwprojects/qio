@@ -33,13 +33,20 @@ static arraySTD_c<Trigger*> g_triggers;
 
 DEFINE_CLASS(Trigger, "BaseEntity");
 DEFINE_CLASS_ALIAS(Trigger, idTrigger_Multi);
+// Quake3 / MoHAA / RTCW
+DEFINE_CLASS_ALIAS(Trigger, trigger_multiple);
 
 Trigger::Trigger() {
 	this->setEntityType(ET_TRIGGER);
 	g_triggers.push_back(this);
 	this->triggerModel = 0;
 	this->bTriggerable = true;
-	this->delayBetweenTriggers = -1;
+	// Quake3 trigger_multiple default "wait" is 0.5 seconds
+	this->delayBetweenTriggers = 500;
+	this->randomDelayBetweenTriggers = 0;
+	this->targetsDelay = 0;
+	this->nextTriggerTime = 0;
+	this->bTriggerEnabled = true;
 }
 Trigger::~Trigger() {
 	g_triggers.remove(this);
@@ -52,23 +59,51 @@ void Trigger::setTriggerModel(const char *modName) {
 	this->triggerModel = cm->registerModel(modName);
 	this->recalcABSBounds();
 }
-void Trigger::onTriggerContact(class ModelEntity *ent) {
+void Trigger::onTriggerFired(class BaseEntity *activator) {
+	activateTargetsDelayed(activator,targetsDelay);
+}
+bool Trigger::tryToFire(class BaseEntity *activator) {
+	if(bTriggerEnabled == false)
+		return false;
 	if(bTriggerable == false)
-		return;
-	if(delayBetweenTriggers == -1) {
+		return false;
+	if(g_time < nextTriggerTime)
+		return false;
+	if(delayBetweenTriggers < 0) {
+		// "trigger once"
 		bTriggerable = false;
+	} else {
+		int wait = delayBetweenTriggers;
+		if(randomDelayBetweenTriggers) {
+			wait += int(G_randomFloat(-1.f,1.f) * float(randomDelayBetweenTriggers));
+		}
+		if(wait < 0)
+			wait = 0;
+		nextTriggerTime = g_time + wait;
 	}
-	// fire targets
-	arraySTD_c<BaseEntity *> ents;
-	G_GetEntitiesWithTargetName(getTarget(),ents);
-	for(u32 i = 0; i < ents.size(); i++) {
-		BaseEntity *e = ents[i];
-		e->triggerBy(this,ent);
-	}
+	onTriggerFired(activator);
+	return true;
+}
+void Trigger::onTriggerContact(class ModelEntity *ent) {
+	tryToFire(ent);
+}
+void Trigger::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
+	tryToFire(activator);
 }
 void Trigger::setKeyValue(const char *key, const char *value) {
 	if(!_stricmp(key,"model")) {
 		this->setTriggerModel(value);
+	} else if(!_stricmp(key,"wait")) {
+		float wait = atof(value);
+		if(wait < 0.f) {
+			delayBetweenTriggers = -1;
+		} else {
+			delayBetweenTriggers = int(wait * 1000.f);
+		}
+	} else if(!_stricmp(key,"random")) {
+		randomDelayBetweenTriggers = int(atof(value) * 1000.f);
+	} else if(!_stricmp(key,"delay")) {
+		targetsDelay = int(atof(value) * 1000.f);
 	} else {
 		BaseEntity::setKeyValue(key,value);
 	}

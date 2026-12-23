@@ -54,6 +54,19 @@ DEFINE_CLASS_ALIAS(BaseEntity, info_notnull);
 DEFINE_CLASS_ALIAS(BaseEntity, path_corner_2);
 DEFINE_CLASS_ALIAS(BaseEntity, path_corner);
 DEFINE_CLASS_ALIAS(BaseEntity, script_multiplayer);
+// Quake3 points used by bots, spectators, the podium and CTF (not used by Qio yet)
+DEFINE_CLASS_ALIAS(BaseEntity, info_camp);
+DEFINE_CLASS_ALIAS(BaseEntity, info_spectator_start);
+DEFINE_CLASS_ALIAS(BaseEntity, info_firstplace);
+DEFINE_CLASS_ALIAS(BaseEntity, info_secondplace);
+DEFINE_CLASS_ALIAS(BaseEntity, info_thirdplace);
+DEFINE_CLASS_ALIAS(BaseEntity, team_ctf_redspawn);
+DEFINE_CLASS_ALIAS(BaseEntity, team_ctf_bluespawn);
+DEFINE_CLASS_ALIAS(BaseEntity, team_ctf_redplayer);
+DEFINE_CLASS_ALIAS(BaseEntity, team_ctf_blueplayer);
+// MoHAA script points (moved, aimed at or used as paths by level scripts)
+DEFINE_CLASS_ALIAS(BaseEntity, script_origin);
+DEFINE_CLASS_ALIAS(BaseEntity, info_splinepath);
 
 // used to debug setting BaseEntity keyValues
 static aCvar_c g_baseEntity_debugSetKeyValue("g_baseEntity_debugSetKeyValue","0");
@@ -366,8 +379,34 @@ void BaseEntity::processEvent(class eventBaseAPI_i *ev) {
 		this->setParent(targetName,atoi(tag),atoi(enableLocalOffset));
 	} else if(!_stricmp(ev->getEventName(),"remove")) {
 		bMarkedForDelete = true;
+	} else if(!_stricmp(ev->getEventName(),"activateTargets")) {
+		// delayed target activation, arg0 is the activator entity number (-1 if none)
+		BaseEntity *activator = 0;
+		int activatorNum = ev->getArg(0) ? atoi(ev->getArg(0)) : -1;
+		if(activatorNum >= 0 && activatorNum < MAX_GENTITIES) {
+			activator = g_entities[activatorNum].ent;
+		}
+		activateTargets(activator);
 	}
-}	
+}
+void BaseEntity::activateTargets(class BaseEntity *activator) {
+	if(hasTarget() == false)
+		return;
+	arraySTD_c<BaseEntity *> ents;
+	G_GetEntitiesWithTargetName(getTarget(),ents);
+	for(u32 i = 0; i < ents.size(); i++) {
+		ents[i]->triggerBy(this,activator);
+	}
+}
+void BaseEntity::activateTargetsDelayed(class BaseEntity *activator, int delayInMsec) {
+	if(delayInMsec <= 0) {
+		activateTargets(activator);
+		return;
+	}
+	char buf[32];
+	sprintf(buf,"%i",activator ? activator->getEntNum() : -1);
+	postEvent(g_time + delayInMsec,"activateTargets",buf);
+}
 void BaseEntity::postEvent(int execTime, const char *eventName, const char *arg0, const char *arg1, const char *arg2, const char *arg3) {
 	if(eventList == 0) {
 		eventList = new eventList_c;

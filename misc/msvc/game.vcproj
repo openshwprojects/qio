@@ -689,6 +689,30 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\code\game\classes\Triggers.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\classes\Triggers.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\classes\FuncTimer.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\classes\FuncTimer.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\classes\Targets.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\classes\Targets.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\game\classes\TriggerOnce.cpp"
 				>
 			</File>
