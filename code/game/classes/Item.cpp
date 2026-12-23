@@ -65,6 +65,15 @@ void Item::postSpawn() {
 		}
 	}
 	ModelEntity::postSpawn();
+	// Quake3/RTCW: targeted items aren't present at start, using them spawns them
+	if(getTargetName()[0]) {
+		bAvailable = false;
+		hideEntity();
+	}
+}
+void Item::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
+	bAvailable = true;
+	showEntity();
 }
 bool Item::applyToPlayer(class Player *pl) {
 	switch(itemKind) {

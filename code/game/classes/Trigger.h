@@ -62,6 +62,9 @@ public:
 		return bTriggerEnabled;
 	}
 	// true for triggers activated by pressing "use" inside them instead of by touch
+	virtual bool isAIDoorTrigger() const {
+		return false;
+	}
 	virtual bool isUseTrigger() const {
 		return false;
 	}

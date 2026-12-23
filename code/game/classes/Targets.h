@@ -40,6 +40,13 @@ public:
 	DECLARE_CLASS( TargetRemovePowerups );
 	virtual void triggerBy(class BaseEntity *from, class BaseEntity *activator);
 };
+// target_kill (RTCW/Quake3): removes the targeted entities (RTCW characters become inactive);
+// spawnflag 1 (kill_user_too) also kills the activator
+class TargetKill : public BaseEntity {
+public:
+	DECLARE_CLASS( TargetKill );
+	virtual void triggerBy(class BaseEntity *from, class BaseEntity *activator);
+};
 // target_print: prints "message" in the middle of the screen
 class TargetPrint : public BaseEntity {
 	str message;

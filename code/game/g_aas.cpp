@@ -24,6 +24,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 // g_aas.cpp - AI navigation using Quake3 / RTCW .aas files
 #include "g_local.h"
 #include "g_aas.h"
+#include "classes/Player.h"
 #include <api/coreAPI.h>
 #include <api/vfsAPI.h>
 #include <api/simplePathAPI.h>
@@ -343,3 +344,81 @@ static void G_AAS_TestPath_f() {
 	}
 }
 static aCmd_c aas_testPath("aas_testPath",G_AAS_TestPath_f);
+
+// debug "walker": moves player 0 along an AAS path (like noclip, but through the walkable areas),
+// so triggers on the way are touched. aas_walkTo x y z [speed], aas_walkToEntity <targetname> [speed]
+static arraySTD_c<vec3_c> g_walkPath;
+static u32 g_walkIndex = 0;
+static float g_walkSpeed = 320.f;
+static bool g_walkActive = false;
+
+static void G_AAS_StartWalk(const vec3_c &goal, float speed) {
+	vec3_c from = G_GetPlayerOrigin(0);
+	g_walkPath.clear();
+	bool bPartial = false;
+	if(g_aasWorld.findPath(from,goal,AAS_SIZE_NORMAL,g_walkPath,true,&bPartial) == false) {
+		// no AAS area at start or goal (RTCW .aas has doors as solid): go straight
+		g_core->Print("aas_walk: no path to %f %f %f, walking straight\n",goal.x,goal.y,goal.z);
+		g_walkPath.clear();
+		g_walkPath.push_back(from);
+		g_walkPath.push_back(goal);
+	}
+	g_walkIndex = 1;
+	g_walkSpeed = speed > 0.f ? speed : 320.f;
+	g_walkActive = true;
+	g_core->Print("aas_walk: %i points%s\n",g_walkPath.size(),bPartial ? " (partial)" : "");
+}
+static void G_AAS_WalkTo_f() {
+	if(g_core->Argc() < 4) {
+		g_core->Print("usage: aas_walkTo x y z [speed]\n");
+		return;
+	}
+	vec3_c goal(atof(g_core->Argv(1)),atof(g_core->Argv(2)),atof(g_core->Argv(3)));
+	G_AAS_StartWalk(goal,g_core->Argc() > 4 ? atof(g_core->Argv(4)) : 320.f);
+}
+static void G_AAS_WalkToEntity_f() {
+	if(g_core->Argc() < 2) {
+		g_core->Print("usage: aas_walkToEntity <targetname> [speed]\n");
+		return;
+	}
+	arraySTD_c<BaseEntity*> ents;
+	G_GetEntitiesWithTargetName(g_core->Argv(1),ents);
+	if(ents.size() == 0) {
+		g_core->Print("aas_walkToEntity: no entity %s\n",g_core->Argv(1));
+		return;
+	}
+	G_AAS_StartWalk(ents[0]->getOrigin(),g_core->Argc() > 2 ? atof(g_core->Argv(2)) : 320.f);
+}
+static aCmd_c aas_walkTo("aas_walkTo",G_AAS_WalkTo_f);
+static aCmd_c aas_walkToEntity("aas_walkToEntity",G_AAS_WalkToEntity_f);
+
+void G_AAS_RunWalk() {
+	if(g_walkActive == false)
+		return;
+	Player *pl = G_GetPlayer(0);
+	if(pl == 0) {
+		g_walkActive = false;
+		return;
+	}
+	vec3_c pos = pl->getOrigin();
+	float step = g_walkSpeed * g_frameTime;
+	while(step > 0.f && g_walkIndex < g_walkPath.size()) {
+		// AAS points are bbox centers in RTCW (24 above the feet), Qio player origin is at the feet
+		vec3_c target = g_walkPath[g_walkIndex];
+		vec3_c d = target - pos;
+		float len = d.len();
+		if(len <= step) {
+			pos = target;
+			step -= len;
+			g_walkIndex++;
+		} else {
+			pos += d * (step / len);
+			step = 0.f;
+		}
+	}
+	pl->setOrigin(pos);
+	if(g_walkIndex >= g_walkPath.size()) {
+		g_walkActive = false;
+		g_core->Print("aas_walk: arrived at %f %f %f\n",pos.x,pos.y,pos.z);
+	}
+}

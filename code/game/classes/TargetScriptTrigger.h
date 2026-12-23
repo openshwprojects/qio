@@ -32,6 +32,8 @@ class TargetScriptTrigger : public BaseEntity {
 	str target; 
 	// name of script block where to look for target
 	str scriptName;
+	// RTCW single player: if set, the label is triggered in the player's .ai script
+	str aiName;
 public:
 	TargetScriptTrigger();
 

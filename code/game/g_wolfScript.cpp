@@ -24,9 +24,11 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "g_local.h"
 #include "classes/BaseEntity.h"
 #include "classes/AI_RTCW_Base.h"
+#include "classes/Player.h"
 #include <shared/wolfScript.h>
 #include <api/coreAPI.h>
 #include <api/vfsAPI.h>
+#include <shared/autoCmd.h>
 
 // maps/<map>.script (entities by scriptname) and maps/<map>.ai (characters by ainame)
 static wsScript_c *g_script = 0;
@@ -204,3 +206,23 @@ void G_WolfScript_StartSpawnScript(BaseEntity *ent) {
 		return;
 	ent->startWolfScript(b);
 }
+
+// debug commands
+// wolfscript_trigger <scriptname|ainame|player> <label>
+static void G_WolfScript_Trigger_f() {
+	if(g_core->Argc() < 3) {
+		g_core->Print("usage: wolfscript_trigger <scriptname|ainame|player> <label>\n");
+		return;
+	}
+	G_WolfScript_StartScript(g_core->Argv(1),g_core->Argv(2));
+}
+static aCmd_c wolfscript_trigger("wolfscript_trigger",G_WolfScript_Trigger_f);
+// wolfscript_alertentity <targetname>
+static void G_WolfScript_AlertEntity_f() {
+	if(g_core->Argc() < 2) {
+		g_core->Print("usage: wolfscript_alertentity <targetname>\n");
+		return;
+	}
+	G_WolfScript_AlertEntity(g_core->Argv(1),G_GetPlayer(0));
+}
+static aCmd_c wolfscript_alertentity("wolfscript_alertentity",G_WolfScript_AlertEntity_f);

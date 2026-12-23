@@ -83,6 +83,8 @@ class Weapon : public ModelEntity {
 	bool bLoopFire;
 	str dualAttachToTag;
 	u32 noPickupUntil;
+	// weapon with targetname waits until it's triggered
+	bool bHiddenUntilTriggered;
 protected:
 	safePtr_c<Player> owner;
 
@@ -189,6 +191,7 @@ public:
 	virtual void setKeyValue(const char *key, const char *value); 
 	virtual bool doUse(class Player *activator);
 	virtual void postSpawn();
+	virtual void triggerBy(class BaseEntity *from, class BaseEntity *activator);
 };
 
 #endif // __WEAPON_H__

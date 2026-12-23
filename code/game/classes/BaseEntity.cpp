@@ -186,7 +186,12 @@ public:
 			if(!_stricmp(key,"wait")) {
 				str waitVal;
 				WS_GetToken(waitVal,args);
-				waitUntil = g_time + atoi(waitVal);
+				if(!_stricmp(waitVal,"forever")) {
+					// until another block is started on this entity
+					waitUntil = 0x7FFFFFFF;
+				} else {
+					waitUntil = g_time + atoi(waitVal);
+				}
 				return; // stop and wait
 			} else if(!_stricmp(key,"trigger")) {
 				str scriptName, labelName;

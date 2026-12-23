@@ -25,6 +25,9 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "TargetScriptTrigger.h"
 #include "../g_local.h"
 #include <api/coreAPI.h>
+#include <shared/autoCvar.h>
+
+static aCvar_c g_printScriptTriggers("g_printScriptTriggers","0");
 
 DEFINE_CLASS(TargetScriptTrigger, "BaseEntity");
 DEFINE_CLASS_ALIAS(TargetScriptTrigger, target_script_trigger);
@@ -33,14 +36,25 @@ TargetScriptTrigger::TargetScriptTrigger() {
 
 }
 void TargetScriptTrigger::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
-	g_core->Print("TargetScriptTrigger::triggerBy: calling scriptname %s targetlabel %s\n",scriptName.c_str(),target.c_str());
-	G_WolfScript_StartScript(scriptName,target);
+	if(g_printScriptTriggers.getInt()) {
+		g_core->Print("TargetScriptTrigger::triggerBy: scriptname '%s' ainame '%s' label '%s'\n",scriptName.c_str(),aiName.c_str(),target.c_str());
+	}
+	// RTCW: with "ainame" the label belongs to the player's .ai script
+	if(aiName.length()) {
+		G_WolfScript_StartScript("player",target);
+	} else if(scriptName.length()) {
+		G_WolfScript_StartScript(scriptName,target);
+	}
+	// RTCW also uses targets of this entity (entities with targetname == label)
+	activateTargets(activator);
 }
 void TargetScriptTrigger::setKeyValue(const char *key, const char *value) {
 	if(!stricmp(key,"target")) {
 		target = value;
 	} else if(!stricmp(key,"scriptname")) {
 		scriptName = value;
+	} else if(!stricmp(key,"ainame")) {
+		aiName = value;
 	}
 	BaseEntity::setKeyValue(key,value);
 }

@@ -57,6 +57,11 @@ protected:
 	// true if movement is scripted, otherwise default mover logic is applied
 	bool bScriptedMove;
 
+	// who used the mover last (its targets are fired with this activator when it opens)
+	safePtr_c<BaseEntity> lastActivator;
+
+	// fires targets when the mover reaches pos2 (Quake3/RTCW Reached_BinaryMover)
+	void onMoverOpened();
 	// callbacks
 	virtual void onMoverReachPos1() { }
 	virtual void onMoverReachPos2()  { }
@@ -89,6 +94,12 @@ public:
 	}
 	virtual const char *getMoverTeam() const {
 		return team;
+	}
+	bool isMoverClosed() const {
+		return moverState == MOVER_POS1;
+	}
+	virtual bool isClosedDoor() const {
+		return moverState == MOVER_POS1;
 	}
 };
 

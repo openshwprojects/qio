@@ -60,6 +60,8 @@ extern aasWorld_c g_aasWorld;
 
 void G_LoadAAS(const char *mapName);
 void G_ShutdownAAS();
+// debug walker (aas_walkTo), called every game frame
+void G_AAS_RunWalk();
 // returns 0 if there is no AAS data or no path
 class simplePathAPI_i *G_AAS_FindPath(const vec3_c &from, const vec3_c &to, aasSize_e size = AAS_SIZE_NORMAL);
 

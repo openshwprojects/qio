@@ -31,6 +31,99 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 static aCvar_c g_printSounds("g_printSounds","0");
 
+// RTCW sound scripts (sound/scripts/*.sounds): alias name -> sound files (one is picked at random)
+struct soundScriptAlias_s {
+	str name;
+	arraySTD_c<str> sounds;
+};
+static arraySTD_c<soundScriptAlias_s*> g_soundAliases;
+static bool g_soundAliasesLoaded = false;
+
+static void G_ParseSoundScript(const char *fileName) {
+	char *data;
+	int len = g_vfs->FS_ReadFile(fileName,(void**)&data);
+	if(len <= 0 || data == 0)
+		return;
+	str text;
+	text.setFromTo(data,data+len);
+	g_vfs->FS_FreeFile(data);
+	// strip // comments
+	const char *p = text.c_str();
+	str tok;
+	soundScriptAlias_s *cur = 0;
+	int depth = 0;
+	while(*p) {
+		// skip whitespace
+		while(*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+			p++;
+		if(*p == 0)
+			break;
+		if(p[0] == '/' && p[1] == '/') {
+			while(*p && *p != '\n')
+				p++;
+			continue;
+		}
+		const char *start = p;
+		while(*p && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n')
+			p++;
+		tok.setFromTo(start,p);
+		if(!_stricmp(tok,"{")) {
+			depth++;
+		} else if(!_stricmp(tok,"}")) {
+			depth--;
+			if(depth <= 0) {
+				depth = 0;
+				cur = 0;
+			}
+		} else if(depth == 0) {
+			cur = new soundScriptAlias_s;
+			cur->name = tok;
+			g_soundAliases.push_back(cur);
+		} else if(cur && !_stricmp(tok,"sound")) {
+			while(*p == ' ' || *p == '\t')
+				p++;
+			start = p;
+			while(*p && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n')
+				p++;
+			str snd;
+			snd.setFromTo(start,p);
+			cur->sounds.push_back(snd);
+		}
+	}
+}
+static void G_LoadSoundScripts() {
+	g_soundAliasesLoaded = true;
+	int num = 0;
+	char **list = g_vfs->FS_ListFiles("sound/scripts/",".sounds",&num);
+	for(int i = 0; i < num; i++) {
+		str path = "sound/scripts/";
+		path.append(list[i]);
+		G_ParseSoundScript(path);
+	}
+	if(list) {
+		g_vfs->FS_FreeFileList(list);
+	}
+	if(g_soundAliases.size()) {
+		g_core->Print("G_LoadSoundScripts: %i sound aliases from %i files\n",g_soundAliases.size(),num);
+	}
+}
+// returns sound file for RTCW sound script alias, or the name itself
+static const char *G_ResolveSoundAlias(const char *name) {
+	if(strchr(name,'/') || strchr(name,'.'))
+		return name;
+	if(g_soundAliasesLoaded == false)
+		G_LoadSoundScripts();
+	for(u32 i = 0; i < g_soundAliases.size(); i++) {
+		soundScriptAlias_s *a = g_soundAliases[i];
+		if(_stricmp(a->name,name))
+			continue;
+		if(a->sounds.size() == 0)
+			return 0;
+		return a->sounds[rand() % a->sounds.size()];
+	}
+	return name;
+}
+
 void G_StartSoundIndex(u32 soundIndex, BaseEntity *ent, const vec3_c *origin, int channel, float volume, float attenuation) {
 	if(soundIndex == 0)
 		return;
@@ -60,6 +153,9 @@ void G_StartSoundIndex(u32 soundIndex, BaseEntity *ent, const vec3_c *origin, in
 }
 void G_StartSound(const char *soundName, BaseEntity *ent, const vec3_c *origin, int channel, float volume, float attenuation) {
 	if(soundName == 0 || soundName[0] == 0)
+		return;
+	soundName = G_ResolveSoundAlias(soundName);
+	if(soundName == 0)
 		return;
 	u32 index = G_SoundIndex(soundName);
 	if(g_printSounds.getInt()) {

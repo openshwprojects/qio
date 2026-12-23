@@ -232,6 +232,8 @@ void G_RunFrame(int levelTime) {
 	G_ProcessEntityEvents();
 	// RTCW scripts: delayed events ("playerstart")
 	G_WolfScript_RunFrame();
+	// aas_walkTo debug walker
+	G_AAS_RunWalk();
 
 	g_world.runWorldFrame();
 

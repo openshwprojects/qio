@@ -180,6 +180,8 @@ public:
 	virtual void onDeath();
 
 	void setSkin(const char *skinName);
+	// RTCW "aiInactive" (target_kill): hidden, no collision, no thinking
+	void deactivate();
 
 	// RTCW .ai scripts
 	virtual const char *getWolfScriptName() const {

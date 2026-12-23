@@ -115,6 +115,7 @@ void Mover::runFrame() {
 			moverState = MOVER_POS2;
 			// fire reach events
 			onMoverReachPos2();
+			onMoverOpened();
 		} else {
 			moverState = MOVER_POS1;
 			// fire reach events
@@ -129,9 +130,19 @@ void Mover::runFrame() {
 	this->setOrigin(p);
 }
 void Mover::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
+	lastActivator = activator;
 	doUse(dynamic_cast<class Player*>(activator));
 }
+void Mover::onMoverOpened() {
+	if(hasTarget() == false)
+		return;
+	BaseEntity *a = lastActivator.getPtr();
+	activateTargets(a ? a : this);
+}
 bool Mover::doUse(class Player *activator) {
+	if(activator) {
+		lastActivator = (BaseEntity*)activator;
+	}
 	// also activate all other objects with the same team field value,
 	// but avoid stack overflow
 	if(g_mover_callingMoverTeam == false) {
@@ -152,6 +163,7 @@ bool Mover::doUse(class Player *activator) {
 			moverState = MOVER_POS2;
 			// fire reach events
 			onMoverReachPos2();
+			onMoverOpened();
 		} else {
 			openAreaPortalIfPossible();
 			moverState = MOVER_1TO2;

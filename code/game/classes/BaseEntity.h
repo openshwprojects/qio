@@ -151,6 +151,10 @@ public:
 	virtual bool isMoverMoving() const {
 		return false;
 	}
+	// doors: true when fully closed (AI opens closed doors through trigger_aidoor)
+	virtual bool isClosedDoor() const {
+		return false;
+	}
 	virtual const char *getMoverTeam() const {
 		return "";
 	}

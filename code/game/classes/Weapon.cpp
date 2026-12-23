@@ -60,6 +60,7 @@ Weapon::Weapon() {
 	bLoopFire = false;
 	dualAttachToTag = "tag_weapon_right";
 	noPickupUntil = 0;
+	bHiddenUntilTriggered = false;
 }
 Weapon::~Weapon() {
 
@@ -87,6 +88,17 @@ void Weapon::postSpawn() {
 	// They must have a cmod
 	if(cmod == 0) {
 		setKeyValue("size", "64 64 64");
+	}
+	// Quake3/RTCW: targeted weapons aren't present at start, using them spawns them
+	if(getTargetName()[0] && owner.getPtr() == 0) {
+		bHiddenUntilTriggered = true;
+		hideEntity();
+	}
+}
+void Weapon::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
+	if(bHiddenUntilTriggered) {
+		bHiddenUntilTriggered = false;
+		showEntity();
 	}
 }
 void Weapon::setKeyValue(const char *key, const char *value) {
@@ -232,6 +244,8 @@ bool Weapon::doUse(class Player *activator) {
 
 bool Weapon::canBePickedUpByTouch() const {
 	if(owner.getPtr())
+		return false;
+	if(bHiddenUntilTriggered)
 		return false;
 	if(g_time < noPickupUntil)
 		return false;

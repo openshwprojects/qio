@@ -23,6 +23,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 */
 // Triggers.cpp - FAKK/MoHAA style trigger classes used by Quake3, RTCW and MoHAA maps
 #include "Triggers.h"
+#include "Mover.h"
 #include "ModelEntity.h"
 #include "../g_local.h"
 #include <api/sndAPI.h>
@@ -247,5 +248,21 @@ void TriggerSpeaker::triggerBy(class BaseEntity *from, class BaseEntity *activat
 	}
 	if(g_printTriggerActivations.getInt()) {
 		g_core->Print("TriggerSpeaker::triggerBy: %s (looping %i)\n",noise.c_str(),bLooping);
+	}
+}
+
+DEFINE_CLASS(TriggerAIDoor, "Trigger");
+DEFINE_CLASS_ALIAS(TriggerAIDoor, trigger_aidoor);
+
+void TriggerAIDoor::onAIContact(class BaseEntity *ai) {
+	if(hasTarget() == false)
+		return;
+	arraySTD_c<BaseEntity*> ents;
+	G_GetEntitiesWithTargetName(getTarget(),ents);
+	for(u32 i = 0; i < ents.size(); i++) {
+		// open closed doors only, RTCW doors close by themselves
+		if(ents[i]->isClosedDoor()) {
+			ents[i]->triggerBy(this,ai);
+		}
 	}
 }

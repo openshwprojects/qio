@@ -91,6 +91,16 @@ public:
 	TriggerUseOnce();
 	DECLARE_CLASS( TriggerUseOnce );
 };
+// trigger_aidoor (RTCW): RTCW characters touching it open the targeted doors; players don't trigger it
+class TriggerAIDoor : public Trigger {
+public:
+	DECLARE_CLASS( TriggerAIDoor );
+	virtual void onTriggerContact(class ModelEntity *ent) { }
+	virtual bool isAIDoorTrigger() const {
+		return true;
+	}
+	void onAIContact(class BaseEntity *ai);
+};
 
 // target_speaker: sound emitter. Qio has no audio module yet,
 // so the sound is only registered and its state is tracked.

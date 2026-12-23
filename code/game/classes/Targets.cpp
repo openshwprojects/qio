@@ -23,6 +23,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 */
 // Targets.cpp - Quake3 target_* point entities and info_null
 #include "Targets.h"
+#include "AI_RTCW_Base.h"
 #include "Player.h"
 #include "../g_local.h"
 #include <api/coreAPI.h>
@@ -60,6 +61,30 @@ void TargetRemovePowerups::triggerBy(class BaseEntity *from, class BaseEntity *a
 //
 // TargetPrint
 //
+DEFINE_CLASS(TargetKill, "BaseEntity");
+DEFINE_CLASS_ALIAS(TargetKill, target_kill);
+
+void TargetKill::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
+	if((spawnFlags & 1) && activator) {
+		activator->damage(100000);
+	}
+	if(hasTarget() == false)
+		return;
+	arraySTD_c<BaseEntity*> ents;
+	G_GetEntitiesWithTargetName(getTarget(),ents);
+	for(u32 i = 0; i < ents.size(); i++) {
+		BaseEntity *e = ents[i];
+		if(e == activator || e == this)
+			continue;
+		AI_RTCW_Base *ai = dynamic_cast<AI_RTCW_Base*>(e);
+		if(ai) {
+			ai->deactivate();
+			continue;
+		}
+		e->removeAfterDelay(0);
+	}
+}
+
 DEFINE_CLASS(TargetPrint, "BaseEntity");
 DEFINE_CLASS_ALIAS(TargetPrint, target_print);
 

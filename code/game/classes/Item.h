@@ -61,6 +61,8 @@ public:
 	DECLARE_CLASS( Item );
 
 	virtual void postSpawn();
+	// targeted items appear when triggered
+	virtual void triggerBy(class BaseEntity *from, class BaseEntity *activator);
 	// called when player touches the item; returns true if the item was picked up
 	bool pickupBy(class Player *pl);
 	// sound played when the item is picked up (0 if none)

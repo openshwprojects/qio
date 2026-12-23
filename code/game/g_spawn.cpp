@@ -245,6 +245,9 @@ BaseEntity *G_SpawnEntDef(const class entDefAPI_i *entDef) {
 	if(g_printSpawnedClassNames.getInt()) {
 		g_core->Print("G_SpawnEntDef: Spawning %s\n",className);
 	}
+	// map classname first: one class can serve several classnames (aliases) and some classes
+	// change behaviour by it (Shooter type, RTCW rotating doors)
+	ent->setKeyValue("classname",className);
 	for(u32 j = 0; j < entDef->getNumKeyValues(); j++) {
 		const char *key, *value;
 		entDef->getKeyValue(j,&key,&value);

@@ -27,10 +27,31 @@ or simply visit <http://www.gnu.org/licenses/>.
 
 #include "ModelEntity.h"
 
+enum rtcwDoorState_e {
+	RTCWDOOR_CLOSED,
+	RTCWDOOR_OPENING,
+	RTCWDOOR_OPEN,
+	RTCWDOOR_CLOSING,
+};
 class RotatingDoor : public ModelEntity {
 	class physConstraintAPI_i *hinge;
 	float closedYaw;
 	bool bClosed;
+	// RTCW func_door_rotating: kinematic door opened by use/triggers, swings away from the user,
+	// fires targets when open and closes after "wait" seconds
+	bool bRTCW;
+	float degrees;
+	float degreesPerSecond;
+	int waitMs;
+	rtcwDoorState_e rtcwState;
+	float curOffset;
+	float openOffset;
+	int openedTime;
+	vec3_c centerOffset; // from origin (hinge) to model center when closed
+	safePtr_c<BaseEntity> lastActivator;
+
+	void rtcwStartOpening(BaseEntity *activator);
+	void rtcwRunFrame();
 public:
 	RotatingDoor();
 	~RotatingDoor();
@@ -42,6 +63,9 @@ public:
 	virtual void runFrame();
 
 	virtual void setKeyValue(const char *key, const char *value);
+	virtual bool doUse(class Player *activator);
+	virtual void triggerBy(class BaseEntity *from, class BaseEntity *activator);
+	virtual bool isClosedDoor() const;
 };
 
 #endif // __ROTATINGDOOR_H__

@@ -24,6 +24,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 // AI_RTCW_Base.cpp
 #include "AI_RTCW_Base.h"
 #include "Player.h"
+#include "Triggers.h"
 #include "../g_local.h"
 #include "../g_aas.h"
 #include <api/serverAPI.h>
@@ -289,6 +290,18 @@ void AI_RTCW_Base::spawnNow() {
 	if(g_ai_rtcw_debug.getInt()) {
 		g_core->Print("AI_RTCW_Base::spawnNow: %s (%s) spawned\n",getClassName(),aiName.c_str());
 	}
+}
+void AI_RTCW_Base::deactivate() {
+	if(g_ai_rtcw_debug.getInt()) {
+		g_core->Print("AI_RTCW_Base::deactivate: %s (%s)\n",getClassName(),aiName.c_str());
+	}
+	disableCharacterController();
+	hideEntity();
+	bTakeDamage = false;
+	bScriptMove = false;
+	enemy = 0;
+	aiState = AIRTCW_DEAD;
+	deathAnim = getAnim(AIRTCW_ANIM_ALERT_IDLE);
 }
 void AI_RTCW_Base::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
 	if(bWaitingForTriggerSpawn) {
@@ -723,6 +736,16 @@ void AI_RTCW_Base::runFrame() {
 	// don't run sideways - turn first
 	if(speed > 0.f && fabs(AI_AngleNormalize180(idealYaw - getAngles().y)) > 60.f) {
 		speed *= 0.25f;
+	}
+	// trigger_aidoor: open doors on the way
+	if(speed > 0.f) {
+		arraySTD_c<class Trigger*> triggers;
+		G_BoxTriggers(getAbsBounds(),triggers);
+		for(u32 i = 0; i < triggers.size(); i++) {
+			if(triggers[i]->isAIDoorTrigger()) {
+				((TriggerAIDoor*)triggers[i])->onAIContact(this);
+			}
+		}
 	}
 	if(characterController) {
 		// walk direction is the move of one physics step (60Hz, at most 2 steps per frame)
