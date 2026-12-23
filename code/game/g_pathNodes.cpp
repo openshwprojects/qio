@@ -28,6 +28,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/coreAPI.h>
 #include <api/ddAPI.h>
 #include <api/rAPI.h>
+#include "g_aas.h"
 #include <api/cmAPI.h>
 #include <api/simplePathAPI.h>
 #include "g_local.h"
@@ -387,8 +388,10 @@ void G_RemovePathNode(class pathNode_c *pathNode) {
 
 // returned path must be fried with 'delete'
 class simplePathAPI_i *G_FindPath(const vec3_c &from, const vec3_c &to) {
-	if(g_pathMap == 0)
-		return 0;
+	if(g_pathMap == 0) {
+		// no info_pathnode entities - try Quake3 / RTCW .aas data
+		return G_AAS_FindPath(from,to);
+	}
 	return g_pathMap->findPath(from,to);
 }
 
