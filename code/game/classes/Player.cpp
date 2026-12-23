@@ -1831,6 +1831,11 @@ void Player::onBulletHit(const vec3_c &hitPosWorld, const vec3_c &dirWorld, int 
 	G_SendCGMessage(m);
 }
 
+// RTCW .ai script commands of the player block (weapons, cameras, music, objectives)
+// are not supported yet; they are accepted so they don't end up as entity keys
+bool Player::executeWolfScriptCommand(const char *cmd, const char *args) {
+	return true;
+}
 void Player::onDeath() {
 	if(health > 0) {
 		health = -1; // ensure that this entity is dead

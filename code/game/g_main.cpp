@@ -230,6 +230,8 @@ void G_RunFrame(int levelTime) {
 
 	G_RunPhysics();
 	G_ProcessEntityEvents();
+	// RTCW scripts: delayed events ("playerstart")
+	G_WolfScript_RunFrame();
 
 	g_world.runWorldFrame();
 
@@ -249,6 +251,10 @@ void G_RunFrame(int levelTime) {
 		}
 		if (i < MAX_CLIENTS) {
 			G_RunClient( ed );
+			// RTCW .ai "player" script blocks
+			if(ed->ent) {
+				ed->ent->runWolfScript();
+			}
 			continue;
 		}
 		BaseEntity *e = ed->ent;

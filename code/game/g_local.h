@@ -206,6 +206,15 @@ void G_InitAmmoTypes();
 void G_InitWolfScripts(const char *mapName);
 void G_WolfScript_StartScript(const char *scriptName, const char *labelName);
 void G_WolfScript_StartScript_Spawn(const char *scriptName);
+// starts .script "spawn" block of one entity (by its scriptname)
+void G_WolfScript_StartSpawnScript(class BaseEntity *ent);
+// RTCW .ai scripts: starts event block ("spawn", "playerstart", "death", "enemysight"...) of entity with ainame
+void G_WolfScript_StartAIEvent(class BaseEntity *ent, const char *aiName, const char *eventName);
+void G_WolfScript_OnPlayerSpawn(class BaseEntity *player);
+void G_WolfScript_RunFrame();
+// alertentity: triggers entities with given targetname (spawns RTCW TRIGGERSPAWN characters)
+void G_WolfScript_AlertEntity(const char *targetName, class BaseEntity *activator);
+int *G_WolfScript_GetGlobalAccums();
 
 //
 // g_stateMachines.cpp

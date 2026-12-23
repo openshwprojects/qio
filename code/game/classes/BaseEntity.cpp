@@ -73,109 +73,192 @@ static aCvar_c g_baseEntity_debugSetKeyValue("g_baseEntity_debugSetKeyValue","0"
 static aCvar_c g_wolfScript_verbose("g_wolfScript_verbose","0");
 
 
-class wsEntityScriptInstance_c {
-friend class wsEntityInstance_c;
-	const class wsScriptBlock_c *block;
-	u32 statement;
-	int wait;
-public:
-	wsEntityScriptInstance_c(const class wsScriptBlock_c *b) {
-		this->block = b;
-		this->statement = 0;
-		this->wait = 0;
-	}
-};
-enum wsWaitType_e {
-	WSW_NONE,
-	WSW_GOTOMARKER
-};
+#define WS_NUM_ACCUMS 8
+// whitespace separated token; returns position after it, 0 at the end (p may be 0)
+static const char *WS_GetToken(str &out, const char *p) {
+	out = "";
+	if(p == 0)
+		return 0;
+	while(*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+		p++;
+	const char *start = p;
+	while(*p && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n')
+		p++;
+	out.setFromTo(start,p);
+	while(*p == ' ' || *p == '\t' || *p == '\r' || *p == '\n')
+		p++;
+	return *p ? p : 0;
+}
+// Runs RTCW .script / .ai script blocks on an entity. Like in RTCW, an entity runs one block
+// at a time: starting a new trigger or event replaces the running one.
 class wsEntityInstance_c {
 	class BaseEntity *ent;
-	arraySTD_c<wsEntityScriptInstance_c *> instances;
-	int wait_ms;
-	wsWaitType_e waitingFor;
+	const class wsScriptBlock_c *block;
+	u32 statement;
+	int waitUntil;
+	bool bWaitingForMove;
+	// incremented every time a block is started, so a statement that starts another block
+	// on this entity (eg. "trigger self ...") ends the old one
+	u32 generation;
+	int accum[WS_NUM_ACCUMS];
+
+	// returns true if the accum command aborts the block
+	bool runAccum(int *values, const char *p, const char *debugName) {
+		str numStr, op, valStr;
+		p = WS_GetToken(numStr,p);
+		p = WS_GetToken(op,p);
+		p = WS_GetToken(valStr,p);
+		int n = atoi(numStr);
+		if(n < 0 || n >= WS_NUM_ACCUMS) {
+			g_core->RedWarning("wolfScript: %s index %i out of range\n",debugName,n);
+			return false;
+		}
+		int v = atoi(valStr);
+		int &a = values[n];
+		if(!_stricmp(op,"inc")) {
+			a += valStr.length() ? v : 1;
+		} else if(!_stricmp(op,"dec")) {
+			a -= valStr.length() ? v : 1;
+		} else if(!_stricmp(op,"set")) {
+			a = v;
+		} else if(!_stricmp(op,"random")) {
+			a = v > 0 ? rand() % v : 0;
+		} else if(!_stricmp(op,"bitset")) {
+			a |= (1 << v);
+		} else if(!_stricmp(op,"bitreset")) {
+			a &= ~(1 << v);
+		} else if(!_stricmp(op,"abort_if_less_than")) {
+			return a < v;
+		} else if(!_stricmp(op,"abort_if_greater_than")) {
+			return a > v;
+		} else if(!_stricmp(op,"abort_if_not_equal")) {
+			return a != v;
+		} else if(!_stricmp(op,"abort_if_equal")) {
+			return a == v;
+		} else if(!_stricmp(op,"abort_if_bitset")) {
+			return (a & (1 << v)) != 0;
+		} else if(!_stricmp(op,"abort_if_not_bitset")) {
+			return (a & (1 << v)) == 0;
+		} else {
+			g_core->RedWarning("wolfScript: unknown %s operation '%s'\n",debugName,op.c_str());
+		}
+		return false;
+	}
 public:
 	wsEntityInstance_c(BaseEntity *ne) {
 		ent = ne;
-		wait_ms = 0;
-		waitingFor = WSW_NONE;
+		block = 0;
+		statement = 0;
+		waitUntil = 0;
+		bWaitingForMove = false;
+		generation = 0;
+		for(u32 i = 0; i < WS_NUM_ACCUMS; i++)
+			accum[i] = 0;
 	}
 	void startWolfScript(const class wsScriptBlock_c *b) {
-		instances.push_back(new wsEntityScriptInstance_c(b));
-	}
-	bool runInstance(wsEntityScriptInstance_c *i) {
-		if(wait_ms) {
-			wait_ms -= g_frameTimeMs;
-			if(wait_ms > 0)
-				return false;
-			if(wait_ms < 0)
-				wait_ms = 0;
-		}
-		if(waitingFor != WSW_NONE) {
-			if(waitingFor == WSW_GOTOMARKER) {
-				if(ent->isMoverMoving())
-					return false;
-			}
-		}
-		const class wsScriptBlock_c *b = i->block;
-		while(i->statement < b->getNumStatements()) {
-			const str &txt = b->getStatement(i->statement)->getText();
-			str key;
-			const char *p = txt.getToken(key);
-			if(!_stricmp(key,"wait")) {
-				str waitVal;
-				p = txt.getToken(waitVal,p);
-				wait_ms += atoi(waitVal);
-				i->statement++;
-				return false; // stop and wait
-			} else if(!_stricmp(key,"trigger")) {
-				str scriptName, labelName;
-				p = txt.getToken(scriptName,p);
-				if(!stricmp(scriptName,"self")) {
-					scriptName = ent->getScriptName();
-				}
-				p = txt.getToken(labelName,p);
-				if(g_wolfScript_verbose.getInt()) {
-					g_core->Print("Triggering %s - %s\n",scriptName.c_str(),labelName.c_str());
-				}
-				G_WolfScript_StartScript(scriptName,labelName);
-			} else if(!_stricmp(key,"gotomarker")) {
-				const char *savedP = p;
-				if(g_wolfScript_verbose.getInt()) {
-					g_core->Print("Executing gotomarker %s\n",p);
-				}
-				str targetName, speedStr, waitFlag;
-				p = txt.getToken(targetName,p);
-				p = txt.getToken(speedStr,p);
-				//bool bWait = false;
-				if(p) {
-					p = txt.getToken(waitFlag,p);
-					if(!_stricmp(waitFlag,"wait")) {
-						//bWait = true;
-						waitingFor = WSW_GOTOMARKER;
-					}
-				}
-				ent->setKeyValue(key,savedP);
-				if(waitingFor != WSW_NONE) {
-					i->statement++;
-					return false;
-				}
-			} else {
-				str tmp = p;
-				tmp.stripTrailing(" \n\r\t");
-				ent->setKeyValue(key,tmp);
-			}
-			i->statement++;
-		}
-		return true;
+		block = b;
+		statement = 0;
+		waitUntil = 0;
+		bWaitingForMove = false;
+		generation++;
 	}
 	void runWolfScript() {
-		for(int i = 0; i < instances.size(); i++) {
-			if(runInstance(instances[i])) {
-				delete instances[i];
-				instances.erase(i);
+		if(block == 0)
+			return;
+		if(g_time < waitUntil)
+			return;
+		if(bWaitingForMove) {
+			if(ent->isWolfScriptMoveInProgress())
+				return;
+			bWaitingForMove = false;
+		}
+		u32 myGeneration = generation;
+		while(block && statement < block->getNumStatements()) {
+			const str &txt = block->getStatement(statement)->getText();
+			statement++;
+			str key;
+			const char *p = txt.getToken(key);
+			str args = p ? p : "";
+			args.stripTrailing(" \n\r\t");
+			if(g_wolfScript_verbose.getInt()) {
+				g_core->Print("wolfScript: %s (%s) at %i: %s %s\n",ent->getWolfScriptName(),ent->getClassName(),g_time,key.c_str(),args.c_str());
+			}
+			if(!_stricmp(key,"wait")) {
+				str waitVal;
+				WS_GetToken(waitVal,args);
+				waitUntil = g_time + atoi(waitVal);
+				return; // stop and wait
+			} else if(!_stricmp(key,"trigger")) {
+				str scriptName, labelName;
+				p = WS_GetToken(scriptName,args);
+				p = WS_GetToken(labelName,p);
+				if(!_stricmp(scriptName,"self")) {
+					scriptName = ent->getWolfScriptName();
+				}
+				G_WolfScript_StartScript(scriptName,labelName);
+				if(generation != myGeneration)
+					return; // this entity started another block
+			} else if(!_stricmp(key,"accum")) {
+				if(runAccum(accum,args,"accum")) {
+					block = 0; // abort
+					return;
+				}
+			} else if(!_stricmp(key,"globalaccum")) {
+				if(runAccum(G_WolfScript_GetGlobalAccums(),args,"globalaccum")) {
+					block = 0; // abort
+					return;
+				}
+			} else if(!_stricmp(key,"alertentity")) {
+				str targetName;
+				WS_GetToken(targetName,args);
+				G_WolfScript_AlertEntity(targetName,ent);
+			} else if(!_stricmp(key,"print")) {
+				g_core->Print("%s\n",args.c_str());
+			} else if(!_stricmp(key,"resetscript")) {
+				// starting a block already stops the previous one on this entity
+			} else if(!_stricmp(key,"playsound")) {
+				str soundName, flag;
+				p = WS_GetToken(soundName,args);
+				p = WS_GetToken(flag,p);
+				if(!_stricmp(flag,"looping")) {
+					ent->setLoopSound(soundName);
+				} else {
+					G_StartSound(soundName,ent);
+				}
+			} else if(!_stricmp(key,"stopsound")) {
+				ent->setLoopSound(0);
+			} else if(!_stricmp(key,"remove")) {
+				ent->removeAfterDelay(0);
+				block = 0;
+				return;
+			} else if(!_stricmp(key,"gotomarker") && ent->isMover()) {
+				// mover: gotomarker <marker> <speed> [wait]
+				str targetName, speedStr, waitFlag;
+				p = WS_GetToken(targetName,args);
+				p = WS_GetToken(speedStr,p);
+				p = WS_GetToken(waitFlag,p);
+				ent->setKeyValue(key,args);
+				if(!_stricmp(waitFlag,"wait")) {
+					bWaitingForMove = true;
+					return;
+				}
+			} else if(ent->executeWolfScriptCommand(key,args)) {
+				if(generation != myGeneration)
+					return;
+				if(ent->isWolfScriptMoveInProgress()) {
+					bWaitingForMove = true;
+					return;
+				}
+			} else {
+				// older behaviour: some commands are handled as entity keys
+				ent->setKeyValue(key,args);
 			}
 		}
+		if(generation == myGeneration)
+			block = 0;
+	}
+	int *getAccums() {
+		return accum;
 	}
 };
 
@@ -506,7 +589,7 @@ bool BaseEntity::hasTarget() const {
 }
 void BaseEntity::postSpawn() {
 	if(scriptName.size()) {
-		G_WolfScript_StartScript_Spawn(scriptName);
+		G_WolfScript_StartSpawnScript(this);
 	}
 }
 u32 BaseEntity::processPendingEvents() {

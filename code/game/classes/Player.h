@@ -249,6 +249,11 @@ public:
 
 	virtual void onBulletHit(const vec3_c &hitPosWorld, const vec3_c &dirWorld, int damageCount);
 	virtual void onDeath();
+	// RTCW .ai scripts: the player's block is "player"
+	virtual const char *getWolfScriptName() const {
+		return "player";
+	}
+	virtual bool executeWolfScriptCommand(const char *cmd, const char *args);
 
 	virtual void runFrame() {
 		runPlayer();

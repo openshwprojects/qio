@@ -964,6 +964,10 @@
 					>
 				</File>
 				<File
+					RelativePath="..\..\code\game\classes\AI_Marker.cpp"
+					>
+				</File>
+				<File
 					RelativePath="..\..\code\game\classes\AI_Boss_Helga.cpp"
 					>
 				</File>

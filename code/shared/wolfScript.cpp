@@ -32,13 +32,19 @@ bool wsScript_c::parseScriptBlock(wsScriptBlock_c *o, class parser_c &p) {
 			p.getCurrentLineNumber(),p.getDebugFileName(),p.getToken());
 		return true;
 	}
+	parseScriptBlockBody(o,p);
+	return false;
+}
+void wsScript_c::parseScriptBlockBody(wsScriptBlock_c *o, class parser_c &p) {
 	while(!p.atChar('}')) {
+		if(p.atEOF()) {
+			g_core->RedWarning("wsScript_c::parseScriptBlockBody: unexpected end of file %s\n",p.getDebugFileName());
+			return;
+		}
 		wsBlockStatement_c s;
 		s.txt = p.getLine();
 		o->statements.push_back(s);
 	}
-
-	return false;
 }
 const wsEntity_c *wsScript_c::findEntity(const char *name) const {
 	//for(u32 i = 0; i < entities.size(); i++) {
@@ -83,61 +89,27 @@ bool wsScript_c::parseEntity(class parser_c &p, const char *entityName) {
 			}
 			sb->name = triggerName;
 			e->triggers.push_back(sb);
-		} else if(p.atWord("stateChange")) {
-			str stateFrom, stateTo;
-			p.getToken(stateFrom);
-			p.getToken(stateTo);
-			wsScriptBlock_c *sb = new wsScriptBlock_c();
-			if(parseScriptBlock(sb,p)) {
-				delete sb;
-				return true;
-			}
-			delete sb;
-		} else if(p.atWord("death")) {
-			wsScriptBlock_c *sb = new wsScriptBlock_c();
-			if(parseScriptBlock(sb,p)) {
-				delete sb;
-				return true;
-			}
-			delete sb;
-		} else if(p.atWord("enemySight")) {
-			wsScriptBlock_c *sb = new wsScriptBlock_c();
-			if(parseScriptBlock(sb,p)) {
-				delete sb;
-				return true;
-			}
-			delete sb;
-		} else if(p.atWord("attackSound")) {
-			wsScriptBlock_c *sb = new wsScriptBlock_c();
-			if(parseScriptBlock(sb,p)) {
-				delete sb;
-				return true;
-			}
-			delete sb;
-		} else if(p.atWord("inspectSoundStart")) {
-			wsScriptBlock_c *sb = new wsScriptBlock_c();
-			if(parseScriptBlock(sb,p)) {
-				delete sb;
-				return true;
-			}
-			delete sb;
-		} else if(p.atWord("inspectFriendlyCombatStart")) {
-			wsScriptBlock_c *sb = new wsScriptBlock_c();
-			if(parseScriptBlock(sb,p)) {
-				delete sb;
-				return true;
-			}
-			delete sb;
-		} else if(p.atWord("inspectBodyEnd")) {
-			wsScriptBlock_c *sb = new wsScriptBlock_c();
-			if(parseScriptBlock(sb,p)) {
-				delete sb;
-				return true;
-			}
-			delete sb;
 		} else {
-			g_core->RedWarning("wsScript_c::parseEntity: unknown token %s found after entity %s at line %i of %s\n",
-				p.getToken(),entityName,p.getCurrentLineNumber(),p.getDebugFileName());
+			// generic event block: event name and optional parameters, then '{'
+			// (eg. "playerstart", "death", "enemysight", "statechange relaxed alert")
+			str eventName;
+			u32 safety = 0;
+			while(p.atChar('{') == false) {
+				if(p.atEOF() || ++safety > 8) {
+					g_core->RedWarning("wsScript_c::parseEntity: bad event block %s in entity %s at line %i of %s\n",
+						eventName.c_str(),entityName,p.getCurrentLineNumber(),p.getDebugFileName());
+					return true;
+				}
+				str tok;
+				p.getToken(tok);
+				if(eventName.length())
+					eventName.append(" ");
+				eventName.append(tok);
+			}
+			wsScriptBlockNamed_c *sb = new wsScriptBlockNamed_c();
+			parseScriptBlockBody(sb,p);
+			sb->name = eventName;
+			e->events.push_back(sb);
 		}
 	}
 	return false;

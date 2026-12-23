@@ -59,6 +59,8 @@ friend class wsScript_c;
 	str name;
 	wsEntity_c *hashNext;
 	arraySTD_c<wsScriptBlockNamed_c*> triggers;
+	// other event blocks of .ai scripts ("playerstart", "death", "enemysight", "statechange alert combat"...)
+	arraySTD_c<wsScriptBlockNamed_c*> events;
 	wsScriptBlock_c *spawn;
 
 public:
@@ -85,12 +87,22 @@ public:
 		}
 		return 0;
 	}
+	// event name with its parameters separated by single spaces, eg. "statechange relaxed alert"
+	const wsScriptBlockNamed_c *findEvent(const char *name) const {
+		for(u32 i = 0; i < events.size(); i++) {
+			if(!stricmp(events[i]->getName(),name))
+				return events[i];
+		}
+		return 0;
+	}
 };
 
 class wsScript_c {
 	hashTableTemplateExt_c<wsEntity_c> entities;
 
 	bool parseScriptBlock(wsScriptBlock_c *o, class parser_c &p);
+	// reads statements until '}' (the opening '{' was already read)
+	void parseScriptBlockBody(wsScriptBlock_c *o, class parser_c &p);
 	bool parseEntity(class parser_c &p, const char *entityName);
 public:
 	const wsEntity_c *findEntity(const char *name) const;

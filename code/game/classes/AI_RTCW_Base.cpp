@@ -139,6 +139,11 @@ AI_RTCW_Base::AI_RTCW_Base() {
 	idealYaw = 0.f;
 	pathIndex = 0;
 	nextPathTime = 0;
+	bScriptMove = false;
+	bScriptMoveRun = true;
+	bEnemySightEventDone = false;
+	noSightUntil = 0;
+	bHasWeapon = true;
 	defaultSkin = "infantryss/default";
 }
 void AI_RTCW_Base::setSkin(const char *skinName) {
@@ -271,6 +276,7 @@ void AI_RTCW_Base::postSpawn() {
 		return;
 	}
 	Actor::postSpawn();
+	G_WolfScript_StartAIEvent(this,aiName,"spawn");
 }
 void AI_RTCW_Base::spawnNow() {
 	if(bWaitingForTriggerSpawn == false)
@@ -279,6 +285,7 @@ void AI_RTCW_Base::spawnNow() {
 	bTakeDamage = true;
 	showEntity();
 	Actor::postSpawn();
+	G_WolfScript_StartAIEvent(this,aiName,"spawn");
 	if(g_ai_rtcw_debug.getInt()) {
 		g_core->Print("AI_RTCW_Base::spawnNow: %s (%s) spawned\n",getClassName(),aiName.c_str());
 	}
@@ -329,6 +336,8 @@ Player *AI_RTCW_Base::findTarget() const {
 }
 bool AI_RTCW_Base::canSeeTarget(Player *target) const {
 	if(target == 0)
+		return false;
+	if(g_time < noSightUntil)
 		return false;
 	vec3_c d = target->getOrigin() - getOrigin();
 	float dist = d.len();
@@ -494,7 +503,7 @@ void AI_RTCW_Base::combatThink(vec3_c &outMoveDir, float &outSpeed) {
 			return;
 		}
 		// ranged: stop and shoot when facing the enemy
-		if(getYawErrorTo(enemy->getOrigin()) < 15.f) {
+		if(bHasWeapon && getYawErrorTo(enemy->getOrigin()) < 15.f) {
 			fireAtEnemy();
 		}
 		return;
@@ -535,6 +544,11 @@ void AI_RTCW_Base::think(vec3_c &outMoveDir, float &outSpeed) {
 		case AIRTCW_RELAXED:
 			if(bSeen) {
 				setState(AIRTCW_QUERY);
+				if(bEnemySightEventDone == false) {
+					bEnemySightEventDone = true;
+					bScriptMove = false;
+					G_WolfScript_StartAIEvent(this,aiName,"enemysight");
+				}
 			}
 			break;
 		case AIRTCW_QUERY:
@@ -563,6 +577,111 @@ void AI_RTCW_Base::think(vec3_c &outMoveDir, float &outSpeed) {
 		default:
 			break;
 	}
+	if(bScriptMove) {
+		if(aiState == AIRTCW_COMBAT) {
+			// fighting cancels scripted movement
+			bScriptMove = false;
+		} else {
+			vec3_c d = scriptMoveGoal - getOrigin();
+			d.z = 0;
+			if(d.len() < 24.f) {
+				bScriptMove = false;
+			} else {
+				followPathTo(scriptMoveGoal,outMoveDir);
+				outSpeed = bScriptMoveRun ? ch.runSpeed : ch.walkSpeed;
+			}
+		}
+	}
+}
+static BaseEntity *AI_FindScriptMarker(const char *name) {
+	arraySTD_c<BaseEntity*> ents;
+	G_GetEntitiesWithTargetName(name,ents);
+	if(ents.size() == 0) {
+		g_core->RedWarning("AI_RTCW_Base: script marker %s not found\n",name);
+		return 0;
+	}
+	return ents[0];
+}
+// RTCW .ai script commands of characters (basic set)
+bool AI_RTCW_Base::executeWolfScriptCommand(const char *cmd, const char *args) {
+	str a0;
+	const char *p = args;
+	while(*p == ' ' || *p == '\t')
+		p++;
+	const char *e = p;
+	while(*e && *e != ' ' && *e != '\t')
+		e++;
+	a0.setFromTo(p,e);
+	if(!_stricmp(cmd,"runtomarker") || !_stricmp(cmd,"walktomarker") || !_stricmp(cmd,"gotomarker") || !_stricmp(cmd,"crouchtomarker")) {
+		BaseEntity *m = AI_FindScriptMarker(a0);
+		if(m) {
+			bScriptMove = true;
+			bScriptMoveRun = _stricmp(cmd,"walktomarker") && _stricmp(cmd,"crouchtomarker");
+			scriptMoveGoal = m->getOrigin();
+			nextPathTime = 0;
+			// "nostop" style arguments are ignored; the script waits until the marker is reached
+		}
+		return true;
+	}
+	if(!_stricmp(cmd,"facetargetangles")) {
+		BaseEntity *m = AI_FindScriptMarker(a0);
+		if(m) {
+			idealYaw = m->getAngles().y;
+		}
+		return true;
+	}
+	if(!_stricmp(cmd,"playanim")) {
+		if(animCfg && animCfg->findAnim(a0)) {
+			startAction(a0,10000);
+		}
+		return true;
+	}
+	if(!_stricmp(cmd,"clearanim")) {
+		actionEndTime = 0;
+		return true;
+	}
+	if(!_stricmp(cmd,"statetype")) {
+		if(!_stricmp(a0,"relaxed")) {
+			setState(AIRTCW_RELAXED);
+		} else if(!_stricmp(a0,"query")) {
+			setState(AIRTCW_QUERY);
+		} else if(!_stricmp(a0,"alert")) {
+			setState(AIRTCW_ALERT);
+		}
+		return true;
+	}
+	if(!_stricmp(cmd,"nosight")) {
+		noSightUntil = g_time + atoi(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"sight")) {
+		noSightUntil = 0;
+		return true;
+	}
+	if(!_stricmp(cmd,"takeweapon")) {
+		if(!_stricmp(a0,"all")) {
+			bHasWeapon = false;
+		}
+		return true;
+	}
+	if(!_stricmp(cmd,"giveweapon")) {
+		bHasWeapon = true;
+		return true;
+	}
+	if(!_stricmp(cmd,"starting_health")) {
+		health = atoi(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"aim_accuracy")) {
+		ch.aimAccuracy = atof(a0);
+		return true;
+	}
+	if(!_stricmp(cmd,"fov")) {
+		ch.fov = atof(a0);
+		return true;
+	}
+	// weapons, sounds, cameras, attributes... not supported yet
+	return true;
 }
 void AI_RTCW_Base::updateAnimation(bool bMoving, float speed) {
 	if(g_time < actionEndTime && actionAnim.length()) {
@@ -682,4 +801,6 @@ void AI_RTCW_Base::onDeath() {
 	const char *d = getRandomAnim(AIRTCW_ANIM_DEATH);
 	deathAnim = d ? d : getAnim(AIRTCW_ANIM_ALERT_IDLE);
 	setAnimation(deathAnim);
+	bScriptMove = false;
+	G_WolfScript_StartAIEvent(this,aiName,"death");
 }

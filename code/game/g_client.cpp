@@ -211,6 +211,9 @@ void ClientSpawn(edict_s *ent) {
 	pl->setPlayerModel("$sarge");
 #endif
 
+	// RTCW .ai script of the player
+	G_WolfScript_OnPlayerSpawn(pl);
+
 	// run a pl frame to drop exactly to the floor,
 	// initialize animations and other things
 	pl->ps.commandTime = g_time - 100;

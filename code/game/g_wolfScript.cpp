@@ -23,20 +23,110 @@ or simply visit <http://www.gnu.org/licenses/>.
 */
 #include "g_local.h"
 #include "classes/BaseEntity.h"
+#include "classes/AI_RTCW_Base.h"
 #include <shared/wolfScript.h>
 #include <api/coreAPI.h>
+#include <api/vfsAPI.h>
 
-wsScript_c g_script;
+// maps/<map>.script (entities by scriptname) and maps/<map>.ai (characters by ainame)
+static wsScript_c *g_script = 0;
+static wsScript_c *g_aiScript = 0;
+static int g_globalAccums[8];
+struct wsPendingEvent_s {
+	int time;
+	int entNum;
+	str aiName;
+	str eventName;
+};
+static arraySTD_c<wsPendingEvent_s> g_pendingEvents;
 
+int *G_WolfScript_GetGlobalAccums() {
+	return g_globalAccums;
+}
 void G_InitWolfScripts(const char *mapName) {
+	delete g_script;
+	delete g_aiScript;
+	g_script = new wsScript_c;
+	g_aiScript = new wsScript_c;
+	g_pendingEvents.clear();
+	for(u32 i = 0; i < 8; i++)
+		g_globalAccums[i] = 0;
 	str fixed = "maps/";
 	fixed.append(mapName);
 	fixed.setExtension("script");
-	if(g_script.loadScriptFile(fixed)) {
+	if(g_vfs->FS_FileExists(fixed) && g_script->loadScriptFile(fixed) == false) {
+		g_core->Print("G_InitWolfScripts: loaded Wolf script file %s\n",fixed.c_str());
+	}
+	fixed.setExtension("ai");
+	if(g_vfs->FS_FileExists(fixed) && g_aiScript->loadScriptFile(fixed) == false) {
+		g_core->Print("G_InitWolfScripts: loaded Wolf AI script file %s\n",fixed.c_str());
+	}
+}
+// RTCW characters (by ainame) and players ("player")
+static void G_GetEntitiesWithAIName(const char *aiName, arraySTD_c<BaseEntity*> &out) {
+	for(u32 i = 0; i < g_numEdicts; i++) {
+		edict_s *ed = &g_entities[i];
+		if(ed->s == 0 || ed->ent == 0)
+			continue;
+		if(i < MAX_CLIENTS) {
+			if(!_stricmp(aiName,"player"))
+				out.push_back(ed->ent);
+			continue;
+		}
+		AI_RTCW_Base *ai = dynamic_cast<AI_RTCW_Base*>(ed->ent);
+		if(ai && !_stricmp(ai->getAIName(),aiName))
+			out.push_back(ai);
+	}
+}
+void G_WolfScript_StartAIEvent(BaseEntity *ent, const char *aiName, const char *eventName) {
+	if(g_aiScript == 0 || ent == 0 || aiName == 0 || aiName[0] == 0)
+		return;
+	const wsEntity_c *e = g_aiScript->findEntity(aiName);
+	if(e == 0)
+		return;
+	const wsScriptBlock_c *b;
+	if(!_stricmp(eventName,"spawn")) {
+		b = e->getSpawnScript();
+	} else {
+		b = e->findEvent(eventName);
+	}
+	if(b == 0)
+		return;
+	ent->startWolfScript(b);
+}
+void G_WolfScript_OnPlayerSpawn(BaseEntity *player) {
+	G_WolfScript_StartAIEvent(player,"player","spawn");
+	// "playerstart" runs after the spawn block (which usually has no waits)
+	wsPendingEvent_s ev;
+	ev.time = g_time + 100;
+	ev.entNum = player->getEntNum();
+	ev.aiName = "player";
+	ev.eventName = "playerstart";
+	g_pendingEvents.push_back(ev);
+}
+void G_WolfScript_RunFrame() {
+	for(int i = 0; i < g_pendingEvents.size(); i++) {
+		wsPendingEvent_s &ev = g_pendingEvents[i];
+		if(ev.time > g_time)
+			continue;
+		BaseEntity *e = (ev.entNum >= 0 && ev.entNum < MAX_GENTITIES) ? g_entities[ev.entNum].ent : 0;
+		if(e) {
+			G_WolfScript_StartAIEvent(e,ev.aiName,ev.eventName);
+		}
+		g_pendingEvents.erase(i);
+		i--;
+	}
+}
+void G_WolfScript_AlertEntity(const char *targetName, BaseEntity *activator) {
+	arraySTD_c<BaseEntity*> ents;
+	G_GetEntitiesWithTargetName(targetName,ents);
+	if(ents.size() == 0) {
+		g_core->RedWarning("alertentity: no entity with targetname %s\n",targetName);
 		return;
 	}
-	g_core->Print("G_InitWolfScripts: succesfully loaded Wolf script file %s\n",fixed.c_str());
-
+	for(u32 i = 0; i < ents.size(); i++) {
+		ents[i]->triggerBy(activator,activator);
+	}
 }
 /*
 This will start a scriptblock with specified label on all entities with the scriptName.
@@ -64,41 +154,53 @@ It will be started on every entity which has scriptName set to "my_mover".
 
 */
 void G_WolfScript_StartScript(const char *scriptName, const char *labelName) {
-	const wsEntity_c *e = g_script.findEntity(scriptName);
-	if(e == 0) {
-		g_core->RedWarning("G_WolfScript_StartScript: script %s not found (maybe wrong scriptName?)\n",scriptName);
-		return;
+	bool bFound = false;
+	// .script entities (scriptname key)
+	const wsEntity_c *e = g_script ? g_script->findEntity(scriptName) : 0;
+	if(e) {
+		const wsScriptBlock_c *b = e->findLabel(labelName);
+		if(b) {
+			bFound = true;
+			arraySTD_c<BaseEntity *> ents;
+			G_GetEntitiesWithScriptName(scriptName,ents);
+			for(u32 i = 0; i < ents.size(); i++) {
+				ents[i]->startWolfScript(b);
+			}
+		}
 	}
-	const wsScriptBlock_c *b = e->findLabel(labelName);
-	if(b == 0) {
-		g_core->RedWarning("G_WolfScript_StartScript: script label %s not found in %s\n",labelName,scriptName);
-		return;
+	// .ai characters (ainame) and "player"
+	e = g_aiScript ? g_aiScript->findEntity(scriptName) : 0;
+	if(e) {
+		const wsScriptBlock_c *b = e->findLabel(labelName);
+		if(b) {
+			bFound = true;
+			arraySTD_c<BaseEntity *> ents;
+			G_GetEntitiesWithAIName(scriptName,ents);
+			for(u32 i = 0; i < ents.size(); i++) {
+				ents[i]->startWolfScript(b);
+			}
+		}
 	}
-	arraySTD_c<BaseEntity *> ents;
-	G_GetEntitiesWithScriptName(scriptName,ents);
-	for(u32 i = 0; i < ents.size(); i++) {
-		BaseEntity *e = ents[i];
-		e->startWolfScript(b);
-
-	//	break;
+	if(bFound == false) {
+		g_core->RedWarning("G_WolfScript_StartScript: no trigger %s in script %s\n",labelName,scriptName);
 	}
 }
 void G_WolfScript_StartScript_Spawn(const char *scriptName) {
-	const wsEntity_c *e = g_script.findEntity(scriptName);
-	if(e == 0) {
-		g_core->RedWarning("G_WolfScript_StartScript_Spawn: script %s not found (maybe wrong scriptName?)\n",scriptName);
-		return;
-	}
-	const wsScriptBlock_c *b = e->getSpawnScript();
-	if(b == 0) {
-		return;
-	}
 	arraySTD_c<BaseEntity *> ents;
 	G_GetEntitiesWithScriptName(scriptName,ents);
 	for(u32 i = 0; i < ents.size(); i++) {
-		BaseEntity *e = ents[i];
-		e->startWolfScript(b);
-
-		//break;
+		G_WolfScript_StartSpawnScript(ents[i]);
 	}
+}
+void G_WolfScript_StartSpawnScript(BaseEntity *ent) {
+	const char *scriptName = ent->getScriptName();
+	if(g_script == 0 || scriptName == 0 || scriptName[0] == 0)
+		return;
+	const wsEntity_c *e = g_script->findEntity(scriptName);
+	if(e == 0)
+		return;
+	const wsScriptBlock_c *b = e->getSpawnScript();
+	if(b == 0)
+		return;
+	ent->startWolfScript(b);
 }

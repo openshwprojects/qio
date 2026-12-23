@@ -128,6 +128,15 @@ class AI_RTCW_Base : public Actor {
 	u32 pathIndex;
 	u32 nextPathTime;
 	vec3_c pathGoal;
+	// movement started by .ai script (runtomarker, walktomarker)
+	bool bScriptMove;
+	bool bScriptMoveRun;
+	vec3_c scriptMoveGoal;
+	bool bEnemySightEventDone;
+	// .ai script "nosight <msec>"
+	u32 noSightUntil;
+	// .ai script "takeweapon all" leaves ranged characters without weapon
+	bool bHasWeapon;
 
 	void resolveAnimations();
 	const char *getAnim(aiRTCWAnim_e role) const;
@@ -171,6 +180,15 @@ public:
 	virtual void onDeath();
 
 	void setSkin(const char *skinName);
+
+	// RTCW .ai scripts
+	virtual const char *getWolfScriptName() const {
+		return aiName;
+	}
+	virtual bool executeWolfScriptCommand(const char *cmd, const char *args);
+	virtual bool isWolfScriptMoveInProgress() const {
+		return bScriptMove;
+	}
 
 	aiRTCWState_e getAIState() const {
 		return aiState;

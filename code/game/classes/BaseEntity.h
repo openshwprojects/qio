@@ -274,6 +274,19 @@ public:
 
 	}
 	void runWolfScript();
+	// RTCW scripts: name used by "trigger <name> <label>" and "self"
+	// (scriptname for .script entities, ainame for AI, "player" for players)
+	virtual const char *getWolfScriptName() const {
+		return getScriptName();
+	}
+	// entity specific script command (AI movement etc); returns false if the command is unknown
+	virtual bool executeWolfScriptCommand(const char *cmd, const char *args) {
+		return false;
+	}
+	// script waits for this (gotomarker ... wait, AI runtomarker)
+	virtual bool isWolfScriptMoveInProgress() const {
+		return isMoverMoving();
+	}
 	virtual bool doUse(class Player *activator) {
 		return false;
 	}
