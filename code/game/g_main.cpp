@@ -36,6 +36,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <shared/startupProfile.h>
 #include "g_pathNodes.h"
 #include "g_aas.h"
+#include "mohScript.h"
 
 static aCvar_c g_printEntityPositions("g_printEntityPositions","0");
 static aCvar_c g_printModelEntityRenderModelNames("g_printModelEntityRenderModelNames","0");
@@ -111,6 +112,8 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 	QIO_PROFILE_CALL("G_InitPathnodesSystem", g_core->Milliseconds, G_InitPathnodesSystem());
 	// load Quake3 / RTCW .aas navigation (if present)
 	QIO_PROFILE_CALL("G_LoadAAS", g_core->Milliseconds, G_LoadAAS(mapName));
+	// MoHAA level script (maps/<mapname>.scr); entities are spawned now, so it continues after "level waittill prespawn"
+	QIO_PROFILE_CALL("G_MohScript_Init", g_core->Milliseconds, G_MohScript_Init(mapName));
 	
 #ifdef G_ENABLE_LUA_SCRIPTING
 	QIO_PROFILE_CALL("G_InitLua", g_core->Milliseconds, G_InitLua());
@@ -137,6 +140,8 @@ void G_InitGame( int levelTime, int randomSeed, int restart ) {
 
 void G_ShutdownGame( int restart ) {
 	g_core->Print ("==== ShutdownGame ====\n");
+	// before entities are freed (prints the unsupported script command summary)
+	G_MohScript_Shutdown();
 	for(u32 i = 0; i < g_numEdicts; i++) {
 		edict_s *e = &g_entities[i];
 		if(e->s == 0)
@@ -234,6 +239,8 @@ void G_RunFrame(int levelTime) {
 	G_WolfScript_RunFrame();
 	// aas_walkTo debug walker
 	G_AAS_RunWalk();
+	// MoHAA .scr threads
+	G_MohScript_RunFrame();
 
 	g_world.runWorldFrame();
 

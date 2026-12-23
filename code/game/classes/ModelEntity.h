@@ -182,6 +182,9 @@ public:
 	void setHealth(int newHealth) {
 		this->health = newHealth;
 	}
+	int getHealth() const {
+		return health;
+	}
 
 	virtual void onDeath();
 	virtual void damage(int damage);

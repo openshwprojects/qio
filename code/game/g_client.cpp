@@ -34,6 +34,7 @@ Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA  02110-1301  USA
 #include <shared/infoString.h>
 #include <shared/startupProfile.h>
 #include <api/cvarAPI.h>
+#include "mohScript.h"
 
 // g_client.c -- client functions that don't happen every frame
 
@@ -213,6 +214,8 @@ void ClientSpawn(edict_s *ent) {
 
 	// RTCW .ai script of the player
 	G_WolfScript_OnPlayerSpawn(pl);
+	// MoHAA level script: "level waittill spawn"
+	G_MohScript_OnPlayerSpawn(pl);
 
 	// run a pl frame to drop exactly to the floor,
 	// initialize animations and other things

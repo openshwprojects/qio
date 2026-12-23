@@ -388,6 +388,18 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\code\game\mohScript.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\mohScriptParser.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\mohScriptVM.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\game\stateMachine.cpp"
 				>
 			</File>
@@ -426,6 +438,14 @@
 			</File>
 			<File
 				RelativePath="..\..\code\game\g_aas.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\mohScript.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\mohScriptLocal.h"
 				>
 			</File>
 			<File

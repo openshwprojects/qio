@@ -42,6 +42,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <shared/entityType.h>
 #include <shared/wolfScript.h>
 #include <assert.h>
+#include "../mohScript.h"
 
 DEFINE_CLASS(BaseEntity, "None");
 // Quake3 "misc_teleporter_dest" for q3dm0 teleporter 
@@ -367,7 +368,13 @@ void BaseEntity::setKeyValue(const char *key, const char *value) {
 	if(g_baseEntity_debugSetKeyValue.getInt()) {
 		g_core->Print("BaseEntity::setKeyValue: <%s> <%s>\n",key,value);
 	}
-	if(!_stricmp(key,"origin")) {
+	if(key[0] == '#' || key[0] == '$') {
+		// MoHAA script variables of the entity ("#set 1", "$type metal")
+		G_MohScript_SetEntityKey(this,key,value);
+	} else if(!_stricmp(key,"setthread")) {
+		// MoHAA: level script label started when this (trigger) entity fires
+		G_MohScript_SetEntityKey(this,"$setthread",value);
+	} else if(!_stricmp(key,"origin")) {
 		this->setOrigin(value);
 	} else if(!_stricmp(key,"angles")) {
 		this->setAngles(value);

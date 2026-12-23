@@ -49,6 +49,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <shared/skelUtils.h>
 #include <shared/perStringCallback.h>
 #include <shared/parser.h>
+#include "../mohScript.h"
 
 DEFINE_CLASS(ModelEntity, "BaseEntity");
 DEFINE_CLASS_ALIAS(ModelEntity, brushmodel);
@@ -987,6 +988,8 @@ void ModelEntity::damage(int damageCount) {
 			g_core->Print("ModelEntity::damage: %s %i: prev health %i, health now %i\n",getClassName(),getEntNum(),prevHealth,health);
 		}
 		if(prevHealth > 0 && health <= 0) {
+			// MoHAA scripts: "$ent waittill death" (onDeath may delete this entity)
+			G_MohScript_EntityEvent(this, "death");
 			this->onDeath();
 		}
 	}

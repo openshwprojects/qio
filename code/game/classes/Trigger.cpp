@@ -28,6 +28,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/cmAPI.h>
 #include <api/coreAPI.h>
 #include <shared/entityType.h>
+#include "../mohScript.h"
 
 static arraySTD_c<Trigger*> g_triggers;
 
@@ -81,6 +82,8 @@ bool Trigger::tryToFire(class BaseEntity *activator) {
 			wait = 0;
 		nextTriggerTime = g_time + wait;
 	}
+	// MoHAA scripts: "$trigger waittill trigger"
+	G_MohScript_EntityEvent(this, "trigger");
 	onTriggerFired(activator);
 	return true;
 }
