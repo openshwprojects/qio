@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Item_Health_Turkey, "Item");
 
 Item_Health_Turkey::Item_Health_Turkey() {
+	setItemInfo(IK_HEALTH,50,0,0,0);
 }
 void Item_Health_Turkey::postSpawn() {
 	// RTCW mdc

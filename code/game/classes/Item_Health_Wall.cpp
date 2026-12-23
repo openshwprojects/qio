@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Item_Health_Wall, "Item");
 
 Item_Health_Wall::Item_Health_Wall() {
+	setItemInfo(IK_HEALTH,25,0,0,0);
 }
 void Item_Health_Wall::postSpawn() {
 

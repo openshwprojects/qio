@@ -38,9 +38,9 @@ static aCvar_c g_showBulletTraces("g_showBulletTraces","0");
 static aCvar_c g_printBulletAttackCalls("g_printBulletAttackCalls","0");
 static aCvar_c g_printRailgunAttackCalls("g_printRailgunAttackCalls","0");
 
-void G_BulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, const char *markMaterial) {
+void G_BulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, const char *markMaterial, int damage, float range) {
 	trace_c tr;
-	tr.setupRay(muzzle,muzzle + dir * 10000.f);
+	tr.setupRay(muzzle,muzzle + dir * range);
 	g_physWorld->traceRay(tr);
 	if(g_printBulletAttackCalls.getInt()) {
 		g_core->Print("G_BulletAttack: hit %f %f %f\n",tr.getHitPos().x,tr.getHitPos().y,tr.getHitPos().z);
@@ -57,12 +57,15 @@ void G_BulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSki
 		markMaterial = "xrealBulletMark";
 #endif
 	}
-	g_server->SendServerCommand(-1,va("test_bulletAttack %s %f %f %f %f %f %f %i",markMaterial,muzzle.x,muzzle.y,muzzle.z,
-		dir.x,dir.y,dir.z,baseSkip->getEntNum()));
+	// short range attacks (gauntlet, lightning gun) leave marks only when they hit something
+	if(tr.hasHit() || range >= 10000.f) {
+		g_server->SendServerCommand(-1,va("test_bulletAttack %s %f %f %f %f %f %f %i",markMaterial,muzzle.x,muzzle.y,muzzle.z,
+			dir.x,dir.y,dir.z,baseSkip->getEntNum()));
+	}
 	if(tr.hasHit()) {
 		BaseEntity *h = tr.getHitEntity();
 		if(h) {
-			h->onBulletHit(tr.getHitPos(), dir, 10);		
+			h->onBulletHit(tr.getHitPos(), dir, damage);
 		}
 	}
 } 
@@ -118,7 +121,7 @@ float G_randomFloat(float min, float max) {
     float range = max - min;  
     return (random*range) + min;
 }
-void G_MultiBulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, u32 numBullets, float maxSpread, float spreadDist, const char *markMaterial) {
+void G_MultiBulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, u32 numBullets, float maxSpread, float spreadDist, const char *markMaterial, int damage) {
 	vec3_c u, r;
 	u = dir.getPerpendicular();
 	r.crossProduct(u,dir);
@@ -128,7 +131,7 @@ void G_MultiBulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *ba
 		vec3_c end = muzzle + dir * spreadDist + u * G_randomFloat(-maxSpread,maxSpread) + r * G_randomFloat(-maxSpread,maxSpread);
 		vec3_c newDir = (end - muzzle);
 		newDir.normalize();
-		G_BulletAttack(muzzle,newDir,baseSkip,markMaterial);
+		G_BulletAttack(muzzle,newDir,baseSkip,markMaterial,damage);
 	}
 }
 

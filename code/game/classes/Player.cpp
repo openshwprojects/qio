@@ -50,6 +50,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 static aCvar_c g_printPlayerPositions("g_printPlayerPositions","0");
 static aCvar_c g_printPlayersHealth("g_printPlayersHealth","0");
 static aCvar_c g_printPlayerWeaponState("g_printPlayerWeaponState","0");
+static aCvar_c g_printWeaponPickups("g_printWeaponPickups","0");
 // prints how far a carried object is from its hold point and rotation
 static aCvar_c g_carryDebug("g_carryDebug","0");
 static aCvar_c g_printPlayerPrimaryFireState("g_printPlayerPrimaryFireState","0");
@@ -220,6 +221,23 @@ Player::Player() {
 	bPutaway = false;
 	bWantsReload = false;
 	bFPSCheckedWeaponResult = false;
+	armor = 0;
+}
+bool Player::addHealth(int amount, int maxHealth) {
+	if(health >= maxHealth)
+		return false;
+	health += amount;
+	if(health > maxHealth)
+		health = maxHealth;
+	return true;
+}
+bool Player::addArmor(int amount, int maxArmor) {
+	if(armor >= maxArmor)
+		return false;
+	armor += amount;
+	if(armor > maxArmor)
+		armor = maxArmor;
+	return true;
 }
 // Qio's own weapons (models/weapons/*.tik) come with a separate first person gun model called
 // "<weaponModel>_fps.tik", which is drawn along with the animated first person hands model.
@@ -397,8 +415,36 @@ void Player::setKeyValue(const char *key, const char *value) {
 		fireWeapon(value);
 	} else if(!stricmp(key,"stopfire")) {
 		// Called from state file exitCommands block
-		g_core->Print("Stop event on player\n");
 		stopFiringWeapon(value);
+	} else if(!stricmp(key,"weaponCommand")) {
+		// Called from state machine entry/exit commands, eg. "weaponCommand mainHand shoot"
+		str tmp = value;
+		str hand, command;
+		const char *p = tmp.getToken(hand);
+		if(p) {
+			str rest = p;
+			rest.getToken(command);
+		}
+		// "mainHand" is the dual hand weapon slot
+		const char *handName = (!stricmp(hand,"mainHand") || hand.length() == 0) ? "dualhand" : hand.c_str();
+		Weapon *w = 0;
+		if(!stricmp(handName,"left") || !stricmp(handName,"lefthand")) {
+			w = curWeaponLeft.getPtr();
+		} else if(!stricmp(handName,"right") || !stricmp(handName,"righthand")) {
+			w = curWeaponRight.getPtr();
+		} else {
+			w = curWeapon.getPtr();
+		}
+		if(!stricmp(command,"shoot")) {
+			// non-TIKI weapons are fired directly from the fire key (see onFireKeyDown)
+			if(w && w->isFiredByStateMachine()) {
+				fireWeapon(handName);
+			}
+		} else if(!stricmp(command,"clip_fill")) {
+			if(w) {
+				w->fillClip(w->getClipSize());
+			}
+		}
 	} else {
 		ModelEntity::setKeyValue(key,value);
 	}
@@ -557,6 +603,31 @@ void Player::createCharacterControllerCapsule(float cHeight, float cRadius) {
 	enableCharacterController();
 }
 #include "Triggers.h"
+#include "Item.h"
+void Player::touchItems() {
+	aabb bb = this->getAbsBounds();
+	// Quake3 item triggers are a bit bigger than item models
+	bb.extend(8.f);
+	arraySTD_c<BaseEntity*> ents;
+	G_BoxEntities(bb,ents);
+	for(u32 i = 0; i < ents.size(); i++) {
+		BaseEntity *e = ents[i];
+		if(e == this)
+			continue;
+		Item *item = dynamic_cast<Item*>(e);
+		if(item) {
+			item->pickupBy(this);
+			continue;
+		}
+		Weapon *w = dynamic_cast<Weapon*>(e);
+		if(w && w->canBePickedUpByTouch()) {
+			if(g_printWeaponPickups.getInt()) {
+				g_core->Print("Player::touchItems: %s picked up weapon %s\n",getNetName(),w->getClassName());
+			}
+			w->doUse(this);
+		}
+	}
+}
 void Player::touchTriggers() {
 	arraySTD_c<class Trigger*> triggers;
 	G_BoxTriggers(this->getAbsBounds(), triggers);
@@ -1106,6 +1177,9 @@ void Player::runPlayer() {
 
 	if(noclip == false) {
 		touchTriggers();
+		if(health > 0) {
+			touchItems();
+		}
 	}
 	if(st_legs == 0 && st_torso == 0) {
 		// default weapon logic
@@ -1209,6 +1283,11 @@ void Player::onFireKeyHeld() {
 	if(vehicle) {
 		return;
 	}
+	if(st_torso && curWeapon && curWeapon->isFiredByStateMachine() == false) {
+		// state machine player with Quake3/RTCW weapon: the weapon handles its own fire rate
+		curWeapon->onFireKeyHeld();
+		return;
+	}
 	if(curWeapon) {
 		if(weaponState == WP_IDLE) {
 			// reload weapon if clip is empty
@@ -1242,6 +1321,11 @@ void Player::onFireKeyDown() {
 	if(this->isCarryingEntity()) {
 		// Half Life2: primary fire throws the carried object
 		this->throwCarryingEntity();
+		return;
+	}
+	if(st_torso && curWeapon && curWeapon->isFiredByStateMachine() == false) {
+		// state machine player with Quake3/RTCW weapon: the weapon handles its own fire rate
+		curWeapon->onFireKeyDown();
 		return;
 	}
 	if(curWeapon) {
@@ -1723,6 +1807,8 @@ void Player::dropCurrentWeapon() {
 	curWeapon->setAngles(this->getAngles());
 	curWeapon->initRigidBodyPhysics();
 	curWeapon->setOwner(0);
+	// don't pick it up again right away (pickup is done by touch)
+	curWeapon->blockPickup(1500);
 	curWeapon = 0;
 	ps.curWeaponEntNum = ENTITYNUM_NONE;
 	ps.customViewRModelIndex = 0;	

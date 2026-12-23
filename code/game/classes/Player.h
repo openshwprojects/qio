@@ -112,6 +112,7 @@ friend class testPlayerConditionsHandler_c;
 	bool bLoopFireLeft;
 	// R key
 	bool bWantsReload;
+	int armor;
 	// cached "does this weapon model have a first person *_fps.tik model" check (see hasFPSViewModel)
 	str fpsCheckedWeaponModel;
 	bool bFPSCheckedWeaponResult;
@@ -178,6 +179,17 @@ public:
 	void setCharacterControllerZOffset(float ofs);
 	void createCharacterControllerCapsule(float cHeight, float cRadius);
 	void touchTriggers();
+	// picks up items and free weapons touching the player
+	void touchItems();
+	// returns false if health/armor is already at max (item is not used)
+	bool addHealth(int amount, int maxHealth);
+	bool addArmor(int amount, int maxArmor);
+	int getHealth() const {
+		return health;
+	}
+	int getArmor() const {
+		return armor;
+	}
 	void updatePlayerWeapon();
 	void runPlayerAnimation_gameCode();
 	// use .st files to select proper animation

@@ -713,6 +713,22 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\code\game\classes\ItemClasses.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\classes\WeaponClasses.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\classes\Projectiles.cpp"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\game\classes\Projectiles.h"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\game\classes\TriggerOnce.cpp"
 				>
 			</File>
@@ -1327,30 +1343,6 @@
 			<File
 				RelativePath="..\..\code\math\vec3.h"
 				>
-			</File>
-		</Filter>
-		<Filter
-			Name="srcItemDefs"
-			>
-			<File
-				RelativePath="..\..\game\baseqio\srcItemDefs\quake3Items.c"
-				>
-				<FileConfiguration
-					Name="Debug|Win32"
-					ExcludedFromBuild="true"
-					>
-					<Tool
-						Name="VCCLCompilerTool"
-					/>
-				</FileConfiguration>
-				<FileConfiguration
-					Name="Release|Win32"
-					ExcludedFromBuild="true"
-					>
-					<Tool
-						Name="VCCLCompilerTool"
-					/>
-				</FileConfiguration>
 			</File>
 		</Filter>
 		<Filter

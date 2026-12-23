@@ -152,8 +152,8 @@ u32 G_BoxEntities(const class aabb &bb, arraySTD_c<class BaseEntity*> &out);
 // g_weapons.cpp
 //
 float G_randomFloat(float min, float max);
-void G_BulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, const char *markMaterial = 0);
-void G_MultiBulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, u32 numBullets, float maxSpread, float spreadDist, const char *markMaterial = 0);
+void G_BulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, const char *markMaterial = 0, int damage = 10, float range = 10000.f);
+void G_MultiBulletAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, u32 numBullets, float maxSpread, float spreadDist, const char *markMaterial = 0, int damage = 10);
 void G_Explosion(const vec3_c &pos, const struct explosionInfo_s &explosionInfo, const char *extraDamageDefName = 0);
 void G_RailGunAttack(const vec3_c &muzzle, const vec3_c &dir, BaseEntity *baseSkip, const struct railgunAttackMaterials_s *mats);
 // projectileDefName is the name of Doom3 projectile entity def

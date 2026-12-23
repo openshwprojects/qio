@@ -82,6 +82,7 @@ class Weapon : public ModelEntity {
 	// Loop firing after "fire" event until "stopfire" is cast
 	bool bLoopFire;
 	str dualAttachToTag;
+	u32 noPickupUntil;
 protected:
 	safePtr_c<Player> owner;
 
@@ -97,6 +98,15 @@ public:
 	bool getBLoopFire() const {
 			return bLoopFire;
 	}
+	// weapons lying in the world are picked up by touching them (Quake3, RTCW, MoHAA)
+	bool canBePickedUpByTouch() const;
+	// TIKI weapons are fired by the player state machine ("weaponCommand mainHand shoot")
+	// together with their animations; other weapons (Quake3, RTCW) are fired by the fire key
+	bool isFiredByStateMachine() const {
+		return tiki != 0;
+	}
+	// used after the weapon is dropped, so it's not picked up again immediately
+	void blockPickup(u32 msec);
 	const char *getDualAttachToTag() const {
 		return dualAttachToTag;
 	}

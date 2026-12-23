@@ -58,6 +58,7 @@ Weapon::Weapon() {
 	weaponHand = WH_DUALHAND;
 	bLoopFire = false;
 	dualAttachToTag = "tag_weapon_right";
+	noPickupUntil = 0;
 }
 Weapon::~Weapon() {
 
@@ -176,6 +177,8 @@ void Weapon::setKeyValue(const char *key, const char *value) {
 		this->setKeyValue(newKey,newValue);
 	} else if(!_stricmp(key,"startammo")) {
 		// TIKI
+	} else if(!_stricmp(key,"autoFire")) {
+		autoFire = atoi(value) != 0;
 	} else if(!_stricmp(key,"loopFire")) {
 		// TIKI
 		bLoopFire = true;
@@ -226,6 +229,16 @@ bool Weapon::doUse(class Player *activator) {
 	return true; // this item cannot be carried
 }
 
+bool Weapon::canBePickedUpByTouch() const {
+	if(owner.getPtr())
+		return false;
+	if(g_time < noPickupUntil)
+		return false;
+	return true;
+}
+void Weapon::blockPickup(u32 msec) {
+	noPickupUntil = g_time + msec;
+}
 BaseEntity *Weapon::getOwner() const {
 	return owner.getPtr();
 }
@@ -254,6 +267,10 @@ void Weapon::onSecondaryFireKeyUp() {
 }
 
 void Weapon::fireEvent() {
+	// TIKI "fire" events and state machine "shoot" commands respect the fire rate
+	if(canFireAgain() == false)
+		return;
+	this->lastShotTime = g_time;
 	doWeaponAttack();
 }
 void Weapon::doWeaponAttack() {
@@ -292,9 +309,7 @@ void Weapon::doWeaponAttackSecondary() {
 bool Weapon::canFireAgain() const {
 	u32 timeElapsed = g_time - this->lastShotTime;
 	if(timeElapsed < this->delayBetweenShots) {
-		g_core->Print("Weapon::canFireAgain: cant fire because elapsed time is %i and delay is %i\n",timeElapsed,this->delayBetweenShots);
 		return false;
 	}
-	g_core->Print("Weapon::canFireAgain: CAN FIRE, because elapsed time is %i and delay is %i\n",timeElapsed,this->delayBetweenShots);
 	return true;
 }

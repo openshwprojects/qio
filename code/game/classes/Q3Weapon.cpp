@@ -25,6 +25,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "Q3Weapon.h"
 #include "Player.h"
 #include "Projectile.h"
+#include "Projectiles.h"
 #include "../g_local.h"
 #include <api/coreAPI.h>
 #include <shared/autoCvar.h>
@@ -32,6 +33,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Q3Weapon, "Weapon");
 
 static aCvar_c g_q3WeaponsPhysics("g_q3WeaponsPhysics","1");
+static aCvar_c g_printQ3WeaponAttacks("g_printQ3WeaponAttacks","0");
 
 enum quake3WeaponType_e {
 	EQ3WPN_BAD,
@@ -40,6 +42,15 @@ enum quake3WeaponType_e {
 	EQ3WPN_SHOTGUN,
 	EQ3WPN_RAILGUN,
 	EQ3WPN_GRENADE_LAUNCHER,
+	EQ3WPN_MACHINEGUN,
+	EQ3WPN_LIGHTNING,
+	EQ3WPN_GAUNTLET,
+	EQ3WPN_BFG,
+	EQ3WPN_GRAPPLING_HOOK,
+	// Team Arena
+	EQ3WPN_NAILGUN,
+	EQ3WPN_PROX_LAUNCHER,
+	EQ3WPN_CHAINGUN,
 
 	EQ3WPN_NUM_KNOWN_WEAPONS,
 };
@@ -77,7 +88,31 @@ void Q3Weapon::setKeyValue(const char *key, const char *value) {
 			//railMats->setupQuake3();
 		} else if(!_stricmp(value,"WP_GRENADE_LAUNCHER")) {
 			q3WeaponType = EQ3WPN_GRENADE_LAUNCHER;
+			this->setDelayBetweenShots(800);
+		} else if(!_stricmp(value,"WP_MACHINEGUN")) {
+			q3WeaponType = EQ3WPN_MACHINEGUN;
+			this->setDelayBetweenShots(100);
+		} else if(!_stricmp(value,"WP_LIGHTNING")) {
+			q3WeaponType = EQ3WPN_LIGHTNING;
+			this->setDelayBetweenShots(50);
+		} else if(!_stricmp(value,"WP_GAUNTLET")) {
+			q3WeaponType = EQ3WPN_GAUNTLET;
+			this->setDelayBetweenShots(400);
+		} else if(!_stricmp(value,"WP_BFG")) {
+			q3WeaponType = EQ3WPN_BFG;
+			this->setDelayBetweenShots(200);
+		} else if(!_stricmp(value,"WP_GRAPPLING_HOOK")) {
+			q3WeaponType = EQ3WPN_GRAPPLING_HOOK;
+			this->setDelayBetweenShots(400);
+		} else if(!_stricmp(value,"WP_NAILGUN")) {
+			q3WeaponType = EQ3WPN_NAILGUN;
 			this->setDelayBetweenShots(1000);
+		} else if(!_stricmp(value,"WP_PROX_LAUNCHER")) {
+			q3WeaponType = EQ3WPN_PROX_LAUNCHER;
+			this->setDelayBetweenShots(800);
+		} else if(!_stricmp(value,"WP_CHAINGUN")) {
+			q3WeaponType = EQ3WPN_CHAINGUN;
+			this->setDelayBetweenShots(30);
 		}	
 	} else {
 		Weapon::setKeyValue(key,value);
@@ -93,57 +128,51 @@ void Q3Weapon::runFrame() {
 	Weapon::runFrame();
 }
 void Q3Weapon::doWeaponAttack() {
-	if(q3WeaponType == EQ3WPN_PLASMAGUN) {
-		Projectile *plasma = new Projectile;
-		plasma->setSpriteModel("sprites/plasma1",32.f);
-		vec3_c forward = owner->getViewAngles().getForward();
-		plasma->setEntityLightRadius(128.f);
-		plasma->setEntityLightColor(vec3_c(0.1f,0.1f,1.f));
-		plasma->setExplosionDelay(500);
-		plasma->setOrigin(owner->getEyePos()+forward*32);
-		plasma->setLinearVelocity(forward*500.f);
-		plasma->setExplosionMarkMaterial("gfx/damage/plasma_mrk");
-		plasma->setExplosionMarkRadius(16.f);
-	} else if(q3WeaponType == EQ3WPN_ROCKETLAUNCHER) {
-		Projectile *rocket = new Projectile;
-		rocket->setRenderModel("models/ammo/rocket/rocket.md3");
-		vec3_c forward = owner->getViewAngles().getForward();
-		rocket->setEntityLightRadius(128.f);
-		rocket->setProjectileSyncAngles(true);
-		rocket->setExplosionDelay(0);
-		rocket->setExplosionRadius(128);
-		rocket->setExplosionSpriteRadius(64);
-		rocket->setExplosionSpriteMaterial("rocketExplosion");
-		rocket->setExplosionForce(2000);
-		rocket->setExplosionMarkMaterial("gfx/damage/burn_med_mrk");
-		rocket->setExplosionMarkRadius(32.f);
-		rocket->setOrigin(owner->getEyePos()+forward*32);
-		rocket->setLinearVelocity(forward*500.f);
-	} else if(q3WeaponType == EQ3WPN_SHOTGUN) {
-		G_MultiBulletAttack(owner->getEyePos(), owner->getViewAngles().getForward(), owner, 12, 5, 100);
-	} else if(q3WeaponType == EQ3WPN_RAILGUN) {
-		G_RailGunAttack(owner->getEyePos(), owner->getViewAngles().getForward(), owner, railMats);
-	} else if(q3WeaponType == EQ3WPN_GRENADE_LAUNCHER) {
-		Projectile *rocket = new Projectile;
-		rocket->setRenderModel("models/ammo/grenade1.md3");
-		rocket->setColModel("models/ammo/grenade1.md3");
-		rocket->setPhysBounciness(0.5f);
-		rocket->initRigidBodyPhysics();
-		vec3_c forward = owner->getViewAngles().getForward();
-		rocket->setEntityLightRadius(128.f);
-		rocket->setExplosionDelay(0);
-		rocket->setExplosionRadius(128);
-		rocket->setExplosionSpriteRadius(64);
-		rocket->setExplosionSpriteMaterial("rocketExplosion");
-		rocket->setExplosionForce(2000);
-		rocket->setExplosionMarkMaterial("gfx/damage/burn_med_mrk");
-		rocket->setExplosionMarkRadius(32.f);
-		rocket->setLifeTime(3000);
-		rocket->setTrailEmitterMaterial("smokePuff");
-		rocket->setTrailEmitterSpriteRadius(8.f);
-		rocket->setTrailEmitterInterval(50);
-
-		rocket->setOrigin(owner->getEyePos()+forward*32);
-		rocket->setLinearVelocity(forward*1000.f);
+	if(owner == 0)
+		return;
+	vec3_c forward = owner->getViewAngles().getForward();
+	vec3_c eye = owner->getEyePos();
+	if(g_printQ3WeaponAttacks.getInt()) {
+		g_core->Print("Q3Weapon::doWeaponAttack: %s (type %i) fired by %s at %i\n",getClassName(),int(q3WeaponType),owner->getNetName(),g_time);
 	}
+	if(q3WeaponType == EQ3WPN_PLASMAGUN) {
+		Projectile *plasma = new Projectile_Plasma;
+		plasma->setOrigin(eye+forward*32);
+		plasma->setLinearVelocity(forward*2000.f);
+	} else if(q3WeaponType == EQ3WPN_ROCKETLAUNCHER) {
+		Projectile *rocket = new Projectile_Rocket;
+		rocket->setOrigin(eye+forward*32);
+		rocket->setLinearVelocity(forward*900.f);
+	} else if(q3WeaponType == EQ3WPN_SHOTGUN) {
+		// Quake3: 11 pellets, 10 damage each
+		G_MultiBulletAttack(eye, forward, owner, 11, 5, 100, 0, 10);
+	} else if(q3WeaponType == EQ3WPN_MACHINEGUN || q3WeaponType == EQ3WPN_CHAINGUN) {
+		// Quake3 machinegun: 7 damage (team games use 5), small spread
+		G_MultiBulletAttack(eye, forward, owner, 1, 2, 100, 0, 7);
+	} else if(q3WeaponType == EQ3WPN_LIGHTNING) {
+		// lightning gun is a short continuous hitscan beam
+		G_BulletAttack(eye, forward, owner, 0, 8, 768.f);
+	} else if(q3WeaponType == EQ3WPN_GAUNTLET) {
+		// melee range
+		G_BulletAttack(eye, forward, owner, 0, 50, 32.f);
+	} else if(q3WeaponType == EQ3WPN_RAILGUN) {
+		G_RailGunAttack(eye, forward, owner, railMats);
+	} else if(q3WeaponType == EQ3WPN_GRENADE_LAUNCHER || q3WeaponType == EQ3WPN_PROX_LAUNCHER) {
+		Projectile *grenade = new Projectile_Grenade;
+		grenade->initRigidBodyPhysics();
+		grenade->setOrigin(eye+forward*32);
+		// grenades are thrown slightly upwards
+		vec3_c dir = forward;
+		dir.z += 0.2f;
+		dir.normalize();
+		grenade->setLinearVelocity(dir*700.f);
+	} else if(q3WeaponType == EQ3WPN_BFG) {
+		Projectile *bfg = new Projectile_BFG;
+		bfg->setOrigin(eye+forward*32);
+		bfg->setLinearVelocity(forward*2000.f);
+	} else if(q3WeaponType == EQ3WPN_NAILGUN) {
+		// Team Arena nailgun: 15 nails with big spread
+		G_MultiBulletAttack(eye, forward, owner, 15, 15, 100, 0, 20);
+	}
+	// grappling hook is not implemented
 }

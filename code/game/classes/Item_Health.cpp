@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Item_Health, "Item");
 
 Item_Health::Item_Health() {
+	setItemInfo(IK_HEALTH,25,35,0,0);
 }
 void Item_Health::postSpawn() {
 	if(g_vfs->FS_FileExists("models/powerups/health/health_m.md3")) {

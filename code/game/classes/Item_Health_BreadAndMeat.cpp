@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Item_Health_BreadAndMeat, "Item");
 
 Item_Health_BreadAndMeat::Item_Health_BreadAndMeat() {
+	setItemInfo(IK_HEALTH,20,0,0,0);
 }
 void Item_Health_BreadAndMeat::postSpawn() {
 	this->setRenderModel("models/powerups/health/health_b3.mdC");

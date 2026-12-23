@@ -686,6 +686,8 @@ kfModelAPI_i *KF_LoadKeyFramedModelAPI(const char *fname) {
 //	return false;
 //}
 
+// copies first frame of already loaded keyframed model to static model creator
+static bool MOD_KeyFramedModelToStatic(kfModelImpl_c &kf, staticModelCreatorAPI_i *out);
 bool MOD_LoadStaticTAN(const char *fname, staticModelCreatorAPI_i *out) {
 	if(out == 0) {
 		return true;
@@ -694,6 +696,20 @@ bool MOD_LoadStaticTAN(const char *fname, staticModelCreatorAPI_i *out) {
 	if(kf.loadTAN(fname)) {
 		return true;
 	}
+	return MOD_KeyFramedModelToStatic(kf,out);
+}
+// RTCW .mdc (compressed md3) as static model (first frame), used for collision of item models
+bool MOD_LoadStaticMDC(const char *fname, staticModelCreatorAPI_i *out) {
+	if(out == 0) {
+		return true;
+	}
+	kfModelImpl_c kf;
+	if(kf.loadMDC(fname)) {
+		return true;
+	}
+	return MOD_KeyFramedModelToStatic(kf,out);
+}
+static bool MOD_KeyFramedModelToStatic(kfModelImpl_c &kf, staticModelCreatorAPI_i *out) {
 	if(kf.frames.size() == 0) {
 		return true;
 	}

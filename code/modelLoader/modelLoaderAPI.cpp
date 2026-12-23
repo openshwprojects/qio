@@ -149,6 +149,9 @@ public:
 		// FAKK2 .tan static frame-0 mesh (for collision / OBJ export)
 		if(!_stricmp(ext,"tan"))
 			return true;
+		// RTCW .mdc models (without animations; only first frame is loaded)
+		if(!_stricmp(ext,"mdc"))
+			return true;
 		return false;
 	}
 	virtual bool loadStaticModelFile(const char *fileNameWithExtraCommands, class staticModelCreatorAPI_i *out)  {
@@ -216,6 +219,8 @@ public:
 			error = MOD_Load3DS(fname,out);
 		} else if(!_stricmp(ext,"tan")) {
 			error = MOD_LoadStaticTAN(fname,out);
+		} else if(!_stricmp(ext,"mdc")) {
+			error = MOD_LoadStaticMDC(fname,out);
 		} else if(!_stricmp(ext,"mdl")) {
 			hl2MDLReader_c r;
 			if(r.beginReading(fname) == false) {

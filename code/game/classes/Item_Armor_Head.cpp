@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Item_Armor_Head, "Item");
 
 Item_Armor_Head::Item_Armor_Head() {
+	setItemInfo(IK_ARMOR,25,0,0,0);
 }
 void Item_Armor_Head::postSpawn() {
 

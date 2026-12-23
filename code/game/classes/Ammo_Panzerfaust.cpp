@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Ammo_Panzerfaust, "Item");
 
 Ammo_Panzerfaust::Ammo_Panzerfaust() {
+	setItemInfo(IK_AMMO,1,0,0,0);
 }
 void Ammo_Panzerfaust::postSpawn() {
 

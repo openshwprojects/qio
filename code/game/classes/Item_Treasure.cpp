@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Item_Treasure, "Item");
 
 Item_Treasure::Item_Treasure() {
+	setItemInfo(IK_GENERIC,1,0,0,0);
 }
 void Item_Treasure::postSpawn() {
 	if(g_vfs->FS_FileExists("models/powerups/treasure/goldbar.md3")) {

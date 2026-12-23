@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Ammo_9mm_Small, "Item");
 
 Ammo_9mm_Small::Ammo_9mm_Small() {
+	setItemInfo(IK_AMMO,8,0,0,0);
 }
 void Ammo_9mm_Small::postSpawn() {
 

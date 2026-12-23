@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Ammo_792mm_Small, "Item");
 
 Ammo_792mm_Small::Ammo_792mm_Small() {
+	setItemInfo(IK_AMMO,8,0,0,0);
 }
 void Ammo_792mm_Small::postSpawn() {
 

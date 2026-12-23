@@ -43,6 +43,7 @@ Projectile::Projectile() {
 	lifeTime = -1;
 	projLaunchTime = g_time;
 	bHasStartVelocitySet = false;
+	directDamage = 0;
 	// rocket projectiles (like Q3 rocket launcher rocket or MoH/FAKK rockets) 
 	// should have physics disabled.
 	// Grenade projectiles (Q3 grenade launcher) should have physics enabled.
@@ -118,6 +119,9 @@ void Projectile::runFrame() {
 				// apply direct hit damage
 				hit->applyDamageFromDef(def_damage,&tr);
 			} else {
+				if(directDamage) {
+					hit->damage(directDamage);
+				}
 				hit->applyPointImpulse(linearVelocity,tr.getHitPos());
 			}
 			if(g_projectile_printHit.getInt()) {

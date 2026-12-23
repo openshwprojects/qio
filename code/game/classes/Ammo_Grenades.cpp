@@ -29,12 +29,11 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Ammo_Grenades, "Item");
 
 Ammo_Grenades::Ammo_Grenades() {
+	// Quake3 model first, RTCW model otherwise (picked in Item::postSpawn)
+	setItemInfo(IK_AMMO,5,40,"models/powerups/ammo/grenadeam.md3","models/powerups/ammo/amgren_bag.mdc");
 }
 void Ammo_Grenades::postSpawn() {
 
-	this->setRenderModel("models/powerups/ammo/amgren_bag.mdc");
-
-	dropToFloor(0.f);
 
 	Item::postSpawn();
 }

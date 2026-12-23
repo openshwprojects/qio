@@ -49,6 +49,8 @@ class Projectile : public ModelEntity {
 	str def_damage;
 	// Doom3 explosion damage def
 	str def_splash_damage;
+	// direct hit damage when there is no damage def (Quake3 projectiles)
+	int directDamage;
 public:
 	Projectile();
 
@@ -79,6 +81,9 @@ public:
 		this->explosionInfo.markRadius = newExplosionMarkRadius;
 	}
 	// projectile with automatically explode when a lifetime expire
+	void setDirectDamage(int newDamage) {
+		this->directDamage = newDamage;
+	}
 	void setLifeTime(int newLifeTimeMsec) {
 		this->lifeTime = newLifeTimeMsec;
 	}

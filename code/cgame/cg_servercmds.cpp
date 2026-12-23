@@ -155,7 +155,7 @@ static void CG_TestBulletAttack() {
 	int skipEntityNum = atoi(CG_Argv(8));
 	CG_Printf("CG_TestBulletAttack: from %f %f %f, dir %f %f %f\n",p.x,p.y,p.z,d.x,d.y,d.z);
 	trace_c tr;
-	tr.setupRay(p,d*100000.f);
+	tr.setupRay(p,p + d*100000.f);
 	if(CG_RayTrace(tr,skipEntityNum) == false) {
 		CG_Printf("CG_TestBulletAttack: no hit\n");
 		return; // no hit
@@ -211,7 +211,7 @@ static void CG_DoRailgunEffect() {
 	int skipEntityNum = atoi(CG_Argv(11));
 	CG_Printf("CG_DoRailgunEffect: from %f %f %f, dir %f %f %f\n",p.x,p.y,p.z,d.x,d.y,d.z);
 	trace_c tr;
-	tr.setupRay(p,d*100000.f);
+	tr.setupRay(p,p + d*100000.f);
 	if(CG_RayTrace(tr,skipEntityNum) == false) {
 		CG_Printf("CG_DoRailgunEffect: no hit\n");
 		return; // no hit

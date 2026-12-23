@@ -29,12 +29,11 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Item_Armor_Body, "Item");
 
 Item_Armor_Body::Item_Armor_Body() {
+	// Quake3 model first, RTCW model otherwise (picked in Item::postSpawn)
+	setItemInfo(IK_ARMOR,100,25,"models/powerups/armor/armor_red.md3","models/powerups/armor/armor_body1.mdc");
 }
 void Item_Armor_Body::postSpawn() {
 
-	this->setRenderModel("models/powerups/armor/armor_body1.mdc");
-
-	dropToFloor(0.f);
 
 	Item::postSpawn();
 }
