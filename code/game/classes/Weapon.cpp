@@ -45,6 +45,7 @@ Weapon::Weapon() {
 	autoFire = true;
 	delayBetweenShots = 250;
 	lastShotTime = 0;
+	shotCount = 0;
 	invWeaponDecl = 0;
 	clipSize = 1;
 	curClipSize = 1;
@@ -291,6 +292,7 @@ void Weapon::fireEvent() {
 void Weapon::doWeaponAttack() {
 	vec3_c muzzlePos, muzzleDir;
 	BaseEntity *skip;
+	shotCount++;
 	if(owner) {
 		skip = owner;
 		curClipSize--;

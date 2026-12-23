@@ -28,7 +28,9 @@ enum animFlags_e {
 	// don't restart animation when it's finished, 
 	// just stop at the last frame
 	ANIMFLAG_STOPATLASTFRAME = 1,
-	ANIMFLAG_BITS = 1,
+	// flipped to play the same animation again
+	ANIMFLAG_RESTART_TOGGLE = 2,
+	ANIMFLAG_BITS = 2,
 };
 
 #endif // __ANIMATIONFLAGS_H__

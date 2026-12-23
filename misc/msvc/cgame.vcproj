@@ -472,6 +472,10 @@
 				RelativePath="..\..\code\cgame\cg_viewModel.cpp"
 				>
 			</File>
+			<File
+				RelativePath="..\..\code\cgame\cg_viewWeaponRTCW.cpp"
+				>
+			</File>
 		</Filter>
 		<Filter
 			Name="Header Files"

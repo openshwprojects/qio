@@ -38,6 +38,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/afDeclAPI.h>
 #include <api/modelDeclAPI.h>
 #include <api/kfModelAPI.h>
+#include <shared/tagOr.h>
 #include <api/q3PlayerModelDeclAPI.h>
 #include <api/vfsAPI.h>
 #include <api/modelLoaderDLLAPI.h>
@@ -124,6 +125,7 @@ rEntityImpl_c::rEntityImpl_c() {
 	lastAnimatedEntityUpdateFrame = 0xFFFFFFFF;
 	scale.set(1,1,1);
 	kfFrameNum = -1;
+	bAttachmentsChanged = false;
 	lightQueryStamp = 0;
 	entityType = 0;
 	bHasPortalCamera = false;
@@ -294,8 +296,13 @@ void rEntityImpl_c::updateModelSkin() {
 }
 void rEntityImpl_c::setAttachment(u32 which, const char *modelName, const char *boneName) {
 	if(modelName == 0 || boneName == 0) {
-
+		if(which < attachments.size() && attachments[which].model) {
+			attachments[which].model = 0;
+			bAttachmentsChanged = true;
+		}
 	} else {
+		if(this->getModel() == 0)
+			return;
 		rModelAPI_i *am = RF_RegisterModel(modelName);
 		int boneIndex = this->getModel()->findBone(boneName);
 		if(boneIndex == -1) {
@@ -307,7 +314,15 @@ void rEntityImpl_c::setAttachment(u32 which, const char *modelName, const char *
 			g_core->Print("rEntityImpl_c::setAttachment: model %s - bone %s - %i\n",modelName,boneName,boneIndex);
 		}
 		if(attachments.size() <= which) {
+			u32 oldSize = attachments.size();
 			attachments.resize(which+1);
+			for(u32 i = oldSize; i < attachments.size(); i++) {
+				attachments[i].model = 0;
+				attachments[i].boneIndex = -1;
+			}
+		}
+		if(attachments[which].model != am) {
+			bAttachmentsChanged = true;
 		}
 		attachments[which].model = am;
 		attachments[which].boneIndex = boneIndex;
@@ -390,6 +405,7 @@ void rEntityImpl_c::setModel(class rModelAPI_i *newModel) {
 		}
 	}
 	model = newModel;
+	bAttachmentsChanged = true;
 	if(model->isTIKI() && instance) {
 		model->getTIKI()->applyMaterialRemapsTo(instance);
 	}
@@ -717,9 +733,18 @@ void rEntityImpl_c::setRagdollBodyOr(u32 partIndex, const class boneOrQP_c &or) 
 	}
 }
 void rEntityImpl_c::updateInstanceAttachments() {
-	const skelModelAPI_i *skelModel = model->getSkelModelAPI();
 	// we need to know where to append new surfaces
-	u32 firstSurface = skelModel->getNumSurfs();
+	u32 firstSurface;
+	if(model->isKeyframed()) {
+		firstSurface = model->getKFModelAPI()->getNumSurfaces();
+	} else {
+		firstSurface = model->getSkelModelAPI()->getNumSurfs();
+	}
+	if(bAttachmentsChanged) {
+		// drop surfaces of previous attachments, they are created again below
+		instance->capSurfaces(firstSurface);
+		bAttachmentsChanged = false;
+	}
 	for(u32 i = 0; i < attachments.size(); i++) {
 		class rEntityAttachment_c &a = attachments[i];
 		if(a.model == 0)
@@ -930,6 +955,8 @@ void rEntityImpl_c::updateAnimatedEntity() {
 				}
 				instance->updateKeyframedModelInstance(kfModel,fixedFrameIndex);
 			}
+			// append models attached to the tags (RTCW view weapons)
+			updateInstanceAttachments();
 			// if model needs normals
 			if(1) {
 				// if model needs TBN
@@ -1051,6 +1078,20 @@ void rEntityImpl_c::addDrawCalls() {
 	// done.
 	rf_currentEntity = 0;
 }
+// tag of .md3/.mdc model at the current frame
+bool rEntityImpl_c::getKeyframedTagOrientation(int tagIndex, class matrix_c &out) const {
+	const kfModelAPI_i *kfModel = model->getKFModelAPI();
+	const tagOr_c *tag = 0;
+	if(kfModel && tagIndex >= 0) {
+		tag = kfModel->getTagOrientation(tagIndex,kfModel->fixFrameNum(kfFrameNum));
+	}
+	if(tag == 0) {
+		out.identity();
+		return true; // error
+	}
+	tag->toMatrix(out);
+	return false; // ok
+}
 bool rEntityImpl_c::getBoneLocalOrientation(int localBoneIndex, class matrix_c &out) {
 	if(localBoneIndex < 0) {
 		out.identity();
@@ -1063,6 +1104,9 @@ bool rEntityImpl_c::getBoneLocalOrientation(int localBoneIndex, class matrix_c &
 	if(model->isQ3PlayerModel() && this->q3AnimCtrl) {
 		model->getTagOrientation(localBoneIndex,this->q3AnimCtrl->getLegs().curLerp,this->q3AnimCtrl->getTorso().curLerp,out);
 		return false; // OK
+	}
+	if(model->isKeyframed()) {
+		return getKeyframedTagOrientation(localBoneIndex,out);
 	}
 	skelModelAPI_i *skel = model->getSkelModelAPI();
 	if(skel == 0) {
@@ -1116,6 +1160,12 @@ bool rEntityImpl_c::getBoneWorldOrientation(int localBoneIndex, class matrix_c &
 		model->getTagOrientation(localBoneIndex,this->q3AnimCtrl->getLegs().curLerp,this->q3AnimCtrl->getTorso().curLerp,localMat);
 		out = this->matrix * localMat;
 		return false; // OK
+	}
+	if(model->isKeyframed()) {
+		matrix_c localMat;
+		bool bError = getKeyframedTagOrientation(localBoneIndex,localMat);
+		out = this->matrix * localMat;
+		return bError;
 	}
 	skelModelAPI_i *skel = model->getSkelModelAPI();
 	if(skel == 0) {

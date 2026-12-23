@@ -107,6 +107,8 @@ class rEntityImpl_c : public rEntityAPI_i {
 	vec3_c entityColor;
 	// model attachments are merged inside instance
 	arraySTD_c<rEntityAttachment_c> attachments;
+	// set when attachment surfaces must be created again
+	bool bAttachmentsChanged;
 	// used to avoid updating animated entity several times in one frame
 	u32 lastAnimatedEntityUpdateFrame;
 	// for keyframed models (md3, md2, mdc...)
@@ -279,6 +281,7 @@ public:
 	// update .md3/.mdc attachments at the bones
 	// in RTCW/ET player head is md3 and body is mds
 	void updateInstanceAttachments();
+	bool getKeyframedTagOrientation(int tagIndex, class matrix_c &out) const;
 	virtual void updateAnimatedEntity();
 	void addDrawCalls();
 

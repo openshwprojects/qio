@@ -213,6 +213,11 @@ void CG_RunViewModel();
 bool CG_GetViewModelBonePos(const char *boneName, class vec3_c &out);
 
 //
+// cg_viewWeaponRTCW.cpp
+//
+bool CG_RunRTCWViewWeapon(class rEntityAPI_i *ent, const class rModelAPI_i *viewModel);
+
+//
 // cg_tracer.cpp
 //
 void CG_AddBulletTracer(const vec3_c &from, const vec3_c &to, float width, class mtrAPI_i *mat, int life);

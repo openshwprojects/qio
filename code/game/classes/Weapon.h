@@ -56,6 +56,8 @@ class Weapon : public ModelEntity {
 	// those values are in msec
 	u32 delayBetweenShots;
 	u32 lastShotTime;
+	// incremented with every shot, used to restart the first person fire animation
+	u32 shotCount;
 	class entityDeclAPI_i *invWeaponDecl;
 	int clipSize;
 	int curClipSize;
@@ -111,6 +113,9 @@ public:
 	void blockPickup(u32 msec);
 	const char *getDualAttachToTag() const {
 		return dualAttachToTag;
+	}
+	u32 getShotCount() const {
+		return shotCount;
 	}
 	u32 getRaiseTime() const {
 		return raiseTime;

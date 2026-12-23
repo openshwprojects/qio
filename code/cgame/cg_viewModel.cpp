@@ -354,21 +354,9 @@ void CG_RunViewModel() {
 	// set viewmodel model
 	//rModelAPI_i *viewModel = rf->registerModel("models/testweapons/xrealMachinegun/machinegun_view.md5mesh");
 	cg_viewModelEntity->setModel(viewModel);
-	// RTCW view weapons: animated hand model ("v_luger_hand.mdc") with the gun ("v_luger.mdc") at tag_weapon.
-	// Animations of the hand are in weapon.cfg; for now the hand stays at the first (idle) frame.
-	{
-		str vmName = viewModel->getName();
-		const char *handSuffix = "_hand.mdc";
-		u32 suffixLen = strlen(handSuffix);
-		if(vmName.length() > suffixLen && !_stricmp(vmName.c_str() + vmName.length() - suffixLen,handSuffix)) {
-			str gunName = vmName;
-			gunName.capLen(vmName.length() - suffixLen);
-			gunName.append(".mdc");
-			cg_viewModelEntity->setAttachment(0,gunName,"tag_weapon");
-			cg_viewModelEntity->setAnimationFrame(0);
-			return;
-		}
-		cg_viewModelEntity->setAttachment(0,0,0);
+	// RTCW view weapons (v_*_hand.mdc) have their own animations and parts
+	if(CG_RunRTCWViewWeapon(cg_viewModelEntity,viewModel)) {
+		return;
 	}
 	int viewModelAnimFlags;
 	if(_stricmp(cg_forceViewModelAnimationFlags.getStr(),"none")) {

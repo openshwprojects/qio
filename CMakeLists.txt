@@ -1262,6 +1262,7 @@ SET ( BUILD_CGAME_SOURCE
 	${MOUNT_DIR}/cgame/cg_tracer.cpp
 	${MOUNT_DIR}/cgame/cg_view.cpp
 	${MOUNT_DIR}/cgame/cg_viewModel.cpp
+	${MOUNT_DIR}/cgame/cg_viewWeaponRTCW.cpp
 	${MOUNT_DIR}/shared/str.cpp
 
 )

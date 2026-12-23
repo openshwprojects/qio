@@ -408,6 +408,12 @@ public:
 	// keyframed models instacing
 	void initKeyframedModelInstance(const class kfModelAPI_i *kf, u32 firstSurface = 0);
 	void updateKeyframedModelInstance(const class kfModelAPI_i *kf, u32 frameNum, u32 firstSurface = 0);
+	// remove surfaces above given count
+	void capSurfaces(u32 newCount) {
+		if(surfs.size() > newCount) {
+			surfs.resize(newCount);
+		}
+	}
 	// q3 multipart models (separate .md3's for head, torso, legs...)
 	void initQ3PlayerModelInstance(const class q3PlayerModelAPI_i *qp);
 	void updateQ3PlayerModelInstance(const class q3PlayerModelAPI_i *qp, u32 legsFrameNum, u32 torsoFrameNum);

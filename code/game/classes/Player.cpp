@@ -210,6 +210,8 @@ Player::Player() {
 	curWeapon = 0;
 	animHandler = 0;
 	bTakeDamage = true;
+	viewWeaponEntNum = -1;
+	viewWeaponShotCount = 0;
 	weaponState = WP_NONE;
 	lastPainTime = 0;
 	st_legs = 0;
@@ -1093,6 +1095,7 @@ void Player::runPlayer() {
 					// weapon with its own first person model (eg. RTCW v_*_hand.mdc)
 					this->ps.customViewRModelIndex = G_RenderModelIndex(viewWeapon->getCustomViewModelName());
 					this->ps.customViewRModelIndex2 = 0;
+					this->updateCustomViewModelAnim(viewWeapon);
 				} else {
 					// No weapon, or a weapon without first person model and hands animations (eg. Quake3 .md3 weapons).
 					// Don't show the hands in their bind pose; cgame will use the weapon model itself as a viewmodel.
@@ -1281,6 +1284,20 @@ void Player::onUseKeyDown() {
 void Player::setViewModelAnim(const char *animName, int animFlags) {
 	ps.viewModelAnim = G_AnimationIndex(animName);
 	ps.viewModelAnimFlags = animFlags;
+}
+// Animations of the custom view model for the state machine player.
+// Cgame goes back to idle by itself when the animation is finished.
+void Player::updateCustomViewModelAnim(const Weapon *viewWeapon) {
+	if(viewWeapon->getEntNum() != viewWeaponEntNum) {
+		viewWeaponEntNum = viewWeapon->getEntNum();
+		viewWeaponShotCount = viewWeapon->getShotCount();
+		setViewModelAnim("raise",ANIMFLAG_STOPATLASTFRAME);
+	} else if(viewWeapon->getShotCount() != viewWeaponShotCount) {
+		viewWeaponShotCount = viewWeapon->getShotCount();
+		// flip the bit so the same animation starts again
+		int toggle = (ps.viewModelAnimFlags ^ ANIMFLAG_RESTART_TOGGLE) & ANIMFLAG_RESTART_TOGGLE;
+		setViewModelAnim("fire",ANIMFLAG_STOPATLASTFRAME | toggle);
+	}
 }
 void Player::setViewModel2Anim(const char *animName, int animFlags) {
 	ps.viewModel2Anim = G_AnimationIndex(animName);

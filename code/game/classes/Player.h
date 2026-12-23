@@ -82,6 +82,9 @@ friend class testPlayerConditionsHandler_c;
 	enum weaponState_e weaponState;
 	bool bPutaway;
 	u32 weaponTime;
+	// for state machine players with a weapon that has its own first person model (RTCW)
+	int viewWeaponEntNum;
+	u32 viewWeaponShotCount;
 	vec3_c characterControllerOffset;
 	bool onGround; // this is always false if player is using "noclip"
 	class playerAnimControllerAPI_i *animHandler;
@@ -124,6 +127,7 @@ friend class testPlayerConditionsHandler_c;
 	void setViewModelAnim(const char *animName, int animFlags);
 	void setViewModel2Anim(const char *animName, int animFlags);
 	void updateCurWeaponClipSize();
+	void updateCustomViewModelAnim(const class Weapon *viewWeapon);
 
 	void setPlayerAnimBoth(enum sharedGameAnim_e type);
 	void setPlayerAnimTorso(enum sharedGameAnim_e type);
