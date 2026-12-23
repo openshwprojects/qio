@@ -63,6 +63,9 @@ public:
 	void convertStaticPropToSurface(u32 staticPropNum, class cmSurface_c &out) const;
 	void getTriangleSurface(u32 surfNum, class cmSurface_c &out) const;
 	void buildModelTriSurfCollision(u32 modelNum, u32 contentMask, class cmSurface_c &out) const;
+	// MoHAA terrain patches (MOH_TERRAIN lump) at full resolution, without holes
+	// returns the number of added triangles
+	u32 buildTerrainCollision(class cmSurface_c &out) const;
 
 	u32 getNumInlineModels() const;
 	void getInlineModelBounds(u32 modelNum, class aabb &bb) const;

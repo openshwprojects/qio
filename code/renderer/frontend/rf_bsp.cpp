@@ -28,6 +28,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "rf_drawCall.h"
 #include "rf_model.h"
 #include "rf_terrain.h"
+#include "rf_bspTerrain.h"
 #include <api/coreAPI.h>
 #include <shared/startupProfile.h>
 #include <api/vfsAPI.h>
@@ -93,6 +94,7 @@ rBspTree_c::rBspTree_c() {
 	cod2SunColor.set(140.f,135.f,125.f);
 	cod2SunDir.set(0.4f,0.3f,0.86f);
 	cod2SunDir.normalize();
+	bspTerrain = 0;
 }
 rBspTree_c::~rBspTree_c() {
 	clear();
@@ -1926,35 +1928,26 @@ bool rBspTree_c::loadTerrainPatches() {
 	g_core->Print("%i terrain patches\n",numTerrainPatches);
 	if(numTerrainPatches == 0)
 		return false;
-	r_terrain_c *ot = RFT_AllocTerrain();
-
-	const mohTerrainPatch_s *tr = h->getTerrainPatches();
+	const mohTerrainPatch_s *tp = h->getTerrainPatches();
+	// register only the materials used by terrain
+	arraySTD_c<mtrAPI_i*> terrainMaterials;
+	terrainMaterials.resize(h->getNumMaterials());
+	terrainMaterials.nullMemory();
 	for(u32 i = 0; i < numTerrainPatches; i++) {
-		const mohTerrainPatch_s &t = tr[i];
-		vec3_c origin(t.x*64.f,t.y*64.f,t.baseZ);
-		float newTexCoords[8];
-		for (int x = 0; x < 8; x += 2)
-			newTexCoords[x] = t.texCoords[x];
-		newTexCoords[1] = ((float)t.lmCoords[0] + 0.5) / 128.f;
-		newTexCoords[3] = ((float)t.lmCoords[1] + 0.5) / 128.f;
-		newTexCoords[5] = ((float)t.lmCoords[0] + 16.5) / 128.f;
-		newTexCoords[7] = ((float)t.lmCoords[1] + 16.5) / 128.f;
-		float distU = newTexCoords[4] - newTexCoords[0];
-		float distV = newTexCoords[2] - newTexCoords[6];
-		for(u32 x = 0; x < 9; x++) {
-			for(u32 y = 0; y < 9; y++) {
-				vec3_c local(x*64,y*64,t.heightmap[y][x] * 2.f);
-				vec3_c abs = origin + local;
-
-				float fx = x / 8.f;
-				float fy = y / 8.f;
-			//	//outVert->setTC(newTexCoords[0] + fx * distU, newTexCoords[6] + fy * distV);
-				//outVert->setLC(newTexCoords[1] + fx * (16.f / 128.f), newTexCoords[3] + fy * (16.f / 128.f));
-
-
-			}
-		}	
+		u32 matNum = tp[i].shader;
+		if(matNum >= terrainMaterials.size()) {
+			g_core->RedWarning("rBspTree_c::loadTerrainPatches: patch %i has invalid shader index %i\n",i,matNum);
+			continue;
+		}
+		if(terrainMaterials[matNum] == 0) {
+			terrainMaterials[matNum] = g_ms->registerMaterial(h->getMat(matNum)->shader);
+		}
 	}
+	if(bspTerrain) {
+		delete bspTerrain;
+	}
+	bspTerrain = new bspTerrain_c;
+	bspTerrain->init(tp,numTerrainPatches,terrainMaterials,lightmaps);
 	return false;
 }
 bool rBspTree_c::loadStaticModels() {
@@ -2677,6 +2670,10 @@ bool rBspTree_c::checkIsBSPValid() {
 }
 void rBspTree_c::clear() {
 	deleteBatches();
+	if(bspTerrain) {
+		delete bspTerrain;
+		bspTerrain = 0;
+	}
 	//for(u32 i = 0; i < lightmaps.size(); i++) {
 	//	delete lightmaps[i];
 	//	lightmaps[i] = 0;
@@ -2952,6 +2949,10 @@ void rBspTree_c::updateVisibility() {
 		for(u32 i = 0; i < staticModelEntities.size(); i++) {
 			staticModelEntities[i]->showModel();
 		}
+		if(bspTerrain) {
+			// stamp 0 = draw all terrain patches
+			bspTerrain->setCurrentPVSStamp(0);
+		}
 		return;
 	}
 	for(u32 i = 0; i < staticModelEntities.size(); i++) {
@@ -2964,7 +2965,13 @@ void rBspTree_c::updateVisibility() {
 		for(u32 i = 0; i < surfs.size(); i++) {
 			this->surfs[i].lastVisCount = this->visCounter;
 		}
+		if(bspTerrain) {
+			bspTerrain->setCurrentPVSStamp(0);
+		}
 	} else {
+		if(bspTerrain) {
+			bspTerrain->setCurrentPVSStamp(this->visCounter);
+		}
 		for(u32 i = 0; i < leaves.size(); i++, l++) {
 			if(isClusterVisible(l->cluster,camCluster) == false) {
 				c_leavesCulledByPVS++;
@@ -2995,6 +3002,14 @@ void rBspTree_c::updateVisibility() {
 					g_core->RedWarning("rBspTree_c::updateVisibility: StaticModel index %i out of range <0,%i)\n",smNum,this->staticModelEntities.size());
 				} else {
 					this->staticModelEntities[smNum]->showModel();
+				}
+			}
+			if(bspTerrain) {
+				for(u32 j = 0; j < l->numTerraPatches; j++) {
+					u32 idx = l->firstTerraPatch + j;
+					if(idx < leafTerrainPatches.size()) {
+						bspTerrain->setPatchPVSStamp(leafTerrainPatches[idx],this->visCounter);
+					}
 				}
 			}
 		}
@@ -3200,6 +3215,10 @@ void rBspTree_c::addDrawCalls() {
 			}
 			p.instance->addDrawCalls(0, p.bUseVertexColors);
 		}
+	}
+	// MoHAA terrain
+	if(bspTerrain && rf_bsp_noSurfaces.getInt() == 0) {
+		bspTerrain->addDrawCalls();
 	}
 }
 void rBspTree_c::addBSPSurfaceDrawCall(u32 sfNum) {
@@ -3497,6 +3516,9 @@ bool rBspTree_c::traceRay(class trace_c &out) {
 
 	float prevFrac = out.getFraction();
 	traceNodeRay_r(0,out);
+	if(bspTerrain) {
+		bspTerrain->traceRay(out);
+	}
 	if(out.getFraction() < prevFrac)
 		return true;
 	return false;

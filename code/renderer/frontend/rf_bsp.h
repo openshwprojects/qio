@@ -220,6 +220,7 @@ class rBspTree_c {
 	arraySTD_c<bspMaterial_s> bspMaterials;
 	// MoHAA
 	arraySTD_c<u16> leafTerrainPatches;
+	class bspTerrain_c *bspTerrain;
 	arraySTD_c<u16> leafStaticModels;
 	arraySTD_c<class rEntityAPI_i*> staticModelEntities;
 	// Qio bsp data

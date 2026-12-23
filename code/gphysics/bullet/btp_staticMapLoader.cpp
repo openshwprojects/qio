@@ -132,6 +132,12 @@ bool btpStaticMapLoader_c::loadFromBSPFile(const char *fname) {
 		QIO_PROFILE_CALL("Physics.BSP.Brushes", g_core->Milliseconds, l.iterateModelBrushes(0,BT_ConvertWorldBrush));
 		QIO_PROFILE_CALL("Physics.BSP.Patches", g_core->Milliseconds, l.iterateModelBezierPatches(0,BT_ConvertWorldBezierPatch));
 		QIO_PROFILE_CALL("Physics.BSP.Displacements", g_core->Milliseconds, l.iterateModelDisplacementSurfaces(0,BT_ConvertWorldDisplacementSurface));
+		// MoHAA terrain patches
+		u32 numTerrainTris;
+		QIO_PROFILE_CALL("Physics.BSP.Terrain", g_core->Milliseconds, numTerrainTris = l.buildTerrainCollision(mainWorldSurface));
+		if(numTerrainTris) {
+			g_core->Print("btpStaticMapLoader_c::loadFromBSPFile: %i terrain collision triangles\n",numTerrainTris);
+		}
 	}
 	QIO_PROFILE_CALL("Physics.BSP.StaticProps", g_core->Milliseconds, l.iterateStaticProps(BT_ConvertStaticProp));
 	if(mainWorldSurface.getNumIndices()) {

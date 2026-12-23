@@ -195,6 +195,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\code\renderer\frontend\rf_bspTerrain.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\renderer\frontend\rf_colorAdjust.cpp"
 				>
 			</File>
@@ -350,6 +354,10 @@
 			</File>
 			<File
 				RelativePath="..\..\code\renderer\frontend\rf_bsp.h"
+				>
+			</File>
+			<File
+				RelativePath="..\..\code\renderer\frontend\rf_bspTerrain.h"
 				>
 			</File>
 			<File

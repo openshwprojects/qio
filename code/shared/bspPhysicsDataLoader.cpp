@@ -31,6 +31,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <shared/bspPhysicsDataLoader.h>
 #include <shared/perPlaneCallback.h>
 #include <shared/displacementBuilder.h>
+#include <shared/bspTerrainPatch.h>
 #include <api/modelLoaderDLLAPI.h>
 
 bspPhysicsDataLoader_c::bspPhysicsDataLoader_c() {
@@ -641,3 +642,32 @@ bool bspPhysicsDataLoader_c::isHLBSP() const {
 	return h->isBSPHL();
 }
 
+struct bsptCollisionCallback_s {
+	cmSurface_c *out;
+	const mohTerrainPatch_s *patch;
+	u32 numTris;
+	void operator()(u32 i0, u32 i1, u32 i2) {
+		out->addXYZTri(BSPT_GridPos(*patch,i0),BSPT_GridPos(*patch,i1),BSPT_GridPos(*patch,i2));
+		numTris++;
+	}
+};
+u32 bspPhysicsDataLoader_c::buildTerrainCollision(class cmSurface_c &out) const {
+	if(h == 0)
+		return 0;
+	// terrain is present only in MoHAA (and its addons) bsp files
+	if(h->ident != BSP_IDENT_2015 && h->ident != BSP_IDENT_EALA)
+		return 0;
+	const lump_s &tl = h->getLumps()[MOH_TERRAIN];
+	if(tl.fileLen == 0 || (tl.fileLen % sizeof(mohTerrainPatch_s)) != 0)
+		return 0;
+	u32 numPatches = tl.fileLen / sizeof(mohTerrainPatch_s);
+	const mohTerrainPatch_s *patches = h->getTerrainPatches();
+	bsptCollisionCallback_s cb;
+	cb.out = &out;
+	cb.numTris = 0;
+	for(u32 i = 0; i < numPatches; i++) {
+		cb.patch = &patches[i];
+		BSPT_IterateFullResTriangles(patches,numPatches,i,cb);
+	}
+	return cb.numTris;
+}
