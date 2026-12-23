@@ -63,6 +63,8 @@ public:
 	virtual void postSpawn();
 	// called when player touches the item; returns true if the item was picked up
 	bool pickupBy(class Player *pl);
+	// sound played when the item is picked up (0 if none)
+	const char *getPickupSound() const;
 	virtual bool doUse(class Player *activator);
 
 	bool isAvailable() const {

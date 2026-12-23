@@ -34,5 +34,6 @@ AI_Venom::AI_Venom() {
 	ch.aimAccuracy = 0.7f;
 	ch.reactionTime = 0.5f;
 	ch.health = 240;
+	ch.fireSound = "sound/weapons/venom/venomf1.wav";
 	ch.setRanged(768.f,5,50,10,20,800,1500);
 }

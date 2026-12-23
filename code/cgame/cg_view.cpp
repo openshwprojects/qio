@@ -343,8 +343,14 @@ void CG_DrawActiveFrame( int serverTime, bool demoPlayback ) {
 	// timout bullet tracers
 	CG_UpdateBulletTracers();
 
+	// entities add their looping sounds again
+	CG_BeginSoundFrame();
+
 	// build the render lists
 	CG_RunEntities();			// adter calcViewValues, so predicted player state is correct
+
+	// sound listener (after entities, so sounds attached to entities have current positions)
+	CG_UpdateSounds();
 
 //	cg.refdef.time = cg.time;
 //	memcpy( cg.refdef.areamask, cg.snap->areamask, sizeof( cg.refdef.areamask ) );

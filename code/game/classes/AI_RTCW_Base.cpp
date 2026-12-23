@@ -33,6 +33,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <shared/wolfAnimCfg.h>
 #include <shared/autoCvar.h>
 #include <shared/autoCmd.h>
+#include <api/sndAPI.h>
 
 DEFINE_CLASS(AI_RTCW_Base, "Actor");
 
@@ -112,6 +113,8 @@ void aiRTCWCharacter_s::setSoldierDefaults() {
 	// MP40
 	setRanged(1024.f,6,100,3,6,600,1400);
 	tracerMaterial = 0;
+	fireSound = "sound/weapons/mp40/mp40f1.wav";
+	meleeSound = 0;
 }
 
 AI_RTCW_Base::AI_RTCW_Base() {
@@ -419,6 +422,7 @@ void AI_RTCW_Base::startMeleeAttack() {
 	if(a == 0)
 		a = getAnim(AIRTCW_ANIM_ALERT_IDLE);
 	startAction(a,1500);
+	G_StartSound(ch.meleeSound,this,0,SND_CHAN_WEAPON);
 	// the hit happens in the middle of the swing
 	meleeHitTime = g_time + (actionEndTime - g_time) / 2;
 	bMeleeHitPending = true;
@@ -441,6 +445,7 @@ void AI_RTCW_Base::fireAtEnemy() {
 	// worse aim gives bigger spread (in units at 100 units distance)
 	float spread = (1.f - ch.aimAccuracy) * 12.f + 1.f;
 	G_MultiBulletAttack(muzzle,dir,this,1,spread,100.f,"gfx/damage/bullet_mrk",ch.attackDamage,ch.tracerMaterial);
+	G_StartSound(ch.fireSound,this,0,SND_CHAN_WEAPON);
 	burstLeft--;
 	if(burstLeft <= 0) {
 		nextAttackTime = g_time + AI_RandomInt(ch.burstPauseMin,ch.burstPauseMax);

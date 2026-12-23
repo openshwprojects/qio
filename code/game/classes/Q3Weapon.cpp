@@ -27,6 +27,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "Projectile.h"
 #include "Projectiles.h"
 #include "../g_local.h"
+#include <api/sndAPI.h>
 #include <api/coreAPI.h>
 #include <shared/autoCvar.h>
 
@@ -132,6 +133,23 @@ void Q3Weapon::doWeaponAttack() {
 		return;
 	vec3_c forward = owner->getViewAngles().getForward();
 	vec3_c eye = owner->getEyePos();
+	const char *fireSound = 0;
+	switch(q3WeaponType) {
+		case EQ3WPN_PLASMAGUN: fireSound = "sound/weapons/plasma/hyprbf1a.wav"; break;
+		case EQ3WPN_ROCKETLAUNCHER: fireSound = "sound/weapons/rocket/rocklf1a.wav"; break;
+		case EQ3WPN_SHOTGUN: fireSound = "sound/weapons/shotgun/sshotf1b.wav"; break;
+		case EQ3WPN_MACHINEGUN: fireSound = "sound/weapons/machinegun/machgf1b.wav"; break;
+		case EQ3WPN_CHAINGUN: fireSound = "sound/weapons/vulcan/vulcanf1b.wav"; break;
+		case EQ3WPN_LIGHTNING: fireSound = "sound/weapons/lightning/lg_fire.wav"; break;
+		case EQ3WPN_GAUNTLET: fireSound = "sound/weapons/melee/fstatck.wav"; break;
+		case EQ3WPN_RAILGUN: fireSound = "sound/weapons/railgun/railgf1a.wav"; break;
+		case EQ3WPN_GRENADE_LAUNCHER: fireSound = "sound/weapons/grenade/grenlf1a.wav"; break;
+		case EQ3WPN_PROX_LAUNCHER: fireSound = "sound/weapons/proxmine/wstbfire.wav"; break;
+		case EQ3WPN_BFG: fireSound = "sound/weapons/bfg/bfg_fire.wav"; break;
+		case EQ3WPN_NAILGUN: fireSound = "sound/weapons/nailgun/wnalfire.wav"; break;
+		default: break;
+	}
+	G_StartSound(fireSound,owner,0,SND_CHAN_WEAPON);
 	if(g_printQ3WeaponAttacks.getInt()) {
 		g_core->Print("Q3Weapon::doWeaponAttack: %s (type %i) fired by %s at %i\n",getClassName(),int(q3WeaponType),owner->getNetName(),g_time);
 	}

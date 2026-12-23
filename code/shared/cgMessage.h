@@ -48,6 +48,9 @@ enum cgMessageType_e {
 	CGM_DECAL,
 	// radius(float) - light at the view model "flash" bone of the local player
 	CGM_MUZZLEFLASH,
+	// soundIndex(short) entityNum(short) bHasOrigin(byte) [origin(vec3)] channel(byte) volume(byte) attenuation(float)
+	// Without origin the sound follows the entity.
+	CGM_SOUND,
 
 	CGM_NUM_MESSAGE_TYPES
 };

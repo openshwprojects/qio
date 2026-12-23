@@ -35,5 +35,6 @@ AI_StimSoldier_Dual::AI_StimSoldier_Dual() {
 	ch.aimAccuracy = 1.f;
 	ch.reactionTime = 0.6f;
 	ch.health = 300;
+	ch.fireSound = "sound/weapons/luger/lugerf1.wav";
 	ch.setRanged(1024.f,8,150,4,8,600,1200);
 }

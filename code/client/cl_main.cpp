@@ -1758,7 +1758,7 @@ Restart the sound subsystem
 */
 void CL_Snd_Shutdown(void)
 {
-	//S_Shutdown();
+	CL_ShutdownSound();
 	cls.soundStarted = false;
 }
 
@@ -2822,7 +2822,7 @@ void CL_Frame ( int msec ) {
 	}
 
 	// update audio
-	//S_Update();
+	CL_UpdateSound();
 
 #ifdef USE_VOIP
 	CL_CaptureVoip();
@@ -2874,7 +2874,7 @@ void CL_StartHunkUsers( bool rendererOnly ) {
 
 	if ( !cls.soundStarted ) {
 		cls.soundStarted = true;
-		//S_Init();
+		CL_InitSound();
 	}
 
 	if ( !cls.soundRegistered ) {

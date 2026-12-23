@@ -25,6 +25,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "Item.h"
 #include "Player.h"
 #include "../g_local.h"
+#include <api/sndAPI.h>
 #include <api/vfsAPI.h>
 #include <api/coreAPI.h>
 #include <shared/eventBaseAPI.h>
@@ -82,6 +83,29 @@ bool Item::applyToPlayer(class Player *pl) {
 			return true;
 	}
 }
+// Quake3 sounds first, then RTCW sounds
+const char *Item::getPickupSound() const {
+	switch(itemKind) {
+		case IK_HEALTH:
+			if(amount <= 5)
+				return G_FirstExistingSound("sound/items/s_health.wav","sound/pickup/health/health_pickup.wav");
+			if(amount >= 50)
+				return G_FirstExistingSound("sound/items/l_health.wav","sound/pickup/health/health_pickup.wav");
+			return G_FirstExistingSound("sound/items/n_health.wav","sound/pickup/health/health_pickup.wav");
+		case IK_MEGAHEALTH:
+			return G_FirstExistingSound("sound/items/m_health.wav","sound/pickup/health/health_pickup.wav");
+		case IK_ARMOR:
+			return G_FirstExistingSound(amount <= 5 ? "sound/misc/ar1_pkup.wav" : "sound/misc/ar2_pkup.wav","sound/pickup/armor/body_pickup.wav");
+		case IK_AMMO:
+			return G_FirstExistingSound("sound/misc/am_pkup.wav","sound/misc/am_pkup.wav");
+		case IK_POWERUP:
+			return G_FirstExistingSound("sound/items/quaddamage.wav");
+		case IK_HOLDABLE:
+			return G_FirstExistingSound("sound/items/holdable.wav","sound/pickup/holdable/get_stamina.wav");
+		default:
+			return G_FirstExistingSound("sound/misc/w_pkup.wav","sound/pickup/treasure/gold.wav");
+	}
+}
 bool Item::pickupBy(class Player *pl) {
 	if(bAvailable == false || pl == 0)
 		return false;
@@ -90,6 +114,7 @@ bool Item::pickupBy(class Player *pl) {
 	if(g_printItemPickups.getInt()) {
 		g_core->Print("Item::pickupBy: %s picked up %s (amount %i)\n",pl->getNetName(),getClassName(),amount);
 	}
+	G_StartSound(getPickupSound(),pl,0,SND_CHAN_ITEM);
 	// targets of the item are fired when it's picked up (Quake3 Touch_Item)
 	activateTargets(pl);
 	bAvailable = false;
@@ -107,6 +132,8 @@ void Item::processEvent(class eventBaseAPI_i *ev) {
 	if(!_stricmp(ev->getEventName(),"itemRespawn")) {
 		bAvailable = true;
 		showEntity();
+		vec3_c pos = getOrigin();
+		G_StartSound(G_FirstExistingSound("sound/items/respawn1.wav"),0,&pos,SND_CHAN_AUTO);
 		return;
 	}
 	ModelEntity::processEvent(ev);

@@ -75,6 +75,9 @@ struct aiRTCWCharacter_s {
 	int burstMin, burstMax;	// bullets per burst
 	int burstPauseMin, burstPauseMax; // msec between bursts
 	const char *tracerMaterial;
+	// played when firing a bullet / starting a melee attack
+	const char *fireSound;
+	const char *meleeSound;
 
 	void setSoldierDefaults();
 	void setMelee(float range, int damage, int delay) {

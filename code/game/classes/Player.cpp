@@ -26,6 +26,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "VehicleCar.h"
 #include "Weapon.h"
 #include "../g_local.h"
+#include <api/sndAPI.h>
 #include <shared/cgMessage.h>
 #include <api/cmAPI.h>
 #include <api/coreAPI.h>
@@ -625,6 +626,7 @@ void Player::touchItems() {
 			if(g_printWeaponPickups.getInt()) {
 				g_core->Print("Player::touchItems: %s picked up weapon %s\n",getNetName(),w->getClassName());
 			}
+			G_StartSound(G_FirstExistingSound("sound/misc/w_pkup.wav"),this,0,SND_CHAN_ITEM);
 			w->doUse(this);
 		}
 	}

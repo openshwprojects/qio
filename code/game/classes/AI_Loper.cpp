@@ -39,6 +39,7 @@ AI_Loper::AI_Loper() {
 	ch.bBigAAS = true;
 	ch.capsuleHeight = 16.f;
 	ch.capsuleRadius = 24.f;
+	ch.meleeSound = "sound/player/loper/attack/attack1.wav";
 	ch.setMelee(96.f,20,0);
 }
 void AI_Loper::onModelSet() {

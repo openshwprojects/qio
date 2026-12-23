@@ -344,6 +344,10 @@
 				>
 			</File>
 			<File
+				RelativePath="..\..\code\game\g_sound.cpp"
+				>
+			</File>
+			<File
 				RelativePath="..\..\code\game\g_pathNodes.cpp"
 				>
 			</File>

@@ -25,6 +25,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "Projectile.h"
 #include <shared/cgMessage.h>
 #include "../g_local.h"
+#include <api/sndAPI.h>
 #include <api/serverAPI.h>
 #include <api/physAPI.h>
 #include <api/coreAPI.h>
@@ -85,6 +86,10 @@ void Projectile::setKeyValue(const char *key, const char *value) {
 	}
 }
 void Projectile::explodeProjectile() {
+	if(impactSound.length()) {
+		vec3_c pos = this->getOrigin();
+		G_StartSound(impactSound,0,&pos,SND_CHAN_AUTO);
+	}
 	G_Explosion(this->getOrigin(), this->explosionInfo, def_damage.c_str());
 	destroyPhysicsObject();
 	delete this;
@@ -134,6 +139,10 @@ void Projectile::runFrame() {
 				g_core->Print("Projectile %s hit NULL\n",
 					getRenderModelName());
 			}
+		}
+		if(impactSound.length()) {
+			vec3_c pos = tr.getHitPos();
+			G_StartSound(impactSound,0,&pos,SND_CHAN_AUTO);
 		}
 		if(explosionInfo.radius) {
 			G_Explosion(this->getOrigin(), this->explosionInfo);

@@ -68,6 +68,13 @@ struct railgunAttackMaterials_s {
 u32 G_RenderModelIndex(const char *name);
 u32 G_CollisionModelIndex(const char *name);
 u32 G_SoundIndex(const char *name);
+// g_sound.cpp - sounds played by clients (sent as CGM_SOUND messages)
+// channel is sndChannel_e (api/sndAPI.h), attenuation 0 = heard everywhere, 1 = normal
+// without origin the sound follows the entity
+void G_StartSound(const char *soundName, class BaseEntity *ent, const class vec3_c *origin = 0, int channel = 0, float volume = 1.f, float attenuation = 1.f);
+void G_StartSoundIndex(u32 soundIndex, class BaseEntity *ent, const class vec3_c *origin = 0, int channel = 0, float volume = 1.f, float attenuation = 1.f);
+// returns first of the sound files that exists in the mounted game data (0 if none)
+const char *G_FirstExistingSound(const char *s0, const char *s1 = 0, const char *s2 = 0);
 u32 G_AnimationIndex(const char *name);
 u32 G_RagdollDefIndex(const char *name);
 u32 G_RenderSkinIndex(const char *name);

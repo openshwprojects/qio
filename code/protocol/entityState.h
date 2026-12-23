@@ -108,6 +108,9 @@ struct entityState_s {
 	float trailEmitterSpriteRadius;
 	int trailEmitterInterval; // in msec
 
+	// looping sound played at entity origin (CS_SOUNDS index, 0 = none)
+	int loopSound;
+
 	// for networked ragdolls (and bone controllers?)
 	netBoneOr_s boneOrs[MAX_NETWORKED_BONES];
 
@@ -135,6 +138,7 @@ struct entityState_s {
 		trailEmitterMaterial = 0;
 		trailEmitterSpriteRadius = 0.f;
 		trailEmitterInterval = 0;
+		loopSound = 0;
 		lightColor.set(1.f,1.f,1.f);
 		scale.set(1.f,1.f,1.f);
 		memset(attachments,0,sizeof(attachments));

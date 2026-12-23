@@ -236,6 +236,8 @@ public:
 	void setTrailEmitterMaterial(const char *matName);
 	void setTrailEmitterSpriteRadius(float newRadius);
 	void setTrailEmitterInterval(int newInterval);
+	// looping sound played by clients at entity origin (0 or "" stops it)
+	void setLoopSound(const char *soundName);
 
 	virtual void getLocalBounds(aabb &out) const;
 	const class aabb &getAbsBounds() const;

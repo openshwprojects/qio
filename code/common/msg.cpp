@@ -1115,6 +1115,7 @@ netField_t	entityStateFields[] =
 { NETF(trailEmitterMaterial), MATERIALNUM_BITS, },
 { NETF(trailEmitterSpriteRadius), 0 },
 { NETF(trailEmitterInterval), 0 },
+{ NETF(loopSound), SOUNDNUM_BITS },
 { NETF(eFlags), EF_NUM_FLAG_BITS },
 { NETF(boneOrs[0].xyz.x), 0 },
 { NETF(boneOrs[0].xyz.y), 0 },

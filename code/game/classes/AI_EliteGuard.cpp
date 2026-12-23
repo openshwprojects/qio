@@ -33,5 +33,6 @@ AI_EliteGuard::AI_EliteGuard() {
 	ch.aimAccuracy = 1.f;
 	ch.reactionTime = 0.3f;
 	ch.health = 120;
+	ch.fireSound = "sound/weapons/sten/stenf1.wav";
 	ch.setRanged(1024.f,6,110,3,6,500,1200);
 }

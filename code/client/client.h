@@ -497,6 +497,11 @@ void CL_Disconnect_f (void);
 void CL_GetChallengePacket (void);
 void CL_Vid_Restart_f();
 void CL_Snd_Restart_f (void);
+// cl_sound.cpp
+void CL_InitSound();
+void CL_ShutdownSound();
+void CL_UpdateSound();
+void CL_StopAllSounds();
 void CL_StartDemoLoop();
 void CL_NextDemo();
 void CL_ReadDemoMessage();

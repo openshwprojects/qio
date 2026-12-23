@@ -386,6 +386,8 @@ void CL_ShutdownCGame() {
 	}
 	g_cgame->Shutdown();
 	g_moduleMgr->unload(&cl_cgameDLL);
+	// sounds started by cgame use entity numbers of the old level
+	CL_StopAllSounds();
 }
 
 /*

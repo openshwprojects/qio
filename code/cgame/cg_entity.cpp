@@ -31,6 +31,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/coreAPI.h>
 #include <api/declManagerAPI.h>
 #include <api/rAPI.h>
+#include <api/sndAPI.h>
 #include <api/mtrAPI.h>
 #include <math/matrix.h>
 #include <shared/trace.h>
@@ -515,6 +516,17 @@ void cgEntity_c::updateCGEntity() {
 
 	// calculate the current origin
 	this->calcEntityLerpOrientation();
+	// sounds attached to this entity follow it
+	if(g_sound) {
+		g_sound->updateEntityPosition(this->currentState.number,this->lerpOrigin);
+		// looping sound (target_speaker, machines...)
+		if(this->currentState.loopSound > 0 && this->currentState.loopSound < MAX_SOUNDS) {
+			int sfx = cgs.gameSounds[this->currentState.loopSound];
+			if(sfx) {
+				g_sound->addLoopingSound(this->currentState.number,this->lerpOrigin,sfx,1.f,1.f);
+			}
+		}
+	}
 	// update entity emitter
 	this->updateEntityEmitter();
 }

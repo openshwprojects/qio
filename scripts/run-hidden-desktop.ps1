@@ -155,7 +155,18 @@ if ($Extra) { $arguments += $Extra }
 $arguments += '+set activeAction "{0}" +devmap {1}' -f $Action, $Map
 $commandLine = '"{0}" {1}' -f $executable, ($arguments -join ' ')
 
-$exitCode = [QioHiddenDesktop]::Run($DesktopName, $commandLine, $gameDirectory, $TimeoutSeconds * 1000)
+# Sound would still play through the user's speakers; SDL's "disk" audio driver writes the mixed
+# output (16 bit stereo PCM) to <HomePath>\sdlaudio.raw instead. The game inherits these variables.
+$previousAudioDriver = $env:SDL_AUDIODRIVER
+$previousAudioFile = $env:SDL_DISKAUDIOFILE
+$env:SDL_AUDIODRIVER = 'disk'
+$env:SDL_DISKAUDIOFILE = Join-Path $HomePath 'sdlaudio.raw'
+try {
+    $exitCode = [QioHiddenDesktop]::Run($DesktopName, $commandLine, $gameDirectory, $TimeoutSeconds * 1000)
+} finally {
+    $env:SDL_AUDIODRIVER = $previousAudioDriver
+    $env:SDL_DISKAUDIOFILE = $previousAudioFile
+}
 if ($exitCode -eq -1) {
     Write-Output "timeout: game killed after $TimeoutSeconds seconds"
 } else {

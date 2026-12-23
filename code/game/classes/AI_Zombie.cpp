@@ -36,5 +36,6 @@ AI_Zombie::AI_Zombie() {
 	ch.reactionTime = 0.1f;
 	ch.health = 180;
 	ch.team = AIRTCW_TEAM_MONSTER;
+	ch.meleeSound = "sound/zombie/attack/attack1.wav";
 	ch.setMelee(64.f,10,0);
 }

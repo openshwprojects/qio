@@ -29,6 +29,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 DEFINE_CLASS(Projectile_Plasma, "Projectile");
 
 Projectile_Plasma::Projectile_Plasma() {
+	setImpactSound("sound/weapons/plasma/plasmx1a.wav");
 	setSpriteModel("sprites/plasma1",32.f);
 	setEntityLightRadius(128.f);
 	setEntityLightColor(vec3_c(0.1f,0.1f,1.f));
@@ -42,6 +43,7 @@ Projectile_Plasma::Projectile_Plasma() {
 DEFINE_CLASS(Projectile_Rocket, "Projectile");
 
 Projectile_Rocket::Projectile_Rocket() {
+	setImpactSound("sound/weapons/rocket/rocklx1a.wav");
 	setRenderModel("models/ammo/rocket/rocket.md3");
 	setEntityLightRadius(128.f);
 	setProjectileSyncAngles(true);
@@ -59,6 +61,7 @@ Projectile_Rocket::Projectile_Rocket() {
 DEFINE_CLASS(Projectile_Grenade, "Projectile");
 
 Projectile_Grenade::Projectile_Grenade() {
+	setImpactSound("sound/weapons/rocket/rocklx1a.wav");
 	// grenades bounce (rigid body physics), rockets and plasma fly straight
 	bRigidBodyPhysicsEnabled = true;
 	setRenderModel("models/ammo/grenade1.md3");
@@ -85,6 +88,7 @@ void Projectile_Grenade::postSpawn() {
 DEFINE_CLASS(Projectile_BFG, "Projectile");
 
 Projectile_BFG::Projectile_BFG() {
+	setImpactSound("sound/weapons/rocket/rocklx1a.wav");
 	setSpriteModel("sprites/plasma1",48.f);
 	setEntityLightRadius(256.f);
 	setEntityLightColor(vec3_c(0.2f,1.f,0.2f));

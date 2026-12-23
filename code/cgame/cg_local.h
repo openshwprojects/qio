@@ -122,6 +122,8 @@ struct cgs_t {
 	const class skelAnimAPI_i	*gameAnims[MAX_ANIMATIONS];
 	const class afDeclAPI_i		*gameAFs[MAX_RAGDOLLDEFS];
 	class mtrAPI_i				*gameMaterials[MAX_MATERIALS];
+	// sound module handles (0 if not loaded)
+	int							gameSounds[MAX_SOUNDS];
 };
 
 //==============================================================================
@@ -215,6 +217,14 @@ bool CG_GetViewModelBonePos(const char *boneName, class vec3_c &out);
 //
 void CG_AddBulletTracer(const vec3_c &from, const vec3_c &to, float width, class mtrAPI_i *mat, int life);
 void CG_UpdateBulletTracers();
+
+//
+// cg_sound.cpp
+//
+void CG_RegisterSound(u32 index, const char *name);
+void CG_ParseCGM_Sound(class cgMessageReader_c &m);
+void CG_BeginSoundFrame();
+void CG_UpdateSounds();
 
 //
 // cg_testEmitter.cpp

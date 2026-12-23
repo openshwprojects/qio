@@ -621,6 +621,13 @@ void BaseEntity::setTrailEmitterSpriteRadius(float newRadius) {
 void BaseEntity::setTrailEmitterInterval(int newInterval) {
 	myEdict->s->trailEmitterInterval = newInterval;
 }
+void BaseEntity::setLoopSound(const char *soundName) {
+	if(soundName == 0 || soundName[0] == 0) {
+		myEdict->s->loopSound = 0;
+		return;
+	}
+	myEdict->s->loopSound = G_SoundIndex(soundName);
+}
 const aabb &BaseEntity::getAbsBounds() const {
 	return this->myEdict->absBounds;
 }

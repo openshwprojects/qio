@@ -39,5 +39,6 @@ AI_ProtoSoldier::AI_ProtoSoldier() {
 	ch.bBigAAS = true;
 	ch.capsuleHeight = 40.f;
 	ch.capsuleRadius = 20.f;
+	ch.fireSound = "sound/weapons/venom/venomf1.wav";
 	ch.setRanged(1024.f,5,50,15,30,800,1500);
 }

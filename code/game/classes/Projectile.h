@@ -51,6 +51,8 @@ class Projectile : public ModelEntity {
 	str def_splash_damage;
 	// direct hit damage when there is no damage def (Quake3 projectiles)
 	int directDamage;
+	// played where the projectile explodes or hits
+	str impactSound;
 public:
 	Projectile();
 
@@ -58,6 +60,9 @@ public:
 
 	void setProjectileSyncAngles(bool newBSyncModelAngles) {
 		this->bSyncModelAngles = newBSyncModelAngles;
+	}
+	void setImpactSound(const char *soundName) {
+		this->impactSound = soundName;
 	}
 	void setExplosionDelay(u32 newExplosionDelay) {
 		this->explosionDelay= newExplosionDelay;

@@ -25,6 +25,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include "Triggers.h"
 #include "ModelEntity.h"
 #include "../g_local.h"
+#include <api/sndAPI.h>
 #include <api/coreAPI.h>
 #include <shared/autoCvar.h>
 
@@ -227,10 +228,22 @@ void TriggerSpeaker::postSpawn() {
 		soundIndex = G_SoundIndex(noise);
 	}
 	bLooping = (spawnFlags & SPEAKER_LOOPED_ON) != 0;
+	if(bLooping) {
+		setLoopSound(noise);
+	}
 }
 void TriggerSpeaker::triggerBy(class BaseEntity *from, class BaseEntity *activator) {
 	if(spawnFlags & (SPEAKER_LOOPED_ON | SPEAKER_LOOPED_OFF)) {
 		bLooping = !bLooping;
+		setLoopSound(bLooping ? noise.c_str() : 0);
+	} else if(soundIndex) {
+		if(spawnFlags & SPEAKER_ACTIVATOR) {
+			G_StartSoundIndex(soundIndex,activator,0,SND_CHAN_VOICE);
+		} else {
+			vec3_c pos = getOrigin();
+			// SPEAKER_GLOBAL is heard everywhere
+			G_StartSoundIndex(soundIndex,this,&pos,SND_CHAN_VOICE,1.f,(spawnFlags & SPEAKER_GLOBAL) ? 0.f : 1.f);
+		}
 	}
 	if(g_printTriggerActivations.getInt()) {
 		g_core->Print("TriggerSpeaker::triggerBy: %s (looping %i)\n",noise.c_str(),bLooping);

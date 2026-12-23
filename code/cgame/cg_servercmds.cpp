@@ -109,7 +109,7 @@ static void CG_ConfigStringModified() {
 	} else if ( num >= CS_COLLMODELS && num < CS_MODELS+MAX_MODELS ) {
 		cgs.gameCollModels[ num-CS_COLLMODELS ] = cm->registerModel( str );
 	} else if ( num >= CS_SOUNDS && num < CS_SOUNDS+MAX_SOUNDS ) {
-	//	cgs.gameSounds[ num-CS_SOUNDS] = 0;//trap_S_RegisterSound( str, false );
+		CG_RegisterSound(num-CS_SOUNDS,str);
 	} else if ( num >= CS_SKINS && num < CS_SKINS+MAX_SKINS ) {
 		//cgs.gameSkins[ num-CS_SKINS] = rf->registerSkin(str);
 	} else if ( num >= CS_MATERIALS && num < CS_MATERIALS+MAX_MATERIALS ) {
@@ -309,6 +309,9 @@ static void CG_ParseCGMessage() {
 			break;
 		case CGM_MUZZLEFLASH:
 			CG_ParseCGM_MuzzleFlash(m);
+			break;
+		case CGM_SOUND:
+			CG_ParseCGM_Sound(m);
 			break;
 		default:
 			CG_Printf("CG_ParseCGMessage: unknown message type %i\n",type);

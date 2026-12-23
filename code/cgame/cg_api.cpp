@@ -36,6 +36,7 @@ or simply visit <http://www.gnu.org/licenses/>.
 #include <api/loadingScreenMgrAPI.h>
 #include <api/materialSystemAPI.h>
 #include <api/declManagerAPI.h>
+#include <api/sndAPI.h>
 
 // interface manager (import)
 class iFaceMgrAPI_i *g_iFaceMan = 0;
@@ -73,6 +74,7 @@ void ShareAPIs(iFaceMgrAPI_i *iFMA) {
 	g_iFaceMan->registerIFaceUser(&g_loadingScreen,LOADINGSCREENMGR_API_IDENTSTR);
 	g_iFaceMan->registerIFaceUser(&g_ms,MATERIALSYSTEM_API_IDENTSTR);
 	g_iFaceMan->registerIFaceUser(&g_declMgr,DECL_MANAGER_API_IDENTSTR);
+	g_iFaceMan->registerIFaceUser(&g_sound,SND_API_IDENTSTR);
 }
 
 qioModule_e IFM_GetCurModule() {
