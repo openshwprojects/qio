@@ -60,6 +60,8 @@ public:
 	// for looping animations
 	// skelModel pointer is used here only for SKA animation which are missing bone parenting information
 	virtual void buildLoopAnimLerpFrameBonesLocal(const struct singleAnimLerp_s &lerp, class boneOrArray_c &out, const class skelModelAPI_i *skelModel = 0) const = 0;
+	// if true, animation stops at the last frame instead of starting again
+	virtual void setLoopLastFrame(bool bLoopLastFrame) = 0;
 };
 
 #endif // __SKELANIMAPI_H__

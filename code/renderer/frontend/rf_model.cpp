@@ -58,6 +58,10 @@ public:
 			loaded[i] = base->createSubAnim(anims[i].firstFrame,anims[i].numFrames);
 			if(loaded[i]) {
 				loaded[i]->setFrameTime(anims[i].frameTime);
+				// RTCW animations without looping frames (deaths, pains, attacks) play once
+				if(anims[i].loopingFrames == 0) {
+					loaded[i]->setLoopLastFrame(true);
+				}
 			}
 		}
 		delete base;

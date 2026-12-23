@@ -102,7 +102,7 @@ void skelAnimController_c::setNextAnim(const class skelAnimAPI_i *newAnim, const
 			//oldState.from = oldState.to = anim->getNumFrames()-1;
 			//oldState.frac = 0.f;
 			//g_core->Print("Building oldbonestate from last anim frame\n");
-			anim->buildFrameBonesLocal(anim->getNumFrames()-1,oldBonesState);
+			anim->buildFrameBonesLocal(anim->getNumFrames()-1,oldBonesState,skelModel);
 		} else {
 			singleAnimLerp_s oldStateTMP;
 			getSingleLoopAnimLerpValuesForTime(oldStateTMP,anim,time);
@@ -170,7 +170,7 @@ void skelAnimController_c::updateModelAnimationLocal(const class skelModelAPI_i 
 		bool bAnimationShouldStopAtLastFrame = (anim->getBLoopLastFrame() || flags & ANIMFLAG_STOPATLASTFRAME);
 		if(bAnimationShouldStopAtLastFrame && (time > ((anim->getNumFrames()-1)*anim->getFrameTime()))) {
 			// build only last frame
-			anim->buildFrameBonesLocal(anim->getNumFrames()-1,outLocalBones);		
+			anim->buildFrameBonesLocal(anim->getNumFrames()-1,outLocalBones,skelModel);		
 		//	g_core->Print("skelAnimController_c::updateModelAnimationLocal: %i: using last frame\n",lastUpdateTime);
 		} else {
 			// Lerp between two frames
